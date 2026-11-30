@@ -848,5 +848,65 @@
   "archivo": "At the Gdansk airport (Unsplash).jpg",
   "ancho": 5014,
   "alto": 3343
+ },
+ "cn-muralla": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/{w}px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+  "alt": "La Gran Muralla sobre las montañas de Jinshanling, al norte de Pekín",
+  "autor": "Severin.stalder",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+  "archivo": "The Great Wall of China at Jinshanling-edit.jpg",
+  "ancho": 4288,
+  "alto": 2848
+ },
+ "us-nueva-york": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg/{w}px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg",
+  "alt": "Manhattan al atardecer con el Empire State Building",
+  "autor": "Dllu",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg",
+  "archivo": "View of Empire State Building from Rockefeller Center New York City dllu.jpg",
+  "ancho": 8207,
+  "alto": 6167
+ },
+ "ca-moraine": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/{w}px-Moraine_Lake_17092005.jpg",
+  "alt": "Lago Moraine y el valle de los Diez Picos, en las Montañas Rocosas de Canadá",
+  "autor": "Gorgo",
+  "licencia": "Dominio público",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
+  "archivo": "Moraine Lake 17092005.jpg",
+  "ancho": 2048,
+  "alto": 1536
+ },
+ "tr-santa-sofia": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/{w}px-Hagia_Sophia_Mars_2013.jpg",
+  "alt": "Santa Sofía y sus minaretes en Estambul",
+  "autor": "Arild Vågen",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+  "archivo": "Hagia Sophia Mars 2013.jpg",
+  "ancho": 5514,
+  "alto": 3681
+ },
+ "lb-raouche": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg/{w}px-Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg",
+  "alt": "Las rocas de Raouché frente al mar Mediterráneo, en Beirut",
+  "autor": "Vyacheslav Argenberg",
+  "licencia": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg",
+  "archivo": "Pigeon Rocks of Beirut, Rock of Raouche, Beirut, Lebanon.jpg",
+  "ancho": 4000,
+  "alto": 3000
+ },
+ "ae-marina": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dubai_Marina_Skyline_93.jpg/{w}px-Dubai_Marina_Skyline_93.jpg",
+  "alt": "Los rascacielos de Dubai Marina de noche",
+  "autor": "Khanshahab06",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline_93.jpg",
+  "archivo": "Dubai Marina Skyline 93.jpg",
+  "ancho": 3293,
+  "alto": 2195
  }
 }

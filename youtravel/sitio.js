@@ -315,6 +315,7 @@
         var dias = +t.getAttribute("data-dias"), ok = true;
         if (amb && t.getAttribute("data-ambito") !== amb) ok = false;
         if (de && (" " + t.getAttribute("data-destino") + " ").indexOf(" " + de + " ") < 0) ok = false;
+        if (du && t.hasAttribute("data-medida")) ok = false; // a la medida: no tiene duración fija
         if (du === "corta" && dias > 4) ok = false;
         if (du === "media" && (dias < 5 || dias > 7)) ok = false;
         if (du === "larga" && dias < 8) ok = false;

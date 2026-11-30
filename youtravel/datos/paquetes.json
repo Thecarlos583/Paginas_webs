@@ -1,6 +1,24 @@
 [
  {
-  "id": "canaima-salto-angel", "ejemplo": true, "destacado": true,
+  "id": "los-roques", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
+  "nombre": "Los Roques", "articulo": "el paquete",
+  "ambito": "nacional", "destino": "los-roques", "tipo": "playa",
+  "dias": 3, "noches": 2, "personas_max": 6,
+  "salida": "Vuelo desde Puerto Ordaz con conexión en Maiquetía",
+  "precio": 720, "por": "por persona",
+  "resumen": "Posada en el Gran Roque, lancha a los cayos cada mañana y el agua más clara que va a ver.",
+  "incluye": ["vuelo", "hospedaje", "comidas", "lancha", "traslados"],
+  "incluye_texto": ["Vuelos ida y vuelta", "2 noches en posada del Gran Roque", "Pensión completa", "Lancha diaria a los cayos con cava y sombrilla", "Traslados en el archipiélago"],
+  "no_incluye": ["Tasa de entrada al parque nacional", "Bebidas alcohólicas", "Buceo y paseos especiales"],
+  "itinerario": [
+   {"titulo": "Llegada al Gran Roque", "texto": "Vuelo, bienvenida en la posada y tarde en Madrisquí o Francisquí."},
+   {"titulo": "Día de cayos", "texto": "Lancha a Crasquí o Cayo de Agua, almuerzo en la arena y atardecer en el pueblo."},
+   {"titulo": "Regreso", "texto": "Mañana de playa cerca del pueblo y vuelo de vuelta."}
+  ],
+  "fotos": ["lr-cayo", "lr-aerea", "lr-agua", "lr-arena", "lr-lanchas"]
+ },
+ {
+  "id": "canaima-salto-angel", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
   "nombre": "Canaima y el Salto Ángel", "articulo": "el paquete",
   "ambito": "nacional", "destino": "canaima", "tipo": "selva",
   "dias": 4, "noches": 3, "personas_max": 8,
@@ -17,6 +35,68 @@
    {"titulo": "Regreso", "texto": "Paseo por detrás del Salto El Sapo, almuerzo y vuelo de vuelta a Puerto Ordaz."}
   ],
   "fotos": ["canaima-salto", "canaima-auyantepui", "canaima-hacha", "canaima-laguna", "canaima-palmas"]
+ },
+ {
+  "id": "isla-de-margarita", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
+  "nombre": "Isla de Margarita", "articulo": "el paquete",
+  "ambito": "nacional", "destino": "margarita", "tipo": "playa",
+  "dias": 5, "noches": 4, "personas_max": 10,
+  "salida": "Vuelo desde Puerto Ordaz",
+  "precio": 450, "por": "por persona",
+  "resumen": "Playa El Agua, Juan Griego al atardecer y el castillo de Pampatar, con hotel y desayunos.",
+  "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones"],
+  "incluye_texto": ["Vuelo ida y vuelta Puerto Ordaz a Porlamar", "4 noches de hotel cerca de la playa", "Desayunos", "Traslados aeropuerto y hotel", "Paseo por la isla con chofer"],
+  "no_incluye": ["Almuerzos y cenas", "Paseo a las islas vecinas (se cotiza aparte)", "Gastos personales"],
+  "itinerario": [
+   {"titulo": "Llegada", "texto": "Vuelo a Porlamar, traslado al hotel y tarde de playa."},
+   {"titulo": "Playa El Agua", "texto": "Día completo en Playa El Agua o Parguito."},
+   {"titulo": "Vuelta a la isla", "texto": "Pampatar, La Asunción y el atardecer en Juan Griego."},
+   {"titulo": "Día libre", "texto": "Compras en Porlamar o paseo opcional a una isla vecina."},
+   {"titulo": "Regreso", "texto": "Desayuno y vuelo de vuelta a Puerto Ordaz."}
+  ],
+  "fotos": ["mg-palmeras", "mg-cocoteros", "mg-atardecer", "mg-castillo", "mg-bahia"]
+ },
+ {
+  "id": "china", "a_medida": true,
+  "nombre": "China",
+  "ambito": "internacional", "destino": "china", "region": "Asia", "tipo": "ciudad",
+  "resumen": "La Gran Muralla, la Ciudad Prohibida de Pekín y el paseo del Bund en Shanghái. Templos, mercados y una cocina distinta en cada región.",
+  "fotos": ["cn-muralla"]
+ },
+ {
+  "id": "estados-unidos", "a_medida": true,
+  "nombre": "Estados Unidos",
+  "ambito": "internacional", "destino": "estados-unidos", "region": "Norteamérica", "tipo": "ciudad",
+  "resumen": "Nueva York, Miami y Orlando con sus parques temáticos. Compras, ciudades enormes y las playas de la Florida.",
+  "fotos": ["us-nueva-york"]
+ },
+ {
+  "id": "canada", "a_medida": true,
+  "nombre": "Canadá",
+  "ambito": "internacional", "destino": "canada", "region": "Norteamérica", "tipo": "montana",
+  "resumen": "Toronto, las cataratas del Niágara y los lagos de las Montañas Rocosas. Ciudades donde se habla inglés y francés.",
+  "fotos": ["ca-moraine"]
+ },
+ {
+  "id": "turquia", "a_medida": true,
+  "nombre": "Turquía",
+  "ambito": "internacional", "destino": "turquia", "region": "Europa y Asia", "tipo": "ciudad",
+  "resumen": "Estambul, entre Europa y Asia, con Santa Sofía y el Gran Bazar. Los globos de Capadocia y las playas del mar Egeo.",
+  "fotos": ["tr-santa-sofia"]
+ },
+ {
+  "id": "libano", "a_medida": true,
+  "nombre": "Líbano",
+  "ambito": "internacional", "destino": "libano", "region": "Medio Oriente", "tipo": "ciudad",
+  "resumen": "Beirut y las rocas de Raouché frente al Mediterráneo. Las ruinas de Biblos y de Baalbek, y una cocina famosa en todo el mundo.",
+  "fotos": ["lb-raouche"]
+ },
+ {
+  "id": "dubai", "a_medida": true,
+  "nombre": "Dubái",
+  "ambito": "internacional", "destino": "dubai", "region": "Medio Oriente", "tipo": "ciudad",
+  "resumen": "El Burj Khalifa, la marina y algunos de los centros comerciales más grandes del mundo. Paseos por el desierto y playas del golfo Pérsico.",
+  "fotos": ["ae-marina"]
  },
  {
   "id": "gran-sabana", "ejemplo": true, "destacado": false,
@@ -36,44 +116,6 @@
    {"titulo": "Regreso", "texto": "Desayuno, última parada y llegada a Puerto Ordaz en la noche."}
   ],
   "fotos": ["gs-tepuy", "gs-jaspe", "gs-kama", "gs-camino", "gs-churuatas"]
- },
- {
-  "id": "los-roques", "ejemplo": true, "destacado": true,
-  "nombre": "Los Roques", "articulo": "el paquete",
-  "ambito": "nacional", "destino": "los-roques", "tipo": "playa",
-  "dias": 3, "noches": 2, "personas_max": 6,
-  "salida": "Vuelo desde Puerto Ordaz con conexión en Maiquetía",
-  "precio": 720, "por": "por persona",
-  "resumen": "Posada en el Gran Roque, lancha a los cayos cada mañana y el agua más clara que va a ver.",
-  "incluye": ["vuelo", "hospedaje", "comidas", "lancha", "traslados"],
-  "incluye_texto": ["Vuelos ida y vuelta", "2 noches en posada del Gran Roque", "Pensión completa", "Lancha diaria a los cayos con cava y sombrilla", "Traslados en el archipiélago"],
-  "no_incluye": ["Tasa de entrada al parque nacional", "Bebidas alcohólicas", "Buceo y paseos especiales"],
-  "itinerario": [
-   {"titulo": "Llegada al Gran Roque", "texto": "Vuelo, bienvenida en la posada y tarde en Madrisquí o Francisquí."},
-   {"titulo": "Día de cayos", "texto": "Lancha a Crasquí o Cayo de Agua, almuerzo en la arena y atardecer en el pueblo."},
-   {"titulo": "Regreso", "texto": "Mañana de playa cerca del pueblo y vuelo de vuelta."}
-  ],
-  "fotos": ["lr-cayo", "lr-aerea", "lr-agua", "lr-arena", "lr-lanchas"]
- },
- {
-  "id": "isla-de-margarita", "ejemplo": true, "destacado": true,
-  "nombre": "Isla de Margarita", "articulo": "el paquete",
-  "ambito": "nacional", "destino": "margarita", "tipo": "playa",
-  "dias": 5, "noches": 4, "personas_max": 10,
-  "salida": "Vuelo desde Puerto Ordaz",
-  "precio": 450, "por": "por persona",
-  "resumen": "Playa El Agua, Juan Griego al atardecer y el castillo de Pampatar, con hotel y desayunos.",
-  "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones"],
-  "incluye_texto": ["Vuelo ida y vuelta Puerto Ordaz a Porlamar", "4 noches de hotel cerca de la playa", "Desayunos", "Traslados aeropuerto y hotel", "Paseo por la isla con chofer"],
-  "no_incluye": ["Almuerzos y cenas", "Paseo a las islas vecinas (se cotiza aparte)", "Gastos personales"],
-  "itinerario": [
-   {"titulo": "Llegada", "texto": "Vuelo a Porlamar, traslado al hotel y tarde de playa."},
-   {"titulo": "Playa El Agua", "texto": "Día completo en Playa El Agua o Parguito."},
-   {"titulo": "Vuelta a la isla", "texto": "Pampatar, La Asunción y el atardecer en Juan Griego."},
-   {"titulo": "Día libre", "texto": "Compras en Porlamar o paseo opcional a una isla vecina."},
-   {"titulo": "Regreso", "texto": "Desayuno y vuelo de vuelta a Puerto Ordaz."}
-  ],
-  "fotos": ["mg-palmeras", "mg-cocoteros", "mg-atardecer", "mg-castillo", "mg-bahia"]
  },
  {
   "id": "merida-andes", "ejemplo": true, "destacado": false,
