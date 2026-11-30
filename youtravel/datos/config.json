@@ -20,6 +20,8 @@
  "wa_general": "Hola YouTravel, quiero información para un viaje.",
  "saludo_wa": "Hola YouTravel",
  "salida": "Puerto Ordaz",
+ "origen_boletos": "Caracas (Maiquetía)",
+ "origenes": ["Caracas (Maiquetía)", "Puerto Ordaz"],
  "mostrar_precios": false,
  "comparador": false,
  "galeria": false,
@@ -61,15 +63,15 @@
   ]
  },
  "como_funciona": [
-  {"titulo": "Escríbenos"},
-  {"titulo": "Organizamos"},
-  {"titulo": "Viaja con tranquilidad"}
+  {"titulo": "Cuéntanos tu plan", "texto": "Dinos tu destino, fechas y prioridades por WhatsApp."},
+  {"titulo": "Recibe tu ruta ideal", "texto": "Seleccionamos los mejores vuelos, hoteles y traslados ajustados a tu presupuesto."},
+  {"titulo": "Viaja con respaldo", "texto": "Emitimos tus reservas y te acompañamos antes, durante y después de tu vuelo."}
  ],
  "inicio": {
   "destinos": {"titulo": "¿A dónde quieres ir?", "linea": "En Venezuela o en el exterior del país."},
   "paquetes": {"titulo": "Paquetes estructurados", "linea": "Cada uno se ajusta a las fechas y a la cantidad de pasajeros."},
   "servicios": {"etiqueta": "Atención personalizada", "titulo": "Todo en un solo lugar", "linea": "Boletos, hoteles, seguros de viaje, traslados y documentación."},
-  "como": {"etiqueta": "", "titulo": "Cómo funciona", "linea": "Sigue 3 pasos sencillos", "nota": "Escríbenos con el destino y las fechas. Te enviamos varias opciones para escoger."}
+  "como": {"etiqueta": "", "titulo": "Cómo funciona", "linea": "Un buscador te da mil precios; nosotros te damos la mejor ruta y respaldo real."}
  },
  "pagos": ["Pago móvil", "Zelle", "Divisas en efectivo"],
  "corporativo": {
