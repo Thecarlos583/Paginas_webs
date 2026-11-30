@@ -70,7 +70,6 @@
       var s = servicio();
       $$("[data-para]", f).forEach(function (b) { b.hidden = b.getAttribute("data-para") !== s; });
       var pe = $("[data-personas]", f); if (pe) pe.hidden = s === "grupo";
-      var vuelta = $("[data-vuelta]", f); if (vuelta) vuelta.hidden = val("b_tipo") === "solo ida";
       estimar(); limpiarAviso();
     }
     function num(n) { var x = parseInt(val(n), 10); return isNaN(x) ? 0 : x; }
@@ -100,9 +99,18 @@
     /* fechas encadenadas */
     function cadena(a, b) {
       var A = f.elements[a], B = f.elements[b]; if (!A || !B) return;
-      A.addEventListener("change", function () { B.min = A.value || hoy; if (B.value && A.value && B.value <= A.value) B.value = ""; });
+      A.addEventListener("change", function () { B.min = A.value || hoy; if (B.value && A.value && B.value < A.value) B.value = ""; });
+      B.addEventListener("change", function () {
+        if (!(B.value && A.value && B.value < A.value)) return;
+        B.value = "";
+        setTimeout(function () { // después de mostrar(), que limpia el aviso; sin foco para no reabrir el calendario
+          var av = $("[data-aviso]", f); if (av) av.textContent = b === "b_vuelta" ? "El regreso no puede ser antes de la ida." : "La salida no puede ser antes de la entrada.";
+          var c = B.closest(".campo"); if (c) c.classList.add("error");
+        }, 0);
+      });
     }
     cadena("b_ida", "b_vuelta"); cadena("h_entrada", "h_salida");
+    initTipoViaje(f, function () { estimar(); limpiarAviso(); });
     f.addEventListener("change", mostrar);
     f.addEventListener("input", function () { estimar(); });
     f.addEventListener("submit", function (ev) {
@@ -127,8 +135,8 @@
         if (!val("b_ida")) return falta("b_ida", "Elige la fecha de ida.");
         var ida = fecha(val("b_ida")); if (ida < hoyD) return falta("b_ida", "Esa fecha ya pasó. Elige una fecha próxima.");
         if (tipo === "solo ida") return cola(S + ", quiero cotizar boletos aéreos: de " + o + " a " + de + ", solo ida, " + unDia(ida) + ", " + gente + ".");
-        if (!val("b_vuelta")) return falta("b_vuelta", "Elige la fecha de vuelta, o marca solo ida.");
-        var vu = fecha(val("b_vuelta")); if (vu < ida) return falta("b_vuelta", "La vuelta debe ser después de la ida.");
+        if (!val("b_vuelta")) return falta("b_vuelta", "Elige la fecha de regreso, o marca solo ida.");
+        var vu = fecha(val("b_vuelta")); if (vu < ida) return falta("b_vuelta", "El regreso no puede ser antes de la ida.");
         return cola(S + ", quiero cotizar boletos aéreos: de " + o + " a " + de + ", ida y vuelta, " + rango(ida, vu) + ", " + gente + ".");
       }
       if (s === "hotel") {
@@ -174,6 +182,37 @@
     mostrar();
   }
   function initCotizadores() { $$("form[data-cot]").forEach(initCotizador); }
+
+  /* Ida y vuelta / Solo ida: el mismo componente en la hoja, cotizar.html y Servicios.
+     Se arma una sola vez por formulario (la hoja se reabre sin sumar escuchadores). */
+  function initTipoViaje(f, alCambiar) {
+    var g = $("[data-tipo-viaje]", f); if (!g || g._listo) return; g._listo = true;
+    var inp = $('input[name="b_tipo"]', g), ops = $$('[role="radio"]', g);
+    var caja = $("[data-vuelta]", f), vuelta = f.elements.b_vuelta;
+    function poner(valor, foco) {
+      inp.value = valor;
+      ops.forEach(function (b) {
+        var on = b.getAttribute("data-valor") === valor;
+        b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
+        if (on && foco) b.focus();
+      });
+      var solo = valor === "solo ida";
+      if (caja) caja.hidden = solo;
+      if (vuelta) { vuelta.required = !solo; if (solo) vuelta.value = ""; }
+      if (alCambiar) alCambiar();
+    }
+    ops.forEach(function (b, i) {
+      b.addEventListener("click", function () { poner(b.getAttribute("data-valor")); });
+      b.addEventListener("keydown", function (ev) {
+        var n = null, k = ev.key;
+        if (k === "ArrowRight" || k === "ArrowDown") n = ops[(i + 1) % ops.length];
+        if (k === "ArrowLeft" || k === "ArrowUp") n = ops[(i - 1 + ops.length) % ops.length];
+        if (n) { ev.preventDefault(); poner(n.getAttribute("data-valor"), true); }
+      });
+    });
+    f._tipoViaje = poner;
+    poner(inp.value || "ida y vuelta");
+  }
 
   /* opciones a partir de un botón o de la URL */
   function opciones(desde) {
