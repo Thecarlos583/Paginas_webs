@@ -355,6 +355,13 @@ html.hoja-abierta { overflow: hidden; }
 .paso-num { font: 800 15px/1 var(--f-tit); color: var(--marca-1-txt); letter-spacing: .04em; }
 .paso-tit { font-size: 28px; }
 .paso p { font-size: 17px; color: var(--tinta-suave); max-width: 40ch; }
+@media (max-width: 899px) {  /* teléfono: los pasos con texto caben sin que la línea pase del 60 % de la pantalla */
+  .pasos { gap: 22px; padding-left: 56px; }
+  .como-svg-v { width: 40px; }
+  .paso { gap: 4px; }
+  .paso-tit { font-size: 22px; }
+  .paso p { font-size: 16px; line-height: 1.45; }
+}
 
 /* ---------- cierre ---------- */
 .cierre { position: relative; overflow: hidden; color: #fff; background: var(--oscuro); padding: 96px 0 72px; isolation: isolate; }
