@@ -1019,6 +1019,16 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
   .lugar { transition: none; }
 }
 
+/* ---------- hoteles: tipos de habitación y aviso de compartir ---------- */
+.habs { display: grid; gap: 26px; }
+.hab-nom { font-size: 20px; margin-bottom: 6px; }
+.hab > p { color: var(--tinta-suave); margin-bottom: 10px; }
+.hab-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hab-foto { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--fondo-2); cursor: zoom-in; }
+.hab-foto img { width: 100%; height: 100%; object-fit: cover; }
+.compartir-aviso { flex-basis: 100%; min-height: 1.4em; font-size: 14px; font-weight: 600; color: var(--marca-1-txt); }
+@media (min-width: 900px) { .hab-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).

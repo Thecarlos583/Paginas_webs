@@ -556,6 +556,25 @@
   }
   /* [/novedades] */
 
+  /* ---------- compartir la ficha de un hotel: menú del teléfono; si no existe, copia el enlace ---------- */
+  function initCompartirHotel() {
+    $$("[data-compartir-hotel]").forEach(function (b) {
+      var av = b.parentNode.querySelector("[data-compartir-aviso]");
+      function aviso(m) { if (!av) return; av.textContent = m; clearTimeout(b._t); b._t = setTimeout(function () { av.textContent = ""; }, 2600); }
+      b.addEventListener("click", function () {
+        var url = b.getAttribute("data-url") || location.href.split("#")[0], t = b.getAttribute("data-titulo") || document.title;
+        if (navigator.share) { navigator.share({ title: t, url: url }).catch(function () {}); return; }
+        function aMano() {
+          var ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove();
+          aviso(ok ? "Enlace copiado" : url);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { aviso("Enlace copiado"); }, aMano);
+        else aMano();
+      });
+    });
+  }
+
   function initPausa() {
     document.addEventListener("visibilitychange", function () { document.body.classList.toggle("pausado", document.hidden); });
   }
@@ -578,5 +597,6 @@
   /* [novedades] */
   safe(initCompartir, "compartir");
   /* [/novedades] */
+  safe(initCompartirHotel, "compartir-hotel");
   safe(initPausa, "pausa");
 })();
