@@ -908,5 +908,15 @@
   "archivo": "Dubai Marina Skyline 93.jpg",
   "ancho": 3293,
   "alto": 2195
+ },
+ "sim": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Theater_District%2C_New_York%2C_United_States_%28Unsplash_XntgWbf8Xyo%29.jpg/{w}px-Theater_District%2C_New_York%2C_United_States_%28Unsplash_XntgWbf8Xyo%29.jpg",
+  "alt": "Teléfono en la mano con la cámara abierta en una calle de Nueva York",
+  "autor": "Aaron Burden",
+  "licencia": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Theater_District%2C_New_York%2C_United_States_%28Unsplash_XntgWbf8Xyo%29.jpg",
+  "archivo": "Theater District, New York, United States (Unsplash XntgWbf8Xyo).jpg",
+  "ancho": 4592,
+  "alto": 3448
  }
 }

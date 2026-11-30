@@ -529,6 +529,9 @@ html.hoja-abierta { overflow: hidden; }
 .srv-linea { font-size: 19px; font-weight: 600; }
 .srv-cuerpo > p:not(.srv-linea) { color: var(--tinta-suave); max-width: 52ch; }
 .srv-cuerpo .lista-inc { margin: 6px 0 8px; }
+.srv-cuerpo > .srv-cob { display: block; font-size: 15px; line-height: 1.5; }
+.srv-cob .ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; color: var(--marca-1-txt); }
+.srv-cob strong { color: var(--tinta); }
 .srv-form { padding: 22px 18px; border-radius: var(--radio); background: var(--tarjeta); border: 1px solid var(--linea); box-shadow: var(--sombra-flota); min-width: 0; }
 
 /* ---------- grupos ---------- */

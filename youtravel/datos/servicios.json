@@ -65,6 +65,17 @@
   "mensaje": "Hola YouTravel, quiero cotizar un seguro de viaje."
  },
  {
+  "id": "sim",
+  "nombre": "SIM y eSIM para viajar",
+  "foto": "sim",
+  "icono": "sim",
+  "cotizar": "paquete",
+  "linea": "Llega conectado.",
+  "texto": "Te damos una SIM o eSIM internacional con planes por días o por GB, lista para usar en tu destino.",
+  "cobertura": "Estados Unidos, Canadá, el Caribe, República Dominicana, Latinoamérica, Europa, Turquía, Medio Oriente, Asia y planes multidestino.",
+  "mensaje": "Hola YouTravel, quiero cotizar una SIM o eSIM para mi viaje."
+ },
+ {
   "id": "asistencia",
   "nombre": "Asistencia al pasajero",
   "foto": "asistencia",
