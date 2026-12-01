@@ -1,0 +1,40 @@
+/* Franja de fotos por país ("country photo rail"), prueba 48j.
+   Teléfono y tableta: tarjetas apiladas con la etiqueta siempre visible, scroll normal.
+   Escritorio con mouse (html.riel-activo, lo pone riel.js): la sección se fija y el scroll mueve la franja. */
+.riel { --riel-fondo: var(--tinta); --riel-etq: var(--fondo); --riel-radio: 5px; background: var(--riel-fondo); padding: 28px 0 40px; }
+.riel-pin { overflow: hidden; overflow: clip; }
+.riel-pista { list-style: none; margin: 0; padding: 0 var(--margen); display: grid; gap: 10px; }
+.riel-item { min-width: 0; }
+.riel-tarjeta { position: relative; display: block; height: 125vw; overflow: hidden; border-radius: var(--riel-radio); color: var(--tinta); text-decoration: none; background: var(--tinta-2); -webkit-tap-highlight-color: transparent; }
+.riel-foto, .riel-foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.riel-foto img { object-fit: cover; transform: scale(1); transition: transform .3s cubic-bezier(.83, 0, .17, 1); }
+.riel-etq { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: grid; gap: 2px; padding: max(12px, 1.4vw); border-radius: var(--riel-radio); background: var(--riel-etq); color: var(--tinta); }
+.riel-lugar { font: 700 18px/1.2 var(--f-ui); }
+.riel-pais { font: 600 12px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
+.riel-tarjeta:focus-visible { outline: 3px solid var(--marca-1-claro); outline-offset: 3px; }
+
+@media (min-width: 640px) {
+  .riel-pista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .riel-tarjeta { height: auto; aspect-ratio: 1 / 1; }
+}
+@media (min-width: 1024px) {
+  .riel-pista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- escritorio: franja horizontal fijada ---------- */
+.riel-activo .riel { padding: 0; }
+.riel-activo .riel-pin { height: 100vh; height: 100svh; display: flex; align-items: center; }
+.riel-activo .riel-pista { position: relative; display: flex; gap: .7vw; width: max-content; padding: 0 var(--margen); will-change: transform; }
+.riel-activo .riel-item { flex: none; }
+.riel-activo .riel-tarjeta { width: 50vh; height: 50vh; aspect-ratio: auto; }
+/* etiqueta escondida: aparece al pasar el mouse o con el foco del teclado, y se devuelve desde donde esté */
+.riel-activo .riel-etq { padding: 1.4vw; transform: translateY(140%) rotateZ(20deg) scale(.65); filter: blur(10px); transform-origin: 50% 100%;
+  transition: transform .55s cubic-bezier(.165, .84, .44, 1), filter .55s cubic-bezier(.165, .84, .44, 1); }
+.riel-activo .riel-lugar { font-size: clamp(16px, 1.25vw, 22px); }
+.riel-activo .riel-tarjeta:hover .riel-etq, .riel-activo .riel-tarjeta:focus-visible .riel-etq { transform: none; filter: none; }
+.riel-activo .riel-tarjeta:hover .riel-foto img, .riel-activo .riel-tarjeta:focus-visible .riel-foto img { transform: scale(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .riel-foto img { transition: none; transform: none !important; }
+  .riel-etq { transition: none; transform: none !important; filter: none !important; }
+}
