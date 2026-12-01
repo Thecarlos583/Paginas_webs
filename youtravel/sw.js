@@ -2,8 +2,8 @@
    Páginas: primero la red (para ver siempre lo último) y, sin conexión, la copia guardada.
    CSS, JS e íconos: la copia guardada (cambian de nombre con ?v= en cada versión).
    Fotos y videos de otros sitios: no se tocan (los maneja el navegador). */
-var CACHE = "agencia-c37db18f";
-var ARCHIVOS = ["./", "index.html", "paquetes.html", "servicios.html", "grupos.html", "cotizar.html", "contacto.html", "creditos.html", "novedades.html", "paquete-los-roques.html", "paquete-canaima-salto-angel.html", "paquete-isla-de-margarita.html", "paquete-china.html", "paquete-estados-unidos.html", "paquete-canada.html", "paquete-turquia.html", "paquete-libano.html", "paquete-dubai.html", "paquete-gran-sabana.html", "paquete-merida-andes.html", "paquete-morrocoy.html", "paquete-punta-cana.html", "paquete-curazao.html", "paquete-cartagena.html", "paquete-cusco-machu-picchu.html", "paquete-madrid-paris.html", "estilos.css?v=c37db18f", "sitio.js?v=c37db18f", "manifest.webmanifest", "img/favicon-32.png"];
+var CACHE = "agencia-eab1187e";
+var ARCHIVOS = ["./", "index.html", "paquetes.html", "servicios.html", "grupos.html", "cotizar.html", "contacto.html", "creditos.html", "novedades.html", "paquete-los-roques.html", "paquete-canaima-salto-angel.html", "paquete-isla-de-margarita.html", "paquete-china.html", "paquete-estados-unidos.html", "paquete-canada.html", "paquete-turquia.html", "paquete-libano.html", "paquete-dubai.html", "paquete-gran-sabana.html", "paquete-merida-andes.html", "paquete-morrocoy.html", "paquete-punta-cana.html", "paquete-curazao.html", "paquete-cartagena.html", "paquete-cusco-machu-picchu.html", "paquete-madrid-paris.html", "estilos.css?v=eab1187e", "sitio.js?v=eab1187e", "manifest.webmanifest", "img/favicon-32.png"];
 
 self.addEventListener("install", function (ev) {
   ev.waitUntil(

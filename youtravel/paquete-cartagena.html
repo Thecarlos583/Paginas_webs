@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="48j-20261201-1002">
 <script>document.documentElement.classList.add("js")</script>
 <title>Cartagena de Indias · YouTravel</title>
 <meta name="description" content="Cartagena de Indias: 5 días, 4 noches. La ciudad amurallada a pie, balcones con flores y un día en las Islas del Rosario. Paquete de referencia de YouTravel Agencia de Viajes.">
@@ -26,7 +27,7 @@
 <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
 
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Questrial&amp;family=Satisfy&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=c37db18f">
+<link rel="stylesheet" href="estilos.css?v=eab1187e">
 
 </head>
 <body class="p-ficha">
@@ -92,24 +93,24 @@
  <input type="hidden" name="servicio" value="paquete">
  <div class="cot-bloque" data-para="paquete">
   <input type="hidden" name="paquete" value="cartagena"><p class="cot-paquete"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M9 11v5M15 11v5"/></svg><span>Cartagena de Indias · 5 días, 4 noches</span></p>
-  <label class="campo"><span>Fecha de salida</span><input type="date" name="p_salida" data-fecha></label>
+  <label class="campo fecha"><span class="fecha-etq">Fecha de salida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="p_salida" data-fecha aria-label="Fecha de salida"></label>
  </div>
  <div class="cot-bloque" data-para="boletos" hidden>
   <div class="campos-2">
    <label class="campo"><span>Origen</span><input type="text" name="b_origen" value="Caracas (Maiquetía)" list="ficha-org" autocomplete="off"></label>
    <label class="campo"><span>Destino</span><input type="text" name="b_destino" list="ficha-dl" placeholder="Ciudad o país" autocomplete="off"></label>
   </div>
-  <div class="seg" role="radiogroup" aria-label="Tipo de viaje" data-tipo-viaje><input type="hidden" name="b_tipo" value="ida y vuelta"><button type="button" class="seg-op" role="radio" aria-checked="true" tabindex="0" data-valor="ida y vuelta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Ida y vuelta</span></button><button type="button" class="seg-op" role="radio" aria-checked="false" tabindex="-1" data-valor="solo ida"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Solo ida</span></button></div>
-  <div class="campos-2">
-   <label class="campo"><span>Ida</span><input type="date" name="b_ida" data-fecha></label>
-   <label class="campo" data-vuelta><span>Regreso</span><input type="date" name="b_vuelta" data-fecha required></label>
+  <fieldset class="tv" data-tipo-viaje><legend class="tv-leyenda">Tipo de viaje</legend><label class="tv-op"><input type="radio" name="b_tipo" value="ida y vuelta" checked><span>Ida y vuelta</span></label><label class="tv-op"><input type="radio" name="b_tipo" value="solo ida"><span>Solo ida</span></label></fieldset>
+  <div class="fechas">
+   <label class="campo fecha"><span class="fecha-etq">Ida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="b_ida" data-fecha aria-label="Ida"></label>
+   <label class="campo fecha" data-vuelta><span class="fecha-etq">Regreso</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="b_vuelta" data-fecha aria-label="Regreso"></label>
   </div>
  </div>
  <div class="cot-bloque" data-para="hotel" hidden>
   <label class="campo"><span>Destino</span><input type="text" name="h_destino" list="ficha-dl" placeholder="Ciudad o playa" autocomplete="off"></label>
-  <div class="campos-2">
-   <label class="campo"><span>Entrada</span><input type="date" name="h_entrada" data-fecha></label>
-   <label class="campo"><span>Salida</span><input type="date" name="h_salida" data-fecha></label>
+  <div class="fechas">
+   <label class="campo fecha"><span class="fecha-etq">Entrada</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="h_entrada" data-fecha aria-label="Entrada"></label>
+   <label class="campo fecha"><span class="fecha-etq">Salida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="h_salida" data-fecha aria-label="Salida"></label>
   </div>
  </div>
  <div class="cot-bloque" data-para="traslado" hidden>
@@ -117,7 +118,7 @@
    <label class="campo"><span>Desde</span><input type="text" name="t_desde" placeholder="Aeropuerto, hotel o dirección"></label>
    <label class="campo"><span>Hasta</span><input type="text" name="t_hasta" placeholder="Aeropuerto, hotel o dirección"></label>
   </div>
-  <label class="campo"><span>Fecha</span><input type="date" name="t_fecha" data-fecha></label>
+  <label class="campo fecha"><span class="fecha-etq">Fecha</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="t_fecha" data-fecha aria-label="Fecha"></label>
  </div>
  <div class="cot-bloque" data-para="grupo" hidden>
   <div class="campos-2">
@@ -230,24 +231,24 @@
  <fieldset class="cot-servicios"><legend>¿Qué necesitas?</legend><div class="chips"><label class="chip"><input type="radio" name="servicio" value="paquete" checked><span>Paquete</span></label><label class="chip"><input type="radio" name="servicio" value="boletos"><span>Boletos aéreos</span></label><label class="chip"><input type="radio" name="servicio" value="hotel"><span>Hotel</span></label><label class="chip"><input type="radio" name="servicio" value="traslado"><span>Traslado</span></label><label class="chip"><input type="radio" name="servicio" value="grupo"><span>Viaje de grupo</span></label></div></fieldset>
  <div class="cot-bloque" data-para="paquete">
   <label class="campo"><span>Paquete</span><select name="paquete"><option value="">Elige un paquete</option><option value="los-roques">Los Roques · 3 días, 2 noches</option><option value="canaima-salto-angel">Canaima y el Salto Ángel · 4 días, 3 noches</option><option value="isla-de-margarita">Isla de Margarita · 5 días, 4 noches</option><option value="gran-sabana">Gran Sabana por carretera · 4 días, 3 noches</option><option value="merida-andes">Mérida y los Andes · 5 días, 4 noches</option><option value="morrocoy">Morrocoy · 4 días, 3 noches</option><option value="punta-cana">Punta Cana todo incluido · 6 días, 5 noches</option><option value="curazao">Curazao · 5 días, 4 noches</option><option value="cartagena">Cartagena de Indias · 5 días, 4 noches</option><option value="cusco-machu-picchu">Cusco y Machu Picchu · 7 días, 6 noches</option><option value="madrid-paris">Madrid y París · 10 días, 9 noches</option></select></label>
-  <label class="campo"><span>Fecha de salida</span><input type="date" name="p_salida" data-fecha></label>
+  <label class="campo fecha"><span class="fecha-etq">Fecha de salida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="p_salida" data-fecha aria-label="Fecha de salida"></label>
  </div>
  <div class="cot-bloque" data-para="boletos" hidden>
   <div class="campos-2">
    <label class="campo"><span>Origen</span><input type="text" name="b_origen" value="Caracas (Maiquetía)" list="hoja-org" autocomplete="off"></label>
    <label class="campo"><span>Destino</span><input type="text" name="b_destino" list="hoja-dl" placeholder="Ciudad o país" autocomplete="off"></label>
   </div>
-  <div class="seg" role="radiogroup" aria-label="Tipo de viaje" data-tipo-viaje><input type="hidden" name="b_tipo" value="ida y vuelta"><button type="button" class="seg-op" role="radio" aria-checked="true" tabindex="0" data-valor="ida y vuelta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Ida y vuelta</span></button><button type="button" class="seg-op" role="radio" aria-checked="false" tabindex="-1" data-valor="solo ida"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Solo ida</span></button></div>
-  <div class="campos-2">
-   <label class="campo"><span>Ida</span><input type="date" name="b_ida" data-fecha></label>
-   <label class="campo" data-vuelta><span>Regreso</span><input type="date" name="b_vuelta" data-fecha required></label>
+  <fieldset class="tv" data-tipo-viaje><legend class="tv-leyenda">Tipo de viaje</legend><label class="tv-op"><input type="radio" name="b_tipo" value="ida y vuelta" checked><span>Ida y vuelta</span></label><label class="tv-op"><input type="radio" name="b_tipo" value="solo ida"><span>Solo ida</span></label></fieldset>
+  <div class="fechas">
+   <label class="campo fecha"><span class="fecha-etq">Ida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="b_ida" data-fecha aria-label="Ida"></label>
+   <label class="campo fecha" data-vuelta><span class="fecha-etq">Regreso</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="b_vuelta" data-fecha aria-label="Regreso"></label>
   </div>
  </div>
  <div class="cot-bloque" data-para="hotel" hidden>
   <label class="campo"><span>Destino</span><input type="text" name="h_destino" list="hoja-dl" placeholder="Ciudad o playa" autocomplete="off"></label>
-  <div class="campos-2">
-   <label class="campo"><span>Entrada</span><input type="date" name="h_entrada" data-fecha></label>
-   <label class="campo"><span>Salida</span><input type="date" name="h_salida" data-fecha></label>
+  <div class="fechas">
+   <label class="campo fecha"><span class="fecha-etq">Entrada</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="h_entrada" data-fecha aria-label="Entrada"></label>
+   <label class="campo fecha"><span class="fecha-etq">Salida</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="h_salida" data-fecha aria-label="Salida"></label>
   </div>
  </div>
  <div class="cot-bloque" data-para="traslado" hidden>
@@ -255,7 +256,7 @@
    <label class="campo"><span>Desde</span><input type="text" name="t_desde" placeholder="Aeropuerto, hotel o dirección"></label>
    <label class="campo"><span>Hasta</span><input type="text" name="t_hasta" placeholder="Aeropuerto, hotel o dirección"></label>
   </div>
-  <label class="campo"><span>Fecha</span><input type="date" name="t_fecha" data-fecha></label>
+  <label class="campo fecha"><span class="fecha-etq">Fecha</span><span class="fecha-txt" data-fecha-txt aria-hidden="true">Elegir fecha</span><input type="date" name="t_fecha" data-fecha aria-label="Fecha"></label>
  </div>
  <div class="cot-bloque" data-para="grupo" hidden>
   <div class="campos-2">
@@ -309,6 +310,6 @@
  <button class="visor-flecha visor-sig" type="button" data-visor-sig aria-label="Foto siguiente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <script type="application/json" id="datos-agencia">{"wa": "584249572232", "saludo": "Hola YouTravel", "general": "Hola YouTravel, quiero información para un viaje.", "precios": false, "paquetes": [{"id": "los-roques", "nombre": "Los Roques", "ambito": "nacional", "destino": "los-roques", "dias": 3, "noches": 2, "salida": "Vuelo desde Puerto Ordaz con conexión en Maiquetía", "incluye": ["vuelo", "hospedaje", "comidas", "lancha", "traslados"], "personas_max": 6, "foto": "lr-cayo", "region": "Venezuela"}, {"id": "canaima-salto-angel", "nombre": "Canaima y el Salto Ángel", "ambito": "nacional", "destino": "canaima", "dias": 4, "noches": 3, "salida": "Vuelo desde Puerto Ordaz", "incluye": ["vuelo", "hospedaje", "comidas", "lancha", "guia", "traslados"], "personas_max": 8, "foto": "canaima-salto", "region": "Venezuela"}, {"id": "isla-de-margarita", "nombre": "Isla de Margarita", "ambito": "nacional", "destino": "margarita", "dias": 5, "noches": 4, "salida": "Vuelo desde Puerto Ordaz", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones"], "personas_max": 10, "foto": "mg-palmeras", "region": "Venezuela"}, {"id": "gran-sabana", "nombre": "Gran Sabana por carretera", "ambito": "nacional", "destino": "gran-sabana", "dias": 4, "noches": 3, "salida": "Salida por carretera desde Puerto Ordaz", "incluye": ["transporte", "hospedaje", "desayunos", "guia", "excursiones"], "personas_max": 12, "foto": "gs-tepuy", "region": "Venezuela"}, {"id": "merida-andes", "nombre": "Mérida y los Andes", "ambito": "nacional", "destino": "merida", "dias": 5, "noches": 4, "salida": "Vuelo desde Puerto Ordaz con conexión", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones", "guia"], "personas_max": 10, "foto": "me-laguna", "region": "Venezuela"}, {"id": "morrocoy", "nombre": "Morrocoy", "ambito": "nacional", "destino": "morrocoy", "dias": 4, "noches": 3, "salida": "Vuelo desde Puerto Ordaz con traslado por carretera", "incluye": ["vuelo", "hospedaje", "desayunos", "lancha", "traslados"], "personas_max": 12, "foto": "mo-playa", "region": "Venezuela"}, {"id": "punta-cana", "nombre": "Punta Cana todo incluido", "ambito": "internacional", "destino": "punta-cana", "dias": 6, "noches": 5, "salida": "Salida desde Maiquetía; el tramo desde Puerto Ordaz se cotiza aparte", "incluye": ["vuelo", "hospedaje", "todo-incluido", "traslados", "asistencia"], "personas_max": 10, "foto": "pc-playa", "region": "Caribe"}, {"id": "curazao", "nombre": "Curazao", "ambito": "internacional", "destino": "curazao", "dias": 5, "noches": 4, "salida": "Salida desde Maiquetía; el tramo desde Puerto Ordaz se cotiza aparte", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "asistencia"], "personas_max": 8, "foto": "cu-casas", "region": "Caribe"}, {"id": "cartagena", "nombre": "Cartagena de Indias", "ambito": "internacional", "destino": "cartagena", "dias": 5, "noches": 4, "salida": "Salida desde Maiquetía; el tramo desde Puerto Ordaz se cotiza aparte", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones", "asistencia"], "personas_max": 10, "foto": "ct-catedral", "region": "Suramérica"}, {"id": "cusco-machu-picchu", "nombre": "Cusco y Machu Picchu", "ambito": "internacional", "destino": "cusco", "dias": 7, "noches": 6, "salida": "Salida desde Maiquetía; el tramo desde Puerto Ordaz se cotiza aparte", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones", "guia", "entradas", "asistencia"], "personas_max": 10, "foto": "cz-machu", "region": "Suramérica"}, {"id": "madrid-paris", "nombre": "Madrid y París", "ambito": "internacional", "destino": "madrid", "dias": 10, "noches": 9, "salida": "Salida desde Maiquetía; el tramo desde Puerto Ordaz se cotiza aparte", "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "tren", "asistencia"], "personas_max": 8, "foto": "eu-granvia", "region": "Europa"}], "fotos": {"canaima-salto": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Salto_del_Angel-Canaima-Venezuela18.JPG/{w}px-Salto_del_Angel-Canaima-Venezuela18.JPG", "ct-catedral": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Cartagena%2C_Colombia_-_Laslovarga_%28101%29.jpg/{w}px-Cartagena%2C_Colombia_-_Laslovarga_%28101%29.jpg", "cu-casas": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Facades_of_Handelskade%2C_Willemstad%2C_Cura%C3%A7ao_-_February_2020.jpg/{w}px-Facades_of_Handelskade%2C_Willemstad%2C_Cura%C3%A7ao_-_February_2020.jpg", "cz-machu": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_41.JPG/{w}px-Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_41.JPG", "eu-granvia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Gran_V%C3%ADa_%28Madrid%29_1.jpg/{w}px-Gran_V%C3%ADa_%28Madrid%29_1.jpg", "gs-tepuy": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Kukenan_Roraima_GS.jpg/{w}px-Kukenan_Roraima_GS.jpg", "lr-cayo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Cayo_de_agua_los_roques_by_ORGBLUEWATER.webp/{w}px-Cayo_de_agua_los_roques_by_ORGBLUEWATER.webp", "me-laguna": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Laguna_de_Mucubaj%C3%AD%2C_Merida%2C_Venezuela.jpg/{w}px-Laguna_de_Mucubaj%C3%AD%2C_Merida%2C_Venezuela.jpg", "mg-palmeras": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Palmeras_y_sombrillas_en_Playa_El_Agua.jpg/{w}px-Palmeras_y_sombrillas_en_Playa_El_Agua.jpg", "mo-playa": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Cayo_Sombrero.-_Edo.Falcon.jpg/{w}px-Cayo_Sombrero.-_Edo.Falcon.jpg", "pc-playa": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Natura_Park_beach%2C_view_towards_the_southeast%2C_Punta_Cana%2C_2004.jpg/{w}px-Natura_Park_beach%2C_view_towards_the_southeast%2C_Punta_Cana%2C_2004.jpg"}, "etiquetas": {"vuelo": "Vuelo", "hospedaje": "Hospedaje", "comidas": "Comidas", "desayunos": "Desayunos", "lancha": "Lancha", "guia": "Guía", "traslados": "Traslados", "transporte": "Transporte", "excursiones": "Paseos", "todo-incluido": "Todo incluido", "asistencia": "Asistencia al viajero", "entradas": "Entradas", "tren": "Tren"}, "salida": "Puerto Ordaz", "destinos": [{"id": "los-roques", "nombre": "Los Roques"}, {"id": "canaima", "nombre": "Canaima"}, {"id": "margarita", "nombre": "Isla de Margarita"}, {"id": "gran-sabana", "nombre": "Gran Sabana"}, {"id": "merida", "nombre": "Mérida"}, {"id": "morrocoy", "nombre": "Morrocoy"}, {"id": "china", "nombre": "China"}, {"id": "estados-unidos", "nombre": "Estados Unidos"}, {"id": "canada", "nombre": "Canadá"}, {"id": "turquia", "nombre": "Turquía"}, {"id": "libano", "nombre": "Líbano"}, {"id": "dubai", "nombre": "Dubái"}, {"id": "punta-cana", "nombre": "Punta Cana"}, {"id": "curazao", "nombre": "Curazao"}, {"id": "cartagena", "nombre": "Cartagena de Indias"}, {"id": "cusco", "nombre": "Cusco y Machu Picchu"}, {"id": "madrid", "nombre": "Madrid"}, {"id": "paris", "nombre": "París"}], "maleta": {"base": ["Cédula de identidad", "Boletos y reservas en el teléfono", "Cargador y batería extra", "Medicinas de uso diario"], "tipos": {"playa": {"nombre": "Playa", "cosas": ["Traje de baño", "Protector solar", "Lentes de sol", "Sandalias", "Gorra o sombrero"]}, "selva": {"nombre": "Selva y sabana", "cosas": ["Repelente", "Impermeable ligero", "Zapatos que se puedan mojar", "Linterna", "Bolsa seca para el teléfono"]}, "montana": {"nombre": "Montaña", "cosas": ["Chaqueta abrigada", "Guantes y gorro", "Zapatos cerrados", "Protector solar", "Bloqueador labial"]}, "ciudad": {"nombre": "Ciudad", "cosas": ["Zapatos cómodos para caminar", "Bolso pequeño cruzado", "Un abrigo liviano", "Adaptador de enchufe"]}}, "internacional": ["Pasaporte vigente", "Seguro o asistencia al viajero", "Requisitos de entrada del país revisados"]}}</script>
-<script src="sitio.js?v=c37db18f" defer></script>
+<script src="sitio.js?v=eab1187e" defer></script>
 </body>
 </html>

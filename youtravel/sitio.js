@@ -99,16 +99,18 @@
     /* fechas encadenadas */
     function cadena(a, b) {
       var A = f.elements[a], B = f.elements[b]; if (!A || !B) return;
-      A.addEventListener("change", function () { B.min = A.value || hoy; if (B.value && A.value && B.value < A.value) B.value = ""; });
+      B.min = A.value || hoy;
+      A.addEventListener("change", function () { B.min = A.value || hoy; if (B.value && A.value && B.value < A.value) { B.value = ""; pintarFecha(B); } });
       B.addEventListener("change", function () {
         if (!(B.value && A.value && B.value < A.value)) return;
-        B.value = "";
+        B.value = ""; pintarFecha(B);
         setTimeout(function () { // después de mostrar(), que limpia el aviso; sin foco para no reabrir el calendario
           var av = $("[data-aviso]", f); if (av) av.textContent = b === "b_vuelta" ? "El regreso no puede ser antes de la ida." : "La salida no puede ser antes de la entrada.";
           var c = B.closest(".campo"); if (c) c.classList.add("error");
         }, 0);
       });
     }
+    initFechas(f);
     cadena("b_ida", "b_vuelta"); cadena("h_entrada", "h_salida");
     initTipoViaje(f, function () { estimar(); limpiarAviso(); });
     f.addEventListener("change", mostrar);
@@ -183,35 +185,45 @@
   }
   function initCotizadores() { $$("form[data-cot]").forEach(initCotizador); }
 
-  /* Ida y vuelta / Solo ida: el mismo componente en la hoja, cotizar.html y Servicios.
+  /* Ida y vuelta / Solo ida: dos radio reales, el mismo componente en la hoja, cotizar.html y Servicios.
+     Con "Solo ida" la tarjeta de Regreso queda atenuada y desactivada (sin borrarla del diseño).
      Se arma una sola vez por formulario (la hoja se reabre sin sumar escuchadores). */
   function initTipoViaje(f, alCambiar) {
     var g = $("[data-tipo-viaje]", f); if (!g || g._listo) return; g._listo = true;
-    var inp = $('input[name="b_tipo"]', g), ops = $$('[role="radio"]', g);
-    var caja = $("[data-vuelta]", f), vuelta = f.elements.b_vuelta;
-    function poner(valor, foco) {
-      inp.value = valor;
-      ops.forEach(function (b) {
-        var on = b.getAttribute("data-valor") === valor;
-        b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
-        if (on && foco) b.focus();
-      });
-      var solo = valor === "solo ida";
-      if (caja) caja.hidden = solo;
-      if (vuelta) { vuelta.required = !solo; if (solo) vuelta.value = ""; }
+    var ops = $$('input[name="b_tipo"]', g), caja = $("[data-vuelta]", f), vuelta = f.elements.b_vuelta;
+    function aplicar() {
+      var solo = ops.some(function (o) { return o.checked && o.value === "solo ida"; });
+      if (caja) { caja.classList.toggle("apagada", solo); caja.classList.remove("error"); caja.setAttribute("aria-disabled", solo ? "true" : "false"); }
+      if (vuelta) { vuelta.disabled = solo; vuelta.required = !solo; pintarFecha(vuelta); }
       if (alCambiar) alCambiar();
     }
-    ops.forEach(function (b, i) {
-      b.addEventListener("click", function () { poner(b.getAttribute("data-valor")); });
-      b.addEventListener("keydown", function (ev) {
-        var n = null, k = ev.key;
-        if (k === "ArrowRight" || k === "ArrowDown") n = ops[(i + 1) % ops.length];
-        if (k === "ArrowLeft" || k === "ArrowUp") n = ops[(i - 1 + ops.length) % ops.length];
-        if (n) { ev.preventDefault(); poner(n.getAttribute("data-valor"), true); }
-      });
+    ops.forEach(function (o) { o.addEventListener("change", aplicar); });
+    f._tipoViaje = function (valor) { ops.forEach(function (o) { o.checked = o.value === valor; }); aplicar(); };
+    f.addEventListener("reset", function () { setTimeout(aplicar, 0); });
+    aplicar();
+  }
+
+  /* Tarjetas de fecha: el input[type=date] es transparente; este texto es lo que se ve ("8 dic 2026"). */
+  var MES_CORTO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function pintarFecha(i) {
+    var c = i.closest(".fecha"), t = c && $("[data-fecha-txt]", c); if (!t) return;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(i.value || "");
+    if (i.disabled) { t.textContent = "Sin regreso"; t.classList.add("vacia"); return; }
+    t.textContent = m ? (+m[3]) + " " + MES_CORTO[+m[2] - 1] + " " + m[1] : "Elegir fecha";
+    t.classList.toggle("vacia", !m);
+  }
+  function initFechas(f) {
+    var fino = window.matchMedia && matchMedia("(pointer: fine)").matches;
+    $$("[data-fecha]", f).forEach(function (i) {
+      if (i._fechaLista) return; i._fechaLista = true;
+      i.addEventListener("input", function () { pintarFecha(i); });
+      i.addEventListener("change", function () { pintarFecha(i); });
+      // con mouse, el clic sobre el input invisible abre el calendario (en el teléfono lo abre el toque solo)
+      if (fino) i.addEventListener("click", function () { if (i.showPicker && !i.disabled) { try { i.showPicker(); } catch (e) {} } });
+      pintarFecha(i);
     });
-    f._tipoViaje = poner;
-    poner(inp.value || "ida y vuelta");
+    f.addEventListener("reset", function () { setTimeout(function () { $$("[data-fecha]", f).forEach(pintarFecha); }, 0); });
+    window.addEventListener("pageshow", function () { $$("[data-fecha]", f).forEach(pintarFecha); });
   }
 
   /* opciones a partir de un botón o de la URL */

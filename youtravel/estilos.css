@@ -233,15 +233,29 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chip input:checked + span { background: var(--tinta); color: var(--fondo); box-shadow: none; }
 .chip input:focus-visible + span { outline: 3px solid var(--marca-1); outline-offset: 2px; }
 .chips-chicos .chip span { min-height: 38px; padding: 7px 14px; font-size: 14px; }
-/* Ida y vuelta / Solo ida: control segmentado (un toque siempre cambia la opción) */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--fondo-2); box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); }
-.seg-op { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--tinta-suave); font: 600 15px/1.1 var(--f-ui); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: background-color .2s, color .2s, box-shadow .2s, transform .12s; }
-.seg-op .ico { display: none; width: 16px; height: 16px; flex: none; }
-.seg-op[aria-checked="true"] { background: var(--tinta); color: var(--fondo); box-shadow: 0 4px 12px -6px rgba(20, 26, 46, .6); }
-.seg-op[aria-checked="true"] .ico { display: block; }
-.seg-op:active { transform: scale(.97); }
-.seg-op:focus-visible { outline: 3px solid var(--marca-1); outline-offset: 2px; }
-@media (hover: hover) { .seg-op[aria-checked="false"]:hover { color: var(--tinta); background: var(--fondo); } }
+/* Ida y vuelta / Solo ida: dos radio reales con el estilo en la etiqueta (mismo tamaño, borde fino, sin ícono) */
+.tv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tv-leyenda { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.tv-op { position: relative; display: block; min-width: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tv-op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tv-op span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 10px; border: 1.5px solid var(--linea-fuerte); border-radius: var(--radio-campo); background: var(--tarjeta); color: var(--tinta); font: 600 15px/1.2 var(--f-ui); text-align: center; -webkit-user-select: none; user-select: none; transition: background-color .18s, border-color .18s, color .18s, transform .12s; }
+.tv-op input:checked + span { background: var(--marca-1-txt); border-color: var(--marca-1-txt); color: #fff; }
+.tv-op input:focus-visible + span { outline: 3px solid var(--marca-1); outline-offset: 2px; }
+.tv-op:active span { transform: scale(.98); }
+@media (hover: hover) { .tv-op:hover input:not(:checked) + span { border-color: var(--tinta-suave); } }
+/* Fechas: tarjeta (etiqueta + fecha en español) con el input[type=date] real encima, transparente y del mismo tamaño.
+   Safari no puede deformarla: el control nativo no se ve, solo recibe el toque y abre el selector del teléfono. */
+.fechas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.campo.fecha { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 62px; padding: 9px 12px; border: 1.5px solid var(--linea-fuerte); border-radius: var(--radio-campo); background: var(--fondo); cursor: pointer; transition: border-color .2s, box-shadow .2s, opacity .2s, background-color .2s; }
+.campo.fecha > .fecha-etq { font-size: 12px; line-height: 1.2; font-weight: 600; color: var(--tinta-suave); }
+.campo.fecha > .fecha-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 16px/1.25 var(--f-ui); color: var(--tinta); }
+.campo.fecha > .fecha-txt.vacia { font-weight: 500; color: var(--tinta-suave); }
+.campo.fecha input { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; font-size: 16px; box-shadow: none; }
+.campo.fecha:focus-within { border-color: var(--marca-1-txt); box-shadow: 0 0 0 4px var(--foco-suave); }
+.campo.fecha.error { border-color: var(--error); box-shadow: 0 0 0 4px rgba(190, 40, 40, .12); }
+.campo.fecha.apagada { opacity: .45; background: var(--fondo-2); cursor: not-allowed; }
+.campo.fecha.apagada input { cursor: not-allowed; }
+@media (hover: hover) { .campo.fecha:not(.apagada):hover { border-color: var(--tinta-suave); } }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { font-size: 13px; font-weight: 600; color: var(--tinta-suave); margin-bottom: 8px; padding: 0; }
 
