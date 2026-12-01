@@ -185,22 +185,37 @@
   }
   function initCotizadores() { $$("form[data-cot]").forEach(initCotizador); }
 
-  /* Ida y vuelta / Solo ida: dos radio reales, el mismo componente en la hoja, cotizar.html y Servicios.
+  /* Ida y vuelta / Solo ida: la barrita, el mismo componente en la hoja, cotizar.html y Servicios.
      Con "Solo ida" la tarjeta de Regreso queda atenuada y desactivada (sin borrarla del diseño).
      Se arma una sola vez por formulario (la hoja se reabre sin sumar escuchadores). */
   function initTipoViaje(f, alCambiar) {
     var g = $("[data-tipo-viaje]", f); if (!g || g._listo) return; g._listo = true;
-    var ops = $$('input[name="b_tipo"]', g), caja = $("[data-vuelta]", f), vuelta = f.elements.b_vuelta;
-    function aplicar() {
-      var solo = ops.some(function (o) { return o.checked && o.value === "solo ida"; });
+    var inp = $('input[name="b_tipo"]', g), ops = $$('[role="radio"]', g);
+    var caja = $("[data-vuelta]", f), vuelta = f.elements.b_vuelta;
+    function poner(valor, foco) {
+      inp.value = valor;
+      ops.forEach(function (b) {
+        var on = b.getAttribute("data-valor") === valor;
+        b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
+        if (on && foco) b.focus();
+      });
+      var solo = valor === "solo ida";
       if (caja) { caja.classList.toggle("apagada", solo); caja.classList.remove("error"); caja.setAttribute("aria-disabled", solo ? "true" : "false"); }
       if (vuelta) { vuelta.disabled = solo; vuelta.required = !solo; pintarFecha(vuelta); }
       if (alCambiar) alCambiar();
     }
-    ops.forEach(function (o) { o.addEventListener("change", aplicar); });
-    f._tipoViaje = function (valor) { ops.forEach(function (o) { o.checked = o.value === valor; }); aplicar(); };
-    f.addEventListener("reset", function () { setTimeout(aplicar, 0); });
-    aplicar();
+    ops.forEach(function (b, i) {
+      b.addEventListener("click", function () { poner(b.getAttribute("data-valor")); });
+      b.addEventListener("keydown", function (ev) {
+        var n = null, k = ev.key;
+        if (k === "ArrowRight" || k === "ArrowDown") n = ops[(i + 1) % ops.length];
+        if (k === "ArrowLeft" || k === "ArrowUp") n = ops[(i - 1 + ops.length) % ops.length];
+        if (n) { ev.preventDefault(); poner(n.getAttribute("data-valor"), true); }
+      });
+    });
+    f._tipoViaje = poner;
+    f.addEventListener("reset", function () { setTimeout(function () { poner("ida y vuelta"); }, 0); });
+    poner(inp.value || "ida y vuelta");
   }
 
   /* Tarjetas de fecha: el input[type=date] es transparente; este texto es lo que se ve ("8 dic 2026"). */
@@ -395,6 +410,71 @@
   }
 
     /* ---------- destinos: cinta que avanza sola y despacio, sin fin (nunca retiene el scroll) ---------- */
+  /* ---------- franja de destinos del Inicio ----------
+     Pasa sola a velocidad constante y no se frena con el mouse. Con mouse, el lugar y el país salen al pasar
+     por encima (CSS). Con el dedo: el primer toque los muestra unos segundos y el segundo abre el paquete.
+     Con el teclado se detiene mientras el foco está dentro, para poder leer. Con "reducir movimiento" no se mueve. */
+  function initRiel() {
+    var sec = $("[data-riel]"); if (!sec) return;
+    var pista = $("[data-riel-pista]", sec); if (!pista) return;
+    var tipo = "mouse", reloj = 0;
+    pista.addEventListener("pointerdown", function (ev) { tipo = ev.pointerType || "mouse"; });
+    pista.addEventListener("click", function (ev) {
+      var a = ev.target.closest ? ev.target.closest(".riel-tarjeta") : null; if (!a) return;
+      if (tipo !== "touch" || a.classList.contains("ver")) return; // mouse o segundo toque: abre el paquete
+      ev.preventDefault();
+      $$(".riel-tarjeta.ver", pista).forEach(function (x) { x.classList.remove("ver"); });
+      a.classList.add("ver");
+      clearTimeout(reloj); reloj = setTimeout(function () { a.classList.remove("ver"); }, 3500);
+    });
+    var originales = [].slice.call(pista.children);
+    if (reducido || originales.length < 2) return;
+    /* copias decorativas para que la franja no se acabe nunca */
+    function copiar() {
+      originales.forEach(function (li) {
+        var c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.classList.add("riel-copia");
+        [].forEach.call(c.querySelectorAll("a"), function (a) { a.setAttribute("tabindex", "-1"); });
+        [].forEach.call(c.querySelectorAll("img"), function (im) { im.alt = ""; });
+        pista.appendChild(c);
+      });
+    }
+    copiar();
+    var ancho = 0, x = 0, t0 = 0, visible = true, quieta = false;
+    function medir() {
+      var c = $(".riel-copia", pista); ancho = c ? c.offsetLeft - originales[0].offsetLeft : 0;
+      var vueltas = 0;
+      while (ancho && pista.scrollWidth < ancho + window.innerWidth + 40 && vueltas++ < 3) copiar();
+    }
+    medir();
+    window.addEventListener("resize", function () { medir(); });
+    if ("IntersectionObserver" in window) {
+      /* se guarda en sec: Safari descarta un observador sin referencia y la franja se quedaría quieta */
+      sec._obs = new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; }, { rootMargin: "100px 0px" });
+      sec._obs.observe(sec);
+    }
+    /* teclado: quieta mientras el foco está dentro y la tarjeta enfocada a la vista */
+    sec.addEventListener("focusin", function (ev) {
+      var it = ev.target.closest ? ev.target.closest(".riel-item") : null; if (!it) return;
+      /* solo el foco del teclado la detiene; el toque o el clic nunca la frenan */
+      var tecla = false; try { tecla = ev.target.matches(":focus-visible"); } catch (e) { tecla = tipo !== "touch" && tipo !== "mouse"; }
+      if (!tecla) return;
+      quieta = true; sec.scrollLeft = 0;
+      x = Math.max(0, it.offsetLeft - originales[0].offsetLeft); if (ancho && x >= ancho) x -= ancho;
+      pista.style.transform = "translate3d(" + (-x) + "px,0,0)";
+    });
+    sec.addEventListener("focusout", function () { quieta = false; });
+    function cuadro(t) {
+      var dt = t0 ? Math.min(t - t0, 64) : 0; t0 = t;
+      if (!ancho && visible) medir(); /* Safari a veces aún no tiene medidas al arrancar */
+      if (ancho && visible && !quieta && !document.hidden) {
+        var vel = window.innerWidth >= 900 ? 40 : 30; /* px por segundo */
+        x += vel * dt / 1000; if (x >= ancho) x -= ancho;
+        pista.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
+      }
+      requestAnimationFrame(cuadro);
+    }
+    requestAnimationFrame(cuadro);
+  }
   function initCarrusel() {
     var sec = $("[data-carrusel]"); if (!sec) return;
     var pista = $("[data-pista]", sec), ant = $("[data-carr-ant]", sec), sig = $("[data-carr-sig]", sec);
@@ -601,6 +681,7 @@
   safe(initFiltros, "filtros");
     safe(initVisor, "visor");
     safe(initCarrusel, "carrusel");
+  safe(initRiel, "riel");
   safe(initAvion, "avion");
   safe(initVideo, "video");
   safe(initMaleta, "maleta");

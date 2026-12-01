@@ -233,16 +233,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chip input:checked + span { background: var(--tinta); color: var(--fondo); box-shadow: none; }
 .chip input:focus-visible + span { outline: 3px solid var(--marca-1); outline-offset: 2px; }
 .chips-chicos .chip span { min-height: 38px; padding: 7px 14px; font-size: 14px; }
-/* Ida y vuelta / Solo ida: dos radio reales con el estilo en la etiqueta (mismo tamaño, borde fino, sin ícono) */
-.tv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tv-leyenda { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.tv-op { position: relative; display: block; min-width: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.tv-op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.tv-op span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 10px; border: 1.5px solid var(--linea-fuerte); border-radius: var(--radio-campo); background: var(--tarjeta); color: var(--tinta); font: 600 15px/1.2 var(--f-ui); text-align: center; -webkit-user-select: none; user-select: none; transition: background-color .18s, border-color .18s, color .18s, transform .12s; }
-.tv-op input:checked + span { background: var(--marca-1-txt); border-color: var(--marca-1-txt); color: #fff; }
-.tv-op input:focus-visible + span { outline: 3px solid var(--marca-1); outline-offset: 2px; }
-.tv-op:active span { transform: scale(.98); }
-@media (hover: hover) { .tv-op:hover input:not(:checked) + span { border-color: var(--tinta-suave); } }
+/* Ida y vuelta / Solo ida: control segmentado (un toque siempre cambia la opción) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--fondo-2); box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); }
+.seg-op { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--tinta-suave); font: 600 15px/1.1 var(--f-ui); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: background-color .2s, color .2s, box-shadow .2s, transform .12s; }
+.seg-op .ico { display: none; width: 16px; height: 16px; flex: none; }
+.seg-op[aria-checked="true"] { background: var(--tinta); color: var(--fondo); box-shadow: 0 4px 12px -6px rgba(20, 26, 46, .6); }
+.seg-op[aria-checked="true"] .ico { display: block; }
+.seg-op:active { transform: scale(.97); }
+.seg-op:focus-visible { outline: 3px solid var(--marca-1); outline-offset: 2px; }
+@media (hover: hover) { .seg-op[aria-checked="false"]:hover { color: var(--tinta); background: var(--fondo); } }
 /* Fechas: tarjeta (etiqueta + fecha en español) con el input[type=date] real encima, transparente y del mismo tamaño.
    Safari no puede deformarla: el control nativo no se ve, solo recibe el toque y abre el selector del teléfono. */
 .fechas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
@@ -344,15 +343,60 @@ html.hoja-abierta { overflow: hidden; }
 /* ---------- servicios (inicio) ---------- */
 .servicios-rej { display: grid; gap: 32px; }
 .servicios-intro { display: grid; gap: 16px; justify-items: start; align-content: start; }
-.srv-lista { display: grid; }
-.srv-fila { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea-oscura); text-decoration: none; }
-.srv-aro { width: 64px; height: 64px; border-radius: 50%; padding: 2.5px; background: var(--marca-grad); }
-.srv-aro img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.srv-txt { display: grid; gap: 4px; min-width: 0; }
-.srv-nom { font: 800 20px/1.05 var(--f-tit); }
-.srv-lin { font-size: 15px; color: var(--sobre-oscuro-2); }
-.srv-ir .ico { transition: transform .3s var(--suave); }
-.srv-fila:hover .srv-ir .ico { transform: translateX(4px); }
+/* servicios del Inicio: cuadrícula de fotos (2 columnas en el teléfono, 3 en tableta, 5 en computadora) */
+.servicios-rej { display: grid; gap: 28px; }
+.srv-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.srv-fila { position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radio); background: var(--tinta-2); color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.srv-foto-t, .srv-foto-t img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.srv-foto-t img { object-fit: cover; transition: transform .6s var(--suave); }
+.srv-fila::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(11, 28, 35, 0) 30%, rgba(11, 28, 35, .55) 58%, rgba(11, 28, 35, .92) 100%); }
+.srv-txt { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; display: grid; gap: 4px; min-width: 0; }
+.srv-nom { font: 800 17px/1.1 var(--f-tit); color: #fff; }
+.srv-lin { font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .85); }
+.srv-ir { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(250, 249, 247, .94); color: var(--tinta); }
+.srv-ir .ico { width: 18px; height: 18px; transition: transform .3s var(--suave); }
+.srv-fila:focus-visible { outline: 3px solid var(--marca-1-claro); outline-offset: 3px; }
+.srv-fila:active .srv-foto-t img { transform: scale(1.03); }
+@media (hover: hover) { .srv-fila:hover .srv-foto-t img { transform: scale(1.06); } .srv-fila:hover .srv-ir .ico { transform: translateX(3px); } }
+@media (min-width: 700px) { .srv-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .srv-nom { font-size: 20px; } .srv-lin { font-size: 14px; } }
+
+/* franja de destinos del Inicio: pasa sola y no se frena; el lugar y el país salen al pasar el mouse o al tocar */
+.riel-sec { overflow: hidden; overflow: clip; }
+.riel { margin-top: 28px; overflow: hidden; overflow: clip; }
+.riel-pista { list-style: none; margin: 0; padding: 0 0 0 var(--margen); display: flex; gap: 10px; width: max-content; will-change: transform; }
+.riel-item { flex: none; }
+.riel-tarjeta { position: relative; display: block; width: 72vw; max-width: 340px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 5px; background: var(--tinta-2); color: var(--tinta); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.riel-foto, .riel-foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.riel-foto img { object-fit: cover; transition: transform .3s cubic-bezier(.83, 0, .17, 1); }
+.riel-etq { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: grid; gap: 2px; padding: max(12px, 1.4vw); border-radius: 5px; background: var(--fondo); color: var(--tinta);
+  transform: translateY(140%) rotateZ(20deg) scale(.65); transform-origin: 50% 100%; filter: blur(10px);
+  transition: transform .55s cubic-bezier(.165, .84, .44, 1), filter .55s cubic-bezier(.165, .84, .44, 1); }
+.riel-lugar { font: 700 18px/1.2 var(--f-ui); }
+.riel-pais { font: 600 12px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
+.riel-tarjeta.ver .riel-etq, .riel-tarjeta:focus-visible .riel-etq { transform: none; filter: none; }
+.riel-tarjeta.ver .riel-foto img, .riel-tarjeta:focus-visible .riel-foto img { transform: scale(1.05); }
+.riel-tarjeta:focus-visible { outline: 3px solid var(--marca-1-claro); outline-offset: -3px; }
+@media (hover: hover) {
+  .riel-tarjeta:hover .riel-etq { transform: none; filter: none; }
+  .riel-tarjeta:hover .riel-foto img { transform: scale(1.05); }
+}
+.riel-ayuda { margin-top: 14px; font-size: 14px; color: var(--sobre-oscuro-2); }
+@media (max-width: 899px) { .riel-ayuda { text-align: center; } }
+@media (hover: hover) and (pointer: fine) { .riel-ayuda { display: none; } }
+@media (min-width: 900px) {
+  .riel-pista { gap: .7vw; }
+  .riel-tarjeta { width: clamp(300px, 50vh, 480px); max-width: none; aspect-ratio: 1 / 1; }
+  .riel-lugar { font-size: clamp(16px, 1.25vw, 22px); }
+}
+/* reducir movimiento: la franja no se mueve sola; se pasa con el dedo y las etiquetas se ven siempre */
+@media (prefers-reduced-motion: reduce) {
+  .riel { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .riel-pista { padding-right: var(--margen); }
+  .riel-item { scroll-snap-align: start; scroll-margin-left: var(--margen); }
+  .riel-etq { transform: none; filter: none; transition: none; }
+  .riel-foto img { transition: none; transform: none !important; }
+  .riel-ayuda { display: none; }
+}
 
 /* ---------- cómo funciona con avioncito ---------- */
 .como-ruta { position: relative; }
@@ -762,11 +806,12 @@ html.hoja-abierta { overflow: hidden; }
   .destinos-pista { padding-inline: max(var(--margen), calc((100% - 1240px) / 2)); scroll-padding-inline: max(var(--margen), calc((100% - 1240px) / 2)); }
   .des-item { flex-basis: 31%; }
   .des-nom { font-size: 38px; }
-  .servicios-rej { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 80px; }
-  .servicios-intro { position: sticky; top: calc(var(--cab-alto) + 40px); }
-  .srv-fila { grid-template-columns: 80px minmax(0, 1fr) auto; padding: 18px 0; }
-  .srv-aro { width: 80px; height: 80px; }
-  .srv-nom { font-size: 26px; }
+  .servicios-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 40px; }
+  .servicios-intro .sec-cab { margin-bottom: 0; }
+  .servicios-intro .botones { margin: 0; }
+  .srv-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .srv-fila { aspect-ratio: 3 / 4; }
+  .srv-txt { left: 14px; right: 14px; bottom: 14px; }
   .como-svg-v { display: none; }
   .como-svg-h { display: block; left: 0; top: 0; width: 100%; height: 140px; }
   .pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding: 170px 0 0; }
@@ -1049,6 +1094,9 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .hab-foto img { width: 100%; height: 100%; object-fit: cover; }
 .compartir-aviso { flex-basis: 100%; min-height: 1.4em; font-size: 14px; font-weight: 600; color: var(--marca-1-txt); }
 @media (min-width: 900px) { .hab-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* servicios del Inicio en computadora grande: columnas que dejan filas completas (--srv-cols lo pone el generador) */
+@media (min-width: 1280px) { .srv-lista { grid-template-columns: repeat(var(--srv-cols, 5), minmax(0, 1fr)); } .srv-nom { font-size: 19px; } .srv-lin { font-size: 13px; } }
 
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
