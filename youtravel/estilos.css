@@ -1143,6 +1143,28 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
   .galeria-dos .gal-0 { grid-row: auto; }
 }
 
+/* ---------- Principales destinos (48k): mosaico de 6 ciudades, 2 por fila en el teléfono y 3 en computadora ----------
+   El nombre va en blanco y negrita abajo a la izquierda sobre un degradado suave; la foto hace un zoom leve con el mouse. */
+.ciudades-bloque { margin-bottom: 26px; }
+.salidas .ciudades-bloque { margin: 44px 0 4px; }
+.ciudades-tit { font-size: clamp(24px, 6.2vw, 34px); line-height: 1.05; margin-bottom: 14px; }
+.ciudades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ciudad { position: relative; display: block; aspect-ratio: 6 / 5; border-radius: 18px; overflow: hidden; background: var(--oscuro); color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .16s var(--suave), box-shadow .25s; }
+.ciudad img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--suave); }
+.ciudad::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 16, 26, 0) 42%, rgba(8, 16, 26, .74) 100%); pointer-events: none; }
+.ciudad-nom { position: absolute; z-index: 2; left: 14px; right: 12px; bottom: 11px; font: 800 19px/1.05 var(--f-tit); letter-spacing: -.01em; color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.ciudad:active { transform: scale(.98); }
+.ciudad:focus-visible { outline: 3px solid var(--marca-1); outline-offset: 3px; border-radius: 18px; }
+.ciudad[aria-current="true"] { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 6px var(--marca-1); }
+@media (hover: hover) and (pointer: fine) { .ciudad:hover img { transform: scale(1.06); } }
+@media (min-width: 700px) {
+  .ciudades { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ciudad { aspect-ratio: 16 / 10; border-radius: 22px; }
+  .ciudad-nom { left: 20px; bottom: 16px; font-size: 26px; }
+}
+.tp-ciudad .tp-foto { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ciudad, .ciudad img { transition: none; } .ciudad:hover img { transform: none; } }
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).

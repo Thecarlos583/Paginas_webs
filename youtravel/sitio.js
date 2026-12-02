@@ -324,6 +324,22 @@
         $$("[data-lugar]", lug).forEach(function (a) { if (a.getAttribute("data-lugar") === clave) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
       }
       infos.forEach(function (x) { x.hidden = x.getAttribute("data-dst-info") !== de; });
+      if (ciu) $$("[data-ciudad]", ciu).forEach(function (a) { if (de && a.getAttribute("data-ciudad") === de) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    }
+    /* Principales destinos: tocar una ciudad aplica su filtro y lleva la vista al resultado (un solo desplazamiento, pedido por el toque) */
+    var ciu = $("[data-ciudades]");
+    if (ciu) {
+      ciu.addEventListener("click", function (ev) {
+        var a = ev.target.closest ? ev.target.closest("[data-ciudad]") : null; if (!a) return;
+        var de = a.getAttribute("data-ciudad");
+        if (!$$("option", f.elements.destino).some(function (o) { return o.value === de; })) return; // sin filtro: que siga el enlace
+        ev.preventDefault();
+        $$('input[name="ambito"]', f).forEach(function (r) { r.checked = r.value === ""; });
+        f.elements.destino.value = de;
+        aplicar(true);
+        var meta = $$("[data-dst-info]").filter(function (x) { return !x.hidden; })[0] || $(".cat-barra");
+        if (meta && meta.scrollIntoView) meta.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+      });
     }
     if (lug) {
       lug.addEventListener("click", function (ev) {
@@ -336,23 +352,27 @@
       });
     }
     function aplicar(guardar) {
-      var amb = v("ambito"), de = v("destino"), du = v("duracion"), pe = parseInt(v("personas"), 10) || 0, n = 0, nx = 0;
+      var amb = v("ambito"), de = v("destino"), du = v("duracion"), pe = parseInt(v("personas"), 10) || 0, n = 0, nx = 0, nc = 0;
       marcarLugar(amb, de);
       tarj.forEach(function (t) {
         var dias = +t.getAttribute("data-dias"), ok = true;
         if (amb && t.getAttribute("data-ambito") !== amb) ok = false;
         if (de && (" " + t.getAttribute("data-destino") + " ").indexOf(" " + de + " ") < 0) ok = false;
+        if (t.hasAttribute("data-solo-destino") && t.getAttribute("data-destino") !== de) ok = false; // Viaje a la medida de una ciudad: solo con su filtro
         if (du && t.hasAttribute("data-medida")) ok = false; // a la medida: no tiene duración fija
         if (du === "corta" && dias > 4) ok = false;
         if (du === "media" && (dias < 5 || dias > 7)) ok = false;
         if (du === "larga" && dias < 8) ok = false;
         if (pe && +t.getAttribute("data-personas") < pe) ok = false;
-        t.classList.toggle("oculto", !ok); if (ok) { n++; if (t.getAttribute("data-tipo") === "excursion") nx++; }
+        t.classList.toggle("oculto", !ok);
+        if (ok) { n++; if (t.getAttribute("data-tipo") === "excursion") nx++; if (t.getAttribute("data-tipo") === "ciudad") nc++; }
       });
       $$("[data-contador]").forEach(function (c) { c.textContent = n; });
       $$("[data-contador-btn]").forEach(function (c) { c.textContent = n; });
-      /* paquetes, excursiones u opciones (si se ven las dos cosas) */
-      var palabra = nx === 0 ? (n === 1 ? "paquete" : "paquetes") : (nx === n ? (n === 1 ? "excursión" : "excursiones") : "opciones");
+      /* paquetes, excursiones, viaje a la medida u opciones (si se ven cosas distintas) */
+      var palabra = nx + nc === 0 ? (n === 1 ? "paquete" : "paquetes")
+        : nx === n ? (n === 1 ? "excursión" : "excursiones")
+        : nc === n ? (n === 1 ? "viaje a la medida" : "viajes a la medida") : "opciones";
       $$("[data-contador-txt]").forEach(function (c) { c.textContent = palabra; });
       if (vacio) vacio.hidden = n > 0;
       var activos = [amb, de, du, pe ? "x" : ""].filter(Boolean).length, nb = $("[data-filtros-n]");

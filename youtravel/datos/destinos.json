@@ -178,7 +178,8 @@
   "linea": "Plazas, museos y tapas en la Gran Vía y sus alrededores.",
   "foto": "eu-granvia",
   "categoria": "ciudades",
-  "acento": "España"
+  "acento": "España",
+  "linea_medida": "La capital de España: el Museo del Prado, el Palacio Real y el Parque del Retiro. Plazas, museos y tapas en la Gran Vía y sus alrededores."
  },
  {
   "id": "paris",
@@ -245,5 +246,27 @@
   "foto": "ny-midtown",
   "categoria": "ciudades",
   "acento": "Estados Unidos"
+ },
+ {
+  "id": "rovaniemi",
+  "nombre": "Rovaniemi",
+  "ambito": "internacional",
+  "zona": "Finlandia",
+  "region": "Europa",
+  "linea": "La capital de la Laponia finlandesa, junto al Círculo Polar Ártico. En invierno: nieve, auroras boreales y la Aldea de Santa Claus.",
+  "foto": "rv-trineo",
+  "categoria": "ciudades",
+  "acento": "Laponia"
+ },
+ {
+  "id": "milan",
+  "nombre": "Milán",
+  "ambito": "internacional",
+  "zona": "Italia",
+  "region": "Europa",
+  "linea": "El Duomo y la Galería Vittorio Emanuele II, en el norte de Italia. Capital de la moda y casa de La última cena de Leonardo da Vinci.",
+  "foto": "it-duomo",
+  "categoria": "ciudades",
+  "acento": "Italia"
  }
 ]
