@@ -78,7 +78,43 @@
   "fotos": ["ca-moraine"]
  },
  {
-  "id": "turquia", "a_medida": true,
+  "id": "viento-del-egeo",
+  "nombre": "Viento del Egeo y Mar Mediterráneo", "articulo": "el circuito",
+  "ambito": "internacional", "destino": "turquia", "region": "Europa y Asia", "tipo": "ciudad",
+  "dias": 10, "noches": 9,
+  "resumen": "Circuito por Turquía de Estambul a Capadocia: Troya, Pérgamo, Pamukkale, Éfeso y Antalya, con guía en español.",
+  "ruta": ["Estambul", "Troya", "Çanakkale", "Pérgamo", "Pamukkale", "Éfeso", "Kusadasi", "Izmir", "Antalya", "Capadocia", "Kayseri", "Estambul"],
+  "incluye": ["hospedaje", "comidas", "traslados", "guia", "excursiones"],
+  "incluye_texto": [
+   "10 días / 9 noches de alojamiento con desayunos diarios, 5 almuerzos y 5 cenas.",
+   "Traslados aeropuerto-hotel-aeropuerto, traslados terrestres en vehículo climatizado, guía en español y manejo de una maleta por persona."
+  ],
+  "visitas": "Troya, Acrópolis de Pérgamo, Pamukkale, Éfeso, y en Capadocia el Valle de Göreme, la fortaleza natural de Uçhisar, Avanos, el Valle de Güvercinlik y la ciudad subterránea de Serhatli u Özkonak.",
+  "no_incluye": [], "itinerario": [],
+  "fotos": ["tr-efeso", "tr-capadocia", "tr-santa-sofia", "tr-pamukkale", "tr-mezquita"]
+ },
+ {
+  "id": "turkiye-y-grecia",
+  "nombre": "Türkiye y Grecia al Completo", "articulo": "el circuito",
+  "ambito": "internacional", "destino": "turquia", "destinos_extra": ["grecia"], "region": "Europa y Asia", "tipo": "playa",
+  "dias": 12, "noches": 11,
+  "resumen": "De Estambul a Éfeso y un crucero de 6 días por las islas griegas hasta Atenas, con guía en español.",
+  "ruta": ["Estambul", "Ankara", "Capadocia", "Pamukkale", "Éfeso", "Kusadasi",
+           {"nombre": "Crucero por las islas griegas", "detalle": ["Rodas", "Creta", "Santorini", "Mykonos", "Milos"]}, "Atenas"],
+  "incluye": ["hospedaje", "crucero", "comidas", "traslados", "guia"],
+  "incluye_texto": [
+   "12 días / 11 noches de alojamiento en hoteles y crucero de 6 días por las islas griegas (Celestyal Discovery), con desayunos diarios, 5 almuerzos y 6 cenas en el circuito, más pensión completa con bebidas a bordo, impuestos, tasas portuarias y propinas del crucero.",
+   "Traslados aeropuerto-hotel-aeropuerto, transporte en vehículo climatizado, guía en español y manejo de una maleta por persona."
+  ],
+  "visitas": "Ankara (Museo de las Civilizaciones de Anatolia y Mausoleo de Atatürk) y Capadocia.",
+  "visitas_completas": false,
+  "_visitas_pendiente": "El texto de la Sra. Patricia llegó cortado después de «Capadocia». Cuando mande el resto, escribir aquí las visitas completas en «visitas» y poner «visitas_completas» en true.",
+  "no_incluye": [], "itinerario": [],
+  "fotos": ["gr-santorini", "tr-globos", "gr-acropolis", "tr-mezquita", "tr-pamukkale"]
+ },
+ {
+  "id": "turquia", "a_medida": true, "en_catalogo": false,
+  "_nota": "Tarjeta de referencia reemplazada por los circuitos reales (48k): ya no sale en Paquetes. Se queda en la franja de destinos del Inicio, que lleva al filtro Turquía; paquete-turquia.html redirige allí.",
   "nombre": "Turquía",
   "ambito": "internacional", "destino": "turquia", "region": "Europa y Asia", "tipo": "ciudad",
   "resumen": "Estambul, entre Europa y Asia, con Santa Sofía y el Gran Bazar. Los globos de Capadocia y las playas del mar Egeo.",

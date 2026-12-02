@@ -918,5 +918,175 @@
   "archivo": "Theater District, New York, United States (Unsplash XntgWbf8Xyo).jpg",
   "ancho": 4592,
   "alto": 3448
+ },
+ "tr-pamukkale": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Travertine_terraces_-_Pamukkale%2C_Denizli_Province%2C_Turkey_-_October_6%2C_2025_04.jpg/{w}px-Travertine_terraces_-_Pamukkale%2C_Denizli_Province%2C_Turkey_-_October_6%2C_2025_04.jpg",
+  "alt": "Terrazas blancas de travertino en Pamukkale",
+  "autor": "Giorgio Galeotti",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Travertine_terraces_-_Pamukkale,_Denizli_Province,_Turkey_-_October_6,_2025_04.jpg",
+  "archivo": "Travertine terraces - Pamukkale, Denizli Province, Turkey - October 6, 2025 04.jpg",
+  "ancho": 7500,
+  "alto": 5000
+ },
+ "tr-efeso": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg/{w}px-TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg",
+  "alt": "Fachada de la Biblioteca de Celso en Éfeso",
+  "autor": "Roy Egloff",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg",
+  "archivo": "TR.IZ.Selcuk Ephesus Celsus-Library 32 3x2-R 5K.jpg",
+  "ancho": 5100,
+  "alto": 3400
+ },
+ "tr-capadocia": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Cappadocia_Aerial_View_Landscape.jpg/{w}px-Cappadocia_Aerial_View_Landscape.jpg",
+  "alt": "Valles y chimeneas de hadas de Capadocia vistos desde el aire",
+  "autor": "Benh LIEU SONG (Flickr)",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg",
+  "archivo": "Cappadocia Aerial View Landscape.jpg",
+  "ancho": 5184,
+  "alto": 3456
+ },
+ "tr-globos": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Balloons_over_Goreme.JPG/{w}px-Balloons_over_Goreme.JPG",
+  "alt": "Globos al amanecer sobre Göreme, en Capadocia",
+  "autor": "José Luiz",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Balloons_over_Goreme.JPG",
+  "archivo": "Balloons over Goreme.JPG",
+  "ancho": 2304,
+  "alto": 3456
+ },
+ "tr-mezquita": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul%2C_Turkey_002.jpg/{w}px-Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul%2C_Turkey_002.jpg",
+  "alt": "Mezquita del Sultán Ahmed en Estambul",
+  "autor": "Moonik",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg",
+  "archivo": "Exterior of Sultan Ahmed I Mosque in Istanbul, Turkey 002.jpg",
+  "ancho": 4238,
+  "alto": 2766
+ },
+ "gr-santorini": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg/{w}px-1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg",
+  "alt": "Cúpulas azules de Oia sobre la caldera de Santorini",
+  "autor": "Giles Laurent",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg",
+  "archivo": "1000 Three domes of Oia in Santorini Photo by Giles Laurent.jpg",
+  "ancho": 8640,
+  "alto": 5760
+ },
+ "gr-acropolis": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg/{w}px-Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+  "alt": "La Acrópolis de Atenas vista desde la colina de Filopapo",
+  "autor": "A.Savin",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+  "archivo": "Attica 06-13 Athens 50 View from Philopappos - Acropolis Hill.jpg",
+  "ancho": 5000,
+  "alto": 3125
+ },
+ "ar-caminito": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/El_caminito2_-_Buenos_Aires_-_Argentina.jpg/{w}px-El_caminito2_-_Buenos_Aires_-_Argentina.jpg",
+  "alt": "Casas de colores de Caminito, en La Boca, Buenos Aires",
+  "autor": "Diego Delso",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:El_caminito2_-_Buenos_Aires_-_Argentina.jpg",
+  "archivo": "El caminito2 - Buenos Aires - Argentina.jpg",
+  "ancho": 3402,
+  "alto": 2424
+ },
+ "fr-louvre": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Louvre_Museum_Wikimedia_Commons.jpg/{w}px-Louvre_Museum_Wikimedia_Commons.jpg",
+  "alt": "La pirámide y el patio del Museo del Louvre al anochecer",
+  "autor": "Benh LIEU SONG (Flickr)",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg",
+  "archivo": "Louvre Museum Wikimedia Commons.jpg",
+  "ancho": 6740,
+  "alto": 2832
+ },
+ "us-helicoptero": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg/{w}px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg",
+  "alt": "Rascacielos de Manhattan y el Empire State Building desde lo alto",
+  "autor": "Dllu",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg",
+  "archivo": "View of Empire State Building from Rockefeller Center New York City dllu.jpg",
+  "ancho": 8207,
+  "alto": 6167
+ },
+ "va-escalera": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Spiral_staircase_in_the_Vatican_Museums_from_bottom_02.jpg/{w}px-Spiral_staircase_in_the_Vatican_Museums_from_bottom_02.jpg",
+  "alt": "Escalera de caracol de los Museos Vaticanos",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "licencia": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Spiral_staircase_in_the_Vatican_Museums_from_bottom_02.jpg",
+  "archivo": "Spiral staircase in the Vatican Museums from bottom 02.jpg",
+  "ancho": 7756,
+  "alto": 5175
+ },
+ "uk-torre": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Tower_of_London_viewed_from_the_River_Thames.jpg/{w}px-Tower_of_London_viewed_from_the_River_Thames.jpg",
+  "alt": "La Torre de Londres vista desde el río Támesis",
+  "autor": "Bob Collowan",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_River_Thames.jpg",
+  "archivo": "Tower of London viewed from the River Thames.jpg",
+  "ancho": 3948,
+  "alto": 2479
+ },
+ "uk-puente": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Tower_Bridge_London_Feb_2006.jpg/{w}px-Tower_Bridge_London_Feb_2006.jpg",
+  "alt": "El Puente de la Torre sobre el Támesis, en Londres",
+  "autor": "Diliff",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg",
+  "archivo": "Tower Bridge London Feb 2006.jpg",
+  "ancho": 9462,
+  "alto": 4734
+ },
+ "it-coliseo": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Rom_%28IT%29%2C_Kolosseum_--_2024_--_0610.jpg/{w}px-Rom_%28IT%29%2C_Kolosseum_--_2024_--_0610.jpg",
+  "alt": "El Coliseo de Roma iluminado de noche",
+  "autor": "Anil Öztas",
+  "licencia": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Rom_(IT),_Kolosseum_--_2024_--_0610.jpg",
+  "archivo": "Rom (IT), Kolosseum -- 2024 -- 0610.jpg",
+  "ancho": 5327,
+  "alto": 3551
+ },
+ "it-duomo": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Milan_Duomo_with_tourists_in_Piazza.jpg/{w}px-Milan_Duomo_with_tourists_in_Piazza.jpg",
+  "alt": "Fachada del Duomo de Milán y su plaza",
+  "autor": "Daniel Case",
+  "licencia": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Milan_Duomo_with_tourists_in_Piazza.jpg",
+  "archivo": "Milan Duomo with tourists in Piazza.jpg",
+  "ancho": 5376,
+  "alto": 3768
+ },
+ "ny-midtown": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg/{w}px-Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg",
+  "alt": "Rascacielos de Nueva York frente al río Hudson al atardecer",
+  "autor": "King of Hearts",
+  "licencia": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg",
+  "archivo": "Midtown Manhattan from Weehawken September 2021 HDR.jpg",
+  "ancho": 4900,
+  "alto": 3500
+ },
+ "rv-trineo": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Dog_sledding_in_Rovaniemi_%28Unsplash%29.jpg/{w}px-Dog_sledding_in_Rovaniemi_%28Unsplash%29.jpg",
+  "alt": "Paseo en trineo de perros entre pinos nevados en Rovaniemi",
+  "autor": "darkroomsg (Unsplash)",
+  "licencia": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Dog_sledding_in_Rovaniemi_(Unsplash).jpg",
+  "archivo": "Dog sledding in Rovaniemi (Unsplash).jpg",
+  "ancho": 3783,
+  "alto": 5668
  }
 }

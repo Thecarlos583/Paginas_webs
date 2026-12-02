@@ -1098,6 +1098,34 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 /* servicios del Inicio en computadora grande: columnas que dejan filas completas (--srv-cols lo pone el generador) */
 @media (min-width: 1280px) { .srv-lista { grid-template-columns: repeat(var(--srv-cols, 5), minmax(0, 1fr)); } .srv-nom { font-size: 19px; } .srv-lin { font-size: 13px; } }
 
+/* ---------- ruta principal de un circuito: línea con puntos (48k) ----------
+   Teléfono: línea vertical con una parada por renglón. Computadora: cuadrícula de paradas unidas por la línea.
+   La primera y la última parada van rellenas con el degradado de la marca. */
+.ruta-paradas { position: relative; display: grid; padding-left: 34px; counter-reset: parada; }
+.ruta-paradas::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(var(--marca-1), var(--marca-2)); opacity: .55; }
+.parada { position: relative; display: grid; gap: 2px; padding: 8px 0; }
+.parada-punto { position: absolute; left: -33px; top: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--fondo); box-shadow: inset 0 0 0 4px var(--marca-1); }
+.parada:nth-child(even) .parada-punto { box-shadow: inset 0 0 0 4px var(--marca-2); }
+.parada:first-child .parada-punto, .parada:last-child .parada-punto { background: var(--marca-grad); box-shadow: 0 0 0 4px var(--fondo); }
+.parada-nom { font: 700 18px/1.25 var(--f-ui); letter-spacing: -.01em; }
+.parada-det { font-size: 14px; line-height: 1.45; color: var(--tinta-suave); }
+.parada-grupo { margin-block: 4px; padding: 10px 14px; border-radius: 16px; background: var(--fondo-2); }
+.parada-grupo .parada-punto { left: -33px; top: 14px; }
+.inc-rej.inc-sola { grid-template-columns: minmax(0, 1fr); }
+.lista-inc strong { font-family: var(--f-ui); font-weight: 600; }
+@media (min-width: 900px) {
+  .ruta-paradas { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); row-gap: 22px; padding-left: 0; }
+  .ruta-paradas::before { display: none; }
+  .parada { padding: 30px 12px 0 0; align-content: start; }
+  .parada::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--marca-1), var(--marca-2)); opacity: .55; }
+  .parada:first-child::before { left: 10px; }
+  .parada:last-child::before { right: auto; width: 10px; }
+  .parada-punto, .parada-grupo .parada-punto { left: 0; top: 0; }
+  .parada-grupo { grid-column: span 2; margin: 0; padding: 30px 16px 0 0; background: none; border-radius: 0; }
+  .parada-grupo .parada-det { font-size: 15px; }
+  .parada-nom { font-size: 17px; }
+}
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).

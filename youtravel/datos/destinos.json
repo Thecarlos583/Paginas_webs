@@ -190,5 +190,16 @@
   "foto": "eu-eiffel",
   "categoria": "ciudades",
   "acento": "Francia"
+ },
+ {
+  "id": "grecia",
+  "nombre": "Grecia",
+  "ambito": "internacional",
+  "zona": "Europa",
+  "region": "Europa",
+  "linea": "Atenas y la Acrópolis, y las islas del Egeo: Santorini, Mykonos, Creta y Rodas.",
+  "foto": "gr-acropolis",
+  "categoria": "internacional",
+  "acento": "Islas griegas"
  }
 ]
