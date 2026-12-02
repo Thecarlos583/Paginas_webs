@@ -1,0 +1,52 @@
+[
+ {
+  "id": "buenos-aires",
+  "nombre": "Visita guiada por Buenos Aires",
+  "cotizar": "la visita guiada por Buenos Aires",
+  "lugar": "Argentina", "destino": "buenos-aires",
+  "categoria": "Visitas guiadas",
+  "resumen": "Recorre los barrios más emblemáticos y la historia viva de la capital argentina en una salida pensada para conocer lo esencial.",
+  "incluye": ["Guía en español", "Recorrido panorámico por los principales puntos históricos y culturales de Buenos Aires", "Cancelación gratuita"],
+  "fotos": ["ar-caminito"]
+ },
+ {
+  "id": "museo-del-louvre",
+  "nombre": "Visita guiada por el Museo del Louvre",
+  "cotizar": "la visita guiada por el Museo del Louvre",
+  "lugar": "París, Francia", "destino": "paris",
+  "categoria": "Visitas guiadas", "duracion": "2 a 3 h",
+  "resumen": "Recorre las grandes obras maestras del Louvre, como las de Da Vinci o Delacroix, acompañado de un guía en español.",
+  "incluye": ["Guía en español", "Recorrido guiado por el Museo del Louvre", "Cancelación gratuita"],
+  "fotos": ["fr-louvre"]
+ },
+ {
+  "id": "helicoptero-nueva-york",
+  "nombre": "Paseo en helicóptero por Nueva York",
+  "cotizar": "el paseo en helicóptero por Nueva York",
+  "lugar": "Estados Unidos", "destino": "estados-unidos", "destinos_extra": ["nueva-york"],
+  "categoria": "Paseos en helicóptero", "duracion": "12 a 30 min", "idioma": "Inglés",
+  "resumen": "Sobrevuela los rascacielos y puntos emblemáticos de la ciudad desde las alturas.",
+  "incluye": ["Vuelo en helicóptero sobre Nueva York", "Guía y atención en inglés", "Cancelación gratuita"],
+  "fotos": ["us-helicoptero"]
+ },
+ {
+  "id": "museos-vaticanos",
+  "nombre": "Visita guiada por los Museos Vaticanos y la Capilla Sixtina",
+  "cotizar": "la visita guiada por los Museos Vaticanos y la Capilla Sixtina",
+  "lugar": "Roma, Italia y Ciudad del Vaticano", "destino": "roma",
+  "categoria": "Visitas guiadas", "duracion": "2 h 30 min a 3 h",
+  "resumen": "Descubre una de las colecciones de arte más importantes del mundo con acceso ágil y acompañamiento en español.",
+  "incluye": ["Guía en español", "Entrada preferente a los Museos Vaticanos y la Capilla Sixtina", "Cancelación gratuita"],
+  "fotos": ["va-escalera"]
+ },
+ {
+  "id": "londres-al-completo",
+  "nombre": "Tour de Londres al completo con entradas y paseo en barco por el Támesis",
+  "cotizar": "el tour de Londres al completo con entradas y paseo en barco por el Támesis",
+  "lugar": "Reino Unido", "destino": "londres",
+  "categoria": "Visitas guiadas", "duracion": "8 h 30 min", "idioma": "Español",
+  "resumen": "Descubre los principales monumentos y zonas históricas de Londres en una jornada completa por tierra y río.",
+  "incluye": ["Guía en español", "Recorrido por las principales zonas y monumentos de Londres (incluido el Cambio de Guardia)", "Entrada a la Torre de Londres", "Paseo en barco por el río Támesis", "Cancelación gratuita"],
+  "fotos": ["uk-torre", "uk-puente"]
+ }
+]

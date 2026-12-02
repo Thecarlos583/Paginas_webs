@@ -201,5 +201,49 @@
   "foto": "gr-acropolis",
   "categoria": "internacional",
   "acento": "Islas griegas"
+ },
+ {
+  "id": "buenos-aires",
+  "nombre": "Buenos Aires",
+  "ambito": "internacional",
+  "zona": "Argentina",
+  "region": "Suramérica",
+  "linea": "La capital argentina: el Obelisco, la Plaza de Mayo y las casas de colores de Caminito, en La Boca.",
+  "foto": "ar-caminito",
+  "categoria": "ciudades",
+  "acento": "Argentina"
+ },
+ {
+  "id": "roma",
+  "nombre": "Roma",
+  "ambito": "internacional",
+  "zona": "Italia",
+  "region": "Europa",
+  "linea": "El Coliseo, el Foro Romano y la Fontana di Trevi, y al lado la Ciudad del Vaticano con la Capilla Sixtina.",
+  "foto": "it-coliseo",
+  "categoria": "ciudades",
+  "acento": "Italia"
+ },
+ {
+  "id": "londres",
+  "nombre": "Londres",
+  "ambito": "internacional",
+  "zona": "Reino Unido",
+  "region": "Europa",
+  "linea": "La Torre de Londres, el Puente de la Torre y el río Támesis, y el Cambio de Guardia en el Palacio de Buckingham.",
+  "foto": "uk-puente",
+  "categoria": "ciudades",
+  "acento": "Reino Unido"
+ },
+ {
+  "id": "nueva-york",
+  "nombre": "Nueva York",
+  "ambito": "internacional",
+  "zona": "Estados Unidos",
+  "region": "Norteamérica",
+  "linea": "Rascacielos, Central Park, Times Square y la Estatua de la Libertad, en el corazón de Manhattan.",
+  "foto": "ny-midtown",
+  "categoria": "ciudades",
+  "acento": "Estados Unidos"
  }
 ]

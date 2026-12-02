@@ -1126,6 +1126,23 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
   .parada-nom { font-size: 17px; }
 }
 
+/* ---------- excursiones y visitas guiadas (48k): etiquetas pequeñas en la tarjeta y datos en la ficha ---------- */
+.exc-etqs { display: flex; flex-wrap: wrap; gap: 6px; }
+.exc-etqs li { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 4px 10px; border-radius: 999px; background: var(--fondo-2); font: 600 12.5px/1.2 var(--f-ui); color: var(--tinta); }
+.exc-etqs .ico { width: 14px; height: 14px; stroke: var(--marca-1-txt); }
+.tp-exc .tp-tit { font-size: 23px; line-height: 1.05; }
+.ficha-exc .ficha-tit { font-size: clamp(34px, 8.6vw, 64px); line-height: .98; }
+.ficha-exc .ficha-meta .etq-ejemplo { background: var(--fondo-2); }
+.exc-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.exc-dato { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--fondo-2); }
+.exc-dato .ico { grid-row: span 2; width: 26px; height: 26px; stroke: var(--marca-1-txt); }
+.exc-dato dt { font-size: 13px; color: var(--tinta-suave); }
+.exc-dato dd { margin: 0; font: 600 16px/1.25 var(--f-ui); }
+@media (min-width: 900px) {
+  .galeria-dos { grid-template-columns: 2fr 1fr; grid-template-rows: 480px; }
+  .galeria-dos .gal-0 { grid-row: auto; }
+}
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).

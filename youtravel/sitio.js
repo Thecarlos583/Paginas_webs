@@ -336,7 +336,7 @@
       });
     }
     function aplicar(guardar) {
-      var amb = v("ambito"), de = v("destino"), du = v("duracion"), pe = parseInt(v("personas"), 10) || 0, n = 0;
+      var amb = v("ambito"), de = v("destino"), du = v("duracion"), pe = parseInt(v("personas"), 10) || 0, n = 0, nx = 0;
       marcarLugar(amb, de);
       tarj.forEach(function (t) {
         var dias = +t.getAttribute("data-dias"), ok = true;
@@ -347,11 +347,13 @@
         if (du === "media" && (dias < 5 || dias > 7)) ok = false;
         if (du === "larga" && dias < 8) ok = false;
         if (pe && +t.getAttribute("data-personas") < pe) ok = false;
-        t.classList.toggle("oculto", !ok); if (ok) n++;
+        t.classList.toggle("oculto", !ok); if (ok) { n++; if (t.getAttribute("data-tipo") === "excursion") nx++; }
       });
       $$("[data-contador]").forEach(function (c) { c.textContent = n; });
       $$("[data-contador-btn]").forEach(function (c) { c.textContent = n; });
-      var txt = $("[data-contador-txt]"); if (txt) txt.textContent = n === 1 ? "paquete" : "paquetes";
+      /* paquetes, excursiones u opciones (si se ven las dos cosas) */
+      var palabra = nx === 0 ? (n === 1 ? "paquete" : "paquetes") : (nx === n ? (n === 1 ? "excursión" : "excursiones") : "opciones");
+      $$("[data-contador-txt]").forEach(function (c) { c.textContent = palabra; });
       if (vacio) vacio.hidden = n > 0;
       var activos = [amb, de, du, pe ? "x" : ""].filter(Boolean).length, nb = $("[data-filtros-n]");
       if (nb) { nb.textContent = activos; nb.hidden = !activos; }
