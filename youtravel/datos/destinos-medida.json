@@ -1,0 +1,8 @@
+{
+  "_nota": "Destinos que el cliente puede marcar en «Arma tu ruta» de cada paquete a la medida (la clave es el id del paquete). Son lugares, no promesas de itinerario ni de precio. Lista inicial: la Sra. Patricia la confirma o la cambia.",
+  "china": ["Pekín", "Shanghái", "Xi'an", "Guilin", "Chengdú", "Hong Kong"],
+  "estados-unidos": ["Nueva York", "Miami", "Orlando", "Las Vegas", "Los Ángeles", "San Francisco", "Washington D. C."],
+  "canada": ["Toronto", "Cataratas del Niágara", "Montreal", "Quebec", "Vancouver", "Banff"],
+  "libano": ["Beirut", "Biblos", "Baalbek", "Sidón", "Trípoli", "Valle de la Kadisha"],
+  "dubai": ["Dubái", "Abu Dabi", "Sharjah", "Safari por el desierto"]
+}

@@ -14,7 +14,7 @@
   function paquete(id) { for (var i = 0; i < (D.paquetes || []).length; i++) if (D.paquetes[i].id === id) return D.paquetes[i]; return null; }
   function destinoNombre(id) { var x = (D.destinos || []).filter(function (d) { return d.id === id; })[0]; return x ? x.nombre : id; }
   function destinoId(nombre) { var x = (D.destinos || []).filter(function (d) { return d.nombre === nombre || d.id === nombre; })[0]; return x ? x.id : ""; }
-  function waUrl(t) { return "https://wa.me/" + D.wa + "?text=" + encodeURIComponent(t); }
+  function waUrl(t) { return "https://wa.me/" + D.wa + "?text=" + encodeURIComponent(t).replace(/'/g, "%27"); }
   function abrirWa(t) { var u = waUrl(t); var w = window.open(u, "_blank"); if (w) { try { w.opener = null; } catch (e) {} } else { location.href = u; } }
   function dinero(n) { return (D.moneda || "US$") + " " + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
   function hoyISO() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
@@ -239,6 +239,40 @@
     });
     f.addEventListener("reset", function () { setTimeout(function () { $$("[data-fecha]", f).forEach(pintarFecha); }, 0); });
     window.addEventListener("pageshow", function () { $$("[data-fecha]", f).forEach(pintarFecha); });
+  }
+
+  /* «Arma tu ruta» (paquetes a la medida): cuenta los destinos marcados, activa el botón y arma el WhatsApp.
+     "Hola YouTravel, quiero cotizar un viaje a la medida por China: Pekín, Shanghái y Xi'an. Somos 2 personas,
+     aproximadamente 12 días, saliendo en marzo de 2027." Lo que quede vacío no sale en el mensaje. */
+  function initRuta() {
+    $$("form[data-ruta]").forEach(function (f) {
+      var cajas = $$('input[name="ruta"]', f), btn = $("[data-ruta-btn]", f), cont = $("[data-ruta-cont]", f), hoy = hoyISO();
+      $$("[data-fecha]", f).forEach(function (i) { i.min = hoy; });
+      initFechas(f);
+      function elegidos() { return cajas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+      function lista(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " y " + a[a.length - 1]; }
+      function entero(x) { var n = parseInt(x, 10); return n > 0 ? n : 0; }
+      function pintar() {
+        var n = elegidos().length;
+        cont.textContent = n === 0 ? "Marca al menos un destino" : n === 1 ? "1 destino elegido" : n + " destinos elegidos";
+        cont.classList.toggle("vacio", n === 0);
+        btn.disabled = n === 0;
+      }
+      function mensaje() {
+        var t = f.getAttribute("data-inicio") + ": " + lista(elegidos()) + ".", partes = [];
+        var pe = entero(f.elements.r_personas.value), di = entero(f.elements.r_dias.value), sa = fecha(f.elements.r_salida.value);
+        if (pe) partes.push(pe === 1 ? "es para 1 persona" : "somos " + pe + " personas");
+        if (di) partes.push("aproximadamente " + di + (di === 1 ? " día" : " días"));
+        if (sa) partes.push("saliendo en " + MESES[sa.getMonth()] + " de " + sa.getFullYear());
+        if (partes.length) { var x = partes.join(", "); t += " " + x.charAt(0).toUpperCase() + x.slice(1) + "."; }
+        return t;
+      }
+      f._mensajeRuta = mensaje;
+      cajas.forEach(function (c) { c.addEventListener("change", pintar); });
+      f.addEventListener("submit", function (ev) { ev.preventDefault(); if (elegidos().length) abrirWa(mensaje()); });
+      window.addEventListener("pageshow", pintar);
+      pintar();
+    });
   }
 
   /* opciones a partir de un botón o de la URL */
@@ -707,6 +741,7 @@
   safe(initAvion, "avion");
   safe(initVideo, "video");
   safe(initMaleta, "maleta");
+  safe(initRuta, "ruta");
   safe(initTabs, "tabs");
   safe(initApp, "app");
   /* [novedades] */
