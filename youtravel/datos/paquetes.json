@@ -113,6 +113,25 @@
   "fotos": ["gr-santorini", "tr-globos", "gr-acropolis", "tr-mezquita", "tr-pamukkale"]
  },
  {
+  "id": "maravillas-turkiye-y-grecia",
+  "nombre": "Maravillas de Türkiye y Grecia", "articulo": "el circuito",
+  "ambito": "internacional", "destino": "turquia", "destinos_extra": ["grecia"], "region": "Europa y Asia", "tipo": "playa",
+  "dias": 13, "noches": 12,
+  "resumen": "De Estambul a Éfeso y un crucero de 3 días por Patmos, Creta y Santorini hasta Atenas, con guía en español.",
+  "ruta": ["Estambul", "Ankara", "Capadocia", "Pamukkale", "Éfeso", "Kusadasi",
+           {"nombre": "Crucero por las islas griegas", "detalle": ["Patmos", "Creta", "Santorini"]}, "Atenas"],
+  "incluye": ["hospedaje", "crucero", "comidas", "traslados", "guia"],
+  "incluye_texto": [
+   "13 días / 12 noches de alojamiento en hoteles y crucero de 3 días por las islas griegas (Celestyal Discovery), con desayunos diarios, 5 almuerzos y 5 cenas en el circuito, más pensión completa con bebidas a bordo, impuestos, tasas portuarias y propinas del crucero.",
+   "Traslados aeropuerto-hotel-aeropuerto, traslado de llegada con guía en español, transporte en vehículo climatizado y manejo de una maleta por persona."
+  ],
+  "visitas": "Estambul (Bazar de las Especias y crucero por el estrecho del Bósforo), Ankara (Mausoleo de Atatürk), Capadocia (Valle de Göreme y fortaleza natural de Uçhisar), Pamukkale (Castillo de Algodón), Éfeso (Templo de Adriano), escalas del crucero y Atenas (Estadio Panatenaico, Arco de Adriano, Plaza Sintagma, Acrópolis, Partenón, Templo de Atenea Niké y nuevo Museo de la Acrópolis).",
+  "visitas_completas": true,
+  "mensaje": "Hola YouTravel, quiero cotizar el circuito Maravillas de Türkiye y Grecia.",
+  "no_incluye": [], "itinerario": [],
+  "fotos": ["gr-acropolis", "tr-capadocia", "gr-santorini", "tr-pamukkale", "tr-efeso"]
+ },
+ {
   "id": "turquia", "a_medida": true, "en_catalogo": false,
   "_nota": "Tarjeta de referencia reemplazada por los circuitos reales (48k): ya no sale en Paquetes. Se queda en la franja de destinos del Inicio, que lleva al filtro Turquía; paquete-turquia.html redirige allí.",
   "nombre": "Turquía",
