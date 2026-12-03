@@ -1,0 +1,27 @@
+{
+ "_40d": "Página propia. Tomado de mansionlafaraona.com/facilidades: vale para todos los servicios y eventos y congela el precio por un año. Nada de la membresía, y sin montos, cuotas, intereses, anticipos ni penalizaciones.",
+ "titulo": "Facilidades de pago",
+ "lead": "💳 Para todos nuestros servicios y eventos: elija su fecha, le congelamos el precio por un año y lo va pagando en dólares, a su ritmo.",
+ "pasos": [
+  "Elija la fecha y el paquete, plan o servicio que desea disfrutar.",
+  "Le congelamos el precio por un año.",
+  "Vaya abonando en dólares, en los plazos que le resulten cómodos.",
+  "Al completar el total, antes de la fecha, lo disfruta sin preocupaciones."
+ ],
+ "vale_para": [
+  ["hospedaje.html", "habitacion-a", "Hospedaje", "Habitaciones y Todo incluido"],
+  ["planes.html", "piscina-familias", "Full Day y Full Night", "Planes de día y de noche"],
+  ["eventos.html", "evento-toldo-1", "Eventos", "Bodas, 15 años y corporativos"],
+  ["temporadas.html", "piscina-inflables", "Temporadas", "Carnaval, Semana Santa y diciembre"],
+  ["eventos.html#campamentos", "tobogan-ninos", "Campamentos", "Vacacionales y día de campo"],
+  ["servicios.html", "caney-restaurante", "Comida y personal", "Menú, descorche y brigada"]
+ ],
+ "saber": [
+  "Vale para todos los servicios y eventos de Mansión La Faraona.",
+  "El precio que elige queda congelado por un año.",
+  "Los abonos son en dólares y usted escoge cuándo hacerlos.",
+  "Su fecha queda lista para disfrutar cuando completa el total, antes del día.",
+  "Le confirmamos los detalles de su caso por WhatsApp."
+ ],
+ "mensaje_wa": "Hola, quiero información sobre las facilidades de pago."
+}

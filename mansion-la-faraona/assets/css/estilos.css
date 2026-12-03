@@ -793,3 +793,17 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
 
 /* 40d: facilidad de pago para su evento, tres pasos */
 @media (min-width: 900px) { .pasos--3 { grid-template-columns: repeat(3, 1fr); } }
+
+/* 40d, 2.ª: página propia de facilidades de pago y enlace corto en eventos y servicios */
+.fac-enlace { padding-block: 34px; }
+.fac-enlace p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 1.02rem; }
+.fac-vale { display: grid; gap: 12px; }
+@media (min-width: 700px) { .fac-vale { grid-template-columns: 1fr 1fr; } }
+.fac-saber { padding: 22px 22px 18px; }
+@media (min-width: 900px) { .fac-enlace { padding-block: 44px; } }
+/* Con la pestaña de facilidades, en 1080-1279 el botón de WhatsApp de la cabecera queda solo con el ícono */
+@media (min-width: 1080px) and (max-width: 1279px) {
+  .cab-wa { padding-inline: 12px; margin-left: 4px; }
+  .cab-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav a.n1, .nav button.n1 { padding-inline: 8px; }
+}
