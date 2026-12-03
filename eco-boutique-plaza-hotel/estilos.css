@@ -401,7 +401,7 @@ em,.cursiva{font-family:var(--f-tit);font-style:italic}
 .cabeza-foto{position:relative;height:46svh;min-height:280px}
 .cabeza-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cabeza-txt{display:grid;gap:14px;padding-block:28px clamp(36px,6vw,64px)}
-.cabeza-txt h1{font-size:clamp(2.3rem,1.2rem + 4.6vw,5rem);max-width:16ch}
+.cabeza-txt h1{font-size:clamp(2.05rem,1rem + 4.2vw,4.4rem);max-width:20ch}
 .cabeza-txt .sub{color:var(--sobre-verde)}
 .migas{font-size:.88rem;color:var(--sobre-verde);display:flex;gap:8px;flex-wrap:wrap}
 .migas a{color:var(--perla)}
