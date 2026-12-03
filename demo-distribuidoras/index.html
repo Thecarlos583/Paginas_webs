@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="54-20261203-0931">
+<title>Distribuidora</title>
+<meta name="description" content="Demostración con datos de ejemplo: ruta del día, cobros e inventario de una distribuidora.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1D4E89">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Distribuidora">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="preload" href="fuentes/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/bricolage-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script>
+  // Pone el color del negocio antes de pintar, para que no parpadee
+  (function () { var t = Number(new URLSearchParams(location.search).get('t'));
+    if (!(t >= 1 && t <= 6)) { try { var u = JSON.parse(localStorage.getItem('dd-ultimo')); if (u && !location.search && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) t = u.tema; } catch (e) {} }
+    if (t >= 1 && t <= 6) document.documentElement.dataset.tema = Math.round(t); })();
+</script>
+</head>
+<body>
+<div class="demo-aviso" role="note">Demostración con datos de ejemplo</div>
+<header class="cab" id="cab"><div class="marca"><span class="mono" aria-hidden="true"></span></div></header>
+<main id="vista" tabindex="-1"><p class="vacio">Abriendo…</p></main>
+<nav class="barra" id="barra" aria-label="Secciones"></nav>
+<dialog id="hoja" class="hoja" aria-label="Formulario"></dialog>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Esta demostración necesita JavaScript activado.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

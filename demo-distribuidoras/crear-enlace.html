@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="54-20261203-0931">
+<title>Crear enlace de demostración</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17212B">
+<link rel="icon" href="iconos/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { padding-bottom: 32px; }
+  .ce-cab { background: var(--tinta); color: #fff; padding: calc(18px + env(safe-area-inset-top)) 16px 18px; }
+  .ce-cab h1 { font-size: 1.45rem; }
+  .ce-cab p { margin: 4px 0 0; color: #C9D1DA; font-size: .95rem; }
+  .ce { max-width: 640px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+  .ce form { display: grid; gap: 16px; }
+  .opciones { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .opciones legend { font-weight: 700; font-size: .92rem; margin-bottom: 8px; padding: 0; }
+  .rubros { grid-template-columns: 1fr 1fr; }
+  .opciones label { position: relative; }
+  .opciones input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .rubros span { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; border: 1px solid var(--linea); background: var(--sup); font-weight: 700; cursor: pointer; text-align: center; padding: 6px; }
+  .rubros input:checked + span { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .colores { grid-template-columns: repeat(6, 1fr); }
+  .colores span { display: block; aspect-ratio: 1; max-height: 56px; border-radius: 50%; background: var(--t); cursor: pointer; box-shadow: inset 0 0 0 3px #fff; border: 3px solid transparent; }
+  .colores input:checked + span { border-color: var(--tinta); }
+  .opciones input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  .previa { border-radius: 16px; overflow: hidden; border: 1px solid var(--linea); background: var(--fondo); }
+  .previa .demo-aviso, .previa .cab { position: static; margin: 0; padding-left: 16px; }
+  .previa .demo-aviso { padding-left: 0; padding-top: 0; }
+  .previa-cuerpo { padding: 12px 16px 14px; color: var(--gris); font-size: .9rem; }
+  .enlace { width: 100%; min-height: 96px; resize: none; border-radius: 12px; border: 1px solid var(--linea); padding: 10px 12px; font: 400 .88rem/1.4 var(--f-txt); background: var(--sup); color: var(--tinta); word-break: break-all; }
+  .guardados { list-style: none; margin: 0; padding: 0; }
+  .guardados li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+  .guardados li:first-child { border-top: 0; }
+  .guardados button.g-usar { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; cursor: pointer; min-height: 52px; padding: 0; }
+  .guardados .mono { width: 40px; height: 40px; background: var(--t); color: #fff; box-shadow: none; font-size: .9rem; }
+  .guardados .g-txt { display: flex; flex-direction: column; min-width: 0; }
+  .guardados small { color: var(--gris); }
+  @media (min-width: 900px) { body { padding-left: 0; } }
+  .ce .btn-primario { background: var(--tinta); }
+  .aviso { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) { .aviso { left: 50%; } }
+</style>
+</head>
+<body>
+<header class="ce-cab">
+  <h1>Crear enlace de demostración</h1>
+  <p>Una demostración por negocio, con su nombre y datos de ejemplo.</p>
+</header>
+<main class="ce">
+  <form id="forma" autocomplete="off" novalidate>
+    <div class="campo"><label for="f-n">Nombre del negocio</label><input id="f-n" name="n" required maxlength="60" placeholder="Ej.: Distribuidora Los Andes"></div>
+    <div class="campo"><label for="f-ciudad">Ciudad (opcional)</label><input id="f-ciudad" name="ciudad" maxlength="40" placeholder="Ej.: Barquisimeto"></div>
+    <fieldset class="opciones rubros"><legend>Productos de ejemplo</legend>
+      <label><input type="radio" name="r" value="alimentos" checked><span>Alimentos</span></label>
+      <label><input type="radio" name="r" value="bebidas"><span>Bebidas</span></label>
+      <label><input type="radio" name="r" value="agropecuario"><span>Agropecuario</span></label>
+      <label><input type="radio" name="r" value="general"><span>Víveres en general</span></label>
+    </fieldset>
+    <fieldset class="opciones colores"><legend>Color</legend>
+      <label data-tema="1"><input type="radio" name="t" value="1" checked aria-label="Azul"><span></span></label>
+      <label data-tema="2"><input type="radio" name="t" value="2" aria-label="Verde"><span></span></label>
+      <label data-tema="3"><input type="radio" name="t" value="3" aria-label="Vino"><span></span></label>
+      <label data-tema="4"><input type="radio" name="t" value="4" aria-label="Gris grafito"><span></span></label>
+      <label data-tema="5"><input type="radio" name="t" value="5" aria-label="Petróleo"><span></span></label>
+      <label data-tema="6"><input type="radio" name="t" value="6" aria-label="Ciruela"><span></span></label>
+    </fieldset>
+  </form>
+
+  <section aria-label="Vista previa del encabezado">
+    <div class="previa" id="previa" data-tema="1">
+      <div class="demo-aviso">Demostración con datos de ejemplo</div>
+      <div class="cab"><div class="marca"><span class="mono" id="p-mono">DE</span><div class="marca-txt"><strong id="p-nombre">Distribuidora Ejemplo</strong><small id="p-ciudad"></small></div></div></div>
+      <p class="previa-cuerpo" id="p-rubro">Con 6 productos de alimentos, 8 clientes y la ruta de hoy a medias.</p>
+    </div>
+  </section>
+
+  <div class="campo"><label for="enlace">Enlace</label><textarea id="enlace" class="enlace" readonly rows="3"></textarea></div>
+  <div class="botones-fila">
+    <button class="btn btn-primario" id="copiar" type="button">Copiar enlace</button>
+    <a class="btn btn-suave" id="probar" href="./" target="_blank" rel="noopener">Probar</a>
+  </div>
+
+  <section class="bloque">
+    <h2>Negocios guardados</h2>
+    <p class="texto-suave">Cada negocio guarda sus datos de ejemplo por separado: dos demostraciones no se mezclan.</p>
+    <ul class="guardados" id="guardados"></ul>
+  </section>
+</main>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<script>
+  // Arma el enlace de cada demostración. Las iniciales salen igual que en la app.
+  const SUELTAS = new Set(['distribuidora', 'distribuciones', 'distribuidor', 'inversiones', 'comercial', 'comercializadora', 'grupo', 'de', 'del', 'la', 'las', 'los', 'el', 'y', 'c.a.', 'ca', 'c.a', 'sa']);
+  const RUBROS = { alimentos: 'alimentos', bebidas: 'bebidas', agropecuario: 'agropecuario', general: 'víveres en general' };
+  const iniciales = (n) => { const p = String(n).trim().split(/\s+/).filter(Boolean); const u = p.filter((x) => !SUELTAS.has(x.toLowerCase())); return ((u.length ? u : p).slice(0, 2).map((x) => x[0]).join('') || 'D').toUpperCase(); };
+  const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ejemplo';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const forma = $('forma');
+
+  function datos() {
+    const f = new FormData(forma);
+    return { n: String(f.get('n') || '').trim(), ciudad: String(f.get('ciudad') || '').trim(), r: f.get('r'), t: f.get('t') };
+  }
+  function enlace(d) {
+    const q = new URLSearchParams();
+    q.set('n', d.n || 'Distribuidora Ejemplo');
+    if (d.ciudad) q.set('ciudad', d.ciudad);
+    q.set('r', d.r); q.set('t', d.t);
+    return new URL('./', location.href).href + '?' + q.toString().replace(/\+/g, '%20');
+  }
+  function pintar() {
+    const d = datos();
+    const nombre = d.n || 'Distribuidora Ejemplo';
+    $('previa').dataset.tema = d.t;
+    $('p-mono').textContent = iniciales(nombre);
+    $('p-nombre').textContent = nombre;
+    $('p-ciudad').textContent = d.ciudad;
+    $('p-rubro').textContent = `Con 6 productos de ${RUBROS[d.r]}, 8 clientes y la ruta de hoy a medias.`;
+    $('enlace').value = enlace(d);
+    $('probar').href = enlace(d);
+  }
+  const leerGuardados = () => { try { return JSON.parse(localStorage.getItem('dd-negocios')) || {}; } catch { return {}; } };
+  function guardarNegocio() {
+    const d = datos();
+    if (!d.n) return;
+    const g = leerGuardados();
+    g[slug(d.n)] = { ...d, cuando: Date.now() };
+    localStorage.setItem('dd-negocios', JSON.stringify(g));
+    pintarGuardados();
+  }
+  function pintarGuardados() {
+    const g = Object.entries(leerGuardados()).sort((a, b) => b[1].cuando - a[1].cuando);
+    $('guardados').innerHTML = g.length ? g.map(([k, d]) => `<li data-tema="${esc(d.t)}">
+      <button type="button" class="g-usar" data-usar="${esc(k)}"><span class="mono">${esc(iniciales(d.n))}</span>
+        <span class="g-txt"><strong>${esc(d.n)}</strong><small>${[d.ciudad, RUBROS[d.r]].filter(Boolean).map(esc).join(', ')}</small></span></button>
+      <button type="button" class="btn-x" data-quitar="${esc(k)}" aria-label="Quitar ${esc(d.n)} de la lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('')
+      : '<li class="texto-suave">Aquí aparecen los negocios a los que les copie o pruebe el enlace.</li>';
+  }
+  let tAviso;
+  function aviso(t) { const el = $('aviso'); el.textContent = t; el.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.remove('ver'), 2400); }
+
+  forma.addEventListener('input', pintar);
+  forma.addEventListener('change', pintar);
+  forma.addEventListener('submit', (e) => e.preventDefault());
+  $('copiar').addEventListener('click', async () => {
+    if (!datos().n) { aviso('Escriba el nombre del negocio'); $('f-n').focus(); return; }
+    const txt = $('enlace').value;
+    try { await navigator.clipboard.writeText(txt); }
+    catch { const a = $('enlace'); a.select(); document.execCommand('copy'); }
+    guardarNegocio();
+    aviso('Enlace copiado');
+  });
+  $('probar').addEventListener('click', (e) => {
+    if (!datos().n) { e.preventDefault(); aviso('Escriba el nombre del negocio'); $('f-n').focus(); return; }
+    guardarNegocio();
+  });
+  $('guardados').addEventListener('click', (e) => {
+    const u = e.target.closest('[data-usar]'), q = e.target.closest('[data-quitar]');
+    const g = leerGuardados();
+    if (u && g[u.dataset.usar]) {
+      const d = g[u.dataset.usar];
+      forma.n.value = d.n; forma.ciudad.value = d.ciudad || '';
+      forma.querySelector(`[name=r][value="${d.r}"]`).checked = true;
+      forma.querySelector(`[name=t][value="${d.t}"]`).checked = true;
+      pintar(); window.scrollTo({ top: 0 }); aviso(`Listo: ${d.n}`);
+    } else if (q) { delete g[q.dataset.quitar]; localStorage.setItem('dd-negocios', JSON.stringify(g)); pintarGuardados(); }
+  });
+  pintar(); pintarGuardados();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

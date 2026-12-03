@@ -1,0 +1,20 @@
+// Guarda la app en el teléfono para que abra sin internet. Cambiar VERSION en cada publicación.
+const VERSION = 'dd-54-2';
+const ARCHIVOS = ['./', 'index.html', 'crear-enlace.html', 'app.js', 'estilos.css', 'manifest.json',
+  'fuentes/atkinson-400.woff2', 'fuentes/atkinson-700.woff2', 'fuentes/bricolage-600.woff2', 'fuentes/bricolage-800.woff2',
+  'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png', 'iconos/apple-touch-icon.png', 'iconos/favicon-48.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // la tasa del BCV va directo a internet
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).catch(() =>
+      e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))
+  );
+});
