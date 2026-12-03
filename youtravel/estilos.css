@@ -1107,8 +1107,9 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .ase .btn { width: 100%; margin-top: auto; }
 .ase-correo + .btn, .ase-nom + .btn, .ase-cargo + .btn { margin-top: auto; }
 .ase > :nth-last-child(2) { margin-bottom: 6px; }
-@media (min-width: 600px) { .ase-rej { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .ase-rej { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* filas que se reparten: la tarjeta que sobra queda centrada, nunca sola a un lado */
+@media (min-width: 600px) { .ase-rej { display: flex; flex-wrap: wrap; justify-content: center; } .ase-rej > .ase { flex: 0 1 calc((100% - 16px) / 2); min-width: 0; } }
+@media (min-width: 1000px) { .ase-rej { gap: 20px; } .ase-rej > .ase { flex-basis: calc((100% - 40px) / 3); } }
 /* grupos: contacto oficial destacado, asesores de viajes y administración */
 .ase-sec + .ase-sec { padding-top: 0; }
 .ase-gtit { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; font-size: clamp(22px, 5.6vw, 30px); line-height: 1.15; }

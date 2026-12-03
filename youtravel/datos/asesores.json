@@ -1,16 +1,40 @@
 {
   "grupos": [
-    {"id": "asesores", "titulo": "Asesores de viajes", "etiqueta": "Asesor de viajes",
-     "mensaje": "Hola, quiero que me asesores con mi viaje.", "en_inicio": true},
-    {"id": "administracion", "titulo": "Administración", "etiqueta": "Administración",
-     "mensaje": "Hola, quiero hacer una consulta con administración.", "en_inicio": false}
+    {
+      "id": "asesores",
+      "titulo": "Asesores de viajes",
+      "etiqueta": "Asesor de viajes",
+      "mensaje": "Hola, quiero que me asesores con mi viaje.",
+      "en_inicio": true
+    }
   ],
   "personas": [
-    {"grupo": "asesores", "nombre": "Arturo", "apellidos": "Altuve", "cargo": "",
-     "whatsapp": "+58 414 8962822", "correo": "youtravel.ventas2@gmail.com", "foto": ""},
-    {"grupo": "asesores", "nombre": "Luis", "apellidos": "Duque", "cargo": "Representante de la zona de La Grita, estado Táchira",
-     "whatsapp": "+58 412 7327377", "correo": "ventas3.youtravel@gmail.com", "foto": ""},
-    {"grupo": "administracion", "nombre": "Julio", "apellidos": "Viloria", "cargo": "",
-     "whatsapp": "+58 416 0963792", "correo": "adm.youtravel@gmail.com", "foto": ""}
+    {
+      "grupo": "asesores",
+      "nombre": "Arturo",
+      "apellidos": "Altuve",
+      "cargo": "",
+      "whatsapp": "+58 414 8962822",
+      "correo": "youtravel.ventas2@gmail.com",
+      "foto": ""
+    },
+    {
+      "grupo": "asesores",
+      "nombre": "Luis",
+      "apellidos": "Duque",
+      "cargo": "Representante de la zona de La Grita, estado Táchira",
+      "whatsapp": "+58 412 7327377",
+      "correo": "ventas3.youtravel@gmail.com",
+      "foto": ""
+    },
+    {
+      "grupo": "asesores",
+      "nombre": "Julio",
+      "apellidos": "Viloria",
+      "cargo": "",
+      "whatsapp": "+58 416 0963792",
+      "correo": "ventas.youtravel@gmail.com",
+      "foto": ""
+    }
   ]
 }
