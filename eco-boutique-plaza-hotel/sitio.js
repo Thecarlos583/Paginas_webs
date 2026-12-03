@@ -256,52 +256,93 @@
   }
 
   /* ---------- Casillero de llaves: comparar dos habitaciones ---------- */
-  function initCasillero() {
-    var sec = $("[data-casillero]"); if (!sec) return;
-    var tabla = $(".comparar", sec), llaves = $$(".llave", sec), chk = $("[data-solo-cambia]", sec), est = $("[data-comp-estado]", sec);
-    var nombres = { king: "King", doble: "Doble", suite: "Suite" }, sel = ["king", "suite"];
-    function pintar() {
-      llaves.forEach(function (l) { l.setAttribute("aria-pressed", sel.indexOf(l.getAttribute("data-hab")) > -1 ? "true" : "false"); });
-      $$("[data-col]", tabla).forEach(function (c) { c.classList.toggle("fuera", sel.indexOf(c.getAttribute("data-col")) < 0); });
-      $$("tbody tr", tabla).forEach(function (tr) {
-        var v = sel.map(function (h) { var td = $('[data-col="' + h + '"]', tr); return td ? td.textContent.replace(/\s+/g, " ").trim() : ""; });
-        var igual = v[0] === v[1];
-        tr.classList.toggle("igual", igual);
-        tr.classList.toggle("ocultar", igual && chk && chk.checked);
+  // Pestañas accesibles (flechas, Inicio y Fin). alCambiar(i, porUsuario)
+  function pestanas(tabs, alCambiar) {
+    function activar(i, foco, porUsuario) {
+      tabs.forEach(function (t, j) {
+        var on = j === i;
+        t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(t.getAttribute("aria-controls")); if (p) p.classList.toggle("activo", on);
       });
-      if (est) est.textContent = "Comparando " + nombres[sel[0]] + " y " + nombres[sel[1]];
+      if (foco) tabs[i].focus();
+      alCambiar(i, porUsuario);
     }
-    llaves.forEach(function (l) {
-      l.addEventListener("click", function () {
-        var h = l.getAttribute("data-hab");
-        if (sel.indexOf(h) > -1) { avisar("Ya estás comparando la " + nombres[h] + ". Toca otra llave para cambiar."); return; }
-        sel = [sel[1], h]; pintar();
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { activar(i, false, true); });
+      t.addEventListener("keydown", function (e) {
+        var n = tabs.length, k = e.key, d = -1;
+        if (k === "ArrowRight" || k === "ArrowDown") d = (i + 1) % n;
+        else if (k === "ArrowLeft" || k === "ArrowUp") d = (i - 1 + n) % n;
+        else if (k === "Home") d = 0; else if (k === "End") d = n - 1;
+        if (d > -1) { e.preventDefault(); activar(d, true, true); }
       });
     });
-    if (chk) chk.addEventListener("change", pintar);
-    pintar();
+    return activar;
   }
 
-  /* ---------- Galería con miniaturas + visor ---------- */
-  var visor = { el: null, fotos: [], i: 0, nombre: "", ultimo: null };
-  function pintarVisor() {
-    var f = visor.fotos[visor.i], img = $(".visor-foto img", visor.el);
-    img.src = f.src; img.alt = f.alt;
-    $("[data-visor-cont]", visor.el).textContent = visor.nombre + " · " + (visor.i + 1) + " de " + visor.fotos.length;
+  function initMotivos() {
+    var caja = $("[data-motivos]"); if (!caja) return;
+    pestanas($$('[role="tab"]', caja), function () {});
   }
-  function abrirVisor(fotos, i, nombre) {
-    if (!visor.el) return;
-    visor.fotos = fotos; visor.i = i; visor.nombre = nombre; visor.ultimo = document.activeElement;
-    pintarVisor(); visor.el.hidden = false; document.body.style.overflow = "hidden";
-    requestAnimationFrame(function () { requestAnimationFrame(function () { visor.el.classList.add("abierto"); }); });
-    $("[data-visor-cerrar]", visor.el).focus();
+
+  // Capítulos que pasan solos: la barrita de la pestaña activa marca el tiempo; al terminar, pasa al siguiente.
+  function initVive() {
+    var caja = $("[data-vive]"); if (!caja) return;
+    var tabs = $$('[role="tab"]', caja), cuadros = $$(".vive-cuadro", caja), num = $("[data-vive-num]", caja);
+    var actual = 0, auto = !reducido, visible = !("IntersectionObserver" in window), encima = false;
+    function pausar() { caja.classList.toggle("pausa", !visible || encima || document.hidden); }
+    var activar = pestanas(tabs, function (i, porUsuario) {
+      actual = i;
+      cuadros.forEach(function (c, j) { c.classList.toggle("activo", j === i); });
+      if (num) num.textContent = (i < 9 ? "0" : "") + (i + 1);
+      if (porUsuario && auto) { auto = false; caja.classList.remove("corre"); }
+    });
+    tabs.forEach(function (t) {
+      var barra = $(".prog i", t);
+      if (barra) barra.addEventListener("animationend", function () { if (auto) activar((actual + 1) % tabs.length, false, false); });
+    });
+    if (auto) caja.classList.add("corre");
+    caja.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { encima = true; pausar(); } });
+    caja.addEventListener("pointerleave", function () { encima = false; pausar(); });
+    caja.addEventListener("focusin", function () { encima = true; pausar(); });
+    caja.addEventListener("focusout", function () { encima = false; pausar(); });
+    document.addEventListener("visibilitychange", pausar);
+    if (!visible) new IntersectionObserver(function (ent) { visible = ent[0].isIntersecting; pausar(); }, { threshold: 0.2 }).observe(caja);
+    pausar();
   }
-  function cerrarVisor() {
-    visor.el.classList.remove("abierto"); document.body.style.overflow = "";
-    setTimeout(function () { visor.el.hidden = true; }, reducido ? 0 : 200);
-    if (visor.ultimo && visor.ultimo.focus) visor.ultimo.focus();
+
+  // Qué hacer cerca: filtro por categoría y flechas del carril.
+  function initCerca() {
+    var caja = $("[data-cerca]"); if (!caja) return;
+    var carril = $(".cerca-carril", caja), items = $$(".lugar", caja), botones = $$("[data-cat-filtro]", caja);
+    var flechas = $$("[data-dir]", caja), cuenta = $("[data-cerca-cuenta]", caja);
+    function visibles() { return items.filter(function (li) { return !li.hidden; }); }
+    function actualizar() {
+      if (flechas.length < 2) return;
+      var max = carril.scrollWidth - carril.clientWidth - 2;
+      flechas[0].disabled = carril.scrollLeft <= 2; flechas[1].disabled = carril.scrollLeft >= max;
+    }
+    botones.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var cat = b.getAttribute("data-cat-filtro");
+        botones.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        items.forEach(function (li) { li.hidden = !(cat === "todos" || li.getAttribute("data-cat") === cat); });
+        var n = visibles().length;
+        if (cuenta) cuenta.textContent = n + (n === 1 ? " lugar" : " lugares");
+        carril.scrollLeft = 0; actualizar();
+      });
+    });
+    flechas.forEach(function (f) {
+      f.addEventListener("click", function () {
+        var v = visibles()[0], paso = v ? v.getBoundingClientRect().width + 18 : 300;
+        carril.scrollBy({ left: paso * Number(f.getAttribute("data-dir")), behavior: reducido ? "auto" : "smooth" });
+      });
+    });
+    carril.addEventListener("scroll", function () { window.requestAnimationFrame(actualizar); }, { passive: true });
+    window.addEventListener("resize", actualizar);
+    actualizar();
   }
-  function moverVisor(d) { visor.i = (visor.i + d + visor.fotos.length) % visor.fotos.length; pintarVisor(); }
+
   function initGaleria() {
     visor.el = $("#visor");
     if (visor.el) {
@@ -366,7 +407,9 @@
   safe(initCelebra, "celebra");
   safe(initLuz, "luz");
   safe(initFiltro, "filtro");
-  safe(initCasillero, "casillero");
+  safe(initMotivos, "motivos");
+  safe(initVive, "vive");
+  safe(initCerca, "cerca");
   safe(initGaleria, "galeria");
   safe(initPostales, "postales");
   safe(initFolio, "folio");
