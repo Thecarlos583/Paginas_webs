@@ -790,3 +790,6 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
   .nav a.n1, .nav button.n1 { padding-inline: 9px; }
 }
 @media (min-width: 900px) { .pasos li { align-content: start; } }
+
+/* 40d: facilidad de pago para su evento, tres pasos */
+@media (min-width: 900px) { .pasos--3 { grid-template-columns: repeat(3, 1fr); } }

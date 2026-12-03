@@ -22,11 +22,6 @@
    "cena-desayuno": "Con cena y desayuno",
    "tres-comidas": "Con cena, desayuno y almuerzo"
   },
-  "saldo_cubre": [
-   "alojamiento",
-   "entradas"
-  ],
-  "saldo_texto": "Su saldo se le reembolsa en servicios: entradas y habitaciones. Cuando se consume, le quedan los descuentos hasta el vencimiento.",
   "ninos_factor": 0.5,
   "ninos_texto": "Niños de 3 a 8 años: 50 % del precio del adulto en entradas y Full Day.",
   "iva": "No incluye IVA."
@@ -40,19 +35,6 @@
    "nombre": "Inversiones Ejemplo, C.A.",
    "compra": "2026-03-15",
    "vence": "2027-03-15",
-   "pagado": 450,
-   "consumos": [
-    {
-     "fecha": "2026-05-09",
-     "detalle": "Entradas para 12 adultos",
-     "monto": 72
-    },
-    {
-     "fecha": "2026-08-21",
-     "detalle": "Habitación cuádruple, 2 noches",
-     "monto": 80
-    }
-   ],
    "precios": {
     "alojamiento": [
      {
@@ -322,24 +304,6 @@
    "nombre": "Iglesia Comunidad de Ejemplo",
    "compra": "2026-01-10",
    "vence": "2027-01-10",
-   "pagado": 450,
-   "consumos": [
-    {
-     "fecha": "2026-02-21",
-     "detalle": "Retiro: 3 habitaciones cuádruples, 1 noche",
-     "monto": 120
-    },
-    {
-     "fecha": "2026-06-13",
-     "detalle": "Entradas para 40 adultos",
-     "monto": 240
-    },
-    {
-     "fecha": "2026-09-05",
-     "detalle": "Entradas para 8 adultos",
-     "monto": 48
-    }
-   ],
    "precios": {
     "alojamiento": [
      {
@@ -609,8 +573,6 @@
    "nombre": "Afiliado particular de ejemplo",
    "compra": "2026-11-02",
    "vence": "2027-11-02",
-   "pagado": 450,
-   "consumos": [],
    "precios": {
     "alojamiento": [
      {

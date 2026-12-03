@@ -92,26 +92,8 @@
     $("[data-c-vence]").textContent = C.fechaCorta(AF.vence);
     $("[data-c-dias]").textContent = v.vencida ? "Membresía vencida" : (v.quedan === 1 ? "Le queda 1 día de vigencia" : "Le quedan " + v.quedan + " días de vigencia");
     $("[data-c-linea]").style.transform = "scaleX(" + (1 - v.usados).toFixed(3) + ")";
-    var sal = C.saldo(AF);
-    $("[data-a-saldo]").textContent = $m(sal);
-    $("[data-a-pagado]").textContent = "de " + $m(C.cent(AF.pagado)) + " que pagó";
-    barras(0);
-    var cons = AF.consumos || [];
-    $("[data-consumos]").innerHTML = cons.length ? cons.map(function (x) {
-      return '<li><time datetime="' + esc(x.fecha) + '">' + esc(C.fecha(x.fecha)) + '</time><span>' + esc(x.detalle) + '</span><b>' + esc($m(C.cent(x.monto))) + '</b></li>';
-    }).join("") + '<li class="total"><span>Total consumido</span><b>' + esc($m(C.consumido(AF))) + '</b></li>'
-      : '<li class="vacio">Todavía no tiene consumos. Su saldo completo está disponible.</li>';
     $("[data-p-intro]").textContent = "Copia del catálogo del " + C.fecha(AF.compra) + ". Se mantienen hasta el " + C.fecha(AF.vence) + ", aunque la tarifa cambie. Ya tienen su descuento aplicado.";
     pintarPrecios();
-  }
-
-  function barras(previo) {
-    var pag = C.cent(AF.pagado) || 1, usado = C.consumido(AF);
-    $$("[data-barra]").forEach(function (b) {
-      $(".usado", b).style.width = (100 * Math.min(1, usado / pag)).toFixed(2) + "%";
-      $(".previo", b).style.width = (100 * Math.min(1, previo / pag)).toFixed(2) + "%";
-      b.setAttribute("aria-label", "Consumido " + $m(usado) + (previo ? ", esta cotización usaría " + $m(previo) : "") + ", disponible " + $m(C.saldo(AF) - previo) + " de " + $m(pag));
-    });
   }
 
   function fila(nombre, detalle, precio, cat) {
@@ -238,19 +220,16 @@
     ULTIMO = { p: p, r: r };
     $("[data-rango]").textContent = C.valida(p.desde) ? C.rangoTexto(p, r).replace(/^./, function (x) { return x.toUpperCase(); }) : "";
     $("[data-lineas]").innerHTML = r.lineas.length ? r.lineas.map(function (l) {
-      return '<li><div><b>' + esc(l.que) + '</b><small>' + esc(l.detalle) + (l.saldo ? " · se paga con su saldo" : "") + '</small></div><span>' +
+      return '<li><div><b>' + esc(l.que) + '</b><small>' + esc(l.detalle) + '</small></div><span>' +
         (l.pct ? '<s>' + esc($m(l.normal)) + '</s>' : '') + '<strong>' + esc($m(l.total)) + '</strong>' + (l.pct ? '<em>' + l.pct + ' %</em>' : '') + '</span></li>';
     }).join("") : '<li class="vacio">Elija lo que necesita y las fechas para ver el total.</li>';
     $("[data-t-normal]").textContent = $m(r.normal);
     $("[data-t-total]").textContent = $m(r.total);
     $("[data-t-ahorro]").textContent = $m(r.ahorro);
-    $("[data-t-saldo]").textContent = (r.cubierto ? "-" : "") + $m(r.cubierto);
     $("[data-t-pagar]").textContent = $m(r.porPagar);
     $("[data-f-pagar]").textContent = $m(r.porPagar);
     $("[data-f-total]").textContent = r.lineas.length ? "Total " + $m(r.total) + ", ahorra " + $m(r.ahorro) : "Elija lo que necesita";
-    $("[data-t-queda]").textContent = r.cubierto ? "Le quedaría " + $m(r.saldoDespues) + " de saldo." : (r.saldo ? "Esta cotización no usa su saldo (cubre entradas y habitaciones)." : "Su saldo ya se consumió: le quedan sus descuentos.");
     $(".af-porpagar", d).classList.toggle("cero", r.lineas.length > 0 && r.porPagar === 0);
-    barras(r.cubierto);
     $("[data-af-aviso]").textContent = r.avisos.join(" ");
     var btn = $("[data-af-wa]");
     var listo = r.lineas.length > 0 && C.valida(p.desde);

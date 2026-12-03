@@ -22,16 +22,6 @@
   "Todos los eventos que planifica Mansión La Faraona: plan todo incluido, Full Day, eventos, servicios especiales y promociones"
  ],
  "obsequio": "1 noche de alojamiento con desayuno para 2 personas, más 36 pases a las instalaciones, válidos durante la membresía (12 meses).",
- "facilidades": {
-  "titulo": "Facilidades de pago",
-  "texto": "Un sistema de abonos para todos los servicios y eventos, válido por 12 meses.",
-  "pasos": [
-   "Elija la fecha y los servicios que desea.",
-   "Le congelamos el precio.",
-   "Programe sus abonos en los plazos que le sean más cómodos.",
-   "Al completar el valor, disfrute su servicio o evento sin preocupaciones."
-  ]
- },
  "_40c": "Solo se publica lo que coincide entre su web y su catálogo: precios congelados y descuentos. No se habla de saldo: el Sr. Richard entrega los beneficios en tickets de entrada numerados y un bono para las habitaciones al momento de la compra. El costo (precio), el obsequio y los tipos NO se muestran hasta que el Sr. Richard los confirme (web: 2 noches y 48 pases; catálogo: 1 noche y 36 pases).",
  "lead": "🤝 Para su empresa u organización: descuentos de hasta 50 % y la tarifa congelada durante 12 meses.",
  "que_es_web": "Un programa para empresas y organizaciones: durante 12 meses, su gente disfruta de los espacios y servicios de Mansión La Faraona con descuentos y la tarifa congelada.",
@@ -52,5 +42,6 @@
    "Al afiliarse, le entregamos sus beneficios en tickets de entrada numerados y un bono para las habitaciones."
   ]
  ],
- "mensaje_wa": "Hola Mansión La Faraona, quiero información de la membresía corporativa."
+ "mensaje_wa": "Hola Mansión La Faraona, quiero información de la membresía corporativa.",
+ "_40d": "La facilidad de pago no es parte de la membresía: vive solo en eventos.html#facilidad-de-pago, sin montos, cuotas ni intereses, y sin enlaces a la membresía."
 }

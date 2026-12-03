@@ -53,10 +53,6 @@
     return null;
   }
 
-  function consumido(a) {
-    var s = 0; (a.consumos || []).forEach(function (x) { s += cent(x.monto); }); return s;
-  }
-  function saldo(a) { return Math.max(0, cent(a.pagado) - consumido(a)); }
 
   function vigencia(a, hoy) {
     var total = Math.max(1, diasEntre(a.compra, a.vence));
@@ -95,8 +91,7 @@
     function agregar(cat, que, detalle, normal) {
       var pct = pctDe(reglas, cat);
       var desc = Math.round(normal * pct / 100);
-      lineas.push({ cat: cat, que: que, detalle: detalle, normal: normal, pct: pct, descuento: desc, total: normal - desc,
-                    saldo: (reglas.saldo_cubre || []).indexOf(cat) >= 0 });
+      lineas.push({ cat: cat, que: que, detalle: detalle, normal: normal, pct: pct, descuento: desc, total: normal - desc });
     }
 
     if (!valida(desde)) avisos.push("Elija la fecha de inicio.");
@@ -154,14 +149,11 @@
       if (c && n > 0) agregar("comida", c.nombre, n + " × " + dinero(cent(c.precio)), cent(c.precio) * n);
     });
 
-    var normal = 0, total = 0, cubrible = 0;
-    lineas.forEach(function (l) { normal += l.normal; total += l.total; if (l.saldo) cubrible += l.total; });
-    var disp = saldo(a);
-    var cubierto = Math.min(disp, cubrible);
+    var normal = 0, total = 0;
+    lineas.forEach(function (l) { normal += l.normal; total += l.total; });
     if (!lineas.length && !avisos.length) avisos.push("Elija al menos un servicio.");
     return { lineas: lineas, avisos: avisos, noches: noches, personas: personas, adultos: adultos, ninos: ninos,
-             normal: normal, ahorro: normal - total, total: total, cubrible: cubrible,
-             saldo: disp, cubierto: cubierto, porPagar: total - cubierto, saldoDespues: disp - cubierto };
+             normal: normal, ahorro: normal - total, total: total, porPagar: total };
   }
 
   function rangoTexto(pedido, r) {
@@ -188,7 +180,6 @@
     L.push("");
     L.push("Precio normal: " + dinero(r.normal));
     L.push("Con mis descuentos: " + dinero(r.total) + " (ahorro de " + dinero(r.ahorro) + ")");
-    L.push("Cubierto con mi saldo: " + dinero(r.cubierto) + " (saldo actual " + dinero(r.saldo) + ", me quedaría " + dinero(r.saldoDespues) + ")");
     L.push("Por pagar: " + dinero(r.porPagar));
     if (pedido.nota && String(pedido.nota).trim()) { L.push(""); L.push("Nota: " + String(pedido.nota).trim()); }
     L.push("");
@@ -198,7 +189,7 @@
   }
 
   var API = { cent: cent, dinero: dinero, fecha: fecha, fechaCorta: fechaCorta, valida: valida, diasEntre: diasEntre, normCodigo: normCodigo, normDoc: normDoc,
-              buscar: buscar, consumido: consumido, saldo: saldo, vigencia: vigencia, conDescuento: conDescuento, pctDe: pctDe,
+              buscar: buscar, vigencia: vigencia, conDescuento: conDescuento, pctDe: pctDe,
               cotizar: cotizar, mensaje: mensaje, rangoTexto: rangoTexto, plural: plural };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else raiz.FaraonaCalculo = API;
