@@ -128,7 +128,8 @@
         if (!p) return falta("paquete", "Elige el paquete que quieres cotizar.");
         if (!val("p_salida")) return falta("p_salida", "Elige la fecha de salida, aunque sea aproximada.");
         var a = fecha(val("p_salida")); if (a < hoyD) return falta("p_salida", "Esa fecha ya pasó. Elige una fecha próxima.");
-        return cola(S + ", quiero cotizar un paquete: " + p.nombre + ", " + rango(a, mas(a, p.noches)) + ", " + gente + ".");
+        var pos = val("posada");
+        return cola(S + ", quiero cotizar un paquete: " + p.nombre + ", " + rango(a, mas(a, p.noches)) + ", " + gente + "." + (pos ? " " + pos : ""));
       }
       if (s === "boletos") {
         var o = val("b_origen"), de = val("b_destino"), tipo = val("b_tipo") || "ida y vuelta";
@@ -220,6 +221,28 @@
 
   /* Tarjetas de fecha: el input[type=date] es transparente; este texto es lo que se ve ("8 dic 2026"). */
   var MES_CORTO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  /* Selector de posada: marca la elegida, la pasa al cotizador de la ficha y lleva hasta él. */
+  function initPosadas() {
+    var caja = $("[data-posadas]"), f = $("#cotizar-paquete form[data-cot]");
+    if (!caja || !f || !f.elements.posada) return;
+    var ver = $("[data-posada-ver]", f), ops = $$("[data-pos]", caja);
+    function ir() {
+      var r = f.getBoundingClientRect();
+      if (r.top > innerHeight * 0.5 || r.bottom < 160) $("#cotizar-paquete").scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+    }
+    ops.forEach(function (b) {
+      b.addEventListener("click", function () {
+        ops.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        f.elements.posada.value = b.getAttribute("data-pos-wa");
+        $("span", ver).textContent = b.getAttribute("data-pos-ver"); ver.hidden = false;
+        var det = null;
+        $$("[data-pos-det]", caja).forEach(function (x) { x.hidden = x.getAttribute("data-pos-det") !== b.getAttribute("data-pos"); if (!x.hidden) det = x; });
+        if (!det) ir();
+      });
+    });
+    $$("[data-pos-ir]", caja).forEach(function (b) { b.addEventListener("click", ir); });
+  }
+
   function pintarFecha(i) {
     var c = i.closest(".fecha"), t = c && $("[data-fecha-txt]", c); if (!t) return;
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(i.value || "");
@@ -741,6 +764,7 @@
   safe(initAvion, "avion");
   safe(initVideo, "video");
   safe(initMaleta, "maleta");
+  safe(initPosadas, "posadas");
   safe(initRuta, "ruta");
   safe(initTabs, "tabs");
   safe(initApp, "app");

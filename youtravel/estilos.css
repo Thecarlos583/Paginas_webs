@@ -578,6 +578,20 @@ html.hoja-abierta { overflow: hidden; }
 .ficha-cot { padding: 22px 18px; border-radius: var(--radio); background: var(--tarjeta); border: 1px solid var(--linea); box-shadow: var(--sombra-flota); }
 
 /* maleta */
+.pos-linea { margin-bottom: 16px; }
+.pos-rej { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .pos-rej { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pos-op { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 16px; background: var(--tarjeta); color: inherit; font: inherit; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1.5px var(--linea); cursor: pointer; transition: transform .2s, box-shadow .2s, background-color .2s; }
+.pos-op:active { transform: scale(.97); }
+.pos-op[aria-pressed="true"] { background: var(--marca-1-txt); color: #fff; box-shadow: none; }
+.pos-nose { grid-column: 1 / -1; }
+.pos-det { margin-top: 16px; }
+.pos-det h3 { margin: 16px 0 8px; }
+.pos-det .btn { margin-top: 16px; }
+.pos-fotos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.pos-fotos img { flex: 0 0 78%; max-width: 340px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
+.cot-posada[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .pos-op { transition: none; } .pos-op:active { transform: none; } }
 .maleta { padding: 24px 18px; border-radius: var(--radio); background: var(--fondo-2); }
 .mal-cab { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 18px; }
 .mal-cab .sec-tit-chico { margin-bottom: 6px; }

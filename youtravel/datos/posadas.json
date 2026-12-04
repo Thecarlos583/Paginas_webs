@@ -1,0 +1,6 @@
+{
+ "_como": "Selector de posada por destino. Con opciones vacías el bloque no se muestra. Ver LEEME.md de esta carpeta.",
+ "los-roques": {"titulo": "Elige tu posada", "etiqueta": "Posada", "opciones": []},
+ "canaima": {"titulo": "Elige tu campamento", "etiqueta": "Campamento", "opciones": []},
+ "margarita": {"titulo": "Elige tu hotel o posada", "etiqueta": "Hotel o posada", "opciones": []}
+}
