@@ -1,6 +1,22 @@
 {
  "_como": "Selector de posada por destino. Con opciones vacías el bloque no se muestra. Ver LEEME.md de esta carpeta.",
- "los-roques": {"titulo": "Elige tu posada", "etiqueta": "Posada", "opciones": []},
- "canaima": {"titulo": "Elige tu campamento", "etiqueta": "Campamento", "opciones": []},
+ "los-roques": {"titulo": "Elige tu posada", "etiqueta": "Posada", "opciones": [
+  {"nombre": "Posada Galápagos", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Rosaleda", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Guaripete", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Villa Caracol", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Acuarela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Gotera", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Langosta", "fotos": [], "incluye": [], "no_incluye": []}
+ ]},
+ "canaima": {"titulo": "Elige tu campamento", "etiqueta": "Campamento", "opciones": [
+  {"nombre": "Campamento Canaima", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Ara Merú Lodge", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Wakü Lodge", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Tapuy Lodge", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Waka Wená", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Hotel Tibisay Canaima", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Parakaupa", "fotos": [], "incluye": [], "no_incluye": []}
+ ]},
  "margarita": {"titulo": "Elige tu hotel o posada", "etiqueta": "Hotel o posada", "opciones": []}
 }
