@@ -590,3 +590,4 @@ body.lado-tienda .aviso { bottom: calc(92px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.bloque-cab .enlace-txt, .bloque-cab a { white-space: nowrap; }
