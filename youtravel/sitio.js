@@ -238,6 +238,7 @@
         var det = null;
         $$("[data-pos-det]", caja).forEach(function (x) { x.hidden = x.getAttribute("data-pos-det") !== b.getAttribute("data-pos"); if (!x.hidden) det = x; });
         if (!det) ir();
+        else det.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "nearest" });
       });
     });
     $$("[data-pos-ir]", caja).forEach(function (b) { b.addEventListener("click", ir); });

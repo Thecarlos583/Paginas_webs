@@ -587,7 +587,9 @@ html.hoja-abierta { overflow: hidden; }
 .pos-nose { grid-column: 1 / -1; }
 .pos-det { margin-top: 16px; }
 .pos-det h3 { margin: 16px 0 8px; }
-.pos-det .btn { margin-top: 16px; }
+.pos-det .btn { margin-top: 12px; width: 100%; }
+.pos-det .pos-nombre { font-weight: 700; font-size: 1.1rem; }
+@media (min-width: 700px) { .pos-det .btn { width: auto; margin-right: 12px; } }
 .pos-fotos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
 .pos-fotos img { flex: 0 0 78%; max-width: 340px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
 .cot-posada[hidden] { display: none; }

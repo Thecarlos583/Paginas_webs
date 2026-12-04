@@ -1,22 +1,22 @@
 {
  "_como": "Selector de posada por destino. Con opciones vacías el bloque no se muestra. Ver LEEME.md de esta carpeta.",
  "los-roques": {"titulo": "Elige tu posada", "etiqueta": "Posada", "opciones": [
-  {"nombre": "Posada Galápagos", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada La Rosaleda", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada Guaripete", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada Villa Caracol", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada Acuarela", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada La Gotera", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Posada La Langosta", "fotos": [], "incluye": [], "no_incluye": []}
+  {"nombre": "Posada Galápagos", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20Gal%C3%A1pagos%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Rosaleda", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20La%20Rosaleda%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Guaripete", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20Guaripete%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Villa Caracol", "mapa": "https://www.google.com/maps?cid=9021707870980227982", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada Acuarela", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20Acuarela%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Gotera", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20La%20Gotera%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Posada La Langosta", "mapa": "https://www.google.com/maps/search/?api=1&query=Posada%20La%20Langosta%2C%20Gran%20Roque%2C%20Los%20Roques%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []}
  ]},
  "canaima": {"titulo": "Elige tu campamento", "etiqueta": "Campamento", "opciones": [
-  {"nombre": "Campamento Canaima", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Ara Merú Lodge", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Wakü Lodge", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Tapuy Lodge", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Waka Wená", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Hotel Tibisay Canaima", "fotos": [], "incluye": [], "no_incluye": []},
-  {"nombre": "Parakaupa", "fotos": [], "incluye": [], "no_incluye": []}
+  {"nombre": "Campamento Canaima", "mapa": "https://www.google.com/maps/search/?api=1&query=Campamento%20Canaima%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Ara Merú Lodge", "mapa": "https://www.google.com/maps/search/?api=1&query=Ara%20Mer%C3%BA%20Lodge%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Wakü Lodge", "mapa": "https://www.google.com/maps/search/?api=1&query=Wak%C3%BC%20Lodge%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Tapuy Lodge", "mapa": "https://www.google.com/maps/search/?api=1&query=Tapuy%20Lodge%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Waka Wená", "mapa": "https://www.google.com/maps/search/?api=1&query=Waka%20Wen%C3%A1%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Hotel Tibisay Canaima", "mapa": "https://www.google.com/maps/search/?api=1&query=Hotel%20Tibisay%20Canaima%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []},
+  {"nombre": "Parakaupa", "mapa": "https://www.google.com/maps/search/?api=1&query=Parakaupa%2C%20Canaima%2C%20Bol%C3%ADvar%2C%20Venezuela", "fotos": [], "incluye": [], "no_incluye": []}
  ]},
  "margarita": {"titulo": "Elige tu hotel o posada", "etiqueta": "Hotel o posada", "opciones": []}
 }
