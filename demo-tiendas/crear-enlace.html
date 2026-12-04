@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="57-20261204-1216">
+<title>Crear enlace de demostración · Tienda</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121519">
+<link rel="icon" href="iconos/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { padding-bottom: 32px; }
+  .ce-cab { background: var(--tinta); color: #fff; padding: calc(22px + env(safe-area-inset-top)) 16px 22px; }
+  .ce-cab-in { max-width: 640px; margin: 0 auto; }
+  .ce-cab h1 { font: 400 2rem/1 var(--f-dis); text-transform: uppercase; }
+  .ce-cab p { margin-top: 8px; color: #C9CFD6; font-size: .95rem; }
+  .ce { max-width: 640px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+  .ce form { display: grid; gap: 18px; }
+  .rubros { grid-template-columns: 1fr 1fr; }
+  .rubros .opcion > span { justify-content: center; font-weight: 650; text-align: center; min-height: 52px; }
+  .rubros input:checked + span { background: var(--tinta); color: #fff; }
+  .colores { grid-template-columns: repeat(6, 1fr); }
+  .colores .opcion > span { display: block; aspect-ratio: 1; min-height: 0; max-height: 56px; padding: 0; border-radius: 50%; background: var(--t); box-shadow: inset 0 0 0 3px #fff; border: 3px solid transparent; }
+  .colores input:checked + span { border-color: var(--tinta); box-shadow: inset 0 0 0 3px #fff; }
+  .previa { border-radius: 18px; overflow: hidden; border: 1px solid var(--linea); background: var(--fondo); }
+  .previa .t-cab-in { padding: 12px 14px; }
+  .previa-cuerpo { padding: 12px 14px 14px; color: var(--gris); font-size: .9rem; border-top: 1px solid var(--linea-suave); }
+  .enlace { width: 100%; min-height: 96px; resize: none; border-radius: 12px; border: 1px solid var(--linea); padding: 10px 12px; font: 400 .88rem/1.4 var(--f-txt); background: var(--sup); color: var(--tinta); word-break: break-all; }
+  .guardados { list-style: none; margin: 0; padding: 0; }
+  .guardados li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+  .guardados li:first-child { border-top: 0; }
+  .g-usar { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; cursor: pointer; min-height: 52px; padding: 0; }
+  .guardados .mono { width: 40px; height: 40px; font-size: .9rem; }
+  .g-txt { display: flex; flex-direction: column; min-width: 0; }
+  .g-txt small { color: var(--gris); }
+  .aviso { bottom: calc(24px + env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+<header class="ce-cab"><div class="ce-cab-in">
+  <h1>Crear enlace de demostración</h1>
+  <p>Tienda por WhatsApp con panel. Una demostración por negocio, con su nombre y datos de ejemplo.</p>
+</div></header>
+<main class="ce">
+  <form id="forma" autocomplete="off" novalidate>
+    <div class="campo"><label for="f-n">Nombre del negocio</label><input id="f-n" name="n" required maxlength="60" placeholder="Ej.: Deportes La Montaña"></div>
+    <div class="campo"><label for="f-ciudad">Ciudad (opcional)</label><input id="f-ciudad" name="ciudad" maxlength="40" placeholder="Ej.: Mérida"></div>
+    <fieldset class="opciones rubros"><legend>Productos de ejemplo</legend>
+      <label class="opcion"><input type="radio" name="r" value="natacion" checked><span>Natación</span></label>
+      <label class="opcion"><input type="radio" name="r" value="ropa"><span>Ropa</span></label>
+      <label class="opcion"><input type="radio" name="r" value="calzado"><span>Calzado</span></label>
+      <label class="opcion"><input type="radio" name="r" value="general"><span>Artículos variados</span></label>
+    </fieldset>
+    <label class="opcion casilla"><input type="checkbox" name="e" value="1" id="f-e"><span><span class="marca-op"></span><span>Módulo Eventos<small>Una competencia de natación de ejemplo con inscripciones</small></span></span></label>
+    <fieldset class="opciones colores"><legend>Color</legend>
+      <label class="opcion" data-tema="1"><input type="radio" name="t" value="1" checked aria-label="Azul"><span></span></label>
+      <label class="opcion" data-tema="2"><input type="radio" name="t" value="2" aria-label="Verde"><span></span></label>
+      <label class="opcion" data-tema="3"><input type="radio" name="t" value="3" aria-label="Vino"><span></span></label>
+      <label class="opcion" data-tema="4"><input type="radio" name="t" value="4" aria-label="Grafito"><span></span></label>
+      <label class="opcion" data-tema="5"><input type="radio" name="t" value="5" aria-label="Petróleo"><span></span></label>
+      <label class="opcion" data-tema="6"><input type="radio" name="t" value="6" aria-label="Ciruela"><span></span></label>
+    </fieldset>
+  </form>
+
+  <section aria-label="Vista previa del encabezado">
+    <div class="previa" id="previa" data-tema="1">
+      <div class="demo-aviso" style="background:var(--tinta)">Demostración con datos de ejemplo</div>
+      <div class="t-cab"><div class="t-cab-in"><span class="t-marca"><span class="mono" id="p-mono">TE</span><span class="t-marca-txt"><strong id="p-nombre">Tienda Ejemplo</strong><small id="p-sub">Natación</small></span></span></div></div>
+      <p class="previa-cuerpo" id="p-rubro"></p>
+    </div>
+  </section>
+
+  <div class="campo"><label for="enlace">Enlace</label><textarea id="enlace" class="enlace" readonly rows="3"></textarea></div>
+  <div class="botones-fila">
+    <button class="btn btn-primario" id="copiar" type="button">Copiar enlace</button>
+    <a class="btn btn-suave" id="probar" href="./" target="_blank" rel="noopener">Probar</a>
+  </div>
+
+  <section class="bloque">
+    <h2>Negocios guardados</h2>
+    <p class="texto-suave">Cada negocio guarda sus datos de ejemplo por separado: dos demostraciones no se mezclan.</p>
+    <ul class="guardados" id="guardados"></ul>
+  </section>
+</main>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<script>
+  // Arma el enlace de cada demostración. Las iniciales salen igual que en la app.
+  (function () {
+    'use strict';
+    var SUELTAS = new Set(['tienda', 'inversiones', 'comercial', 'comercializadora', 'grupo', 'de', 'del', 'la', 'las', 'los', 'el', 'y', 'c.a.', 'ca', 'c.a', 'sa', 'store']);
+    var RUBROS = { natacion: ['Natación', 12], ropa: ['Ropa', 8], calzado: ['Calzado', 8], general: ['Artículos variados', 8] };
+    function iniciales(n) { var p = String(n).trim().split(/\s+/).filter(Boolean); var u = p.filter(function (x) { return !SUELTAS.has(x.toLowerCase()); }); return ((u.length ? u : p).slice(0, 2).map(function (x) { return x[0]; }).join('') || 'T').toUpperCase(); }
+    function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ejemplo'; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var $ = function (id) { return document.getElementById(id); };
+    var forma = $('forma');
+
+    function datos() {
+      var f = new FormData(forma);
+      return { n: String(f.get('n') || '').trim(), ciudad: String(f.get('ciudad') || '').trim(), r: f.get('r'), t: f.get('t'), e: f.get('e') === '1' };
+    }
+    function enlace(d) {
+      var q = new URLSearchParams();
+      q.set('n', d.n || 'Tienda Ejemplo');
+      if (d.ciudad) q.set('ciudad', d.ciudad);
+      q.set('r', d.r); q.set('t', d.t);
+      if (d.e) q.set('e', '1');
+      return new URL('./', location.href).href + '?' + q.toString().replace(/\+/g, '%20');
+    }
+    function pintar() {
+      var d = datos(), nombre = d.n || 'Tienda Ejemplo', R = RUBROS[d.r];
+      $('previa').dataset.tema = d.t;
+      $('p-mono').textContent = iniciales(nombre);
+      $('p-nombre').textContent = nombre;
+      $('p-sub').textContent = R[0] + (d.ciudad ? ' · ' + d.ciudad : '');
+      $('p-rubro').textContent = 'Con ' + R[1] + ' productos de ' + R[0].toLowerCase() + ', 10 pedidos y 3 mayoristas de ejemplo' + (d.e ? ', más una competencia con 24 inscritos.' : '.');
+      $('enlace').value = enlace(d);
+      $('probar').href = enlace(d);
+    }
+    function leerGuardados() { try { return JSON.parse(localStorage.getItem('dt-negocios')) || {}; } catch (e) { return {}; } }
+    function guardarNegocio() {
+      var d = datos(); if (!d.n) return;
+      var g = leerGuardados(); d.cuando = Date.now(); g[slug(d.n)] = d;
+      localStorage.setItem('dt-negocios', JSON.stringify(g)); pintarGuardados();
+    }
+    function pintarGuardados() {
+      var g = Object.entries(leerGuardados()).sort(function (a, b) { return b[1].cuando - a[1].cuando; });
+      $('guardados').innerHTML = g.length ? g.map(function (x) { var k = x[0], d = x[1]; return '<li data-tema="' + esc(d.t) + '">' +
+        '<button type="button" class="g-usar" data-usar="' + esc(k) + '"><span class="mono">' + esc(iniciales(d.n)) + '</span>' +
+        '<span class="g-txt"><strong>' + esc(d.n) + '</strong><small>' + [d.ciudad, RUBROS[d.r] && RUBROS[d.r][0], d.e ? 'con Eventos' : ''].filter(Boolean).map(esc).join(', ') + '</small></span></button>' +
+        '<button type="button" class="btn-x" data-quitar="' + esc(k) + '" aria-label="Quitar ' + esc(d.n) + ' de la lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>'; }).join('')
+        : '<li class="texto-suave">Aquí aparecen los negocios a los que les copie o pruebe el enlace.</li>';
+    }
+    var tAviso;
+    function aviso(t) { var el = $('aviso'); el.textContent = t; el.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(function () { el.classList.remove('ver'); }, 2400); }
+
+    forma.addEventListener('input', pintar);
+    forma.addEventListener('change', pintar);
+    forma.addEventListener('submit', function (e) { e.preventDefault(); });
+    $('copiar').addEventListener('click', function () {
+      if (!datos().n) { aviso('Escriba el nombre del negocio'); $('f-n').focus(); return; }
+      var txt = $('enlace').value;
+      var listo = function () { guardarNegocio(); aviso('Enlace copiado'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { $('enlace').select(); document.execCommand('copy'); listo(); });
+      else { $('enlace').select(); document.execCommand('copy'); listo(); }
+    });
+    $('probar').addEventListener('click', function (e) {
+      if (!datos().n) { e.preventDefault(); aviso('Escriba el nombre del negocio'); $('f-n').focus(); return; }
+      guardarNegocio();
+    });
+    $('guardados').addEventListener('click', function (e) {
+      var u = e.target.closest('[data-usar]'), q = e.target.closest('[data-quitar]'), g = leerGuardados();
+      if (u && g[u.dataset.usar]) {
+        var d = g[u.dataset.usar];
+        forma.n.value = d.n; forma.ciudad.value = d.ciudad || ''; forma.e.checked = !!d.e;
+        forma.querySelector('[name=r][value="' + d.r + '"]').checked = true;
+        forma.querySelector('[name=t][value="' + d.t + '"]').checked = true;
+        pintar(); window.scrollTo({ top: 0 }); aviso('Listo: ' + d.n);
+      } else if (q) { delete g[q.dataset.quitar]; localStorage.setItem('dt-negocios', JSON.stringify(g)); pintarGuardados(); }
+    });
+    pintar(); pintarGuardados();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  })();
+</script>
+</body>
+</html>
