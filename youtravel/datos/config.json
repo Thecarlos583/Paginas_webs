@@ -27,6 +27,7 @@
  "mostrar_precios": false,
  "comparador": false,
  "galeria": false,
+ "etiquetas_aviso": false,
  "itinerario": false,
  "paquetes_linea": "Nacionales e internacionales. Todos se ajustan a tus fechas.",
  "menu": ["index.html", "servicios.html", "paquetes.html", "asesores.html", "contacto.html"],

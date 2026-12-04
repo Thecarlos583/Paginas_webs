@@ -588,6 +588,7 @@ html.hoja-abierta { overflow: hidden; }
 .pos-det { margin-top: 16px; }
 .pos-det h3 { margin: 16px 0 8px; }
 .pos-det .btn { margin-top: 12px; width: 100%; }
+.pos-det .pos-listo { margin-top: 12px; text-align: center; }
 .pos-det .pos-nombre { font-weight: 700; font-size: 1.1rem; }
 @media (min-width: 700px) { .pos-det .btn { width: auto; margin-right: 12px; } }
 .pos-fotos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; contain: inline-size; }

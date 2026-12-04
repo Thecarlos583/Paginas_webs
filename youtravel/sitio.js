@@ -241,7 +241,6 @@
         else det.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "nearest" });
       });
     });
-    $$("[data-pos-ir]", caja).forEach(function (b) { b.addEventListener("click", ir); });
   }
 
   function pintarFecha(i) {

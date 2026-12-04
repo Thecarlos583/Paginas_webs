@@ -1,6 +1,6 @@
 [
  {
-  "id": "los-roques", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
+  "id": "los-roques", "destacado": true, "etiqueta": "Todo incluido",
   "nombre": "Los Roques", "articulo": "el paquete",
   "ambito": "nacional", "destino": "los-roques", "tipo": "playa",
   "dias": 3, "noches": 2, "personas_max": 6,
@@ -18,7 +18,7 @@
   "fotos": ["lr-cayo", "lr-aerea", "lr-agua", "lr-arena", "lr-lanchas"]
  },
  {
-  "id": "canaima-salto-angel", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
+  "id": "canaima-salto-angel", "destacado": true, "etiqueta": "Todo incluido",
   "nombre": "Canaima y el Salto Ángel", "articulo": "el paquete",
   "ambito": "nacional", "destino": "canaima", "tipo": "selva",
   "dias": 4, "noches": 3, "personas_max": 8,
@@ -37,7 +37,7 @@
   "fotos": ["canaima-salto", "canaima-auyantepui", "canaima-hacha", "canaima-laguna", "canaima-palmas"]
  },
  {
-  "id": "isla-de-margarita", "ejemplo": true, "destacado": true, "etiqueta": "Todo incluido",
+  "id": "isla-de-margarita", "destacado": true, "etiqueta": "Todo incluido",
   "nombre": "Isla de Margarita", "articulo": "el paquete",
   "ambito": "nacional", "destino": "margarita", "tipo": "playa",
   "dias": 5, "noches": 4, "personas_max": 10,
