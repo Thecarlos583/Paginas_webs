@@ -1244,6 +1244,13 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .tp-ciudad .tp-foto { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ciudad, .ciudad img { transition: none; } .ciudad:hover img { transform: none; } }
 
+/* viaje a pedido (alojamiento) y opción que no es todo incluido */
+.ruta-aloja legend { margin-bottom: 8px; padding: 0; font: 600 14px/1.3 var(--f-ui); }
+.ruta-aloja .ruta-ops { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.pos-op > span { display: grid; gap: 2px; }
+.pos-op small { font-size: .74rem; font-weight: 500; line-height: 1.25; opacity: .85; }
+.pos-aviso { margin-top: 12px; font-weight: 600; }
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).

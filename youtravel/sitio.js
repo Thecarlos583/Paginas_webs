@@ -234,6 +234,8 @@
       b.addEventListener("click", function () {
         ops.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
         f.elements.posada.value = b.getAttribute("data-pos-wa");
+        var aparte = b.hasAttribute("data-sin-incluye"), inc = $("[data-inc-paquete]"), av = $("[data-inc-aparte]");
+        if (inc && av) { inc.hidden = aparte; av.hidden = !aparte; }
         $("span", ver).textContent = b.getAttribute("data-pos-ver"); ver.hidden = false;
         var det = null;
         $$("[data-pos-det]", caja).forEach(function (x) { x.hidden = x.getAttribute("data-pos-det") !== b.getAttribute("data-pos"); if (!x.hidden) det = x; });
@@ -277,22 +279,25 @@
       function entero(x) { var n = parseInt(x, 10); return n > 0 ? n : 0; }
       function pintar() {
         var n = elegidos().length;
+        if (!cont) return;
         cont.textContent = n === 0 ? "Marca al menos un destino" : n === 1 ? "1 destino elegido" : n + " destinos elegidos";
         cont.classList.toggle("vacio", n === 0);
         btn.disabled = n === 0;
       }
       function mensaje() {
-        var t = f.getAttribute("data-inicio") + ": " + lista(elegidos()) + ".", partes = [];
+        var el = elegidos(), t = f.getAttribute("data-inicio") + (el.length ? ": " + lista(el) : "") + ".", partes = [];
         var pe = entero(f.elements.r_personas.value), di = entero(f.elements.r_dias.value), sa = fecha(f.elements.r_salida.value);
         if (pe) partes.push(pe === 1 ? "es para 1 persona" : "somos " + pe + " personas");
         if (di) partes.push("aproximadamente " + di + (di === 1 ? " día" : " días"));
-        if (sa) partes.push("saliendo en " + MESES[sa.getMonth()] + " de " + sa.getFullYear());
+        if (sa) partes.push("saliendo " + (f.hasAttribute("data-fecha-dia") ? "el " + sa.getDate() + " de " : "en ") + MESES[sa.getMonth()] + " de " + sa.getFullYear());
+        var al = f.querySelector('input[name="r_aloja"]:checked');
         if (partes.length) { var x = partes.join(", "); t += " " + x.charAt(0).toUpperCase() + x.slice(1) + "."; }
+        if (al) t += " Alojamiento: " + al.value.replace("Hotel", "hotel").replace("Apartamento", "apartamento").replace("Aún", "aún") + ".";
         return t;
       }
       f._mensajeRuta = mensaje;
       cajas.forEach(function (c) { c.addEventListener("change", pintar); });
-      f.addEventListener("submit", function (ev) { ev.preventDefault(); if (elegidos().length) abrirWa(mensaje()); });
+      f.addEventListener("submit", function (ev) { ev.preventDefault(); if (!cajas.length || elegidos().length) abrirWa(mensaje()); });
       window.addEventListener("pageshow", pintar);
       pintar();
     });

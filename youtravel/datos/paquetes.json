@@ -41,7 +41,7 @@
   "nombre": "Isla de Margarita", "articulo": "el paquete",
   "ambito": "nacional", "destino": "margarita", "tipo": "playa",
   "dias": 5, "noches": 4, "personas_max": 10,
-  "salida": "Vuelo desde Puerto Ordaz",
+  "salida": "Vuelo desde cualquier ciudad de Venezuela",
   "precio": 450, "por": "por persona",
   "resumen": "Playa, piscina y hotel todo incluido. Los paseos por la isla se cotizan aparte.",
   "incluye": ["vuelo", "hospedaje", "comidas", "traslados"],
@@ -154,62 +154,61 @@
   "fotos": ["ae-marina"]
  },
  {
-  "id": "gran-sabana", "ejemplo": true, "destacado": false,
-  "nombre": "Gran Sabana por carretera", "articulo": "el paquete",
-  "ambito": "nacional", "destino": "gran-sabana", "tipo": "selva",
-  "dias": 4, "noches": 3, "personas_max": 12,
-  "salida": "Salida por carretera desde Puerto Ordaz",
-  "precio": 340, "por": "por persona",
-  "resumen": "Tepuyes, quebradas y saltos a la orilla de la Troncal 10, en camioneta y con guía.",
-  "incluye": ["transporte", "hospedaje", "desayunos", "guia", "excursiones"],
-  "incluye_texto": ["Camioneta con chofer desde Puerto Ordaz", "3 noches en posadas sencillas", "Desayunos", "Guía durante todo el recorrido", "Paradas en saltos y quebradas"],
-  "no_incluye": ["Almuerzos y cenas", "Entradas a los saltos que cobran acceso", "Gastos personales"],
-  "itinerario": [
-   {"titulo": "Rumbo al sur", "texto": "Salida temprano desde Puerto Ordaz, almuerzo en el camino y llegada a la Gran Sabana al atardecer."},
-   {"titulo": "Saltos y quebradas", "texto": "Kama Merú, la Quebrada de Jaspe y baños en pozos naturales."},
-   {"titulo": "Los tepuyes", "texto": "Miradores de la sabana y día de agua en los saltos del camino."},
-   {"titulo": "Regreso", "texto": "Desayuno, última parada y llegada a Puerto Ordaz en la noche."}
-  ],
-  "fotos": ["gs-tepuy", "gs-jaspe", "gs-kama", "gs-camino", "gs-churuatas"]
+  "id": "gran-sabana",
+  "a_medida": true,
+  "forma": true,
+  "etiqueta": "A tu medida",
+  "destacado": false,
+  "nombre": "Gran Sabana por carretera",
+  "ambito": "nacional",
+  "destino": "gran-sabana",
+  "tipo": "selva",
+  "resumen": "Tepuyes, quebradas de piedra roja y saltos a la orilla de la carretera.",
+  "fotos": [
+   "gs-tepuy",
+   "gs-jaspe",
+   "gs-kama",
+   "gs-camino",
+   "gs-churuatas"
+  ]
  },
  {
-  "id": "merida-andes", "ejemplo": true, "destacado": false,
-  "nombre": "Mérida y los Andes", "articulo": "el paquete",
-  "ambito": "nacional", "destino": "merida", "tipo": "montana",
-  "dias": 5, "noches": 4, "personas_max": 10,
-  "salida": "Vuelo desde Puerto Ordaz con conexión",
-  "precio": 420, "por": "por persona",
-  "resumen": "Teleférico, lagunas de páramo y pueblos de montaña, con abrigo y chocolate caliente al final del día.",
-  "incluye": ["vuelo", "hospedaje", "desayunos", "traslados", "excursiones", "guia"],
-  "incluye_texto": ["Vuelos ida y vuelta", "4 noches en posada de montaña", "Desayunos", "Traslados en Mérida", "Paseo al páramo y a la Laguna de Mucubají", "Guía en los paseos"],
-  "no_incluye": ["Boleto del teleférico", "Almuerzos y cenas", "Gastos personales"],
-  "itinerario": [
-   {"titulo": "Llegada a Mérida", "texto": "Traslado a la posada y paseo por el centro."},
-   {"titulo": "El teleférico", "texto": "Subida en el teleférico hacia la Sierra Nevada."},
-   {"titulo": "Ruta del páramo", "texto": "Laguna de Mucubají, pueblos del páramo y trucha para almorzar."},
-   {"titulo": "Pueblos", "texto": "Jají o Los Pueblitos, artesanía y dulces abrillantados."},
-   {"titulo": "Regreso", "texto": "Desayuno y vuelo de vuelta."}
-  ],
-  "fotos": ["me-laguna", "me-sierra", "me-paramo", "me-nubes", "me-picos"]
+  "id": "merida-andes",
+  "a_medida": true,
+  "forma": true,
+  "etiqueta": "A tu medida",
+  "destacado": false,
+  "nombre": "Mérida y los Andes",
+  "ambito": "nacional",
+  "destino": "merida",
+  "tipo": "montana",
+  "resumen": "Páramo, lagunas, pueblos de montaña y el teleférico.",
+  "fotos": [
+   "me-laguna",
+   "me-sierra",
+   "me-paramo",
+   "me-nubes",
+   "me-picos"
+  ]
  },
  {
-  "id": "morrocoy", "ejemplo": true, "destacado": false,
-  "nombre": "Morrocoy", "articulo": "el paquete",
-  "ambito": "nacional", "destino": "morrocoy", "tipo": "playa",
-  "dias": 4, "noches": 3, "personas_max": 12,
-  "salida": "Vuelo desde Puerto Ordaz con traslado por carretera",
-  "precio": 360, "por": "por persona",
-  "resumen": "Tucacas como base y un cayo distinto cada día: Sombrero, Sal, Playuela.",
-  "incluye": ["vuelo", "hospedaje", "desayunos", "lancha", "traslados"],
-  "incluye_texto": ["Vuelos ida y vuelta", "Traslado por carretera a Tucacas", "3 noches de hotel", "Desayunos", "Lancha a los cayos dos días"],
-  "no_incluye": ["Almuerzos y cenas", "Tasa del parque nacional", "Toldo y sillas en los cayos"],
-  "itinerario": [
-   {"titulo": "Llegada a Tucacas", "texto": "Vuelo, traslado por carretera y tarde libre."},
-   {"titulo": "Cayo Sombrero", "texto": "Lancha temprano y día completo en el cayo."},
-   {"titulo": "Cayos cercanos", "texto": "Cayo Sal o Playuela, aguas bajas y tranquilas."},
-   {"titulo": "Regreso", "texto": "Desayuno, traslado y vuelo de vuelta."}
-  ],
-  "fotos": ["mo-playa", "mo-palmera", "mo-cayo", "mo-bajo", "mo-orilla"]
+  "id": "morrocoy",
+  "a_medida": true,
+  "forma": true,
+  "etiqueta": "A tu medida",
+  "destacado": false,
+  "nombre": "Morrocoy",
+  "ambito": "nacional",
+  "destino": "morrocoy",
+  "tipo": "playa",
+  "resumen": "Cayos cerca de la costa, de agua baja y tranquila.",
+  "fotos": [
+   "mo-playa",
+   "mo-palmera",
+   "mo-cayo",
+   "mo-bajo",
+   "mo-orilla"
+  ]
  },
  {
   "id": "punta-cana", "ejemplo": true, "destacado": true,
