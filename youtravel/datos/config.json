@@ -30,7 +30,7 @@
  "etiquetas_aviso": false,
  "itinerario": false,
  "paquetes_linea": "Nacionales e internacionales. Todos se ajustan a tus fechas.",
- "menu": ["index.html", "servicios.html", "paquetes.html", "asesores.html", "contacto.html"],
+ "menu": ["index.html", "servicios.html", "paquetes.html", "asesores.html", "novedades.html", "contacto.html"],
  "barra": ["index.html", "servicios.html", "cotizar", "paquetes.html"],
  "pie_extra": ["grupos.html", "novedades.html"],
  "destinos_en_paquetes": true,
