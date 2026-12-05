@@ -9,7 +9,7 @@
 - Hecho: `franklin-ramirez/` (una página, noindex). Deslizador plano a volumen, obras, áreas, zonas y contacto por WhatsApp. Generador `contexto-claude-code/_generadores/franklin.py`.
 - Se quitó «& Asociados» del nombre (pedido de Carlos); el usuario de Instagram queda igual.
 - Se quitó Instagram y se reescribió la parte de las zonas (Andes venezolanos).
-- Trayectoria: «37 años» (tiene 53, desde los 16). Actualizar cada año.
+- Trayectoria: «37 años de experiencia» (tiene 53, desde los 16). Actualizar cada año.
 - Falta: confirmar los nombres de las dos obras, fotos de las obras y logo (las fotos de áreas son referenciales).
 
 
