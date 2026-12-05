@@ -1,5 +1,5 @@
 {
-  "_nota": "Formato genérico de agencia (la Sra. Patricia todavía no mandó sus formatos). Al recibirlos, cambiar etiquetas, condiciones, listas y secciones aquí. Ver LEEME.md.",
+  "_nota": "Formatos de la agencia (5-12-2026): claves *_agencia y formato 'agencia'. Las claves sin sufijo son el formato anterior: los documentos viejos las siguen usando. La cuenta bancaria NO va aquí (repo público): el Administrador la escribe en Ajustes, Condiciones.",
   "agencia": {
     "nombre": "YouTravel Agencia de Viajes",
     "nombre_corto": "YouTravel",
@@ -12,7 +12,11 @@
     "correo": "youtravelagenciadeviajes@gmail.com",
     "instagram": "@youtravelve",
     "web": "youtravelagenciadeviajes.com",
-    "whatsapp": "584249572232"
+    "whatsapp": "584249572232",
+    "razon_social": "YOU TRAVEL AGENCIA DE VIAJES, C.A.",
+    "registros": "RIF J-41305627-5 | RTN 21933 | LIC A-3349",
+    "direccion_fiscal": "Calle Potosí y La Paz con carreras Cochabamba y Chuquisaca, C.C. Portofino, nivel PB, local B21-B, sector Villa Bolivia, Ciudad Guayana, zona postal 8050, Bolívar.",
+    "telefonos_texto": "0286-923.17.46 - 0424-957.22.32"
   },
   "panel": {
     "nombre": "Panel YouTravel",
@@ -77,7 +81,20 @@
         "Esta cotización no garantiza la reserva hasta recibir el pago acordado.",
         "Tarifas en dólares. Si paga en bolívares, se calcula a la tasa del día del pago."
       ],
-      "nombre": "Cotización"
+      "nombre": "Cotización",
+      "formato": "agencia",
+      "titulo_agencia": "Presupuesto N°",
+      "receptor": "Datos del receptor o solicitante del servicio",
+      "numero_fecha": "AAMMDD",
+      "numero_cifras": 3,
+      "condicion_cotizacion": "Sujeto a cambio",
+      "condiciones_agencia": [
+        "La presente cotización no garantiza la reserva de los servicios.",
+        "Tarifas sujetas a cambio sin previo aviso (ciertas condiciones aplican).",
+        "Toda anulación o disminución de servicios garantizados y pagados generará un cobro adicional por gastos administrativos.",
+        "No incluye servicios no especificados."
+      ],
+      "titulo_condiciones_agencia": "Condiciones del servicio"
     },
     "proforma": {
       "titulo": "Proforma",
@@ -89,7 +106,19 @@
         "El saldo debe cancelarse antes de la fecha de salida acordada con su asesor.",
         "Cambios y cancelaciones según las políticas de cada proveedor."
       ],
-      "nombre": "Proforma"
+      "nombre": "Proforma",
+      "formato": "agencia",
+      "titulo_agencia": "Proforma N°",
+      "receptor": "Datos del receptor o adquiriente del servicio",
+      "numero_fecha": "AAMMDD",
+      "numero_cifras": 2,
+      "aviso": "Esta cotización está sujeta a cambio y disponibilidad.",
+      "condiciones_agencia": [
+        "Tarifas sujetas a cambio sin previo aviso (ciertas condiciones aplican).",
+        "Toda anulación o disminución de servicios garantizados y pagados generará un cobro adicional por gastos administrativos.",
+        "No incluye servicios no especificados."
+      ],
+      "titulo_condiciones_agencia": "Condiciones del servicio"
     },
     "comprobante": {
       "titulo": "Comprobante de pago",
@@ -100,7 +129,18 @@
         "Este comprobante confirma el pago recibido.",
         "Conserve este comprobante hasta el final de su viaje."
       ],
-      "nombre": "Comprobante de pago"
+      "nombre": "Comprobante de pago",
+      "formato": "agencia",
+      "titulo_agencia": "Comprobante de pago N°",
+      "receptor": "Datos del receptor o adquiriente del servicio",
+      "numero_fecha": "AAAAMMDD",
+      "numero_cifras": 3,
+      "titulos": [
+        "Comprobante de pago",
+        "Recibo de pago"
+      ],
+      "condiciones_agencia": [],
+      "titulo_condiciones_agencia": "Condiciones"
     },
     "voucher": {
       "titulo": "Voucher de servicio paquetes turísticos",
@@ -124,7 +164,8 @@
       "notas_destacadas": [
         "El Hotel solicitara al momento del Check In Depósito de Garantía Obligatorio por habitación, por concepto de toallas, controles de TV y A/A y otros gastos, reembolsable al momento de su salida.",
         "Toda anulación o disminución de servicios garantizados y pagados NO ES REEMBOLSABLE"
-      ]
+      ],
+      "formato_viaje": true
     },
     "recibo": {
       "titulo": "Recibo de pago",
@@ -230,6 +271,19 @@
       "Superior",
       "Suite",
       "Familiar"
+    ],
+    "codigos": [
+      "NAC",
+      "INT",
+      "HTL",
+      "ACT",
+      "TRS",
+      "SEG"
+    ],
+    "condicion_pago": [
+      "Contado",
+      "Cuotas",
+      "Crédito"
     ]
   },
   "etiquetas_voucher": {
@@ -255,5 +309,13 @@
     "anticipo": "Anticipo",
     "resta": "Resta",
     "limite": "pague antes del"
+  },
+  "codigos": {
+    "NAC": "Boletería nacional",
+    "INT": "Boletería internacional",
+    "HTL": "Hospedaje",
+    "ACT": "Actividades",
+    "TRS": "Traslados",
+    "SEG": "Seguros"
   }
 }

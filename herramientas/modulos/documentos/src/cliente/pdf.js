@@ -91,6 +91,11 @@
     }
 
     var contenido = [];
+    // Documentos con el formato de la agencia (los anteriores conservan el suyo).
+    var AGENCIA = d.formato === 2 && tipo.formato === "agencia";
+    if (AGENCIA) { CARTA = true; ANCHO = 532; }
+
+    if (AGENCIA) return agencia();
 
     // Cabecera: logo y datos de la agencia.
     var datosAg = [{ text: A.nombre, style: "agNombre" }];
@@ -258,6 +263,153 @@
 
     return pagina();
 
+    // Presupuesto, proforma y comprobante o recibo, en el orden de los modelos de la agencia.
+    function agencia() {
+      var nombre = d.titulo_doc ? d.titulo_doc + " N°" : tipo.titulo_agencia;
+      var K = conf.codigos || {};
+      var t = function (x, estilo, extra) { var o = { text: String(x == null || x === "" ? " " : x), style: estilo || "val" }; if (extra) for (var k in extra) o[k] = extra[k]; return o; };
+      var der = { alignment: "right" };
+      var sinBorde = function () { return 0; };
+      var franja = function () { return { hLineWidth: sinBorde, vLineWidth: sinBorde, fillColor: function () { return col.campo; } }; };
+
+      contenido.push({
+        columns: [
+          { image: "logo", fit: [170, 48], width: 180 },
+          { width: "*", alignment: "right", style: "agDatos", stack: [t(A.razon_social || A.nombre, "agNombre"), A.registros || "", A.direccion_fiscal || A.direccion,
+            "Teléfonos: " + (A.telefonos_texto || (A.telefonos || []).join(" - ")), "E-mail: " + A.correo] },
+        ],
+        columnGap: 14,
+      });
+      contenido.push({ canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, 8, 0, 10] });
+
+      var meta = [t("Fecha de emisión: " + fecha(doc.emision), "val", der)];
+      if (doc.tipo === "cotizacion" && d.validez_dias) meta.push(t(E.valida_hasta + ": " + fecha(sumarDias(doc.emision, d.validez_dias)), "etq", der));
+      if (doc.asesor) meta.push(t(E.asesor + ": " + doc.asesor, "etq", der));
+      contenido.push({ columns: [{ width: "*", stack: [t(nombre.toUpperCase() + " " + doc.numero, "titulo", { fontSize: 15 }), v.destino ? t(v.destino, "bajada") : { text: "" }] }, { width: 170, stack: meta }] });
+
+      var datos = [["Nombre o razón social", c.nombre], ["N° de RIF, cédula o pasaporte", c.documento], ["Dirección", c.direccion], ["Teléfono", c.telefono], ["Correo", c.correo],
+        ["Forma de pago", d.forma_pago], ["Condición de pago", d.condicion_pago], ["Condición de cotización", tipo.condicion_cotizacion], ["Solicitado por", d.solicitado_por], ["Orden de compra", d.orden_compra]]
+        .filter(function (p) { return p[1]; });
+      contenido.push(seccion(tipo.receptor, { table: { widths: [132, "*"], body: datos.map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }, { unbreakable: true }));
+
+      var tabla = function (widths, body, cabeza) {
+        return {
+          table: { headerRows: cabeza ? 1 : 0, widths: widths, body: body, dontBreakRows: true },
+          layout: {
+            hLineWidth: function (i) { return i === 0 ? 0 : 0.6; }, vLineWidth: sinBorde, hLineColor: function () { return col.linea; },
+            fillColor: function (i) { return cabeza && i === 0 ? col.campo : null; },
+            paddingLeft: function (i) { return i === 0 ? 6 : 4; }, paddingRight: function (i) { return 4; }, paddingTop: function () { return 3; }, paddingBottom: function () { return 3; },
+          },
+        };
+      };
+      var th = function (x, extra) { return t(x, "th", extra); };
+
+      var pax = d.pasajeros || [];
+      if (pax.length) {
+        contenido.push(seccion(E.pasajeros, tabla([34, "*", 130, 120], [[th("Pax"), th("Nombre"), th("Cédula o pasaporte"), th("Ticket")]].concat(pax.map(function (p, i) {
+          return [t(i + 1), t(p.nombre), t(p.documento), t(p.ticket)];
+        })), true)));
+      }
+
+      // Detalle de cada código.
+      var detalle = {};
+      var ficha = function (pares) { return { table: { widths: [86, "*"], body: pares.filter(function (p) { return p[1]; }).map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }; };
+      if ((d.vuelos || []).length) {
+        var fv = [[th("Itinerario"), th("Ruta"), th("Fecha"), th("Salida"), th("Llegada")]];
+        d.vuelos.forEach(function (x, i) {
+          var abajo = [x.clase, x.equipaje ? "Equipaje: " + x.equipaje : ""].filter(Boolean).join(". ");
+          fv.push([t(i + 1), { stack: [t([x.origen, x.destino].filter(Boolean).join(" - "), "valB"), t([x.aerolinea, x.numero].filter(Boolean).join(" "), "etq")].concat(abajo ? [t(abajo, "etq")] : []) },
+            t(fecha(x.fecha)), t(hora12(x.salida)), t(hora12(x.llegada))]);
+        });
+        detalle.NAC = [{ stack: [tabla([44, "*", 60, 56, 56], fv, true), t("Horario referencial.", "etq", { margin: [6, 2, 0, 0] })] }];
+      }
+      detalle.HTL = (d.hospedajes || []).map(function (h) {
+        return { stack: [t(h.hotel, "subTit", { margin: [0, 4, 0, 2] }), ficha([["Categoría o plan", h.plan], ["Check-in", [fecha(h.entrada), hora12(h.hora_entrada)].filter(Boolean).join(", ")],
+          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Habitación", h.habitacion],
+          ["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]])] };
+      });
+      detalle.ACT = (d.actividades || []).map(function (a) {
+        return { stack: [t([fecha(a.fecha), a.nombre].filter(Boolean).join("  "), "subTit", { margin: [0, 4, 0, 2] }), a.descripcion ? t(a.descripcion) : { text: "" }] };
+      });
+      detalle.TRS = (d.traslados || []).map(function (x) {
+        return { margin: [0, 3, 0, 0], stack: [ficha([["Ruta", x.ruta], ["Vehículo", x.vehiculo], ["Fecha y hora", [fecha(x.fecha), hora12(x.hora)].filter(Boolean).join(", ")], ["Detalle", x.detalle]])] };
+      });
+
+      var R = d.renglones || [];
+      var hayNino = R.some(function (r) { return r.cantidad_nino || r.precio_nino; });
+      var imp = function (r) { return Math.round(((r.cantidad || 0) * (r.precio || 0) + (r.cantidad_nino || 0) * (r.precio_nino || 0)) * 100) / 100; };
+      var cant = function (n) { return String(n || 0).replace(".", ","); };
+      var codigos = ["NAC", "INT", "HTL", "ACT", "TRS", "SEG", ""];
+      R.forEach(function (r) { if (codigos.indexOf(r.codigo || "") < 0) codigos.push(r.codigo); });
+      // Los vuelos van con la boletería que exista (nacional o internacional).
+      if (detalle.NAC && !R.some(function (r) { return r.codigo === "NAC"; }) && R.some(function (r) { return r.codigo === "INT"; })) { detalle.INT = detalle.NAC; delete detalle.NAC; }
+      var primero = true;
+      codigos.forEach(function (k) {
+        var filas = R.filter(function (r) { return (r.codigo || "") === k; });
+        var det = detalle[k] || [];
+        if (!filas.length && !det.length) return;
+        var barra = { table: { widths: [34, "*"], body: [[t(k || " ", "numero", { fontSize: 9 }), t(K[k] || "Servicios", "subTit", { margin: [0, 0, 0, 0] })]] }, layout: franja(), margin: [0, primero ? 12 : 10, 0, 2] };
+        if (primero) contenido.push(t("Concepto o descripción de los servicios turísticos", "secTit", { margin: [0, 12, 0, -8] }));
+        primero = false;
+        var bloques = det.slice();
+        if (filas.length) {
+          var cab = hayNino ? [th("Concepto"), th("Pax", der), th("Adulto", der), th("Pax", der), th("Niño", der), th("Total", der)] : [th("Concepto"), th("Cant.", der), th("Unitario", der), th("Total", der)];
+          var cuerpo = filas.map(function (r) {
+            var base = [t(r.descripcion), t(cant(r.cantidad), "val", der), t(num(r.precio), "val", der)];
+            if (hayNino) base.push(t(cant(r.cantidad_nino), "val", der), t(num(r.precio_nino), "val", der));
+            base.push(t(num(imp(r)), "val", der));
+            return base;
+          });
+          bloques.push({ unbreakable: filas.length < 20, margin: [0, 4, 0, 0], stack: [tabla(hayNino ? ["*", 28, 66, 28, 62, 74] : ["*", 40, 82, 88], [cab].concat(cuerpo), true),
+            t("Sub-total " + (K[k] || "servicios").toLowerCase() + ": " + din(filas.reduce(function (s, r) { return s + imp(r); }, 0)), "valB", { alignment: "right", margin: [0, 3, 4, 0] })] });
+        }
+        // La franja del código nunca queda sola al final de una hoja.
+        contenido.push({ unbreakable: true, stack: [barra].concat(bloques.slice(0, 1)) });
+        bloques.slice(1).forEach(function (b) { contenido.push(b); });
+      });
+
+      var total = R.reduce(function (s, r) { return s + imp(r); }, 0);
+      var pagos = doc.tipo === "proforma" ? (d.abonos || []) : doc.tipo === "comprobante" ? (d.abonos_previos || []).concat(d.pago ? [d.pago] : []) : [];
+      var abonado = pagos.reduce(function (s, a) { return s + a.monto; }, 0);
+      var bsT = d.bs && d.bs.mostrar && d.bs.tasa ? Number(d.bs.tasa) : 0;
+      var linea = function (etq, val, fuerte) { return [t(etq, fuerte ? "saldoEtq" : "totEtq"), t(val, fuerte ? "saldoVal" : "totVal", der)]; };
+      var tot = [linea("Monto total " + M.simbolo, din(total), doc.tipo === "cotizacion")];
+      if (bsT) tot.push(linea("Monto total Bs.", "Bs. " + num(total * bsT)));
+      if (doc.tipo === "comprobante" && d.pago) {
+        tot.push(linea("Monto pagado", din(d.pago.monto), true));
+        if (total - abonado > 0.004) tot.push(linea(E.saldo, din(total - abonado)));
+      }
+      if (doc.tipo === "proforma" && abonado > 0) tot.push(linea(E.abonado, din(abonado)), linea(E.saldo, din(total - abonado), true));
+      var cierre = [{ columns: [{ width: "*", text: bsT ? "Conversión en bolívares del " + fecha(d.bs.fecha || doc.emision) + ". Tasa de cambio BCV: " + num(bsT) + "." : "", style: "etq" },
+        { width: 280, table: { widths: ["*", "auto"], body: tot }, layout: filetes() }], columnGap: 14 }];
+      if (doc.tipo === "comprobante" && d.pago) {
+        var p = d.pago;
+        cierre.push(t("Recibimos de " + c.nombre + (p.fecha ? " el " + fechaLarga(p.fecha) : "") + (p.metodo ? " por " + p.metodo : "") + (p.referencia ? ", referencia " + p.referencia : "") + ".", "val", { margin: [0, 6, 0, 0] }));
+      }
+      var q = d.cuotas || {};
+      if (doc.tipo === "cotizacion" && q.inicial > 0 && q.inicial < 100 && total > 0) {
+        var ini = Math.round(total * q.inicial) / 100;
+        cierre.push(t("Plan de cuotas", "subTit", { margin: [0, 8, 0, 2] }), tabla(["*", 40, 90], [
+          [t("Inicial"), t(q.inicial + " %", "val", der), t(din(ini), "valB", der)],
+          [t(q.dias ? "Cancelar " + q.dias + " días antes de la fecha del disfrute" : "Resto"), t((100 - q.inicial) + " %", "val", der), t(din(total - ini), "valB", der)],
+        ]));
+      }
+      contenido.push({ unbreakable: true, margin: [0, 10, 0, 0], stack: cierre });
+
+      if (doc.tipo === "comprobante" ? pagos.length > 1 : pagos.length) {
+        contenido.push(seccion(E.seccion_pagos, tabla([70, "*", "*", 88], [[th("Fecha"), th("Método"), th("Referencia"), th("Monto", der)]].concat(pagos.map(function (a) {
+          return [t(fecha(a.fecha)), t(a.metodo), t(a.referencia), t(din(a.monto), "val", der)];
+        })), true)));
+      }
+      var lista = function (titulo, items) { return { width: "*", stack: items && items.length ? [t(titulo, "subTit"), { ul: items, style: "val" }] : [] }; };
+      if ((d.incluye || []).length || (d.no_incluye || []).length) contenido.push({ columns: [lista(E.incluye, d.incluye), lista(E.no_incluye, d.no_incluye)], columnGap: 24, margin: [0, 10, 0, 0], unbreakable: true });
+      if (d.notas) contenido.push(seccion(E.notas, { text: d.notas, style: "val" }, { unbreakable: true }));
+      if (tipo.aviso) contenido.push(t(tipo.aviso, "nota", { margin: [0, 10, 0, 0] }));
+      var cond = d.condiciones || tipo.condiciones_agencia || [];
+      if (cond.length) contenido.push(seccion(tipo.titulo_condiciones_agencia, cond.length > 1 ? { ul: cond, style: "cond" } : { text: cond[0], style: "cond" }, { unbreakable: cond.join("").length < 1800 }));
+      return pagina();
+    }
+
     function filetes() {
       return {
         hLineWidth: function () { return 0.6; }, vLineWidth: function () { return 0; }, hLineColor: function () { return col.linea; },
@@ -352,7 +504,7 @@
     var dd = {
       pageSize: CARTA ? "LETTER" : "A4",
       pageMargins: [40, 34, 40, 50],
-      info: { title: (tipo.nombre || tipo.titulo) + " " + doc.numero, author: A.nombre, subject: tipo.titulo + (v.destino ? ", " + v.destino : ""), creator: A.nombre, producer: A.nombre },
+      info: { title: (d.titulo_doc || tipo.nombre || tipo.titulo) + " " + doc.numero, author: A.nombre, subject: tipo.titulo + (v.destino ? ", " + v.destino : ""), creator: A.nombre, producer: A.nombre },
       content: contenido,
       images: { logo: location.origin + conf.pdf.logo },
       footer: function (pag, total) {
