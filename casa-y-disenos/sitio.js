@@ -7,20 +7,36 @@
   function marcar(lista, b) { lista.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.body.classList.add('entra');
 
-  /* Muestrario */
+  /* Portada: su video solo en pantallas grandes y sin ahorro de datos */
+  var v = d.querySelector('.portada video');
+  var ahorro = navigator.connection && navigator.connection.saveData;
+  if (v && matchMedia('(min-width: 1060px)').matches && !ahorro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.src = v.dataset.src;
+    v.addEventListener('playing', function () { v.classList.add('listo'); }, { once: true });
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    d.addEventListener('visibilitychange', function () { if (d.hidden) v.pause(); else v.play().catch(function () {}); });
+  }
+
+  /* Muestrario: la pared cambia en la foto; las telas se escogen en el tablero */
   todos('.muestrario').forEach(function (m) {
-    var elegido = { pared: 'Blanco original', acabado: 'Pintura lisa', tapiz: 'Lino claro', alfombra: 'Fibra natural' };
-    var colorPared = 'none', acabado = 'lisa';
-    var textura = m.querySelector('[data-textura]'), tintePared = m.querySelector('[data-tinte=pared]');
-    function pintarPared() {
-      /* los listones traen su color; las rayas van sobre el color elegido */
-      tintePared.setAttribute('fill', acabado === 'listones' ? 'none' : colorPared);
-      textura.setAttribute('fill', acabado === 'lisa' ? 'none' : 'url(#' + acabado + ')');
+    var lienzo = m.querySelector('.mu-lienzo');
+    var elegido = { pared: 'Original', acabado: 'Pintura lisa', tapiz: 'Lino arena', cojin: 'Vino y tweed' };
+    var color = { pared: 'none', tapiz: '#CDBFA9', cojin: '#7A2430' };
+    var acabado = 'lisa';
+    function pintar() {
+      var c = color.pared, tinta = c !== 'none' && acabado !== 'listones';
+      lienzo.classList.toggle('tinta', tinta);
+      todos('[data-tinte]', lienzo).forEach(function (x) { x.style.background = tinta ? c : 'transparent'; });
+      lienzo.setAttribute('data-acabado-act', acabado);
+      todos('.paleta i', m).forEach(function (i) {
+        var k = i.dataset.p, val = color[k];
+        i.style.setProperty('--c', k === 'pared' && acabado === 'listones' ? '#B98B5C' : (val === 'none' ? '#D8D2C8' : val));
+      });
     }
     function resumir() {
-      var pared = elegido.acabado === 'Listones de madera' ? 'con listones de madera' :
-        elegido.pared.toLowerCase() + ', ' + elegido.acabado.toLowerCase();
-      var t = 'Pared ' + pared + ', tapizado ' + elegido.tapiz.toLowerCase() + ' y alfombra ' + elegido.alfombra.toLowerCase() + '.';
+      var pared = acabado === 'listones' ? 'con listones de madera' :
+        (elegido.pared === 'Original' ? 'original' : elegido.pared.toLowerCase()) + ' con ' + elegido.acabado.toLowerCase();
+      var t = 'Pared ' + pared + ', sofá ' + elegido.tapiz.toLowerCase() + ' y cojines ' + elegido.cojin.toLowerCase() + '.';
       m.querySelector('[data-resumen]').textContent = t;
       m.querySelector('[data-enviar]').href = wa('Hola, Casa & Diseños. Probé el muestrario de su página (colores referenciales) y me gustó esta combinación: ' + t + ' ¿Podemos cotizarla?');
     }
@@ -28,28 +44,25 @@
       b.addEventListener('click', function () {
         var capa = b.dataset.capa;
         marcar(todos('[data-capa=' + capa + ']', m), b);
-        elegido[capa] = b.dataset.nombre;
+        elegido[capa] = b.dataset.nombre; color[capa] = b.dataset.color;
         m.querySelector('[data-eleccion=' + capa + ']').textContent = b.dataset.nombre;
-        if (capa === 'pared') {
-          colorPared = b.dataset.color;
-          if (acabado === 'listones') m.querySelector('[data-acabado=lisa]').click(); else pintarPared();
-        } else m.querySelector('[data-tinte=' + capa + ']').setAttribute('fill', b.dataset.color);
-        resumir();
+        if (capa === 'pared' && acabado === 'listones') { acabado = 'lisa'; elegido.acabado = 'Pintura lisa'; marcar(todos('[data-acabado]', m), m.querySelector('[data-acabado=lisa]')); }
+        pintar(); resumir();
       });
     });
     todos('[data-acabado]', m).forEach(function (b) {
       b.addEventListener('click', function () {
         marcar(todos('[data-acabado]', m), b);
-        acabado = b.dataset.acabado; elegido.acabado = b.dataset.nombre; pintarPared(); resumir();
+        acabado = b.dataset.acabado; elegido.acabado = b.dataset.nombre; pintar(); resumir();
       });
     });
     todos('[data-luz]', m).forEach(function (b) {
       b.addEventListener('click', function () {
         marcar(todos('[data-luz]', m), b);
-        m.setAttribute('data-hora', b.dataset.luz);
+        lienzo.setAttribute('data-hora', b.dataset.luz);
       });
     });
-    resumir();
+    pintar(); resumir();
   });
 
   /* Pestañas */
@@ -113,7 +126,7 @@
     todos('input[name=tipo]', f).forEach(function (r) { if (r.value === q.get('tipo')) r.checked = true; });
     if (q.get('zona')) f.elements.zona.value = q.get('zona');
     if (!f.elements.zona.value) f.elements.zona.selectedIndex = 0;
-    var nombres = { cocina: 'Cocina', remodelacion: 'Remodelación', comercial: 'Comercial', industrial: 'Industrial' };
+    var nombres = { cocina: 'Cocinas', remodelacion: 'Remodelaciones', comercial: 'Comercial', industrial: 'Industrial' };
     var dinero = function (n) { return 'US$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
     var anterior = '';
     var calcular = function () {
@@ -121,7 +134,7 @@
       var conPrecio = tipo === 'cocina' || tipo === 'remodelacion';
       todos('[data-solo]', f).forEach(function (x) { x.hidden = x.dataset.solo.split(' ').indexOf(tipo) < 0; });
       var unidad = tipo === 'remodelacion' ? 'metros cuadrados' : 'metros lineales';
-      f.querySelector('[data-unidad]').textContent = tipo === 'remodelacion' ? 'Metros cuadrados del espacio' : 'Metros lineales de mueble';
+      f.querySelector('[data-unidad]').textContent = tipo === 'remodelacion' ? 'Metros cuadrados del espacio' : 'Metros lineales de mobiliario';
       if (anterior && anterior !== tipo && conPrecio) f.elements.medida.value = 3;
       anterior = tipo;
       var medida = Math.min(500, Math.max(0, parseFloat(f.elements.medida.value) || 0));
@@ -134,7 +147,7 @@
       };
       Object.keys(r).forEach(function (k) { f.querySelector('[data-r=' + k + ']').textContent = r[k]; });
       f.querySelector('[data-total]').textContent = total ? dinero(total) : 'A cotizar';
-      f.querySelector('[data-rango]').textContent = total ? 'Entre ' + dinero(total * 0.85) + ' y ' + dinero(total * 1.15) :
+      f.querySelector('[data-rango]').textContent = total ? 'Rango referencial: ' + dinero(total * 0.85) + ' a ' + dinero(total * 1.15) :
         conPrecio ? 'Indique la medida para ver el estimado' : 'El equipo la revisa con usted';
       var nombre = f.elements.nombre.value.trim(), det = f.elements.detalle.value.trim();
       f.querySelector('[data-enviar]').href = wa('Hola, Casa & Diseños.' + (nombre ? ' Soy ' + nombre + '.' : '') +
