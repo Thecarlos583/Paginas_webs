@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 05-12-2026: Casa & Diseños, propuesta de mejora (prompt 61)
+- Hecho: `casa-y-disenos/` publicada (9 páginas, noindex). Muestrario de sala que se envía por WhatsApp, tres sectores, galería con sus fotos de obra y presupuesto que sí llega por WhatsApp. Generador `contexto-claude-code/_generadores/casa_disenos.py`.
+- Falta: respuesta de Wendy; permiso de fotos y logo (van por enlace desde su web), precios vigentes.
+
 ## 05-12-2026: Agropecuaria El Galpón, landing (prompt 59)
 - Hecho: `agropecuaria-el-galpon/` publicada (una página, noindex). Galpón con puertas corredizas que abren a las categorías, enfocada en avicultura, pollos (lo aclaró Carlos el 05-12), 8 productos de ejemplo sin precios con filtros y lista de pedido por WhatsApp.
 - Falta: si venden pollos, huevos o solo insumos; ciudad, productos reales, fotos propias y logo.
