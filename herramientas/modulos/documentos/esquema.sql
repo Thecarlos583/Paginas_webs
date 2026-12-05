@@ -44,11 +44,11 @@ CREATE TABLE IF NOT EXISTS contadores (
   tipo TEXT PRIMARY KEY,
   n INTEGER NOT NULL
 );
-INSERT OR IGNORE INTO contadores (tipo, n) VALUES ('cotizacion', 0), ('proforma', 0), ('comprobante', 0), ('voucher', 0), ('recibo', 0);
+INSERT OR IGNORE INTO contadores (tipo, n) VALUES ('cotizacion', 0), ('proforma', 0), ('comprobante', 0), ('voucher', 0), ('recibo', 0), ('factura_servicio', 0), ('factura_fee', 0);
 
 CREATE TABLE IF NOT EXISTS documentos (
   id INTEGER PRIMARY KEY,
-  tipo TEXT NOT NULL CHECK (tipo IN ('cotizacion', 'proforma', 'comprobante', 'voucher', 'recibo')),
+  tipo TEXT NOT NULL,
   numero TEXT NOT NULL UNIQUE,         -- COT-0001: el contador y el UNIQUE impiden que se repita
   estado TEXT NOT NULL DEFAULT 'activo' CHECK (estado IN ('activo', 'anulado')),
   cliente_id INTEGER,
@@ -82,6 +82,13 @@ CREATE TABLE IF NOT EXISTS hoteles (
   entrada TEXT NOT NULL DEFAULT '',
   salida TEXT NOT NULL DEFAULT '',
   actualizado INTEGER NOT NULL DEFAULT 0
+);
+
+-- Estado del viaje fijado a mano (si no hay fila, sale solo de sus documentos).
+CREATE TABLE IF NOT EXISTS viajes (
+  cadena_id INTEGER PRIMARY KEY,
+  estado TEXT NOT NULL,
+  actualizado INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS ajustes (

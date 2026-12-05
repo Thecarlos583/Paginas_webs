@@ -6,8 +6,10 @@
   var CONF = JSON.parse(document.getElementById("conf").textContent);
   var E = CONF.etiquetas, DOCS = CONF.documentos, AG = CONF.agencia, M = CONF.moneda, L = CONF.listas;
   var CADENA = ["cotizacion", "proforma", "comprobante", "voucher"];
-  var TIPOS = CADENA.concat("recibo");
-  var CORTO = { cotizacion: "Cotización", proforma: "Proforma", comprobante: "Comprobante", voucher: "Voucher", recibo: "Recibo" };
+  var FACTURAS = ["factura_servicio", "factura_fee"].filter(function (t) { return DOCS[t]; });
+  var TIPOS = CADENA.concat("recibo", FACTURAS);
+  var CORTO = { cotizacion: "Cotización", proforma: "Proforma", comprobante: "Comprobante", voucher: "Voucher", recibo: "Recibo", factura_servicio: "Fact. servicio", factura_fee: "Fact. fee" };
+  var VIAJE = { cotizado: "Cotizado", confirmado: "Confirmado", pagado: "Pagado", viajo: "Viajó", anulado: "Anulado" };
   var MASC = { comprobante: true, voucher: true, recibo: true };
   var NUEVO = { cotizacion: "Nueva cotización", proforma: "Nueva proforma", comprobante: "Nuevo comprobante o recibo", voucher: "Nuevo voucher", recibo: "Recibo de pago" };
   var PDFMAKE = "https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js";
@@ -65,6 +67,8 @@
 
   var NUM = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function din(n) { return M.simbolo + " " + NUM.format(Number(n) || 0); }
+  function bs(n) { return "Bs. " + NUM.format(Number(n) || 0); }
+  function esFactura(t) { return FACTURAS.indexOf(t) >= 0; }
   function cent(n) { return Math.round((Number(n) || 0) * 100) / 100; }
   function aNum(s) {
     if (typeof s === "number") return s;
@@ -188,6 +192,7 @@
     if (!yo && h !== "#/entrar") { location.replace("#/entrar"); return; }
     if (yo && h === "#/entrar") { location.replace("#/"); return; }
     var m;
+    if ((m = h.match(/^#\/factura\/(servicio|fee)\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaDe("factura_" + m[1], Number(m[2])); }
     if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
     var base = (h.match(/^#\/[a-z]*/) || ["#/"])[0];
     pintarNav(base === "#/doc" || base === "#/nuevo" ? "#/documentos" : base === "#/cliente" ? "#/clientes" : base);
@@ -243,7 +248,7 @@
   function chipTipo(t) { return el("span", { class: "tipo tipo-" + t, text: CORTO[t] }); }
 
   function filaDoc(d) {
-    var monto = d.tipo === "voucher" ? null : d.tipo === "recibo" ? el("span", { class: "fd-total", text: din(d.total) }) : d.tipo === "proforma" || d.tipo === "comprobante"
+    var monto = esFactura(d.tipo) ? el("span", { class: "fd-total", text: bs(d.total) }) : d.tipo === "voucher" ? null : d.tipo === "recibo" ? el("span", { class: "fd-total", text: din(d.total) }) : d.tipo === "proforma" || d.tipo === "comprobante"
       ? (d.saldo > 0.004 ? el("span", { class: "fd-saldo", text: "Debe " + din(d.saldo) }) : el("span", { class: "fd-pagado", text: "Pagado" }))
       : el("span", { class: "fd-total", text: din(d.total) });
     return el("a", { class: "fd" + (d.estado === "anulado" ? " anulado" : ""), href: "#/doc/" + d.id },
@@ -278,6 +283,23 @@
       ["proforma", "comprobante", "voucher"].map(function (t) {
         return el("a", { class: "nuevo nuevo-" + t, href: "#/nuevo/" + t }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: NUEVO[t] }));
       })));
+    var pend = el("div", { class: "pendientes" });
+    v.append(pend);
+    api("pendientes").then(function (p) {
+      var total = p.cobrar.reduce(function (s, x) { return s + x.saldo; }, 0);
+      var grupo = function (titulo, items, dato, vacio) {
+        var cuerpo = items.length ? el("ul", null, items.slice(0, 30).map(function (x) {
+          return el("li", null, el("a", { href: "#/doc/" + x.id },
+            el("span", { class: "pd-cli", text: x.cliente }), el("span", { class: "pd-dato", text: dato(x) }),
+            el("span", { class: "pd-det", text: [x.numero, x.destino].filter(Boolean).join("   ") })));
+        })) : el("p", { class: "ayuda", text: vacio });
+        return el("details", { class: "pd" }, el("summary", null, el("span", { text: titulo }), el("strong", { text: String(items.length) })), cuerpo);
+      };
+      pend.append(el("h2", { class: "sub", text: "Pendiente" }),
+        grupo("Saldos por cobrar" + (total > 0 ? ": " + din(total) : ""), p.cobrar, function (x) { return din(x.saldo); }, "Nadie debe nada."),
+        grupo("Cotizaciones por vencer", p.vencen, function (x) { return "Vence " + P.fecha(x.fecha); }, "Ninguna vence en los próximos 3 días."),
+        grupo("Salidas en 15 días", p.salidas, function (x) { return "Sale " + P.fecha(x.fecha); }, "No hay salidas confirmadas en estos 15 días."));
+    }).catch(function (e) { pend.append(error(e.message)); });
     var res = el("div");
     var tit = el("h2", { class: "sub", text: "Últimos documentos" });
     v.append(buscador("Cliente, número o destino", function (q) {
@@ -430,6 +452,7 @@
     api("documentos/" + id).then(function (d) {
       c.remove();
       if (d.documento.estado === "anulado") { v.append(error("Este documento está anulado. No se puede editar.")); return; }
+      if (esFactura(d.documento.tipo)) return vFactura(d.documento.tipo, d.documento.datos, d.documento);
       vEditor(d.documento.tipo, d.documento);
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
@@ -1073,6 +1096,97 @@
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
+  /* ---------- facturas internas ---------- */
+
+  function vFacturaDe(tipo, origenId) {
+    var v = pantalla(null, ["#/doc/" + origenId, "Volver al documento"]);
+    var c = cargando(v);
+    api("documentos/" + origenId + "/factura?tipo=" + tipo).then(function (r) { vFactura(tipo, r.contenido, null, origenId); })
+      .catch(function (e) { c.remove(); v.append(error(e.message)); });
+  }
+
+  function vFactura(tipo, datos, doc, origenId) {
+    var cfg = DOCS[tipo], F = CONF.etiquetas_factura, f = datos.factura;
+    var atras = ["#/doc/" + (doc ? doc.id : origenId), "Volver al documento"];
+    var v = pantalla(cfg.nombre + (doc ? " " + doc.numero : ""), atras);
+    var coma = function (n) { return n || n === 0 ? String(n).replace(".", ",") : ""; };
+    var campos = {};
+    function campo(k, etq, valor, filas, extra) {
+      var a = areaDlg("f-" + k, etq, valor, filas);
+      if (extra) for (var p in extra) a.c.setAttribute(p, extra[p]);
+      if (valor) a.c.value = valor;
+      campos[k] = a.c; return a.caja;
+    }
+    var emision = campo("emision", F.emision, "", 0, { type: "date" });
+    campos.emision.value = doc ? doc.emision : hoy();
+    var tasa = campo("tasa", "Tasa BCV (Bs. por dólar)", coma(f.tasa), 0, { inputmode: "decimal" });
+    var tasaF = campo("tasa_fecha", "Fecha de la tasa", "", 0, { type: "date" });
+    campos.tasa_fecha.value = f.tasa_fecha || hoy();
+
+    var lineas = el("div", { class: "pila" }), resumen = el("p", { class: "fact-total", "aria-live": "polite" });
+    var filas = [];
+    function ponerLinea(r) {
+      var n = filas.length + 1, o = {};
+      var mini = function (k, etq, valor, modo) {
+        var i = el("input", { class: "llenar", id: "l" + n + "-" + k, value: valor, inputmode: modo || null, autocomplete: "off", oninput: calcular });
+        o[k] = i;
+        return el("div", { class: "campo fl-" + k }, el("label", { for: i.id, text: etq }), i);
+      };
+      var caja = el("fieldset", { class: "fact-linea" }, el("legend", { text: "Renglón " + n }),
+        mini("codigo", F.codigo, r.codigo || ""), mini("descripcion", "Concepto", r.descripcion || ""),
+        mini("alicuota", "IVA %", coma(r.alicuota || 0), "decimal"), mini("cantidad", F.cantidad, coma(r.cantidad), "decimal"),
+        mini("precio_usd", "Precio " + M.simbolo, r.precio_usd ? coma(r.precio_usd) : "", "decimal"));
+      filas.push(o); lineas.append(caja);
+    }
+    function renglones() {
+      return filas.map(function (o) {
+        return { codigo: o.codigo.value, descripcion: o.descripcion.value, alicuota: aNum(o.alicuota.value) || 0, cantidad: aNum(o.cantidad.value), precio_usd: aNum(o.precio_usd.value) };
+      });
+    }
+    function calcular() {
+      var t = aNum(campos.tasa.value) || 0, total = 0, bases = {};
+      renglones().forEach(function (r) {
+        var m = cent((r.cantidad == null ? 1 : r.cantidad) * cent((r.precio_usd || 0) * t));
+        total = cent(total + m); if (r.alicuota) bases[r.alicuota] = cent((bases[r.alicuota] || 0) + m);
+      });
+      Object.keys(bases).forEach(function (a) { total = cent(total + cent(bases[a] * a / 100)); });
+      resumen.textContent = F.total + " " + NUM.format(total);
+    }
+    f.renglones.forEach(ponerLinea);
+    campos.tasa.addEventListener("input", calcular);
+
+    var err = el("div");
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
+      vaciar(err);
+      if (!(aNum(campos.tasa.value) > 0)) { err.append(error("Escriba la tasa BCV.")); campos.tasa.focus(); return; }
+      btn.disabled = true;
+      var val = function (k) { return campos[k] ? campos[k].value : ""; };
+      var contenido = {
+        cliente: { id: datos.cliente.id, nombre: val("nombre"), documento: val("documento"), telefono: val("telefono"), correo: datos.cliente.correo, direccion: val("direccion") },
+        viaje: { destino: datos.viaje.destino },
+        factura: { tasa: aNum(val("tasa")), tasa_fecha: val("tasa_fecha"), condicion: val("condicion"), forma_pago: val("forma_pago"), renglones: renglones(),
+          pasajeros: val("pasajeros"), ruta: val("ruta"), itinerario: val("itinerario"), proveedor: val("proveedor"), proveedor_rif: val("proveedor_rif"), fact_ref: val("fact_ref") },
+      };
+      var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } })
+        : api("documentos", { method: "POST", body: { tipo: tipo, origen_id: origenId, emision: val("emision"), contenido: contenido } });
+      envio.then(function (r) { aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); })
+        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+
+    var bloque = function (titulo, hijos) { return el("section", { class: "bloque bloque-fact" }, el("h2", { class: "sub", text: titulo }), hijos); };
+    v.append(el("p", { class: "linea", text: "Documento interno, no fiscal. Revise lo que trajimos del viaje y complete los montos." }),
+      bloque("Datos del receptor", [emision, campo("nombre", F.nombre, datos.cliente.nombre), campo("documento", F.documento, datos.cliente.documento),
+        campo("direccion", F.direccion, datos.cliente.direccion, 2), campo("telefono", F.telefono, datos.cliente.telefono),
+        campo("condicion", F.condicion, f.condicion), campo("forma_pago", F.forma_pago, f.forma_pago)]),
+      bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
+        el("button", { type: "button", class: "btn btn-borde", text: "Agregar renglón", onclick: function () { ponerLinea({ alicuota: cfg.iva, cantidad: 1 }); } }), resumen]),
+      bloque("Detalle", [campo("pasajeros", "Pasajeros (uno por línea, con su cédula)", f.pasajeros, 3), campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3),
+        cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)]
+          : campo("fact_ref", "Factura de servicio a la que corresponde", f.fact_ref)]),
+      err, btn);
+    calcular();
+  }
+
   /* ---------- fichas de hotel y condiciones ---------- */
 
   function areaDlg(id, etq, valor, filas) {
@@ -1169,7 +1283,7 @@
     var c = cargando(v);
     api("documentos/" + id).then(function (r) {
       c.remove();
-      dibujarDoc(v, r.documento, r.cadena);
+      dibujarDoc(v, r.documento, r.cadena, r.viaje);
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
@@ -1195,7 +1309,7 @@
     return caja;
   }
 
-  function dibujarDoc(v, doc, cadena) {
+  function dibujarDoc(v, doc, cadena, viaje) {
     var cfg = DOCS[doc.tipo];
     var d = doc.datos;
     var puede = yo.rol === "admin" || doc.usuario_id === yo.id;
@@ -1205,12 +1319,23 @@
       activo ? null : el("div", { class: "doc-cab-arriba" }, el("span", { class: "fd-anulado", text: "Anulado" })),
       el("h1", { class: "tit" }, nombreDe(doc) + " ", el("span", { class: "tit-num", text: doc.numero })),
       el("p", { class: "doc-linea" }, el("a", { href: "#/cliente/" + doc.cliente_id, text: d.cliente.nombre }), d.viaje.destino ? ", " + d.viaje.destino : ""));
-    var otros = cadena.filter(function (x) { return x.id !== doc.id && (doc.tipo === "recibo" || x.tipo === "recibo"); });
+    var suelto = doc.tipo === "recibo" || esFactura(doc.tipo);
+    var otros = cadena.filter(function (x) { return x.id !== doc.id && (suelto || x.tipo === "recibo" || esFactura(x.tipo)); });
     v.append(cab);
-    if (doc.tipo !== "recibo") v.append(ruta(doc, cadena));
+    if (!suelto) v.append(ruta(doc, cadena));
     if (otros.length) {
-      v.append(el("p", { class: "ligados" }, doc.tipo === "recibo" ? "Del mismo viaje: " : "Recibos: ",
+      v.append(el("p", { class: "ligados" }, suelto ? "Del mismo viaje: " : "También en este viaje: ",
         otros.map(function (x) { return el("a", { class: "p-num" + (x.estado === "anulado" ? " anulado" : ""), href: "#/doc/" + x.id, text: x.numero }); })));
+    }
+
+    if (viaje) {
+      var sel = el("select", { class: "llenar viaje-sel", id: "viaje-estado", disabled: !puede, onchange: function () {
+        api("documentos/" + doc.id + "/viaje", { method: "PUT", body: { estado: sel.value } }).then(function (r) { aviso("Viaje: " + VIAJE[r.viaje.estado] + "."); })
+          .catch(function (e) { aviso(e.message); });
+      } }, el("option", { value: "", text: "Automático (" + VIAJE[viaje.auto] + ")" }),
+        Object.keys(VIAJE).map(function (k) { return el("option", { value: k, text: VIAJE[k] }); }));
+      sel.value = viaje.manual;
+      v.append(el("div", { class: "viaje-estado" }, el("label", { for: "viaje-estado", text: "Estado del viaje" }), sel));
     }
 
     var lado = el("div", { class: "doc-lado" });
@@ -1222,7 +1347,7 @@
 
     // Del mismo viaje salen los demás documentos sin volver a escribir nada.
     var sig = el("div", { class: "siguiente" });
-    if (activo && puede && doc.tipo !== "recibo") {
+    if (activo && puede && doc.tipo !== "recibo" && !esFactura(doc.tipo)) {
       var hay = function (t) { return cadena.some(function (x) { return x.tipo === t && x.estado === "activo"; }); };
       var otro = function (texto, pedido) { sig.append(el("button", { type: "button", class: "btn btn-borde", text: texto, onclick: function (e) { convertir(doc, e.currentTarget, pedido); } })); };
       if (doc.tipo === "cotizacion" && !hay("proforma")) sig.append(botonPaso("Hacer la proforma", "Sale lista con los mismos datos.", function (b) { convertir(doc, b, { a: "proforma" }); }));
@@ -1235,6 +1360,13 @@
       if (doc.tipo !== "proforma" && doc.tipo !== "cotizacion" && !hay("proforma")) otro("Hacer la proforma", { a: "proforma" });
     }
 
+    if (activo && puede && !esFactura(doc.tipo) && FACTURAS.length) {
+      sig.append(el("div", { class: "fact-botones" }, el("span", { class: "etq", text: "Facturas internas" }), el("div", { class: "acc-dos" }, FACTURAS.map(function (t) {
+        var ya = cadena.filter(function (x) { return x.tipo === t && x.estado === "activo"; })[0];
+        return el("a", { class: "btn btn-borde", href: ya ? "#/doc/" + ya.id : "#/factura/" + t.slice(8) + "/de/" + doc.id, text: ya ? "Ver " + ya.numero : DOCS[t].nombre });
+      }))));
+    }
+
     var estadoPdf = { bytes: null, url: null, archivo: null };
     var bDesc = el("button", { type: "button", class: "btn btn-borde", icono: "bajar", disabled: true, onclick: descargar }, el("span", { text: "Descargar PDF" }));
     var bWa = el("button", { type: "button", class: "btn btn-wa", icono: "wa", disabled: true, onclick: compartir }, el("span", { text: "Compartir por WhatsApp" }));
@@ -1243,7 +1375,7 @@
 
     var otras = el("div", { class: "otras" });
     if (activo && puede) otras.append(el("a", { class: "btn btn-suave", href: "#/doc/" + doc.id + "/editar", icono: "editar" }, el("span", { text: "Editar" })));
-    if (doc.tipo !== "recibo") otras.append(el("button", { type: "button", class: "btn btn-suave", text: "Duplicar viaje", onclick: function () { duplicar(doc); } }));
+    if (doc.tipo !== "recibo" && !esFactura(doc.tipo)) otras.append(el("button", { type: "button", class: "btn btn-suave", text: "Duplicar viaje", onclick: function () { duplicar(doc); } }));
     otras.append(el("a", { class: "btn btn-suave", href: "#/cliente/" + doc.cliente_id, icono: "clientes" }, el("span", { text: "Ficha del cliente" })));
     if (activo && puede) otras.append(el("button", { type: "button", class: "btn btn-suave btn-rojo", text: "Anular", onclick: function () {
       confirmar("¿Anular " + doc.numero + "?", "El documento queda guardado con la marca «Anulado» y su número no se vuelve a usar." + (doc.tipo === "comprobante" ? " El pago sale de la proforma y el saldo vuelve a subir." : ""), "Anular documento", true).then(function (si) {
@@ -1255,6 +1387,7 @@
     var info = el("dl", { class: "doc-info" },
       el("div", null, el("dt", { text: "Asesor" }), el("dd", { text: doc.asesor || "" })),
       el("div", null, el("dt", { text: E.emision }), el("dd", { text: P.fecha(doc.emision) })),
+      esFactura(doc.tipo) ? el("div", null, el("dt", { text: "Total" }), el("dd", { text: bs(doc.total) })) : null,
       cfg.montos || doc.tipo === "recibo" ? el("div", null, el("dt", { text: doc.tipo === "recibo" ? "Monto" : E.total }), el("dd", { text: din(doc.total) })) : null,
       doc.tipo === "recibo" ? el("div", null, el("dt", { text: E.saldo }), el("dd", { text: din(doc.saldo) })) : null,
       cfg.pagos ? el("div", null, el("dt", { text: E.saldo }), el("dd", { class: doc.saldo > 0.004 ? "debe" : "", text: din(doc.saldo) })) : null);
@@ -1500,7 +1633,22 @@
 
       var bResp = el("button", { type: "button", class: "btn btn-borde", icono: "bajar", onclick: function () { respaldo(bResp); } }, el("span", { text: "Descargar respaldo" }));
       v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Respaldo" }),
-        el("p", { class: "ayuda", text: "Un archivo de Excel con todos los clientes, documentos, renglones y pagos. Guárdelo en su computadora o en su correo de vez en cuando." }), bResp));
+        el("p", { class: "ayuda", text: "Un archivo de Excel con todos los clientes, viajes, documentos, renglones y pagos. Guárdelo en su computadora o en su correo de vez en cuando." }), bResp));
+    }
+
+    if (yo.rol === "admin" && FACTURAS.length) {
+      var nums = el("div", { class: "pila" });
+      v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Numeración de facturas" }),
+        el("p", { class: "ayuda", text: "El número con el que sale la próxima factura de cada tipo." }), nums));
+      api("numeracion").then(function (d) {
+        d.numeracion.forEach(function (x) {
+          var i = el("input", { class: "llenar llenar-chico", id: "n-" + x.tipo, inputmode: "numeric", value: String(x.siguiente) });
+          nums.append(el("div", { class: "campo" }, el("label", { for: i.id, text: DOCS[x.tipo].nombre }), i,
+            el("button", { type: "button", class: "btn-texto", text: "Guardar número", onclick: function () {
+              api("numeracion", { method: "PUT", body: { tipo: x.tipo, siguiente: Number(i.value) } }).then(function () { aviso("Número guardado."); }).catch(function (e) { aviso(e.message); });
+            } })));
+        });
+      }).catch(function (e) { nums.append(error(e.message)); });
     }
 
     var hoteles = el("div", { class: "usuarios" });
@@ -1599,9 +1747,10 @@
       var docs = [], renglones = [], pagos = [];
       d.documentos.forEach(function (x) {
         var v = x.datos.viaje;
+        ((x.datos.factura || {}).renglones || []).forEach(function (rr) { renglones.push({ "Número": x.numero, "Descripción": rr.descripcion, Cantidad: rr.cantidad, Precio: rr.precio, Importe: rr.monto, Moneda: "Bs." }); });
         docs.push({ "Número": x.numero, Tipo: tipoTxt(x.tipo), Estado: x.estado === "anulado" ? "Anulado" : "Activo", "Emisión": x.emision, Cliente: x.cliente,
           "Cédula o RIF": x.datos.cliente.documento, Destino: v.destino, Salida: v.ida, Regreso: v.vuelta, Adultos: v.adultos, "Niños": v.ninos, Infantes: v.infantes,
-          Hotel: v.hotel, "Régimen": v.regimen, Total: x.total, Abonado: x.abonado, Saldo: x.saldo, Asesor: x.asesor });
+          Hotel: v.hotel, "Régimen": v.regimen, Moneda: x.datos.factura ? "Bs." : M.simbolo, Total: x.total, Abonado: x.abonado, Saldo: x.saldo, Asesor: x.asesor });
         (x.datos.renglones || []).forEach(function (rr) { renglones.push({ "Número": x.numero, "Descripción": rr.descripcion, "Código": rr.codigo || "", Cantidad: rr.cantidad, Precio: rr.precio, "Niños": rr.cantidad_nino || 0, "Precio niño": rr.precio_nino || 0, Importe: importeDe(rr) }); });
         if (x.tipo === "comprobante" && x.datos.pago) {
           var p = x.datos.pago;
@@ -1610,6 +1759,7 @@
       });
       var libro = X.utils.book_new();
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(clientes), "Clientes");
+      X.utils.book_append_sheet(libro, X.utils.json_to_sheet(d.viajes.map(function (t) { return { Viaje: t.viaje, Cliente: t.cliente, Destino: t.destino, Salida: t.ida, Regreso: t.vuelta, Estado: VIAJE[t.estado], Documentos: t.documentos, Asesor: t.asesor }; })), "Viajes");
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(docs), "Documentos");
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(renglones), "Renglones");
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(pagos), "Pagos");

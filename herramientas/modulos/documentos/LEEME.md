@@ -59,12 +59,20 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 - `demo.ps1` y `pasar-a-real.ps1` no borran fichas ni condiciones.
 - **Base creada antes del 48x:** `instalar.ps1` y después, una vez, `migraciones/001-recibo.sql` (con copia previa: `wrangler d1 export`).
 
+## Facturas internas, pendientes y viajes (48z)
+
+- **Dos facturas** (`factura_servicio`, prefijo `FS`, y `factura_fee`, `FF`): se crean desde cualquier documento del viaje con los datos ya puestos; montos en dólares por la tasa BCV, salen en bolívares. Campos, orden y textos del Excel de la agencia (`etiquetas_factura`); página A4 vertical como su configuración de impresión (`factura_pagina`). IVA 8 % (boletos) y 16 % (fee), editable por renglón; 0 sale como exento. Llevan el pie "no fiscal". Una activa por viaje y tipo: para rehacerla, se anula. Número inicial en Ajustes (Administrador).
+- **Inicio:** saldos por cobrar, cotizaciones que vencen en 3 días y salidas confirmadas en 15 días.
+- **Estado del viaje** (`src/viaje.js`): cotizado, confirmado, pagado, viajó o anulado. Sale solo de los documentos; se puede fijar a mano (tabla `viajes`).
+- **Asesor:** ve solo sus documentos y los clientes que registró o a los que les hizo documentos.
+- **Base creada antes del 48z:** `instalar.ps1` y después, una vez, `migraciones/002-facturas.sql` (con copia previa).
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.
 - Sesión: cookie `doc_sesion` aleatoria (HttpOnly, Secure, SameSite=Strict) de 30 días; en D1 solo se guarda su SHA-256. Cambiar la contraseña o desactivar un usuario cierra sus sesiones.
 - 5 intentos fallidos (por conexión y usuario) = 15 minutos de espera.
-- Roles: **Administrador** ve todo, crea usuarios y descarga el respaldo. **Asesor** hace documentos y ve solo los suyos (un documento ajeno le responde "no existe"). Los clientes (nombre, cédula, teléfono) son de toda la agencia para que el autocompletado sirva; los saldos y documentos que ve un Asesor son solo los suyos.
+- Roles: **Administrador** ve todo, crea usuarios y descarga el respaldo. **Asesor** hace documentos y ve solo los suyos (un documento ajeno le responde "no existe"). Tampoco ve ni edita los clientes de otro.
 - Escrituras solo con la cabecera `x-panel: 1` y el mismo origen. Todo se limpia y se recorta en el servidor (`src/contenido.js`) y el panel pinta con `textContent`: nada de HTML ni scripts.
 - `/admin` y `/api/admin/` llevan `X-Robots-Tag: noindex` y no están en el sitemap. El panel tiene Content-Security-Policy.
 - **No hay secretos del Worker:** las contraseñas viven cifradas en D1. Las de la demo y la del cliente quedan en `%USERPROFILE%\secretos\` (fuera de OneDrive y del repo).

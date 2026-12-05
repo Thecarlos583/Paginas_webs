@@ -5,6 +5,8 @@ import {
   hoyVE, json, leerCookie, limpiar, norm, sha256,
 } from "./util.js";
 import { SIGUIENTE, TIPOS, idCorto, limpiarContenido } from "./contenido.js";
+import { FACTURAS, facturaDesdeViaje } from "./factura.js";
+import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
 
 const INTENTOS = 5;
 const ESPERA_MS = 15 * 60 * 1000;
@@ -43,7 +45,7 @@ export async function api(req, env, ruta, conf) {
       if (metodo === "GET") return await listarDocs(req, db, yo);
       if (metodo === "POST") return await nuevoDoc(req, db, yo);
     }
-    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular))?$/);
+    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|viaje))?$/);
     if (m) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
@@ -51,6 +53,8 @@ export async function api(req, env, ruta, conf) {
       if (m[2] === "convertir" && metodo === "POST") return await convertir(db, yo, id, conf, await req.json().catch(() => ({})));
       if (m[2] === "pago" && metodo === "POST") return await registrarPago(req, db, yo, id);
       if (m[2] === "anular" && metodo === "POST") return await anular(db, yo, id);
+      if (m[2] === "factura" && metodo === "GET") return await prepararFactura(req, db, yo, id, conf);
+      if (m[2] === "viaje" && metodo === "PUT") return await marcarViaje(req, db, yo, id);
     }
 
     // Vista previa: limpia y calcula igual que al guardar, pero no escribe nada.
@@ -65,6 +69,13 @@ export async function api(req, env, ruta, conf) {
       } catch (e) { throw comoAviso(e); }
     }
 
+    if (ruta === "/api/admin/pendientes" && metodo === "GET") return await verPendientes(db, yo);
+    if (ruta === "/api/admin/numeracion") {
+      if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
+      if (metodo === "GET") return await verNumeracion(db, conf);
+      if (metodo === "PUT") return await guardarNumeracion(req, db);
+    }
+
     if (ruta === "/api/admin/hoteles") {
       if (metodo === "GET") return await listarHoteles(db);
       if (metodo === "POST") return await guardarHotel(req, db);
@@ -77,7 +88,7 @@ export async function api(req, env, ruta, conf) {
     if (ruta === "/api/admin/clientes" && metodo === "GET") return await listarClientes(req, db, yo);
     m = ruta.match(/^\/api\/admin\/clientes\/(\d{1,9})$/);
     if (m && metodo === "GET") return await verCliente(db, yo, Number(m[1]));
-    if (m && metodo === "PUT") return await editarCliente(req, db, Number(m[1]));
+    if (m && metodo === "PUT") return await editarCliente(req, db, yo, Number(m[1]));
 
     if (ruta === "/api/admin/clave" && metodo === "POST") return await cambiarClave(req, db, yo);
 
@@ -212,7 +223,91 @@ async function cadenaDe(db, yo, doc) {
 
 async function verDoc(db, yo, id) {
   const doc = await docVisible(db, yo, id);
-  return json({ documento: doc, cadena: await cadenaDe(db, yo, doc) });
+  return json({ documento: doc, cadena: await cadenaDe(db, yo, doc), viaje: await viajeDe(db, yo, doc) });
+}
+
+/* ---------- viaje (la cadena) y pendientes ---------- */
+
+const CAMPOS_VIAJE = `d.id, d.tipo, d.numero, d.estado, d.cadena_id, d.emision, d.cliente_nombre, d.destino, d.abonado, d.saldo,
+  json_extract(d.datos, '$.viaje.ida') AS ida, json_extract(d.datos, '$.viaje.vuelta') AS vuelta, json_extract(d.datos, '$.validez_dias') AS validez`;
+
+async function viajeDe(db, yo, doc) {
+  const k = doc.cadena_id || doc.id;
+  const { results } = await db.prepare(`SELECT ${CAMPOS_VIAJE} FROM documentos d WHERE d.cadena_id = ?3 AND ${PUEDE} ORDER BY d.creado`).bind(yo.rol, yo.id, k).all();
+  const marca = await db.prepare("SELECT estado FROM viajes WHERE cadena_id = ?").bind(k).first();
+  const auto = estadoAuto(results, hoyVE());
+  return { estado: marca ? marca.estado : auto, auto, manual: marca ? marca.estado : "" };
+}
+
+async function marcarViaje(req, db, yo, id) {
+  const doc = await docVisible(db, yo, id);
+  if (!puedeEditar(yo, doc)) throw new Aviso("No puede cambiar este viaje.", 403);
+  const d = await cuerpo(req);
+  const k = doc.cadena_id || doc.id;
+  if (!d.estado) await db.prepare("DELETE FROM viajes WHERE cadena_id = ?").bind(k).run();
+  else {
+    if (!ESTADOS.includes(d.estado)) throw new Aviso("Estado desconocido.");
+    await db.prepare("INSERT INTO viajes (cadena_id, estado, actualizado) VALUES (?1, ?2, ?3) ON CONFLICT (cadena_id) DO UPDATE SET estado = ?2, actualizado = ?3")
+      .bind(k, d.estado, Date.now()).run();
+  }
+  return json({ ok: true, viaje: await viajeDe(db, yo, doc) });
+}
+
+async function verPendientes(db, yo) {
+  const { results } = await db.prepare(`SELECT ${CAMPOS_VIAJE} FROM documentos d WHERE ${PUEDE} ORDER BY d.creado DESC LIMIT 3000`).bind(yo.rol, yo.id).all();
+  const m = await db.prepare("SELECT cadena_id, estado FROM viajes").all();
+  return json(pendientes(results.reverse(), new Map(m.results.map((x) => [x.cadena_id, x.estado])), hoyVE()));
+}
+
+/* ---------- facturas internas ---------- */
+
+async function prepararFactura(req, db, yo, id, conf) {
+  const tipo = new URL(req.url).searchParams.get("tipo");
+  if (!FACTURAS.includes(tipo)) throw new Aviso("Tipo de factura desconocido.");
+  const doc = await docVisible(db, yo, id);
+  const cliente = await db.prepare("SELECT telefono, direccion FROM clientes WHERE id = ?").bind(doc.cliente_id).first();
+  const { results } = await db.prepare(`SELECT d.tipo, d.numero, d.datos FROM documentos d WHERE d.cadena_id = ?3 AND d.estado = 'activo' AND ${PUEDE} ORDER BY d.creado`)
+    .bind(yo.rol, yo.id, doc.cadena_id || doc.id).all();
+  const docs = results.map((r) => ({ ...r, datos: JSON.parse(r.datos) }));
+  return json({ contenido: facturaDesdeViaje(tipo, doc, docs, cliente, conf) });
+}
+
+async function nuevaFactura(db, yo, d, conf) {
+  if (!Number.isInteger(d.origen_id)) throw new Aviso("La factura se crea desde un viaje.");
+  const origen = await docVisible(db, yo, d.origen_id);
+  if (!puedeEditar(yo, origen)) throw new Aviso("No puede facturar este viaje.", 403);
+  if (origen.estado === "anulado") throw new Aviso("Ese documento está anulado.");
+  const cadena = origen.cadena_id || origen.id;
+  // Un viaje tiene una factura activa de cada tipo: para rehacerla, se anula la anterior.
+  const ya = await db.prepare("SELECT id, numero FROM documentos WHERE cadena_id = ? AND tipo = ? AND estado = 'activo' LIMIT 1").bind(cadena, d.tipo).first();
+  if (ya) return json({ ok: true, ...ya, existia: true });
+  const hecho = await crearDoc(db, { tipo: d.tipo, contenido: d.contenido, emision: fechaValida(d.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
+  return json({ ok: true, ...hecho });
+}
+
+async function inicioDe(db, tipo, conf) {
+  const r = await db.prepare("SELECT valor FROM ajustes WHERE clave = ?").bind("inicio_" + tipo).first();
+  return Math.max(1, Math.floor(Number(r ? r.valor : conf.documentos[tipo]?.numero_inicial) || 1));
+}
+
+async function verNumeracion(db, conf) {
+  const numeracion = [];
+  for (const tipo of FACTURAS) {
+    const c = await db.prepare("SELECT n FROM contadores WHERE tipo = ?").bind(tipo).first();
+    numeracion.push({ tipo, siguiente: Math.max((c ? c.n : 0) + 1, await inicioDe(db, tipo, conf)) });
+  }
+  return json({ numeracion });
+}
+
+async function guardarNumeracion(req, db) {
+  const d = await cuerpo(req);
+  if (!FACTURAS.includes(d.tipo)) throw new Aviso("Tipo desconocido.");
+  const n = Number(d.siguiente);
+  if (!Number.isInteger(n) || n < 1 || n > 9999999) throw new Aviso("Escriba un número entero.");
+  const c = await db.prepare("SELECT n FROM contadores WHERE tipo = ?").bind(d.tipo).first();
+  if (c && n <= c.n) throw new Aviso(`Ya se usó hasta el ${c.n}. El siguiente debe ser mayor.`);
+  await db.prepare("INSERT INTO ajustes (clave, valor) VALUES (?1, ?2) ON CONFLICT (clave) DO UPDATE SET valor = ?2").bind("inicio_" + d.tipo, String(n)).run();
+  return json({ ok: true });
 }
 
 function puedeEditar(yo, doc) {
@@ -230,7 +325,7 @@ async function guardarCliente(db, c, yo) {
   const busqueda = `${norm(c.nombre)} ${norm(documento)} ${String(c.telefono || "").replace(/\D/g, "")}`.trim();
   let id = null;
   if (c.id) {
-    const r = await db.prepare("SELECT id FROM clientes WHERE id = ?").bind(c.id).first();
+    const r = await db.prepare(`SELECT c.id FROM clientes c WHERE c.id = ?3 AND ${SUYO}`).bind(yo.rol, yo.id, c.id).first();
     if (r) id = r.id;
   }
   if (!id && documento) {
@@ -238,7 +333,7 @@ async function guardarCliente(db, c, yo) {
     if (r) id = r.id;
   }
   if (!id) {
-    const { results } = await db.prepare("SELECT id, nombre FROM clientes WHERE busqueda LIKE ? LIMIT 20").bind(norm(c.nombre) + "%").all();
+    const { results } = await db.prepare(`SELECT c.id, c.nombre FROM clientes c WHERE c.busqueda LIKE ?3 AND ${SUYO} LIMIT 20`).bind(yo.rol, yo.id, norm(c.nombre) + "%").all();
     const igual = results.find((x) => norm(x.nombre) === norm(c.nombre));
     if (igual) id = igual.id;
   }
@@ -276,7 +371,7 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   const prefijo = porFecha ? (porFecha === "AAAAMMDD" ? dia : dia.slice(2)).replace(/-/g, "") : cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
   const cifras = porFecha ? Math.min(6, Math.max(2, Number(cfg.numero_cifras) || 3)) : 4;
   if (datos.formato === 2) datos.condiciones = (await condicionesDe(db, conf, tipo)).texto;
-  const inicial = Math.max(1, Math.floor(Number(cfg.numero_inicial) || 1));
+  const inicial = await inicioDe(db, tipo, conf);
   const ahora = Date.now();
   const res = await db.batch([
     ...previas,
@@ -300,6 +395,7 @@ async function nuevoDoc(req, db, yo) {
   if (!TIPOS.includes(d.tipo)) throw new Aviso("Tipo de documento desconocido.");
   try {
     if (d.tipo === "recibo") return await nuevoRecibo(db, yo, d, CONF.get(req));
+    if (FACTURAS.includes(d.tipo)) return await nuevaFactura(db, yo, d, CONF.get(req));
     const contenido = sinPagosAjenos(d.tipo, d.contenido);
     if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, condiciones: await condicionesVoucher(db, CONF.get(req)) };
     const hecho = await crearDoc(db, { tipo: d.tipo, contenido, emision: fechaValida(d.emision), yo, usuarioId: yo.id }, CONF.get(req));
@@ -490,7 +586,7 @@ async function convertir(db, yo, id, conf, pedido = {}) {
   const doc = await docVisible(db, yo, id);
   if (!puedeEditar(yo, doc)) throw new Aviso("No puede convertir este documento.", 403);
   if (doc.estado === "anulado") throw new Aviso("Este documento está anulado.");
-  if (doc.tipo === "recibo") throw new Aviso("De este documento no sale otro.");
+  if (doc.tipo === "recibo" || FACTURAS.includes(doc.tipo)) throw new Aviso("De este documento no sale otro.");
   // De cualquier documento del viaje sale cualquier otro (el comprobante, con "Registrar pago").
   const destino = ["cotizacion", "proforma", "voucher"].includes(pedido && pedido.a) ? pedido.a
     : doc.tipo === "cotizacion" ? "proforma" : doc.tipo === "comprobante" ? "voucher" : null;
@@ -588,12 +684,14 @@ async function anular(db, yo, id) {
 
 // Lo que debe un cliente: el saldo de sus proformas activas (las cotizaciones todavía no son deuda).
 const SALDO = `(SELECT COALESCE(SUM(d.saldo), 0) FROM documentos d WHERE d.cliente_id = c.id AND d.tipo = 'proforma' AND d.estado = 'activo' AND ${PUEDE})`;
+// Un Asesor ve los clientes que registró o a los que les hizo documentos.
+const SUYO = "(?1 = 'admin' OR c.creado_por = ?2 OR EXISTS (SELECT 1 FROM documentos x WHERE x.cliente_id = c.id AND x.usuario_id = ?2))";
 const CUANTOS = `(SELECT COUNT(*) FROM documentos d WHERE d.cliente_id = c.id AND ${PUEDE})`;
 
 async function listarClientes(req, db, yo) {
   const q = norm(new URL(req.url).searchParams.get("q") || "").slice(0, 60);
   const binds = [yo.rol, yo.id];
-  let donde = "1 = 1";
+  let donde = SUYO;
   for (const palabra of q.split(" ").filter(Boolean).slice(0, 5)) {
     binds.push(`%${palabra}%`);
     donde += ` AND c.busqueda LIKE ?${binds.length}`;
@@ -606,7 +704,7 @@ async function listarClientes(req, db, yo) {
 }
 
 async function verCliente(db, yo, id) {
-  const c = await db.prepare(`SELECT c.*, ${SALDO} AS saldo FROM clientes c WHERE c.id = ?3`).bind(yo.rol, yo.id, id).first();
+  const c = await db.prepare(`SELECT c.*, ${SALDO} AS saldo FROM clientes c WHERE c.id = ?3 AND ${SUYO}`).bind(yo.rol, yo.id, id).first();
   if (!c) throw new Aviso("Ese cliente no existe.", 404);
   const { results } = await db.prepare(
     `SELECT d.*, u.nombre AS asesor FROM documentos d LEFT JOIN usuarios u ON u.id = d.usuario_id
@@ -616,7 +714,9 @@ async function verCliente(db, yo, id) {
   return json({ cliente: c, documentos: results.map((r) => ({ ...filaCorta(r), cadena_id: r.cadena_id })) });
 }
 
-async function editarCliente(req, db, id) {
+async function editarCliente(req, db, yo, id) {
+  const mio = await db.prepare(`SELECT c.id FROM clientes c WHERE c.id = ?3 AND ${SUYO}`).bind(yo.rol, yo.id, id).first();
+  if (!mio) throw new Aviso("Ese cliente no existe.", 404);
   const d = await cuerpo(req);
   const nombre = limpiar(d.nombre, 120);
   if (!nombre) throw new Aviso("Falta el nombre del cliente.");
@@ -693,15 +793,29 @@ async function cambiarUsuario(req, db, yo, id) {
 }
 
 async function respaldo(db) {
-  const [cl, docs, us] = await db.batch([
+  const [cl, docs, us, marcas] = await db.batch([
     db.prepare("SELECT id, nombre, documento, telefono, correo, direccion, creado FROM clientes ORDER BY id"),
     db.prepare("SELECT d.*, u.nombre AS asesor FROM documentos d LEFT JOIN usuarios u ON u.id = d.usuario_id ORDER BY d.id"),
     db.prepare("SELECT id, usuario, nombre, rol, activo FROM usuarios ORDER BY id"),
+    db.prepare("SELECT cadena_id, estado FROM viajes"),
   ]);
+  const marca = new Map(marcas.results.map((x) => [x.cadena_id, x.estado]));
+  const grupos = new Map();
+  for (const r of docs.results) {
+    const k = r.cadena_id || r.id, v = JSON.parse(r.datos).viaje || {};
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push({ ...r, ida: v.ida, vuelta: v.vuelta });
+  }
+  const viajes = [...grupos].map(([k, g]) => {
+    const d = g.find((x) => x.ida) || g[0];
+    return { viaje: k, cliente: d.cliente_nombre, destino: d.destino, ida: d.ida || "", vuelta: d.vuelta || "",
+      estado: marca.get(k) || estadoAuto(g, hoyVE()), documentos: g.map((x) => x.numero).join(", "), asesor: d.asesor };
+  });
   return json({
     generado: Date.now(),
     clientes: cl.results,
     documentos: docs.results.map((r) => ({ ...filaCorta(r), origen_id: r.origen_id, cadena_id: r.cadena_id, datos: JSON.parse(r.datos) })),
     usuarios: us.results,
+    viajes,
   });
 }

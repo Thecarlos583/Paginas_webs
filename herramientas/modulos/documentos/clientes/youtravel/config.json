@@ -177,6 +177,57 @@
         "Este recibo confirma el pago recibido.",
         "Consérvelo hasta el final de su viaje."
       ]
+    },
+    "factura_servicio": {
+      "nombre": "Factura de servicio",
+      "titulo": "Factura de servicios del proveedor",
+      "prefijo": "FS",
+      "numero_inicial": 1,
+      "iva": 8,
+      "terceros": true,
+      "nota_legal": "Este documento se emite de conformidad con el Art.10 de la Ley IVA",
+      "renglones": [
+        {
+          "codigo": "NAC",
+          "descripcion": "Boleto Nº "
+        },
+        {
+          "codigo": "TAX",
+          "descripcion": "Tasas y Otros Impuestos Aéreos",
+          "alicuota": 0
+        }
+      ],
+      "montos": false,
+      "pagos": false,
+      "condiciones": []
+    },
+    "factura_fee": {
+      "nombre": "Factura de fee",
+      "titulo": "Factura de cargos de la agencia",
+      "prefijo": "FF",
+      "numero_inicial": 1,
+      "iva": 16,
+      "renglones": [
+        {
+          "codigo": "SEBN",
+          "descripcion": "CARGOS POR SERVICIOS DE EMISION DE BOLETO NACIONAL"
+        },
+        {
+          "codigo": "EIVA",
+          "descripcion": "CARGOS ELABORACION DE ITINERARIOS DE VUELOS Y ASESORIAS"
+        },
+        {
+          "codigo": "MGDS",
+          "descripcion": "CARGOS POR MANEJO DE SISTEMAS DE RESERVACIONES GDS"
+        },
+        {
+          "codigo": "GAYT",
+          "descripcion": "CARGOS POR GASTOS ADMINISTRATIVOS"
+        }
+      ],
+      "montos": false,
+      "pagos": false,
+      "condiciones": []
     }
   },
   "etiquetas": {
@@ -317,5 +368,44 @@
     "ACT": "Actividades",
     "TRS": "Traslados",
     "SEG": "Seguros"
+  },
+  "factura_pagina": {
+    "tamano": "A4",
+    "orientacion": "portrait",
+    "margenes": [
+      36,
+      40,
+      36,
+      71
+    ]
+  },
+  "etiquetas_factura": {
+    "emision": "Fecha de Emisión",
+    "receptor": "Datos del Receptor ó Adquiriente del Servicio",
+    "nombre": "Nombre o Razón Social",
+    "documento": "Nº de Rif ó Cédula ó Pasaporte",
+    "direccion": "Dirección",
+    "condicion": "Condición de Pago",
+    "telefono": "Teléfono",
+    "forma_pago": "Forma de Pago",
+    "codigo": "Código",
+    "concepto": "Concepto ó Descripción de los Servicios Turísticos",
+    "alicuota": "Alícuota ó ( E )",
+    "cantidad": "Cantidad",
+    "precio": "Precio Unitario",
+    "monto": "Monto Total Bs.",
+    "pax": "Pax",
+    "ruta": "Rutas",
+    "itinerario": "Itinerario",
+    "domicilio": "Dom/Tlf",
+    "tasa": "Tasa Cambiaria BCV del",
+    "fact_ref": "FACT Nº",
+    "terceros": "Ventas por Cuentas de Terceros con",
+    "rif": "Rif",
+    "subtotal": "Sub-Total",
+    "iva": "IVA del",
+    "base": "Sobre Base Imponible",
+    "exento": "Resúmen Monto Exento, Exonerado y No Gravado ( E )",
+    "total": "Monto Total Facturado Bs."
   }
 }

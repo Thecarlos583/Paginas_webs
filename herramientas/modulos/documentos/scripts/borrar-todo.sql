@@ -3,6 +3,8 @@
 DELETE FROM sesiones;
 DELETE FROM intentos;
 DELETE FROM documentos;
+DELETE FROM viajes;
+DELETE FROM ajustes WHERE clave LIKE 'inicio_%';
 DELETE FROM clientes;
 DELETE FROM usuarios;
 UPDATE contadores SET n = 0;

@@ -113,6 +113,7 @@
 
     if (doc.tipo === "voucher" && d.voucher) return voucher();
     if (doc.tipo === "recibo") return recibo();
+    if (d.factura) return factura();
 
     // Título y datos del documento.
     var meta = [[E.numero, doc.numero], [E.emision, fecha(doc.emision)]];
@@ -498,6 +499,53 @@
       if (d.notas) contenido.push(seccion(E.notas, { text: d.notas, style: "val" }));
       if (tipo.condiciones && tipo.condiciones.length) contenido.push(seccion(E.condiciones, { ol: tipo.condiciones, style: "cond", markerColor: col.suave }, { unbreakable: true }));
       return pagina();
+    }
+
+    // Factura interna: mismos campos, orden y textos que el formato de la agencia.
+    function factura() {
+      var F = conf.etiquetas_factura, f = d.factura, HOJA = conf.factura_pagina;
+      contenido[1].canvas[0].w = 523;
+      var e = function (t) { return { text: t, style: "etq" }; };
+      var x = function (t, estilo) { return { text: String(t || " "), style: estilo || "val" }; };
+      var der = function (t) { return { text: t, style: "val", alignment: "right" }; };
+      var coma = function (n) { return String(n).replace(".", ","); };
+      contenido.push({ columns: [{ width: "*", text: tipo.titulo, style: "titulo", fontSize: 15 },
+        { width: 200, alignment: "right", stack: [{ text: [{ text: E.numero + " ", style: "etq" }, { text: doc.numero, style: "numero" }] }, { text: [{ text: F.emision + ": ", style: "etq" }, { text: fecha(doc.emision), style: "val" }] }] }] });
+      contenido.push({ text: F.receptor, style: "secTit", alignment: "center", margin: [0, 12, 0, 4] });
+      contenido.push({ table: { widths: [88, "*", 82, 112], body: [
+        [e(F.nombre), x(c.nombre, "valB"), e(F.documento), x(c.documento)],
+        [e(F.direccion), x(c.direccion), e(F.condicion), x(f.condicion)],
+        [e(F.telefono), x(c.telefono), e(F.forma_pago), x(f.forma_pago)],
+      ] }, layout: filetes() });
+
+      var th = function (t, al) { return { text: t, style: "th", alignment: al || "left" }; };
+      var filas = [[th(F.codigo), th(F.concepto), th(F.alicuota, "center"), th(F.cantidad, "right"), th(F.precio, "right"), th(F.monto, "right")]];
+      f.renglones.forEach(function (r, i) {
+        var texto = r.descripcion + (i === 0 && f.fact_ref ? "   " + F.fact_ref + " " + f.fact_ref : "");
+        filas.push([x(r.codigo), x(texto), { text: r.alicuota ? coma(r.alicuota) + " %" : "( E )", style: "val", alignment: "center" }, der(coma(r.cantidad)), der(num(r.precio)), der(num(r.monto))]);
+      });
+      var libre = function (etq, valor) { if (valor) filas.push([e(etq), { text: valor, style: "val", colSpan: 5 }, {}, {}, {}, {}]); };
+      String(f.pasajeros || "").split("\n").filter(Boolean).forEach(function (p, i) { libre(F.pax + " " + (i + 1), p); });
+      libre(F.ruta, f.ruta);
+      libre(F.itinerario, f.itinerario);
+      libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
+      libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));
+      contenido.push({ margin: [0, 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
+
+      var tot = [[e(F.subtotal), der(num(f.subtotal))]];
+      f.iva.forEach(function (i) { tot.push([e(F.iva + " " + coma(i.alicuota) + " %   " + F.base + ": " + num(i.base)), der(num(i.monto))]); });
+      tot.push([e(F.exento + ": " + num(f.exento)), der(num(0))]);
+      tot.push([{ text: F.total, style: "totEtq" }, { text: num(f.total), style: "saldoVal", alignment: "right" }]);
+      var izq = [];
+      if (tipo.terceros && f.proveedor) izq.push(e(F.terceros + ":"), x(f.proveedor, "valB"), x(f.proveedor_rif ? F.rif + ": " + f.proveedor_rif : ""));
+      if (tipo.nota_legal) izq.push({ text: tipo.nota_legal, style: "cond", margin: [0, 8, 0, 0] });
+      contenido.push({ unbreakable: true, margin: [0, 14, 0, 0], columnGap: 18, columns: [
+        { width: 170, stack: izq.length ? izq : [{ text: " " }] },
+        { width: "*", table: { widths: ["*", 78], body: tot }, layout: filetes() },
+      ] });
+      var dd = pagina();
+      dd.pageSize = HOJA.tamano; dd.pageOrientation = HOJA.orientacion; dd.pageMargins = HOJA.margenes;
+      return dd;
     }
 
     function pagina() {

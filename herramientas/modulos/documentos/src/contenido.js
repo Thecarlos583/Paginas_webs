@@ -1,8 +1,9 @@
 // Contenido de un documento: lo limpia (nada de HTML, largos máximos) y calcula total, abonado y saldo.
 // Todo lo que llega del panel pasa por aquí antes de guardarse.
+import { FACTURAS, facturaLimpia } from "./factura.js";
 import { cent, entero, fechaValida, limpiar, numero } from "./util.js";
 
-export const TIPOS = ["cotizacion", "proforma", "comprobante", "voucher", "recibo"];
+export const TIPOS = ["cotizacion", "proforma", "comprobante", "voucher", "recibo", ...FACTURAS];
 // Lo que sigue en la cadena desde cada tipo.
 export const SIGUIENTE = { cotizacion: "proforma", proforma: "comprobante", comprobante: "voucher" };
 
@@ -114,6 +115,7 @@ export function limpiarContenido(tipo, e) {
   if (!cliente.nombre) throw new Error("Falta el nombre del cliente.");
 
   if (tipo === "recibo") return reciboLimpio(e, cliente);
+  if (FACTURAS.includes(tipo)) return facturaLimpia(e, cliente);
 
   const viaje = {
     clase: v.clase === "boletos" ? "boletos" : "paquete",

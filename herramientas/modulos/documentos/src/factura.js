@@ -1,0 +1,90 @@
+// Las dos facturas internas (servicios del proveedor y fee de la agencia), con los campos y el orden del formato
+// de la agencia. Montos en bolívares: precio en dólares por la tasa BCV. No son documentos fiscales.
+import { cent, fechaValida, hoyVE, limpiar, numero } from "./util.js";
+
+export const FACTURAS = ["factura_servicio", "factura_fee"];
+
+export function facturaLimpia(e, cliente) {
+  const f = e.factura || {};
+  const tasa = numero(f.tasa, 0.0001, 100000000);
+  if (tasa === null) throw new Error("Escriba la tasa BCV.");
+  const renglones = (Array.isArray(f.renglones) ? f.renglones : []).slice(0, 30).map((r) => ({
+    codigo: limpiar(r && r.codigo, 10),
+    descripcion: limpiar(r && r.descripcion, 160),
+    alicuota: numero(r && r.alicuota, 0, 100) ?? 0,
+    cantidad: numero(r && r.cantidad, 0, 999) ?? 1,
+    precio_usd: cent(numero(r && r.precio_usd, 0, 1000000) ?? 0),
+  })).filter((r) => r.precio_usd > 0);
+  if (!renglones.length) throw new Error("Escriba el precio de al menos un renglón.");
+  for (const r of renglones) if (!r.descripcion) throw new Error("Hay un renglón con precio pero sin concepto.");
+
+  let subtotal = 0, exento = 0;
+  const base = new Map();
+  for (const r of renglones) {
+    r.precio = cent(r.precio_usd * tasa);
+    r.monto = cent(r.cantidad * r.precio);
+    subtotal = cent(subtotal + r.monto);
+    if (r.alicuota > 0) base.set(r.alicuota, cent((base.get(r.alicuota) || 0) + r.monto));
+    else exento = cent(exento + r.monto);
+  }
+  const iva = [...base].map(([alicuota, b]) => ({ alicuota, base: b, monto: cent((b * alicuota) / 100) }));
+  const total = cent(iva.reduce((s, i) => s + i.monto, subtotal));
+
+  const datos = {
+    cliente,
+    viaje: { destino: limpiar(e.viaje && e.viaje.destino, 120), hotel: "" },
+    factura: {
+      tasa, tasa_fecha: fechaValida(f.tasa_fecha) || hoyVE(), condicion: limpiar(f.condicion, 40), forma_pago: limpiar(f.forma_pago, 60),
+      renglones, pasajeros: limpiar(f.pasajeros, 900, true), ruta: limpiar(f.ruta, 120), itinerario: limpiar(f.itinerario, 600, true),
+      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), fact_ref: limpiar(f.fact_ref, 80),
+      subtotal, exento, iva, total,
+    },
+  };
+  return { datos, total, abonado: 0, saldo: 0 };
+}
+
+/** La factura ya llena con lo que se sabe del viaje. `docs` son los documentos activos de la cadena. */
+export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
+  const cfg = conf.documentos[tipo];
+  const de = (t) => [...docs].reverse().find((d) => d.tipo === t);
+  const base = de("proforma") || de("cotizacion") || de("comprobante") || origen;
+  const v = base.datos.viaje || {};
+  const pagos = docs.filter((d) => d.datos.pago).map((d) => d.datos.pago);
+  const conTasa = docs.find((d) => d.datos.bs && d.datos.bs.tasa);
+  const molde = cfg.renglones.map((r) => ({ ...r, alicuota: r.alicuota ?? cfg.iva, cantidad: 1, precio_usd: 0 }));
+  let renglones = molde;
+  if (tipo === "factura_servicio" && (base.datos.renglones || []).length) {
+    renglones = base.datos.renglones.flatMap((r) => {
+      const boleto = r.codigo === "NAC" || /boleto/i.test(r.descripcion);
+      const linea = (cantidad, precio_usd, quien) => ({
+        codigo: r.codigo || (boleto ? molde[0].codigo : ""), descripcion: r.descripcion + quien, alicuota: boleto ? cfg.iva : 0, cantidad, precio_usd,
+      });
+      const ninos = r.cantidad_nino > 0 && r.precio_nino > 0;
+      return [
+        ...(r.precio > 0 ? [linea(r.cantidad, r.precio, ninos ? " (adulto)" : "")] : []),
+        ...(ninos ? [linea(r.cantidad_nino, r.precio_nino, " (niño)")] : []),
+      ];
+    });
+  }
+  const c = base.datos.cliente;
+  const pasajeros = (base.datos.pasajeros || [])
+    .map((p) => [p.nombre, p.documento, p.ticket ? "Boleto " + p.ticket : ""].filter(Boolean).join("  "));
+  const vuelos = (base.datos.vuelos || []).map((x) => [
+    [x.aerolinea, x.numero].filter(Boolean).join(" "), [x.origen, x.destino].filter(Boolean).join(" - "),
+    x.fecha ? x.fecha.split("-").reverse().join("/") : "", x.salida ? "Salida " + x.salida : "", x.llegada ? "Llegada " + x.llegada : "",
+  ].filter(Boolean).join("  "));
+  const rutas = (base.datos.vuelos || []).map((x) => [x.origen, x.destino].filter(Boolean).join(" - ")).filter(Boolean);
+  return {
+    cliente: { ...c, direccion: c.direccion || (cliente && cliente.direccion) || "", telefono: c.telefono || (cliente && cliente.telefono) || "" },
+    viaje: { destino: v.destino || "" },
+    factura: {
+      tasa: conTasa ? conTasa.datos.bs.tasa : "", tasa_fecha: hoyVE(), condicion: base.datos.condicion_pago || "Contado",
+      forma_pago: pagos.length ? pagos[pagos.length - 1].metodo : base.datos.forma_pago || "",
+      renglones: renglones.length ? renglones : molde,
+      pasajeros: pasajeros.join("\n") || `${c.nombre}${c.documento ? "  " + c.documento : ""}`,
+      ruta: [...new Set(rutas)].join(", ") || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "",
+      proveedor: (base.datos.vuelos || []).map((x) => x.aerolinea).find(Boolean) || "", proveedor_rif: "",
+      fact_ref: tipo === "factura_fee" ? docs.filter((d) => d.tipo === "factura_servicio").map((d) => d.numero).join(", ") : "",
+    },
+  };
+}

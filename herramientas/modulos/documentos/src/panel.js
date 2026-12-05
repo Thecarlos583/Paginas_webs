@@ -68,7 +68,7 @@ export function sw() {
 function confPublica(conf) {
   return {
     agencia: conf.agencia, panel: conf.panel, pdf: conf.pdf, moneda: conf.moneda,
-    documentos: conf.documentos, etiquetas: conf.etiquetas, etiquetas_voucher: conf.etiquetas_voucher, listas: conf.listas, codigos: conf.codigos,
+    documentos: conf.documentos, etiquetas: conf.etiquetas, etiquetas_voucher: conf.etiquetas_voucher, etiquetas_factura: conf.etiquetas_factura, factura_pagina: conf.factura_pagina, listas: conf.listas, codigos: conf.codigos,
   };
 }
 
