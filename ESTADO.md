@@ -14,6 +14,11 @@
 - Falta: confirmar los nombres de las dos obras, fotos de las obras y logo (las fotos de áreas son referenciales).
 
 
+## 05-12-2026: YouTravel 48z, facturas internas y manejo diario
+
+- Hecho y publicado en `/admin` (sigue en demostración): facturas internas de servicio (FS) y de fee (FF) desde el viaje, pendientes en el Inicio, estado del viaje, clientes por Asesor y viajes en el respaldo. Migración D1 `002-facturas.sql` sin borrar datos (copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48z.sql`). Regreso: etiqueta `antes-de-48z`. Detalle en el LEEME del módulo.
+- **Falta:** que la clienta confirme el IVA (8 % boletos, 16 % fee, resto exento), los números iniciales y si imprime sobre papel con membrete. Pasar a real cuando pague: `pasar-a-real.ps1`.
+
 ## 05-12-2026: YouTravel 48x, panel con los formatos reales de la agencia
 
 - Hecho y publicado en `/admin` (sigue en demostración): presupuesto, proforma y comprobante o recibo como los modelos de la clienta (un solo documento con título elegible); un viaje con pasajeros, vuelos, hoteles, traslados y actividades del que salen los cuatro documentos; formulario por pasos con vista previa; duplicar viaje; condiciones editables por documento; numeración por fecha. Documentos viejos abren igual (sin cambios de esquema; copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x-formatos.sql`). Regreso: etiqueta `antes-de-48x-formatos`. Detalle en `herramientas/modulos/documentos/LEEME.md`.
