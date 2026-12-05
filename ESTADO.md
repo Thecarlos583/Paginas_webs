@@ -14,6 +14,11 @@
 - Falta: confirmar los nombres de las dos obras, fotos de las obras y logo (las fotos de áreas son referenciales).
 
 
+## 05-12-2026: YouTravel 48x, panel con los formatos reales de la agencia
+
+- Hecho y publicado en `/admin` (sigue en demostración): presupuesto, proforma y comprobante o recibo como los modelos de la clienta (un solo documento con título elegible); un viaje con pasajeros, vuelos, hoteles, traslados y actividades del que salen los cuatro documentos; formulario por pasos con vista previa; duplicar viaje; condiciones editables por documento; numeración por fecha. Documentos viejos abren igual (sin cambios de esquema; copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x-formatos.sql`). Regreso: etiqueta `antes-de-48x-formatos`. Detalle en `herramientas/modulos/documentos/LEEME.md`.
+- **Falta:** que la Sra. Patricia responda las dudas (dirección, edades de niño, condiciones, franquicia de equipaje) y escriba sus datos bancarios en Ajustes (nunca en el repo). La factura va en el 48z.
+
 ## 04-12-2026: YouTravel 48x, panel con voucher real y recibo de pago
 
 - Hecho y publicado en `/admin` (sigue en demostración): voucher en carta como el modelo de la clienta (ficha SUNSOL ECOLAND, montos ocultos, condiciones editables) y recibo de pago REC. Migración D1 sin borrar datos (copia previa en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x.sql`). Etiqueta `antes-de-48x`.
