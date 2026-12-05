@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 05-12-2026: Agropecuaria El Galpón, landing (prompt 59)
+- Hecho: `agropecuaria-el-galpon/` publicada (una página, noindex). Galpón con puertas corredizas que abren a las categorías, 10 productos de ejemplo sin precios con filtros y lista de pedido por WhatsApp.
+- Falta: qué hace exactamente, ciudad, productos reales, fotos propias y logo.
+
 ## 05-12-2026: Franklin Ramírez, landing de arquitectura (prompt 58)
 
 - Hecho: `franklin-ramirez/` (una página, noindex). Deslizador plano a volumen, obras, áreas, zonas y contacto por WhatsApp. Generador `contexto-claude-code/_generadores/franklin.py`.
