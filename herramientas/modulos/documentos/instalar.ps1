@@ -4,4 +4,6 @@
 param([Parameter(Mandatory = $true)][string]$cliente, [switch]$Local)
 . (Join-Path $PSScriptRoot "scripts\comun.ps1")
 Invoke-SqlArchivo (Join-Path $PSScriptRoot "esquema.sql")
+$semilla = Join-Path $PSScriptRoot "clientes\$cliente\semilla.sql"
+if (Test-Path $semilla) { Invoke-SqlArchivo $semilla }
 Write-Host "Tablas listas en $base."

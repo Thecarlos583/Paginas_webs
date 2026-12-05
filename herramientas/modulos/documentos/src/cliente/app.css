@@ -317,10 +317,24 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .aviso { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--nav-alto) + 16px); z-index: 60; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 13px 17px; border-radius: 14px; background: var(--tinta); color: #fff; font-size: 15.5px; box-shadow: 0 16px 40px -16px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .2s; pointer-events: none; }
 .aviso.ver { opacity: 1; transform: none; }
 
+.nuevo-recibo .nuevo-ico { color: var(--c1); }
+.tipo-recibo { color: #17603A; background: #E6F4EC; }
+.hoja-valida.mal { color: #B42323; }
+.rejilla[hidden], .pila[hidden] { display: none; }
+.cond-v { display: grid; gap: 8px; }
+.cond-nota { padding: 10px 12px; border-radius: 10px; background: var(--campo); font: 600 14px/1.4 var(--f-tit); }
+.cond-v summary { min-height: 44px; display: flex; align-items: center; font: 600 15px/1.2 var(--f-tit); color: var(--acento); cursor: pointer; }
+.cond-p { font-size: 14px; color: var(--suave); margin-bottom: 8px; }
+.ligados { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--suave); }
+.elegir-pago { display: grid; gap: 8px; }
+.elegir-pago button { display: grid; gap: 2px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--campo); text-align: left; color: var(--tinta); cursor: pointer; }
+.elegir-pago button[aria-checked="true"] { background: var(--papel); box-shadow: inset 0 0 0 2px var(--acento); }
+.elegir-pago span { font-size: 14px; color: var(--suave); }
+
 @media (max-width: 399px) { .acc-dos .btn svg { display: none; } }
 
 @media (min-width: 640px) {
-  .nuevos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .nuevos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .nuevo { grid-template-columns: 1fr; align-content: space-between; min-height: 104px; padding: 14px; }
   .nuevo-cot { grid-template-columns: auto 1fr; }
   .rejilla { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
@@ -359,8 +373,8 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
   .tit { font-size: 34px; }
   .vista { gap: 18px; }
   .v-inicio-ancho { max-width: 860px; }
-  .nuevos { grid-template-columns: 1.6fr repeat(3, 1fr); }
-  .nuevo-cot { grid-column: auto; grid-template-columns: auto 1fr; min-height: 120px; }
+  .nuevos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nuevo-cot { min-height: 100px; }
   .nuevo { min-height: 120px; padding: 18px 16px; }
   .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .viaje-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }

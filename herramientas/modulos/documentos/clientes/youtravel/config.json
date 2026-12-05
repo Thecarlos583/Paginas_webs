@@ -5,7 +5,10 @@
     "nombre_corto": "YouTravel",
     "rif": "",
     "direccion": "Centro Comercial Portofino, PB, Local B21-B, Puerto Ordaz, estado Bolívar",
-    "telefonos": ["+58 424 957 2232", "+58 286 923 1746"],
+    "telefonos": [
+      "+58 424 957 2232",
+      "+58 286 923 1746"
+    ],
     "correo": "youtravelagenciadeviajes@gmail.com",
     "instagram": "@youtravelve",
     "web": "youtravelagenciadeviajes.com",
@@ -58,7 +61,10 @@
     },
     "pie": "Documento no fiscal. No sustituye la factura."
   },
-  "moneda": { "simbolo": "US$", "nombre": "dólares" },
+  "moneda": {
+    "simbolo": "US$",
+    "nombre": "dólares"
+  },
   "documentos": {
     "cotizacion": {
       "titulo": "Cotización",
@@ -70,7 +76,8 @@
         "Precios sujetos a disponibilidad al momento de reservar.",
         "Esta cotización no garantiza la reserva hasta recibir el pago acordado.",
         "Tarifas en dólares. Si paga en bolívares, se calcula a la tasa del día del pago."
-      ]
+      ],
+      "nombre": "Cotización"
     },
     "proforma": {
       "titulo": "Proforma",
@@ -81,7 +88,8 @@
         "Para confirmar la reserva se requiere el abono acordado.",
         "El saldo debe cancelarse antes de la fecha de salida acordada con su asesor.",
         "Cambios y cancelaciones según las políticas de cada proveedor."
-      ]
+      ],
+      "nombre": "Proforma"
     },
     "comprobante": {
       "titulo": "Comprobante de pago",
@@ -91,17 +99,42 @@
       "condiciones": [
         "Este comprobante confirma el pago recibido.",
         "Conserve este comprobante hasta el final de su viaje."
-      ]
+      ],
+      "nombre": "Comprobante de pago"
     },
     "voucher": {
-      "titulo": "Voucher",
-      "prefijo": "VOU",
+      "titulo": "Voucher de servicio paquetes turísticos",
+      "prefijo": "",
       "montos": false,
       "pagos": false,
       "condiciones": [
-        "Presente este voucher, impreso o en el teléfono, al llegar al hotel o al prestador del servicio.",
-        "Lleve su documento de identidad vigente.",
-        "Ante cualquier novedad durante el viaje, escríbanos al +58 424 957 2232."
+        "Las anulaciones procederán en el caso que EL CLIENTE lo comunique por escrito a través de LA AGENCIA en la cual efectuó la reservación por lo menos con treinta (30) días de anticipación al viaje contratado y ésta a su vez se lo comunique por escrito a EL OPERADOR durante el mismo lapso de tiempo. En caso de anulaciones antes de los treinta (30) días continuos a la realización del viaje, se deducirán la comisión correspondiente a LA AGENCIA y a EL OPERADOR y además EL CLIENTE tendrá una penalidad conforme a lo siguiente. A) Si la anulación se produce entre 16 y 29 días continuos antes de la realización del viaje, el veinte por ciento (20%) del monto del servicio contratado. B) Si la anulación se produce entre 8 y 15 días continuos antes de la realización del viaje el treinta por ciento (30%) del monto del servicio contratado. C) Si la anulación se produce con menos de 7 días continuos antes de la realización del viaje, el cincuenta por ciento (50%) del monto del servicio contratado. D) Si la anulación se produce en las 48 horas continuas antes de la realización del viaje, no tendrá derecho a reembolso o devolución de cantidad alguna (en temporadas específicas, puentes, carnaval, semana santa, navidad, año nuevo y reyes, si la anulación se produce con menos de 7 días continuos antes del viaje la penalidad será del cien por ciento (100%) del monto del servicio contratado). Este condicionado estará sujeto a las políticas internas del prestador del servicio.",
+        "Toda solicitud de devolución deberá realizarla EL CLIENTE a través de LA AGENCIA en la cual contrató el viaje con no menos de treinta (30) días continuos posteriores a la finalización de los servicios contratados por intermedio de EL OPERADOR (transcurrido ese periodo no procederá reclamo de ningún tipo). Así mismo, LA AGENCIA dispone de 30 días continuos, sujetos al reintegro que realice el prestador del servicio, para depositar el monto reembolsable, deducidas las penalidades que apliquen y gastos administrativos correspondientes.",
+        "SI LA AGENCIA, EL OPERADOR y/o LOS PRESTATARIOS se vieren obligados a suspender o cancelar parte o todos los servicios contratados por EL CLIENTE, este solo tendrá derecho al reintegro de todo o parte de los servicios contratados suspendidos o cancelados. LOS REEMBOLSOS aquí señalados se tramitarán y efectuaran a través de LA AGENCIA donde se compraron y contrataron los servicios. Es expresamente convenido y acertado por EL CLIENTE que cualquier reembolso a que tendrá derecho se efectuara exclusivamente en la moneda de curso legal del País donde contrato el servicio y de acuerdo al monto de lo que hubiere pagado y se cobrara un gasto administrativo por reembolso.",
+        "Si el pasajero llegara al Hotel y por causas ajenas a LA AGENCIA y EL OPERADOR y producto del servicio del Hotel éste quisiera hacer cambio a cualquier otro Hotel, se deberá pagar la reserva nueva en forma completa y LA AGENCIA tramitará el crédito y/o la devolución de la reserva original. Es imprescindible para este trámite que el pasajero vuelque los motivos por escrito con todos los detalles posibles de su decisión de cambiar de hotel, para que LA AGENCIA tenga la mayor cantidad de herramientas posibles para tramitar que el hotel regrese el dinero de la reserva original."
+      ],
+      "nombre": "Voucher",
+      "numero_inicial": 1,
+      "formato": "hotel",
+      "pagina": "LETTER",
+      "estatus": "CONFIRMADO - GARANTIZADO",
+      "hora_entrada": "15:00",
+      "hora_salida": "12:00",
+      "titulo_condiciones": "Condiciones y políticas de hoteles",
+      "notas_destacadas": [
+        "El Hotel solicitara al momento del Check In Depósito de Garantía Obligatorio por habitación, por concepto de toallas, controles de TV y A/A y otros gastos, reembolsable al momento de su salida.",
+        "Toda anulación o disminución de servicios garantizados y pagados NO ES REEMBOLSABLE"
+      ]
+    },
+    "recibo": {
+      "titulo": "Recibo de pago",
+      "nombre": "Recibo de pago",
+      "prefijo": "REC",
+      "montos": false,
+      "pagos": false,
+      "condiciones": [
+        "Este recibo confirma el pago recibido.",
+        "Consérvelo hasta el final de su viaje."
       ]
     }
   },
@@ -168,8 +201,59 @@
       "Exceso de equipaje",
       "Impuesto de entrada al parque"
     ],
-    "regimen": ["Solo alojamiento", "Alojamiento y desayuno", "Media pensión", "Pensión completa", "Todo incluido"],
-    "traslados": ["Aeropuerto-hotel-aeropuerto", "Solo llegada", "Sin traslados"],
-    "metodos_pago": ["Zelle", "Pago móvil", "Transferencia", "Divisas en efectivo"]
+    "regimen": [
+      "Solo alojamiento",
+      "Alojamiento y desayuno",
+      "Media pensión",
+      "Pensión completa",
+      "Todo incluido"
+    ],
+    "traslados": [
+      "Aeropuerto-hotel-aeropuerto",
+      "Solo llegada",
+      "Sin traslados"
+    ],
+    "metodos_pago": [
+      "Zelle",
+      "Pago móvil",
+      "Transferencia",
+      "Divisas en efectivo"
+    ],
+    "estatus": [
+      "CONFIRMADO - GARANTIZADO",
+      "CONFIRMADO",
+      "PENDIENTE DE CONFIRMACIÓN",
+      "ANULADO"
+    ],
+    "habitaciones": [
+      "Estándar",
+      "Superior",
+      "Suite",
+      "Familiar"
+    ]
+  },
+  "etiquetas_voucher": {
+    "estatus": "Estatus",
+    "titular": "Nombre del huésped (es): Titular",
+    "huespedes": "Nro. de huésped (es)",
+    "emision": "Fecha de emisión",
+    "numero": "Voucher N°",
+    "localizador": "Localizador hotel N°",
+    "asesor": "Asesor de ventas",
+    "noches": "# Noches",
+    "hotel": "Hotel",
+    "descripcion": "Descripción",
+    "entrada": "Fecha de entrada",
+    "hora_entrada": "Hora de entrada",
+    "salida": "Fecha de salida",
+    "hora_salida": "Hora de salida",
+    "habitacion": "Tipo de habitación",
+    "plan": "Plan",
+    "incluye": "¿Qué incluye el hotel?",
+    "direccion": "Dirección",
+    "total": "Total a pagar",
+    "anticipo": "Anticipo",
+    "resta": "Resta",
+    "limite": "pague antes del"
   }
 }

@@ -53,6 +53,15 @@ export async function api(req, env, ruta, conf) {
       if (m[2] === "anular" && metodo === "POST") return await anular(db, yo, id);
     }
 
+    if (ruta === "/api/admin/hoteles") {
+      if (metodo === "GET") return await listarHoteles(db);
+      if (metodo === "POST") return await guardarHotel(req, db);
+    }
+    if (ruta === "/api/admin/condiciones") {
+      if (metodo === "GET") return json({ condiciones: await condicionesVoucher(db, conf) });
+      if (metodo === "PUT") return await guardarCondiciones(req, db, yo);
+    }
+
     if (ruta === "/api/admin/clientes" && metodo === "GET") return await listarClientes(req, db, yo);
     m = ruta.match(/^\/api\/admin\/clientes\/(\d{1,9})$/);
     if (m && metodo === "GET") return await verCliente(db, yo, Number(m[1]));
@@ -248,16 +257,18 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   const { datos, total, abonado, saldo } = limpiarContenido(tipo, contenido);
   datos.cliente.id = await guardarCliente(db, datos.cliente, yo);
   datos.cliente.documento = limpiarDocumento(datos.cliente.documento);
-  const prefijo = (conf.documentos[tipo] && conf.documentos[tipo].prefijo) || tipo.slice(0, 3).toUpperCase();
+  const cfg = conf.documentos[tipo] || {};
+  const prefijo = cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
+  const inicial = Math.max(1, Math.floor(Number(cfg.numero_inicial) || 1));
   const ahora = Date.now();
   const res = await db.batch([
     ...previas,
-    db.prepare("UPDATE contadores SET n = n + 1 WHERE tipo = ?").bind(tipo),
+    db.prepare("UPDATE contadores SET n = MAX(n + 1, ?2) WHERE tipo = ?1").bind(tipo, inicial),
     db.prepare(
       `INSERT INTO documentos (tipo, numero, cliente_id, usuario_id, creado_por, origen_id, cadena_id, emision,
          cliente_nombre, destino, total, abonado, saldo, datos, busqueda, creado, actualizado)
-       SELECT ?1, ?2 || '-' || printf('%04d', n), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
-         ?15 || ' ' || lower(?2) || ' ' || printf('%04d', n), ?16, ?16
+       SELECT ?1, ?2 || CASE WHEN ?2 = '' THEN '' ELSE '-' END || printf('%04d', n), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
+         ?15 || ' ' || CASE WHEN ?2 = '' THEN ?1 ELSE lower(?2) END || ' ' || printf('%04d', n), ?16, ?16
        FROM contadores WHERE tipo = ?1 RETURNING id, numero`,
     ).bind(tipo, prefijo, datos.cliente.id, usuarioId, yo.id, origenId, cadenaId, emision || hoyVE(),
       datos.cliente.nombre, datos.viaje.destino, total, abonado, saldo, JSON.stringify(datos), textoBusqueda(datos), ahora),
@@ -271,11 +282,108 @@ async function nuevoDoc(req, db, yo) {
   const d = await cuerpo(req);
   if (!TIPOS.includes(d.tipo)) throw new Aviso("Tipo de documento desconocido.");
   try {
-    const hecho = await crearDoc(db, { tipo: d.tipo, contenido: sinPagosAjenos(d.tipo, d.contenido), emision: fechaValida(d.emision), yo, usuarioId: yo.id }, CONF.get(req));
+    if (d.tipo === "recibo") return await nuevoRecibo(db, yo, d, CONF.get(req));
+    const contenido = sinPagosAjenos(d.tipo, d.contenido);
+    if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, condiciones: await condicionesVoucher(db, CONF.get(req)) };
+    const hecho = await crearDoc(db, { tipo: d.tipo, contenido, emision: fechaValida(d.emision), yo, usuarioId: yo.id }, CONF.get(req));
     return json({ ok: true, ...hecho });
   } catch (e) { throw comoAviso(e); }
 }
 
+
+/**
+ * Recibo de pago. Desde cero no toca nada. Desde una proforma (o un comprobante): si el abono ya está
+ * registrado, solo lo certifica (no se descuenta otra vez); si es nuevo, se suma a la proforma.
+ */
+async function nuevoRecibo(db, yo, d, conf) {
+  const contenido = { ...(d.contenido || {}) };
+  contenido.sumo = false; contenido.proforma = "";
+  const emision = fechaValida(d.emision);
+  if (!Number.isInteger(d.origen_id)) {
+    return json({ ok: true, ...(await crearDoc(db, { tipo: "recibo", contenido, emision, yo, usuarioId: yo.id }, conf)) });
+  }
+  const origen = await docVisible(db, yo, d.origen_id);
+  if (!puedeEditar(yo, origen)) throw new Aviso("No puede hacer recibos de este documento.", 403);
+  if (origen.estado === "anulado") throw new Aviso("Ese documento está anulado.");
+  if (origen.tipo !== "proforma" && origen.tipo !== "comprobante") throw new Aviso("El recibo se hace desde una proforma o un comprobante.");
+  let pagoId = String(d.pago_id || "");
+  if (origen.tipo === "comprobante") pagoId = origen.datos.pago.id;
+  const p = origen.tipo === "proforma" ? origen : origen.origen_id ? await proformaDe(db, origen.origen_id) : null;
+  const abonos = p ? p.datos.abonos || [] : [origen.datos.pago];
+  let i = pagoId ? abonos.findIndex((a) => a.id === pagoId) : -1;
+  if (pagoId && i < 0) throw new Aviso("Ese pago ya no está en la proforma.");
+  if (i < 0 && contenido.pago) {
+    // El mismo abono escrito a mano (mismo monto, fecha y referencia o método) no se cuenta dos veces.
+    const n = contenido.pago;
+    i = abonos.findIndex((a) => Math.abs(a.monto - Number(n.monto)) < 0.005 && a.fecha === n.fecha &&
+      limpiar(n.referencia, 60) === a.referencia && limpiar(n.metodo, 40) === a.metodo);
+  }
+  const base = p || origen;
+  const total = base.total;
+  const previas = [];
+  let abono;
+  if (i >= 0) {
+    abono = abonos[i];
+    const ya = await db.prepare(
+      "SELECT id, numero FROM documentos WHERE tipo = 'recibo' AND estado = 'activo' AND cadena_id = ? AND json_extract(datos, '$.pago.id') = ? LIMIT 1",
+    ).bind(base.cadena_id || base.id, abono.id).first();
+    if (ya) return json({ ok: true, ...ya, existia: true });
+    contenido.saldo_pendiente = p ? Math.max(0, total - abonos.slice(0, i + 1).reduce((s, a) => s + a.monto, 0)) : origen.saldo;
+  } else {
+    abono = { ...(contenido.pago || {}), id: idCorto() };
+    if (!(Number(abono.monto) > 0)) throw new Aviso("Escriba el monto recibido.");
+    previas.push(sentenciaProforma(db, p, [...abonos, abono], Date.now()));
+    contenido.sumo = true;
+    contenido.saldo_pendiente = Math.max(0, total - abonos.reduce((s, a) => s + a.monto, 0) - Number(abono.monto));
+  }
+  contenido.pago = abono;
+  contenido.cliente = base.datos.cliente;
+  contenido.proforma = p ? p.numero : "";
+  const hecho = await crearDoc(db, {
+    tipo: "recibo", contenido, emision, yo, usuarioId: base.usuario_id, origenId: base.id, cadenaId: base.cadena_id || base.id,
+  }, conf, previas);
+  return json({ ok: true, ...hecho });
+}
+
+/* ---------- fichas de hotel y condiciones del voucher ---------- */
+
+async function listarHoteles(db) {
+  const { results } = await db.prepare("SELECT id, nombre, descripcion, incluye, direccion, entrada, salida FROM hoteles ORDER BY nombre COLLATE NOCASE LIMIT 300").all();
+  return json({ hoteles: results });
+}
+
+async function guardarHotel(req, db) {
+  const d = await cuerpo(req);
+  const nombre = limpiar(d.nombre, 120);
+  if (!nombre) throw new Aviso("Falta el nombre del hotel.");
+  const otro = await db.prepare("SELECT id FROM hoteles WHERE nombre = ?").bind(nombre).first();
+  const id = Number.isInteger(d.id) ? d.id : null;
+  if (otro && otro.id !== id) throw new Aviso("Ya hay una ficha con ese nombre.");
+  const h = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || "")) ? String(v) : "");
+  const v = [nombre, limpiar(d.descripcion, 900, true), limpiar(d.incluye, 1500, true), limpiar(d.direccion, 250), h(d.entrada), h(d.salida), Date.now()];
+  const r = id
+    ? await db.prepare("UPDATE hoteles SET nombre = ?, descripcion = ?, incluye = ?, direccion = ?, entrada = ?, salida = ?, actualizado = ? WHERE id = ? RETURNING id").bind(...v, id).first()
+    : await db.prepare("INSERT INTO hoteles (nombre, descripcion, incluye, direccion, entrada, salida, actualizado) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id").bind(...v).first();
+  if (!r) throw new Aviso("Esa ficha no existe.", 404);
+  return json({ ok: true, id: r.id });
+}
+
+async function condicionesVoucher(db, conf) {
+  const r = await db.prepare("SELECT valor FROM ajustes WHERE clave = 'condiciones_voucher'").first();
+  if (r) return JSON.parse(r.valor);
+  const v = conf.documentos.voucher;
+  return { notas: v.notas_destacadas || [], texto: v.condiciones || [] };
+}
+
+async function guardarCondiciones(req, db, yo) {
+  if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia las condiciones.", 403);
+  const d = await cuerpo(req);
+  const partes = (v, max, largo) => (Array.isArray(v) ? v : []).map((x) => limpiar(x, largo, true)).filter(Boolean).slice(0, max);
+  const k = { notas: partes(d.notas, 6, 600), texto: partes(d.texto, 30, 5000) };
+  if (!k.texto.length) throw new Aviso("Las condiciones no pueden quedar vacías.");
+  await db.prepare("INSERT INTO ajustes (clave, valor) VALUES ('condiciones_voucher', ?1) ON CONFLICT (clave) DO UPDATE SET valor = ?1").bind(JSON.stringify(k)).run();
+  return json({ ok: true });
+}
 
 function comoAviso(e) {
   if (e instanceof Aviso) return e;
@@ -303,6 +411,20 @@ async function editarDoc(req, db, yo, id) {
     contenido.abonos_previos = doc.datos.abonos_previos || [];
     if (contenido.pago && doc.datos.pago) contenido.pago = { ...contenido.pago, id: doc.datos.pago.id };
   }
+  if (doc.tipo === "voucher" && contenido.voucher) {
+    const antes = doc.datos.voucher && doc.datos.voucher.condiciones;
+    contenido.voucher = { ...contenido.voucher, condiciones: antes || (await condicionesVoucher(db, CONF.get(req))) };
+  }
+  if (doc.tipo === "recibo") {
+    contenido.proforma = doc.datos.proforma; contenido.sumo = doc.datos.sumo;
+    if (doc.origen_id) {
+      // Ligado a una proforma: el cliente y el saldo no se escriben a mano; el monto solo si el pago lo puso este recibo.
+      contenido.saldo_pendiente = doc.datos.saldo_pendiente;
+      contenido.cliente = doc.datos.cliente;
+      contenido.pago = doc.datos.sumo ? { ...contenido.pago, id: doc.datos.pago.id } : doc.datos.pago;
+      if (doc.datos.sumo) contenido.saldo_pendiente = Math.max(0, doc.datos.saldo_pendiente + doc.datos.pago.monto - Number(contenido.pago.monto || 0));
+    }
+  }
   let lim;
   try { lim = limpiarContenido(doc.tipo, contenido); } catch (e) { throw comoAviso(e); }
   const { datos, total, abonado, saldo } = lim;
@@ -317,7 +439,7 @@ async function editarDoc(req, db, yo, id) {
     ).bind(id, datos.cliente.id, emision, datos.cliente.nombre, datos.viaje.destino, total, abonado, saldo, JSON.stringify(datos), textoBusqueda(datos), ahora),
   ];
   // Si se corrige el pago de un comprobante, se corrige también en su proforma.
-  if (doc.tipo === "comprobante" && doc.origen_id) {
+  if ((doc.tipo === "comprobante" || (doc.tipo === "recibo" && datos.sumo)) && doc.origen_id) {
     const p = await proformaDe(db, doc.origen_id);
     if (p) {
       const abonos = (p.datos.abonos || []).map((a) => (a.id === datos.pago.id ? datos.pago : a));
@@ -345,7 +467,7 @@ async function convertir(db, yo, id, conf) {
   if (!puedeEditar(yo, doc)) throw new Aviso("No puede convertir este documento.", 403);
   if (doc.estado === "anulado") throw new Aviso("Este documento está anulado.");
   const destino = doc.tipo === "cotizacion" ? "proforma" : doc.tipo === "comprobante" ? "voucher" : null;
-  if (!destino) throw new Aviso(doc.tipo === "proforma" ? "Para seguir, registre un pago." : "El voucher es el último documento de la cadena.");
+  if (!destino) throw new Aviso(doc.tipo === "proforma" ? "Para seguir, registre un pago." : "De este documento no sale otro.");
   // Un toque de más no crea dos documentos: si ya existe el siguiente, se devuelve ese.
   const ya = destino === "proforma"
     ? await db.prepare("SELECT id, numero FROM documentos WHERE origen_id = ? AND tipo = 'proforma' AND estado = 'activo' LIMIT 1").bind(doc.id).first()
@@ -353,6 +475,17 @@ async function convertir(db, yo, id, conf) {
   if (ya) return json({ ok: true, id: ya.id, numero: ya.numero, existia: true });
   const contenido = { ...doc.datos };
   delete contenido.abonos; delete contenido.abonos_previos; delete contenido.pago;
+  if (destino === "voucher" && conf.documentos.voucher.formato === "hotel") {
+    const v = doc.datos.viaje, cfg = conf.documentos.voucher;
+    const h = v.hotel ? await db.prepare("SELECT * FROM hoteles WHERE nombre = ?").bind(v.hotel).first() : null;
+    contenido.voucher = {
+      estatus: cfg.estatus, asesor: doc.asesor, plan: v.regimen,
+      descripcion: h ? h.descripcion : "", incluye_hotel: h ? h.incluye : "", direccion: h ? h.direccion : "",
+      hora_entrada: (h && h.entrada) || cfg.hora_entrada, hora_salida: (h && h.salida) || cfg.hora_salida,
+      montos: { mostrar: false, total: doc.total, anticipo: doc.abonado },
+      condiciones: await condicionesVoucher(db, conf),
+    };
+  }
   try {
     const hecho = await crearDoc(db, { tipo: destino, contenido, yo, usuarioId: doc.usuario_id, origenId: doc.id, cadenaId: doc.cadena_id || doc.id }, conf);
     return json({ ok: true, ...hecho });
@@ -394,8 +527,13 @@ async function anular(db, yo, id) {
   if (doc.estado === "anulado") return json({ ok: true });
   const ahora = Date.now();
   const sentencias = [db.prepare("UPDATE documentos SET estado = 'anulado', actualizado = ? WHERE id = ?").bind(ahora, id)];
-  // Si se anula un comprobante, su pago sale de la proforma y el saldo vuelve a subir.
-  if (doc.tipo === "comprobante" && doc.origen_id && doc.datos.pago) {
+  // Si se anula un comprobante (o el recibo que registró el pago), el pago sale de la proforma y el saldo vuelve a subir.
+  if (doc.tipo === "comprobante" && doc.datos.pago) {
+    // Y los recibos de ese mismo pago quedan anulados con él.
+    sentencias.push(db.prepare("UPDATE documentos SET estado = 'anulado', actualizado = ?1 WHERE tipo = 'recibo' AND cadena_id = ?2 AND json_extract(datos, '$.pago.id') = ?3")
+      .bind(ahora, doc.cadena_id || doc.id, doc.datos.pago.id));
+  }
+  if ((doc.tipo === "comprobante" || (doc.tipo === "recibo" && doc.datos.sumo)) && doc.origen_id && doc.datos.pago) {
     const p = await proformaDe(db, doc.origen_id);
     if (p) sentencias.push(sentenciaProforma(db, p, (p.datos.abonos || []).filter((a) => a.id !== doc.datos.pago.id), ahora));
   }

@@ -44,11 +44,11 @@ CREATE TABLE IF NOT EXISTS contadores (
   tipo TEXT PRIMARY KEY,
   n INTEGER NOT NULL
 );
-INSERT OR IGNORE INTO contadores (tipo, n) VALUES ('cotizacion', 0), ('proforma', 0), ('comprobante', 0), ('voucher', 0);
+INSERT OR IGNORE INTO contadores (tipo, n) VALUES ('cotizacion', 0), ('proforma', 0), ('comprobante', 0), ('voucher', 0), ('recibo', 0);
 
 CREATE TABLE IF NOT EXISTS documentos (
   id INTEGER PRIMARY KEY,
-  tipo TEXT NOT NULL CHECK (tipo IN ('cotizacion', 'proforma', 'comprobante', 'voucher')),
+  tipo TEXT NOT NULL CHECK (tipo IN ('cotizacion', 'proforma', 'comprobante', 'voucher', 'recibo')),
   numero TEXT NOT NULL UNIQUE,         -- COT-0001: el contador y el UNIQUE impiden que se repita
   estado TEXT NOT NULL DEFAULT 'activo' CHECK (estado IN ('activo', 'anulado')),
   cliente_id INTEGER,
@@ -71,6 +71,18 @@ CREATE INDEX IF NOT EXISTS documentos_usuario ON documentos (usuario_id, creado 
 CREATE INDEX IF NOT EXISTS documentos_cliente ON documentos (cliente_id);
 CREATE INDEX IF NOT EXISTS documentos_cadena ON documentos (cadena_id);
 CREATE INDEX IF NOT EXISTS documentos_creado ON documentos (creado DESC);
+
+-- Fichas de hotel del voucher.
+CREATE TABLE IF NOT EXISTS hoteles (
+  id INTEGER PRIMARY KEY,
+  nombre TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  descripcion TEXT NOT NULL DEFAULT '',
+  incluye TEXT NOT NULL DEFAULT '',
+  direccion TEXT NOT NULL DEFAULT '',
+  entrada TEXT NOT NULL DEFAULT '',
+  salida TEXT NOT NULL DEFAULT '',
+  actualizado INTEGER NOT NULL DEFAULT 0
+);
 
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,

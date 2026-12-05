@@ -25,6 +25,15 @@ navegador ──> dominio del cliente ──> Worker del cliente
 - **Respaldo:** botón "Descargar respaldo" (solo Administrador): un Excel con Clientes, Documentos, Renglones y Pagos (SheetJS por CDN).
 - **Borrador en el equipo:** lo que se está llenando se guarda en `localStorage` mientras se escribe; si se cierra la página, al volver aparece "Recuperamos lo que dejó a medio llenar".
 
+## Voucher de hotel, recibo, fichas y condiciones (48x)
+
+- **Voucher** con `documentos.voucher.formato: "hotel"`: formato de la agencia (títulos en `etiquetas_voucher`, `estatus`, horas, `pagina: "LETTER"`, `prefijo: ""` y `numero_inicial`). Sin `voucher` en los datos (documentos viejos) se pinta con el formato genérico. Noches calculadas, salida posterior a la entrada, montos ocultos salvo el interruptor.
+- **Recibo de pago** (`REC-`): desde cero o desde proforma o comprobante. Un abono ya registrado no se vuelve a descontar ni tiene dos recibos; un pago nuevo se suma a la proforma.
+- **Fichas de hotel** (tabla `hoteles`): las crean y editan todos desde el panel. Iniciales en `clientes/<cliente>/semilla.sql`.
+- **Condiciones del voucher:** el Administrador las edita en Ajustes (iniciales en la configuración). Cada voucher guarda las suyas al crearse.
+- `demo.ps1` y `pasar-a-real.ps1` no borran fichas ni condiciones.
+- **Base creada antes del 48x:** `instalar.ps1` y después, una vez, `migraciones/001-recibo.sql` (con copia previa: `wrangler d1 export`).
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.

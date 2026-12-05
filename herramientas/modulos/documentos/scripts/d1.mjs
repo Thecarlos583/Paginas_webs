@@ -87,7 +87,8 @@ async function demo(url, usuario, clave, usuario2, clave2) {
   const pago = await yo(`documentos/${proforma.id}/pago`, "POST", { pago: { monto: 1000, fecha: dias(-3), metodo: "Zelle", referencia: "4821 (ejemplo)" } });
   const voucher = await yo(`documentos/${pago.id}/convertir`, "POST", {});
   const v = (await yo(`documentos/${voucher.id}`)).documento;
-  await yo(`documentos/${voucher.id}`, "PUT", { emision: v.emision, contenido: { ...v.datos, viaje: { ...v.datos.viaje, confirmacion: "LRQ-58214" } } });
+  await yo(`documentos/${voucher.id}`, "PUT", { emision: v.emision, contenido: { ...v.datos,
+    voucher: { ...v.datos.voucher, localizador: "LRQ-58214 (ejemplo)", habitacion: "Estándar", asesor: "Patricia (ejemplo)" } } });
 
   // 2. Canaima: cotización sola.
   await yo("documentos", "POST", {

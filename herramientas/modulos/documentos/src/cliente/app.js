@@ -5,10 +5,11 @@
 
   var CONF = JSON.parse(document.getElementById("conf").textContent);
   var E = CONF.etiquetas, DOCS = CONF.documentos, AG = CONF.agencia, M = CONF.moneda, L = CONF.listas;
-  var TIPOS = ["cotizacion", "proforma", "comprobante", "voucher"];
-  var CORTO = { cotizacion: "Cotización", proforma: "Proforma", comprobante: "Comprobante", voucher: "Voucher" };
-  var MASC = { comprobante: true, voucher: true };
-  var NUEVO = { cotizacion: "Nueva cotización", proforma: "Nueva proforma", comprobante: "Nuevo comprobante", voucher: "Nuevo voucher" };
+  var CADENA = ["cotizacion", "proforma", "comprobante", "voucher"];
+  var TIPOS = CADENA.concat("recibo");
+  var CORTO = { cotizacion: "Cotización", proforma: "Proforma", comprobante: "Comprobante", voucher: "Voucher", recibo: "Recibo" };
+  var MASC = { comprobante: true, voucher: true, recibo: true };
+  var NUEVO = { cotizacion: "Nueva cotización", proforma: "Nueva proforma", comprobante: "Nuevo comprobante", voucher: "Nuevo voucher", recibo: "Recibo de pago" };
   var PDFMAKE = "https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js";
   var PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
   var PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
@@ -187,6 +188,7 @@
     if (!yo && h !== "#/entrar") { location.replace("#/entrar"); return; }
     if (yo && h === "#/entrar") { location.replace("#/"); return; }
     var m;
+    if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
     var base = (h.match(/^#\/[a-z]*/) || ["#/"])[0];
     pintarNav(base === "#/doc" || base === "#/nuevo" ? "#/documentos" : base === "#/cliente" ? "#/clientes" : base);
     if (h === "#/entrar") return vEntrar();
@@ -228,7 +230,7 @@
       err, btn);
     v.classList.add("v-entrar");
     v.append(el("div", { class: "entrar-caja" },
-      el("div", { class: "mini-ruta", "aria-hidden": "true" }, TIPOS.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }); })),
+      el("div", { class: "mini-ruta", "aria-hidden": "true" }, CADENA.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }); })),
       el("h1", { class: "tit", text: CONF.panel.nombre }),
       el("p", { class: "linea", text: "Cotizaciones, proformas, comprobantes de pago y vouchers de " + AG.nombre_corto + ", con su formato y listos para enviar." }),
       f,
@@ -241,7 +243,7 @@
   function chipTipo(t) { return el("span", { class: "tipo tipo-" + t, text: CORTO[t] }); }
 
   function filaDoc(d) {
-    var monto = d.tipo === "voucher" ? null : d.tipo === "proforma" || d.tipo === "comprobante"
+    var monto = d.tipo === "voucher" ? null : d.tipo === "recibo" ? el("span", { class: "fd-total", text: din(d.total) }) : d.tipo === "proforma" || d.tipo === "comprobante"
       ? (d.saldo > 0.004 ? el("span", { class: "fd-saldo", text: "Debe " + din(d.saldo) }) : el("span", { class: "fd-pagado", text: "Pagado" }))
       : el("span", { class: "fd-total", text: din(d.total) });
     return el("a", { class: "fd" + (d.estado === "anulado" ? " anulado" : ""), href: "#/doc/" + d.id },
@@ -273,7 +275,7 @@
     v.append(el("div", { class: "nuevos" },
       el("a", { class: "nuevo nuevo-cot", href: "#/nuevo/cotizacion" },
         el("span", { class: "nuevo-ico", icono: "mas" }), el("span", { class: "nuevo-txt" }, el("strong", { text: NUEVO.cotizacion }), el("span", { text: "Paquetes y boletos" }))),
-      ["proforma", "comprobante", "voucher"].map(function (t) {
+      ["proforma", "comprobante", "voucher", "recibo"].map(function (t) {
         return el("a", { class: "nuevo nuevo-" + t, href: "#/nuevo/" + t }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: NUEVO[t] }));
       })));
     var res = el("div");
@@ -329,7 +331,14 @@
       validez_dias: cfg.validez_dias || 3,
       notas: "",
     };
-    if (tipo === "comprobante") m.pago = { monto: "", fecha: hoy(), metodo: "", referencia: "" };
+    if (tipo === "comprobante" || tipo === "recibo") m.pago = { monto: "", fecha: hoy(), metodo: "", referencia: "" };
+    if (tipo === "recibo") { m.concepto = ""; m.saldo_pendiente = ""; }
+    if (tipo === "voucher") {
+      m.voucher = {
+        estatus: cfg.estatus || "", localizador: "", asesor: yo.nombre.replace(/\s*\(.*\)$/, ""), descripcion: "", habitacion: "", plan: "", incluye_hotel: "", direccion: "",
+        hora_entrada: cfg.hora_entrada || "", hora_salida: cfg.hora_salida || "", montos: { mostrar: false, total: "", anticipo: "", limite: "" },
+      };
+    }
     return m;
   }
 
@@ -344,6 +353,17 @@
     m.bs = { mostrar: !!(d.bs && d.bs.mostrar), tasa: d.bs && d.bs.tasa ? String(d.bs.tasa).replace(".", ",") : "" };
     m.validez_dias = d.validez_dias != null ? d.validez_dias : m.validez_dias;
     m.notas = d.notas || "";
+    var coma = function (n) { return n ? String(n).replace(".", ",") : ""; };
+    if (doc.tipo === "recibo") {
+      m.pago = Object.assign({}, d.pago, { monto: coma(d.pago.monto) });
+      m.concepto = d.concepto; m.saldo_pendiente = coma(d.saldo_pendiente);
+    }
+    if (doc.tipo === "voucher") {
+      var w = d.voucher || { plan: d.viaje.regimen };
+      m.voucher = Object.assign(m.voucher, w);
+      var mm = w.montos || {};
+      m.voucher.montos = { mostrar: !!mm.mostrar, total: coma(mm.total), anticipo: coma(mm.anticipo), limite: mm.limite || "" };
+    }
     if (doc.tipo === "comprobante") {
       m.pago = Object.assign({}, d.pago, { monto: d.pago ? String(d.pago.monto).replace(".", ",") : "" });
       m.abonos_previos = d.abonos_previos || [];
@@ -353,7 +373,10 @@
   }
 
   function contenidoDe(m) {
+    var w = m.voucher;
     return {
+      concepto: m.concepto, saldo_pendiente: aNum(m.saldo_pendiente),
+      voucher: w ? Object.assign({}, w, { condiciones: undefined, montos: { mostrar: w.montos.mostrar, total: aNum(w.montos.total), anticipo: aNum(w.montos.anticipo), limite: w.montos.limite } }) : undefined,
       cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye,
       renglones: m.renglones.map(function (r) { return { descripcion: r.descripcion, cantidad: aNum(r.cantidad), precio: aNum(r.precio) }; }),
       bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: m.emision },
@@ -445,7 +468,7 @@
     var emision = el("input", { class: "llenar llenar-chico", id: "f-emision", type: "date", value: m.emision, max: "2100-12-31" });
     emision.addEventListener("input", function () { m.emision = emision.value || hoy(); cambio(); });
     var meta = el("dl", { class: "hoja-meta" },
-      el("div", null, el("dt", { text: E.numero }), doc ? el("dd", { class: "hoja-num", text: doc.numero }) : el("dd", { class: "hoja-num-nuevo", text: "Se asigna al guardar" })),
+      el("div", null, el("dt", { text: tipo === "voucher" ? CONF.etiquetas_voucher.numero : E.numero }), doc ? el("dd", { class: "hoja-num", text: doc.numero }) : el("dd", { class: "hoja-num-nuevo", text: "Se asigna al guardar" })),
       el("div", null, el("dt", null, el("label", { for: "f-emision", text: E.emision })), el("dd", null, emision)));
     if (tipo === "cotizacion") {
       var dias = el("input", { class: "llenar llenar-dias", type: "number", inputmode: "numeric", min: "0", max: "90", value: String(m.validez_dias), id: "f-validez" });
@@ -468,6 +491,9 @@
       v.append(nota);
     }
     v.append(el("p", { class: "ayuda ayuda-hoja", text: "Los textos en gris son fijos del formato. Usted solo llena los recuadros." }));
+
+    var propio = tipo === "voucher" || tipo === "recibo";
+    var ligado = tipo === "recibo" && doc && doc.origen_id;
 
     // Cliente.
     var sug = el("div", { class: "sugerencias", role: "listbox", hidden: true });
@@ -500,29 +526,13 @@
       sug.hidden = true; cambio();
       aviso("Datos de " + c.nombre + " cargados.");
     }
-    hoja.append(el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_cliente }),
+    var secCliente = (el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_cliente }),
       el("div", { class: "rejilla" },
-        fila(E.cliente, el("div", { class: "con-sug" }, cNombre, sug), { ancha: true }),
+        fila(tipo === "voucher" ? CONF.etiquetas_voucher.titular : E.cliente, el("div", { class: "con-sug" }, cNombre, sug), { ancha: true }),
         fila(E.documento, cDoc), fila(E.telefono, cTel), fila(E.correo, cCorreo, { ancha: true }))));
+    if (!ligado) hoja.append(secCliente);
 
-    // Viaje.
     var V = m.viaje;
-    var clase = el("div", { class: "segmento", role: "radiogroup", "aria-label": E.tipo_viaje });
-    [["paquete", "Paquete"], ["boletos", "Boletos"]].forEach(function (o) {
-      clase.append(el("button", { type: "button", role: "radio", "aria-checked": String(V.clase === o[0]), text: o[1], onclick: function (e) {
-        V.clase = o[0];
-        clase.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", String(b === e.currentTarget)); });
-        cambio();
-      } }));
-    });
-    var noches = el("input", { class: "llenar llenar-chico", type: "number", inputmode: "numeric", min: "0", max: "365", value: V.noches ? String(V.noches) : "" });
-    noches.addEventListener("input", function () { V.noches = Number(noches.value) || 0; V.nochesAMano = true; cambio(); });
-    function fechasCambian() {
-      if (!V.nochesAMano && V.ida && V.vuelta && V.vuelta >= V.ida) { V.noches = diasEntre(V.ida, V.vuelta); noches.value = String(V.noches); }
-    }
-    var ida = entrada(V, "ida", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: function () { if (vuelta.value && vuelta.value < ida.value) { vuelta.value = ""; V.vuelta = ""; } vuelta.min = ida.value; fechasCambian(); } });
-    var vuelta = entrada(V, "vuelta", { attrs: { type: "date", max: "2100-12-31", min: V.ida || null }, clase: "llenar-chico", alCambiar: fechasCambian });
-
     function contador(k, etq) {
       var n = el("output", { class: "cont-n", text: String(V[k]) });
       var mover = function (d) {
@@ -541,6 +551,25 @@
         n, el("button", { type: "button", class: "cont-b", "aria-label": "Sumar " + etq.toLowerCase(), icono: "mas", onclick: function () { mover(1); } }));
     }
 
+    var destinoInp = null;
+    if (!propio) {
+    // Viaje.
+    var clase = el("div", { class: "segmento", role: "radiogroup", "aria-label": E.tipo_viaje });
+    [["paquete", "Paquete"], ["boletos", "Boletos"]].forEach(function (o) {
+      clase.append(el("button", { type: "button", role: "radio", "aria-checked": String(V.clase === o[0]), text: o[1], onclick: function (e) {
+        V.clase = o[0];
+        clase.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", String(b === e.currentTarget)); });
+        cambio();
+      } }));
+    });
+    var noches = el("input", { class: "llenar llenar-chico", type: "number", inputmode: "numeric", min: "0", max: "365", value: V.noches ? String(V.noches) : "" });
+    noches.addEventListener("input", function () { V.noches = Number(noches.value) || 0; V.nochesAMano = true; cambio(); });
+    function fechasCambian() {
+      if (!V.nochesAMano && V.ida && V.vuelta && V.vuelta >= V.ida) { V.noches = diasEntre(V.ida, V.vuelta); noches.value = String(V.noches); }
+    }
+    var ida = entrada(V, "ida", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: function () { if (vuelta.value && vuelta.value < ida.value) { vuelta.value = ""; V.vuelta = ""; } vuelta.min = ida.value; fechasCambian(); } });
+    var vuelta = entrada(V, "vuelta", { attrs: { type: "date", max: "2100-12-31", min: V.ida || null }, clase: "llenar-chico", alCambiar: fechasCambian });
+
     function conLista(obj, k, opciones, ph) {
       var id = "dl" + (++nId);
       var inp = entrada(obj, k, { attrs: { list: id, autocomplete: "off", placeholder: ph || "" } });
@@ -549,7 +578,7 @@
 
     var secViaje = el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_viaje }));
     var rej = el("div", { class: "rejilla" });
-    var destinoInp = entrada(V, "destino", { attrs: { autocomplete: "off", autocapitalize: "words" } });
+    destinoInp = entrada(V, "destino", { attrs: { autocomplete: "off", autocapitalize: "words" } });
     if (tipo === "voucher") rej.append(fila(E.confirmacion, entrada(V, "confirmacion", { attrs: { autocomplete: "off", autocapitalize: "characters" }, clase: "llenar-codigo" }), { ancha: true }));
     rej.append(
       fila(E.tipo_viaje, clase, { ancha: true }),
@@ -587,6 +616,10 @@
       return el("div", { class: "opc-grupo" }, el("h3", { class: "fijo-sub", text: titulo }), caja);
     }
     hoja.append(el("section", { class: "hoja-sec" }, el("div", { class: "dos" }, opciones("incluye", L.incluye, E.incluye), opciones("no_incluye", L.no_incluye, E.no_incluye))));
+
+    }
+    if (tipo === "voucher") seccionesVoucher();
+    if (tipo === "recibo") seccionRecibo();
 
     // Pago recibido (comprobante).
     if (tipo === "comprobante") {
@@ -664,8 +697,116 @@
       hoja.append(ps);
     }
 
+    function metodos(obj) {
+      var g = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Forma de pago" });
+      L.metodos_pago.forEach(function (o) {
+        g.append(el("button", { type: "button", role: "radio", "aria-checked": String(obj.metodo === o), text: o, onclick: function (e) {
+          obj.metodo = o;
+          g.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", String(b === e.currentTarget)); });
+          cambio();
+        } }));
+      });
+      return g;
+    }
+
+    function seccionRecibo() {
+      var fijo = ligado && !doc.datos.sumo;
+      var rej = el("div", { class: "rejilla" },
+        fila("Concepto", entrada(m, "concepto", { attrs: { autocomplete: "off", placeholder: "Ej.: Abono del paquete a Margarita" } }), { ancha: true }),
+        fila("Monto (" + M.simbolo + ")", entrada(m.pago, "monto", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00", disabled: fijo ? "" : null }, clase: "llenar-monto" })),
+        fila("Fecha", entrada(m.pago, "fecha", { attrs: { type: "date", max: "2100-12-31", disabled: fijo ? "" : null }, clase: "llenar-chico" })));
+      if (!fijo) poner(rej, [fila("Forma de pago", metodos(m.pago), { ancha: true }), fila("Referencia", entrada(m.pago, "referencia", { attrs: { autocomplete: "off" } }), { ancha: true })]);
+      if (!ligado) rej.append(fila(E.saldo + " (" + M.simbolo + ")", entrada(m, "saldo_pendiente", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }, clase: "llenar-monto" })));
+      var s = el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.recibimos }), rej);
+      if (ligado) s.append(el("p", { class: "ayuda", text: "Recibo ligado a " + (doc.datos.proforma || "un comprobante") + ": el cliente y el saldo salen de ahí." + (fijo ? " El pago ya estaba registrado y no se cambia desde aquí." : "") }));
+      hoja.append(s);
+    }
+
+    function seccionesVoucher() {
+      var EV = CONF.etiquetas_voucher, w = m.voucher, campos = {};
+      function campo(obj, k, props) { return (campos[k] = entrada(obj, k, props)); }
+      var noches = el("output", { class: "hoja-valida" });
+      function calcNoches() {
+        var n = V.ida && V.vuelta ? diasEntre(V.ida, V.vuelta) : 0;
+        V.noches = Math.max(0, n);
+        noches.textContent = V.ida && V.vuelta ? (n > 0 ? P.estadia(n) : "La salida debe ser posterior a la entrada") : "Se calculan con las fechas";
+        noches.classList.toggle("mal", !!(V.ida && V.vuelta && n <= 0));
+      }
+
+      var fichas = [];
+      var lista = el("datalist", { id: "dl-hoteles" });
+      var bFicha = el("button", { type: "button", class: "btn-texto agregar", text: "Crear ficha de hotel", onclick: function () {
+        dlgHotel(fichaDe(V.hotel) || { nombre: V.hotel, descripcion: w.descripcion, incluye: w.incluye_hotel, direccion: w.direccion, entrada: w.hora_entrada, salida: w.hora_salida }, function (h) {
+          cargarFichas().then(function () { V.hotel = h.nombre; campos.hotel.value = h.nombre; usar(h); });
+        });
+      } });
+      function fichaDe(n) { return fichas.filter(function (h) { return norm(h.nombre).trim() === norm(n).trim(); })[0]; }
+      function rotulo() { bFicha.textContent = fichaDe(V.hotel) ? "Editar la ficha de este hotel" : "Crear ficha de hotel"; }
+      function usar(h) {
+        w.descripcion = h.descripcion; w.incluye_hotel = h.incluye; w.direccion = h.direccion;
+        if (h.entrada) w.hora_entrada = h.entrada;
+        if (h.salida) w.hora_salida = h.salida;
+        ["descripcion", "incluye_hotel", "direccion", "hora_entrada", "hora_salida"].forEach(function (k) { campos[k].value = w[k]; });
+        rotulo(); cambio();
+      }
+      function cargarFichas() {
+        return api("hoteles").then(function (d) {
+          fichas = d.hoteles; vaciar(lista);
+          fichas.forEach(function (h) { lista.append(el("option", { value: h.nombre })); });
+          rotulo();
+        }).catch(function (e) { aviso(e.message); });
+      }
+      function conOpciones(obj, k, ops) {
+        var id = "dl" + (++nId);
+        return el("div", null, campo(obj, k, { attrs: { list: id, autocomplete: "off", placeholder: "Elija o escriba" } }), el("datalist", { id: id }, ops.map(function (o) { return el("option", { value: o }); })));
+      }
+
+      hoja.append(el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Datos del voucher" }), el("div", { class: "rejilla" },
+        fila(EV.estatus, conOpciones(w, "estatus", L.estatus || []), { ancha: true }),
+        fila(EV.localizador, campo(w, "localizador", { attrs: { autocomplete: "off", autocapitalize: "characters" } })),
+        fila(EV.asesor, campo(w, "asesor", { attrs: { autocomplete: "off", autocapitalize: "words" } })))));
+
+      var hotel = campo(V, "hotel", { attrs: { list: "dl-hoteles", autocomplete: "off", autocapitalize: "characters", placeholder: "Elija una ficha o escriba" },
+        alCambiar: function (t) { var h = fichaDe(t); if (h) usar(h); else rotulo(); } });
+      destinoInp = hotel;
+      var ida = campo(V, "ida", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: calcNoches });
+      var vuelta = campo(V, "vuelta", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: calcNoches });
+      hoja.append(el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: EV.hotel }), el("div", { class: "rejilla" },
+        fila(EV.hotel, el("div", null, hotel, lista, bFicha), { ancha: true }),
+        fila(EV.huespedes, el("div", { class: "contadores" }, contador("adultos", "Adultos (11 o más)"), contador("ninos", "Niños (4 a 10)"), contador("infantes", "Infantes (0 a 3)")), { ancha: true }),
+        fila(EV.entrada, ida), fila(EV.hora_entrada, campo(w, "hora_entrada", { attrs: { type: "time" }, clase: "llenar-chico" })),
+        fila(EV.salida, vuelta), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
+        fila(EV.noches, noches, { ancha: true }),
+        fila(EV.habitacion, conOpciones(w, "habitacion", L.habitaciones || [])),
+        fila(EV.plan, conOpciones(w, "plan", L.regimen)),
+        fila(EV.descripcion, campo(w, "descripcion", { multi: true, attrs: { rows: "5" } }), { ancha: true }),
+        fila(EV.incluye, campo(w, "incluye_hotel", { multi: true, attrs: { rows: "9" } }), { ancha: true }),
+        fila(EV.direccion, campo(w, "direccion", { multi: true, attrs: { rows: "2" } }), { ancha: true }))));
+
+      var M2 = w.montos, resta = el("output", { class: "tot-v" });
+      function calcResta() { resta.textContent = din((aNum(M2.total) || 0) - (aNum(M2.anticipo) || 0)); }
+      var caja = el("div", { class: "rejilla", hidden: !M2.mostrar },
+        fila(EV.total + " (" + M.simbolo + ")", entrada(M2, "total", { attrs: { inputmode: "decimal", placeholder: "0,00" }, clase: "llenar-monto", alCambiar: calcResta })),
+        fila(EV.anticipo + " (" + M.simbolo + ")", entrada(M2, "anticipo", { attrs: { inputmode: "decimal", placeholder: "0,00" }, clase: "llenar-monto", alCambiar: calcResta })),
+        fila(EV.resta, resta), fila("Fecha límite", entrada(M2, "limite", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico" })));
+      var chk = el("input", { type: "checkbox", id: "f-montos", checked: M2.mostrar });
+      chk.addEventListener("change", function () { M2.mostrar = chk.checked; caja.hidden = !chk.checked; cambio(); });
+      hoja.append(el("section", { class: "hoja-sec" }, el("label", { class: "interruptor", for: "f-montos" }, chk, el("span", { text: "Mostrar montos" })), caja));
+      calcNoches(); calcResta(); cargarFichas();
+    }
+
     hoja.append(el("section", { class: "hoja-sec" }, fila(E.notas, entrada(m, "notas", { multi: true, attrs: { rows: "3", placeholder: "Opcional" } }), { ancha: true })));
-    if (cfg.condiciones && cfg.condiciones.length) {
+    if (tipo === "voucher") {
+      var cond = el("div", { class: "cond-v" });
+      hoja.append(el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: cfg.titulo_condiciones }), cond));
+      var pintarCond = function (k) {
+        vaciar(cond);
+        k.notas.forEach(function (n) { cond.append(el("p", { class: "cond-nota", text: n })); });
+        cond.append(el("details", null, el("summary", { text: "Ver las condiciones completas" }), k.texto.map(function (t) { return el("p", { class: "cond-p", text: t }); })));
+      };
+      if (doc && doc.datos.voucher && doc.datos.voucher.condiciones) pintarCond(doc.datos.voucher.condiciones);
+      else api("condiciones").then(function (r) { pintarCond(r.condiciones); }).catch(function () { /* igual salen en el PDF */ });
+    } else if (cfg.condiciones && cfg.condiciones.length) {
       hoja.append(el("section", { class: "hoja-sec hoja-cond" }, el("h2", { class: "sec-tit", text: E.condiciones }),
         el("ol", null, cfg.condiciones.map(function (c) { return el("li", { text: c }); }))));
     }
@@ -683,7 +824,12 @@
 
     function guardar() {
       vaciar(err);
-      var falta = !m.cliente.nombre.trim() ? [cNombre, "Falta el nombre del cliente."] : !V.destino.trim() ? [destinoInp, "Falta el destino."] : null;
+      var falta = !ligado && !m.cliente.nombre.trim() ? [cNombre, "Falta el nombre del cliente."]
+        : !propio && !V.destino.trim() ? [destinoInp, "Falta el destino."]
+        : tipo === "voucher" && !V.hotel.trim() ? [destinoInp, "Falta el hotel."]
+        : tipo === "voucher" && !(V.ida && V.vuelta && V.vuelta > V.ida) ? [destinoInp, "La fecha de salida debe ser posterior a la de entrada."] : null;
+      if (!falta && tipo === "recibo" && !(aNum(m.pago.monto) > 0)) falta = [null, "Escriba el monto recibido."];
+      if (!falta && tipo === "recibo" && !m.concepto.trim()) falta = [null, "Escriba el concepto del pago."];
       if (falta) { err.append(error(falta[1])); if (falta[0]) { falta[0].focus(); falta[0].scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
       if (tipo === "comprobante" && !(aNum(m.pago.monto) > 0)) { err.append(error("Escriba el monto del pago recibido.")); return; }
       btn.disabled = true; btn.textContent = "Guardando…";
@@ -698,6 +844,100 @@
         err.append(error(e.message + (e.estado >= 500 || !e.estado ? " Lo que escribió sigue guardado en este equipo." : "")));
       });
     }
+  }
+
+  /* ---------- recibo desde una proforma ---------- */
+
+  function vReciboDe(id) {
+    var v = pantalla("Recibo de pago", ["#/doc/" + id, "Volver a la proforma"]);
+    var c = cargando(v);
+    api("documentos/" + id).then(function (r) {
+      c.remove();
+      var p = r.documento, abonos = p.datos.abonos || [];
+      var elegido = abonos.length ? abonos[abonos.length - 1].id : "";
+      var concepto = el("input", { class: "llenar", id: "r-concepto", value: "Abono de su viaje" + (p.destino ? " a " + p.destino : ""), autocomplete: "off" });
+      var monto = el("input", { class: "llenar llenar-monto", id: "r-monto", inputmode: "decimal", placeholder: "0,00", autocomplete: "off" });
+      var fecha = el("input", { class: "llenar llenar-chico", id: "r-fecha", type: "date", value: hoy(), max: "2100-12-31" });
+      var ref = el("input", { class: "llenar", id: "r-ref", autocomplete: "off" });
+      var met = "";
+      var metodo = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Forma de pago" });
+      L.metodos_pago.forEach(function (o) {
+        metodo.append(el("button", { type: "button", role: "radio", "aria-checked": "false", text: o, onclick: function (e) {
+          met = o; metodo.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", String(x === e.currentTarget)); });
+        } }));
+      });
+      var campo = function (para, etq, ctrl) { return el("div", { class: "campo" }, el(para ? "label" : "span", { class: para ? null : "etq", for: para, text: etq }), ctrl); };
+      var formNuevo = el("div", { class: "pila", hidden: !!elegido },
+        el("p", { class: "ayuda", text: "Se suma a la proforma. Saldo pendiente hoy: " + din(p.saldo) + "." }),
+        campo("r-monto", "Monto recibido (" + M.simbolo + ")", monto), campo("r-fecha", "Fecha del pago", fecha),
+        campo(null, "Forma de pago", metodo), campo("r-ref", "Referencia (opcional)", ref));
+      var cuales = el("div", { class: "elegir-pago", role: "radiogroup", "aria-label": "Pago del recibo" });
+      abonos.map(function (a) { return [a.id, din(a.monto), P.fecha(a.fecha) + (a.metodo ? ", " + a.metodo : "")]; })
+        .concat(p.saldo > 0.004 ? [["", "Un pago nuevo", "Que todavía no está registrado"]] : [])
+        .forEach(function (o) {
+          cuales.append(el("button", { type: "button", role: "radio", "aria-checked": String(o[0] === elegido), onclick: function (e) {
+            elegido = o[0]; formNuevo.hidden = !!elegido;
+            cuales.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", String(x === e.currentTarget)); });
+          } }, el("strong", { text: o[1] }), el("span", { text: o[2] })));
+        });
+      var err = el("div");
+      var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
+        vaciar(err);
+        if (!concepto.value.trim()) { err.append(error("Escriba el concepto del pago.")); return; }
+        if (!elegido && !(aNum(monto.value) > 0)) { err.append(error("Escriba el monto recibido.")); return; }
+        btn.disabled = true;
+        var cont = { concepto: concepto.value };
+        if (!elegido) cont.pago = { monto: aNum(monto.value), fecha: fecha.value, metodo: met, referencia: ref.value };
+        api("documentos", { method: "POST", body: { tipo: "recibo", origen_id: id, pago_id: elegido, contenido: cont } }).then(function (x) {
+          aviso(x.existia ? "Ese pago ya tenía el recibo " + x.numero + "." : x.numero + " quedó listo."); ir("#/doc/" + x.id);
+        }).catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+      } });
+      v.append(el("p", { class: "linea", text: p.numero + ", " + p.cliente + ". Un pago ya registrado no se descuenta otra vez." }),
+        el("section", { class: "bloque" }, el("h2", { class: "sub", text: "¿De cuál pago es?" }), cuales, formNuevo, campo("r-concepto", "Concepto", concepto), err, btn));
+    }).catch(function (e) { c.remove(); v.append(error(e.message)); });
+  }
+
+  /* ---------- fichas de hotel y condiciones ---------- */
+
+  function areaDlg(id, etq, valor, filas) {
+    var c = el(filas ? "textarea" : "input", { class: "llenar", id: id, rows: filas || null, autocomplete: "off" });
+    c.value = valor || "";
+    return { c: c, caja: el("div", { class: "campo" }, el("label", { for: id, text: etq }), c) };
+  }
+
+  function dlgHotel(h, despues) {
+    var EV = CONF.etiquetas_voucher;
+    var f = {
+      nombre: areaDlg("h-nombre", EV.hotel, h.nombre), descripcion: areaDlg("h-desc", EV.descripcion, h.descripcion, 4),
+      incluye: areaDlg("h-inc", EV.incluye, h.incluye, 6), direccion: areaDlg("h-dir", EV.direccion, h.direccion, 2),
+      entrada: areaDlg("h-ent", EV.hora_entrada, ""), salida: areaDlg("h-sal", EV.hora_salida, ""),
+    };
+    f.entrada.c.type = f.salida.c.type = "time";
+    f.entrada.c.value = h.entrada || DOCS.voucher.hora_entrada || "";
+    f.salida.c.value = h.salida || DOCS.voucher.hora_salida || "";
+    var err = el("div");
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar ficha", onclick: function () {
+      vaciar(err); btn.disabled = true;
+      var body = { id: h.id }; for (var k in f) body[k] = f[k].c.value;
+      api("hoteles", { method: "POST", body: body }).then(function () { d.close(); aviso("Ficha de " + body.nombre + " guardada."); despues(body); })
+        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+    var d = dialogo(h.id ? "Editar ficha de hotel" : "Nueva ficha de hotel", el("div", { class: "pila" }, Object.keys(f).map(function (k) { return f[k].caja; }), err), [btn]);
+  }
+
+  function dlgCondiciones() {
+    api("condiciones").then(function (r) {
+      var n = areaDlg("k-notas", "Notas destacadas (una por párrafo)", r.condiciones.notas.join("\n\n"), 5);
+      var t = areaDlg("k-texto", "Condiciones completas (deje una línea en blanco entre párrafos)", r.condiciones.texto.join("\n\n"), 14);
+      var err = el("div");
+      var partes = function (s) { return s.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
+      var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar condiciones", onclick: function () {
+        vaciar(err); btn.disabled = true;
+        api("condiciones", { method: "PUT", body: { notas: partes(n.c.value), texto: partes(t.c.value) } }).then(function () { d.close(); aviso("Condiciones guardadas. Valen para los vouchers nuevos."); })
+          .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+      } });
+      var d = dialogo("Condiciones del voucher", el("div", { class: "pila" }, n.caja, t.caja, err), [btn]);
+    }).catch(function (e) { aviso(e.message); });
   }
 
   /* ---------- ver documento ---------- */
@@ -759,8 +999,8 @@
   function ruta(doc, cadena) {
     var caja = el("ol", { class: "ruta", "aria-label": "Ruta del documento" });
     var hasta = -1;
-    TIPOS.forEach(function (t, i) { if (cadena.some(function (x) { return x.tipo === t && x.estado === "activo"; })) hasta = i; });
-    TIPOS.forEach(function (t, i) {
+    CADENA.forEach(function (t, i) { if (cadena.some(function (x) { return x.tipo === t && x.estado === "activo"; })) hasta = i; });
+    CADENA.forEach(function (t, i) {
       var docs = cadena.filter(function (x) { return x.tipo === t; });
       var actual = doc.tipo === t;
       var li = el("li", { class: "parada" + (i <= hasta ? " hecha" : "") + (actual ? " actual" : ""), "aria-current": actual ? "step" : null },
@@ -786,9 +1026,15 @@
 
     var cab = el("div", { class: "doc-cab" },
       activo ? null : el("div", { class: "doc-cab-arriba" }, el("span", { class: "fd-anulado", text: "Anulado" })),
-      el("h1", { class: "tit" }, cfg.titulo + " ", el("span", { class: "tit-num", text: doc.numero })),
+      el("h1", { class: "tit" }, (cfg.nombre || cfg.titulo) + " ", el("span", { class: "tit-num", text: doc.numero })),
       el("p", { class: "doc-linea" }, el("a", { href: "#/cliente/" + doc.cliente_id, text: d.cliente.nombre }), d.viaje.destino ? ", " + d.viaje.destino : ""));
-    v.append(cab, ruta(doc, cadena));
+    var otros = cadena.filter(function (x) { return x.id !== doc.id && (doc.tipo === "recibo" || x.tipo === "recibo"); });
+    v.append(cab);
+    if (doc.tipo !== "recibo") v.append(ruta(doc, cadena));
+    if (otros.length) {
+      v.append(el("p", { class: "ligados" }, doc.tipo === "recibo" ? "Del mismo viaje: " : "Recibos: ",
+        otros.map(function (x) { return el("a", { class: "p-num" + (x.estado === "anulado" ? " anulado" : ""), href: "#/doc/" + x.id, text: x.numero }); })));
+    }
 
     var lado = el("div", { class: "doc-lado" });
     var mas = el("div", { class: "doc-mas" });
@@ -803,9 +1049,19 @@
       if (doc.tipo === "cotizacion") sig.append(botonPaso("Convertir en proforma", "Sale lista con los mismos datos.", function (b) { convertir(doc, b); }));
       if (doc.tipo === "proforma") sig.append(botonPaso("Registrar pago", doc.saldo > 0.004 ? "Saldo pendiente " + din(doc.saldo) + ". Sale el comprobante." : "Ya está pagada completa.", function () { dlgPago(doc); }, !(doc.saldo > 0.004)));
       if (doc.tipo === "comprobante") {
-        sig.append(botonPaso("Emitir voucher", "Con los datos del viaje, sin montos.", function (b) { convertir(doc, b); }));
+        sig.append(botonPaso("Emitir voucher", "Con los datos del viaje, montos ocultos.", function (b) { convertir(doc, b); }));
         if (doc.saldo > 0.004) sig.append(el("button", { type: "button", class: "btn btn-borde", text: "Registrar otro pago (debe " + din(doc.saldo) + ")", onclick: function () { dlgPago(doc); } }));
       }
+    }
+
+    if (activo && puede && (doc.tipo === "proforma" || doc.tipo === "comprobante")) {
+      sig.append(el("button", { type: "button", class: "btn btn-borde", text: "Hacer recibo de pago", onclick: function (e) {
+        if (doc.tipo === "proforma") { ir("#/nuevo/recibo/de/" + doc.id); return; }
+        var b = e.currentTarget; b.disabled = true;
+        api("documentos", { method: "POST", body: { tipo: "recibo", origen_id: doc.id, contenido: { concepto: "Abono de su viaje" + (d.viaje.destino ? " a " + d.viaje.destino : "") } } }).then(function (r) {
+          aviso(r.existia ? "Ya existía " + r.numero + ". Se lo mostramos." : r.numero + " quedó listo."); ir("#/doc/" + r.id);
+        }).catch(function (e2) { b.disabled = false; aviso(e2.message); });
+      } }));
     }
 
     var estadoPdf = { bytes: null, url: null, archivo: null };
@@ -827,7 +1083,8 @@
     var info = el("dl", { class: "doc-info" },
       el("div", null, el("dt", { text: "Asesor" }), el("dd", { text: doc.asesor || "" })),
       el("div", null, el("dt", { text: E.emision }), el("dd", { text: P.fecha(doc.emision) })),
-      cfg.montos ? el("div", null, el("dt", { text: E.total }), el("dd", { text: din(doc.total) })) : null,
+      cfg.montos || doc.tipo === "recibo" ? el("div", null, el("dt", { text: doc.tipo === "recibo" ? "Monto" : E.total }), el("dd", { text: din(doc.total) })) : null,
+      doc.tipo === "recibo" ? el("div", null, el("dt", { text: E.saldo }), el("dd", { text: din(doc.saldo) })) : null,
       cfg.pagos ? el("div", null, el("dt", { text: E.saldo }), el("dd", { class: doc.saldo > 0.004 ? "debe" : "", text: din(doc.saldo) })) : null);
     lado.append(sig, acciones);
     mas.append(info, otras);
@@ -854,13 +1111,13 @@
     }
     function descargar() { bajarArchivo(); aviso("Se descargó " + estadoPdf.archivo.name + "."); }
     function mensaje() {
-      return "Buen día, " + primerNombre(d.cliente.nombre) + ". Le envío su " + cfg.titulo.toLowerCase() + " " + doc.numero +
+      return "Buen día, " + primerNombre(d.cliente.nombre) + ". Le envío su " + (cfg.nombre || cfg.titulo).toLowerCase() + " " + doc.numero +
         (d.viaje.destino ? " (" + d.viaje.destino + ")" : "") + ". " + AG.nombre_corto + ".";
     }
     function compartir() {
       var f = estadoPdf.archivo;
       if (esTelefono() && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: cfg.titulo + " " + doc.numero, text: mensaje() }).catch(function (e) {
+        navigator.share({ files: [f], title: (cfg.nombre || cfg.titulo) + " " + doc.numero, text: mensaje() }).catch(function (e) {
           if (e && e.name !== "AbortError") aviso("No se pudo abrir la hoja de compartir. Use Descargar PDF.");
         });
         return;
@@ -1052,6 +1309,27 @@
         el("p", { class: "ayuda", text: "Un archivo de Excel con todos los clientes, documentos, renglones y pagos. Guárdelo en su computadora o en su correo de vez en cuando." }), bResp));
     }
 
+    var hoteles = el("div", { class: "usuarios" });
+    var cargarHoteles = function () {
+      vaciar(hoteles); cargando(hoteles);
+      api("hoteles").then(function (d) {
+        vaciar(hoteles);
+        d.hoteles.forEach(function (h) {
+          hoteles.append(el("div", { class: "u" }, el("div", { class: "u-txt" }, el("strong", { text: h.nombre }), el("span", { text: h.direccion })),
+            el("div", { class: "u-acc" }, el("button", { type: "button", class: "btn-texto", text: "Editar", onclick: function () { dlgHotel(h, cargarHoteles); } }))));
+        });
+      }).catch(function (e) { vaciar(hoteles).append(error(e.message)); });
+    };
+    cargarHoteles();
+    v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Fichas de hotel" }),
+      el("p", { class: "ayuda", text: "Al elegir el hotel en un voucher se llenan solos la descripción, lo que incluye, la dirección y las horas." }),
+      hoteles, el("button", { type: "button", class: "btn btn-borde", icono: "mas", onclick: function () { dlgHotel({}, cargarHoteles); } }, el("span", { text: "Crear ficha de hotel" }))));
+    if (yo.rol === "admin") {
+      v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Condiciones del voucher" }),
+        el("p", { class: "ayuda", text: "Se cambian solo aquí. Los vouchers ya hechos conservan las que tenían." }),
+        el("button", { type: "button", class: "btn btn-borde", text: "Editar condiciones", onclick: dlgCondiciones })));
+    }
+
     var inst = el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Tenerlo en la pantalla de inicio" }));
     if (instalar) inst.append(el("button", { type: "button", class: "btn btn-borde", text: "Instalar " + CONF.panel.nombre, onclick: function () { instalar.prompt(); instalar = null; } }));
     else inst.append(el("p", { class: "ayuda", text: /iPhone|iPad/i.test(navigator.userAgent)
@@ -1122,7 +1400,7 @@
     b.disabled = true;
     Promise.all([api("respaldo"), cargarScript(XLSX_URL)]).then(function (r) {
       var d = r[0], X = window.XLSX;
-      var tipoTxt = function (t) { return DOCS[t].titulo; };
+      var tipoTxt = function (t) { return DOCS[t].nombre || DOCS[t].titulo; };
       var clientes = d.clientes.map(function (c) { return { "N.º": c.id, Nombre: c.nombre, "Cédula o RIF": c.documento, "Teléfono": c.telefono, Correo: c.correo, "Dirección": c.direccion }; });
       var docs = [], renglones = [], pagos = [];
       d.documentos.forEach(function (x) {
