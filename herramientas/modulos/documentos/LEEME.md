@@ -25,6 +25,31 @@ navegador ──> dominio del cliente ──> Worker del cliente
 - **Respaldo:** botón "Descargar respaldo" (solo Administrador): un Excel con Clientes, Documentos, Renglones y Pagos (SheetJS por CDN).
 - **Borrador en el equipo:** lo que se está llenando se guarda en `localStorage` mientras se escribe; si se cierra la página, al volver aparece "Recuperamos lo que dejó a medio llenar".
 
+## Formatos de la agencia (48x, 5-12-2026)
+
+Se activan por documento en `config.json` con `"formato": "agencia"`. Los documentos hechos antes conservan su diseño (solo los que tienen `datos.formato = 2` usan el nuevo). No hubo cambios de esquema en D1.
+
+### Los modelos leídos
+
+| Documento | Título | Campos en orden | Se repite |
+|---|---|---|---|
+| Cotización (3 hojas: Margarita, Canaima, Los Roques) | Presupuesto N° (AAMMDD-NNN), fecha de emisión | receptor (nombre, RIF/cédula/pasaporte, dirección, teléfono, condición de pago, forma de pago, condición de cotización); tabla Código / Concepto / PAX / Adulto / Niño / Total; NAC con itinerario (fecha, salida, llegada, equipaje); HTL (categoría, check-in, check-out, plan, habitación, descripción, incluye, no incluye); ACT; TRS; subtotales; total; plan de cuotas; condiciones; forma de pago y datos bancarios | membrete, receptor, bloques por código |
+| Proforma | Proforma N° (AAMMDD-NN) | receptor; lista de pasajeros; paquete y vuelos; Código / Concepto / Cant / Unitario / USD; subtotal; conversión y tasa BCV; total USD y Bs.; solicitado por; orden de compra; aviso de sujeto a cambio | igual |
+| Comprobante (4 hojas: terrestre, ferry, boletos, hotel) | Comprobante de pago N° (AAAAMMDD-NNN) | receptor; pasajeros con cédula y ticket; servicio; Cant / Unitario / USD; total pagado; conversión Bs. | igual |
+| Voucher | Voucher de servicio paquetes turísticos | ya descrito abajo | membrete y logo |
+
+- **"Comprobante o recibo":** el archivo trae un solo formato, así que es un solo documento con el título elegible (`documentos.comprobante.titulos`). Los `REC-` hechos antes siguen abriendo; ya no se crean nuevos.
+- **Cotización unificada:** un solo formato con bloques que salen solo si se llenan (pasajeros, vuelos, hoteles, traslados, actividades). La estructura la marca la hoja de Los Roques.
+- **No se incluyó:** el texto de franquicia de equipaje y de boleto que está fuera del área de impresión de la proforma y de la hoja "hotel", ni la factura ni el comprobante y recibo internos que van debajo (filas 59 en adelante).
+- **Errores vistos en los modelos:** fórmulas `#REF!` en la parte de factura; dos direcciones distintas (PB local B21-B y piso 1 local D-22; se usa B21-B); "5 días y 4 noches" con fechas de 3 noches (Canaima y Los Roques); voucher con salida anterior a la entrada y anticipo mayor que el total; vuelos de 2025 en un presupuesto de 2026; edad de niño 4-10 y 4-11 mezclada; actividades de Margarita dentro del presupuesto de Los Roques.
+
+### Cómo funciona
+
+- **Un viaje** es la cadena de documentos (`cadena_id`). Se llena una vez; desde cualquiera salen los demás con un botón (`/convertir` con `{a, hotel}`); un voucher por hotel; el comprobante sale con "Registrar pago".
+- **Numeración:** `numero_fecha` (`AAMMDD` o `AAAAMMDD`) + `numero_cifras`; el correlativo sigue siendo el contador de cada tipo.
+- **Condiciones** de los cuatro documentos: el Administrador las edita en Ajustes; cada documento guarda las suyas. **La cuenta bancaria se escribe ahí, nunca en `config.json` (el repo es público).**
+- `/api/admin/previa` limpia y calcula sin guardar (paso "Revisar").
+
 ## Voucher de hotel, recibo, fichas y condiciones (48x)
 
 - **Voucher** con `documentos.voucher.formato: "hotel"`: formato de la agencia (títulos en `etiquetas_voucher`, `estatus`, horas, `pagina: "LETTER"`, `prefijo: ""` y `numero_inicial`). Sin `voucher` en los datos (documentos viejos) se pinta con el formato genérico. Noches calculadas, salida posterior a la entrada, montos ocultos salvo el interruptor.
