@@ -84,7 +84,7 @@ background-image:linear-gradient(to top right,transparent calc(50% - .6px),var(-
 .ref{position:absolute;right:8px;bottom:8px;background:rgba(22,37,47,.88);color:#fff;font-size:.75rem;padding:3px 9px}
 .area-t{padding:16px 10px 12px}.area-t h3{font-size:1.6rem;margin-bottom:6px}.area-t p{color:var(--gris);margin-bottom:16px}
 /* zonas */
-.zonas{background:#E3ECEF}
+.zonas{background:#E3ECEF}.entrada{max-width:48ch;margin:-12px 0 26px;color:var(--gris)}
 .zonas-g{display:grid;gap:18px}
 .mapa{width:100%;height:auto;background:var(--hoja);border:1.5px solid var(--azul)}
 .curvas path{fill:none;stroke:var(--fino);stroke-width:1.2}.ruta{fill:none;stroke:var(--rojo);stroke-width:2.5;stroke-dasharray:8 6}
