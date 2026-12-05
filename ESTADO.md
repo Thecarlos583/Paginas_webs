@@ -1,8 +1,8 @@
 # ESTADO de Paginas_webs
 
 ## 05-12-2026: Agropecuaria El Galpón, landing (prompt 59)
-- Hecho: `agropecuaria-el-galpon/` publicada (una página, noindex). Galpón con puertas corredizas que abren a las categorías, 10 productos de ejemplo sin precios con filtros y lista de pedido por WhatsApp.
-- Falta: qué hace exactamente, ciudad, productos reales, fotos propias y logo.
+- Hecho: `agropecuaria-el-galpon/` publicada (una página, noindex). Galpón con puertas corredizas que abren a las categorías, enfocada en apicultura (lo aclaró Carlos el 05-12), 10 productos de ejemplo sin precios con filtros y lista de pedido por WhatsApp.
+- Falta: si venden insumos, miel o ambos; ciudad, productos reales, fotos propias y logo.
 
 ## 05-12-2026: Franklin Ramírez, landing de arquitectura (prompt 58)
 
