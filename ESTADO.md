@@ -7,6 +7,7 @@
 ## 05-12-2026: Franklin Ramírez, landing de arquitectura (prompt 58)
 
 - Hecho: `franklin-ramirez/` (una página, noindex). Deslizador plano a volumen, obras, áreas, zonas y contacto por WhatsApp. Generador `contexto-claude-code/_generadores/franklin.py`.
+- Se quitó «& Asociados» del nombre (pedido de Carlos); el usuario de Instagram queda igual.
 - Falta: confirmar los nombres de las dos obras, fotos de las obras y logo (las fotos de áreas son referenciales).
 
 
