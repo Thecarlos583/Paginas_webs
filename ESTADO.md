@@ -1,4 +1,10 @@
 # ESTADO de Paginas_webs
+
+## 04-12-2026: YouTravel 48x, panel con voucher real y recibo de pago
+
+- Hecho y publicado en `/admin` (sigue en demostración): voucher en carta como el modelo de la clienta (ficha SUNSOL ECOLAND, montos ocultos, condiciones editables) y recibo de pago REC. Migración D1 sin borrar datos (copia previa en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x.sql`). Etiqueta `antes-de-48x`.
+- Falta: que la clienta confirme el número inicial del voucher (hoy 1; `numero_inicial` en la configuración), que revise condiciones y textos, y sus modelos de cotización, proforma, comprobante y recibo.
+
 Actualizado: 3-dic-2026 (Eco Boutique Plaza Hotel, prompt 55; YouTravel «Arma tu ruta» en los paquetes a la medida, prompt-48m; demostración para distribuidoras, prompt 54; YouTravel circuito Maravillas de Türkiye y Grecia, prompt-48l, y página de Asesores, prompt-48n; YouTravel circuitos de Turquía, excursiones y Principales destinos, prompt 48k de circuitos; Naturandes, web nueva con catálogo 3D de sabores, prompt-53; YouTravel barrita de vuelta, franja de destinos y servicios en cuadrícula en el Inicio, 48k; YouTravel botones y fechas del formulario + prueba de franja en Destinos, prompt-48j; YouTravel últimas correcciones del bloque 1, prompt-48h; YouTravel de tú, menú nuevo, certificación, corporativo y asesores, prompt-48g; YouTravel panel administrativo de documentos en /admin, prompt-48e; YouTravel Novedades con panel en Cloudflare, prompt-48d; Quinta Escape portada en el teléfono, prompt-46d; La Faraona fotos nuevas y membresía sin saldo, prompt-40c 2.ª pasada; La Faraona más luz y membresía, prompt-40c; PF Travels, prompt-49 y 49b; La Faraona portal de afiliados, prompt-40b; YouTravel, prompt-48; Quinta Escape, prompt-46b y 46c). Contexto del negocio: `%USERPROFILE%\agencia-carlos\AGENTS.md` y `contexto\clientes.md`.
 
 ## Qué es
