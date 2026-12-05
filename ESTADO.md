@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 05-12-2026: Franklin Ramírez, landing de arquitectura (prompt 58)
+
+- Hecho: `franklin-ramirez/` (una página, noindex). Deslizador plano a volumen, obras, áreas, zonas y contacto por WhatsApp. Generador `contexto-claude-code/_generadores/franklin.py`.
+- Falta: confirmar los nombres de las dos obras, fotos de las obras y logo (las fotos de áreas son referenciales).
+
+
 ## 04-12-2026: YouTravel 48x, panel con voucher real y recibo de pago
 
 - Hecho y publicado en `/admin` (sigue en demostración): voucher en carta como el modelo de la clienta (ficha SUNSOL ECOLAND, montos ocultos, condiciones editables) y recibo de pago REC. Migración D1 sin borrar datos (copia previa en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x.sql`). Etiqueta `antes-de-48x`.
