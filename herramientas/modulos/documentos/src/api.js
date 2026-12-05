@@ -48,9 +48,21 @@ export async function api(req, env, ruta, conf) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
       if (!m[2] && metodo === "PUT") return await editarDoc(req, db, yo, id);
-      if (m[2] === "convertir" && metodo === "POST") return await convertir(db, yo, id, conf);
+      if (m[2] === "convertir" && metodo === "POST") return await convertir(db, yo, id, conf, await req.json().catch(() => ({})));
       if (m[2] === "pago" && metodo === "POST") return await registrarPago(req, db, yo, id);
       if (m[2] === "anular" && metodo === "POST") return await anular(db, yo, id);
+    }
+
+    // Vista previa: limpia y calcula igual que al guardar, pero no escribe nada.
+    if (ruta === "/api/admin/previa" && metodo === "POST") {
+      const d = await cuerpo(req);
+      if (!TIPOS.includes(d.tipo) || d.tipo === "recibo") throw new Aviso("Sin vista previa para este documento.");
+      try {
+        const r = limpiarContenido(d.tipo, d.contenido);
+        if (r.datos.formato === 2) r.datos.condiciones = (await condicionesDe(db, conf, d.tipo)).texto;
+        if (r.datos.voucher) r.datos.voucher.condiciones = r.datos.voucher.condiciones || (await condicionesVoucher(db, conf));
+        return json(r);
+      } catch (e) { throw comoAviso(e); }
     }
 
     if (ruta === "/api/admin/hoteles") {
@@ -58,7 +70,7 @@ export async function api(req, env, ruta, conf) {
       if (metodo === "POST") return await guardarHotel(req, db);
     }
     if (ruta === "/api/admin/condiciones") {
-      if (metodo === "GET") return json({ condiciones: await condicionesVoucher(db, conf) });
+      if (metodo === "GET") return json({ condiciones: await condicionesDe(db, conf, new URL(req.url).searchParams.get("tipo") || "voucher") });
       if (metodo === "PUT") return await guardarCondiciones(req, db, yo);
     }
 
@@ -234,14 +246,14 @@ async function guardarCliente(db, c, yo) {
     await db.prepare(
       `UPDATE clientes SET nombre = ?2, documento = CASE WHEN ?3 = '' THEN documento ELSE ?3 END,
        telefono = CASE WHEN ?4 = '' THEN telefono ELSE ?4 END, correo = CASE WHEN ?5 = '' THEN correo ELSE ?5 END,
-       busqueda = ?6, actualizado = ?7 WHERE id = ?1`,
-    ).bind(id, c.nombre, documento, c.telefono, c.correo, busqueda, ahora).run();
+       busqueda = ?6, actualizado = ?7, direccion = CASE WHEN ?8 = '' THEN direccion ELSE ?8 END WHERE id = ?1`,
+    ).bind(id, c.nombre, documento, c.telefono, c.correo, busqueda, ahora, c.direccion || "").run();
     return id;
   }
   const r = await db.prepare(
-    `INSERT INTO clientes (nombre, documento, telefono, correo, busqueda, creado_por, creado, actualizado)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-  ).bind(c.nombre, documento, c.telefono, c.correo, busqueda, yo.id, ahora, ahora).first();
+    `INSERT INTO clientes (nombre, documento, telefono, correo, busqueda, creado_por, creado, actualizado, direccion)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+  ).bind(c.nombre, documento, c.telefono, c.correo, busqueda, yo.id, ahora, ahora, c.direccion || "").first();
   return r.id;
 }
 
@@ -258,7 +270,12 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   datos.cliente.id = await guardarCliente(db, datos.cliente, yo);
   datos.cliente.documento = limpiarDocumento(datos.cliente.documento);
   const cfg = conf.documentos[tipo] || {};
-  const prefijo = cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
+  // Los documentos con el formato de la agencia se numeran como los suyos: fecha y correlativo (261205-007).
+  const dia = emision || hoyVE();
+  const porFecha = datos.formato === 2 && cfg.numero_fecha;
+  const prefijo = porFecha ? (porFecha === "AAAAMMDD" ? dia : dia.slice(2)).replace(/-/g, "") : cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
+  const cifras = porFecha ? Math.min(6, Math.max(2, Number(cfg.numero_cifras) || 3)) : 4;
+  if (datos.formato === 2) datos.condiciones = (await condicionesDe(db, conf, tipo)).texto;
   const inicial = Math.max(1, Math.floor(Number(cfg.numero_inicial) || 1));
   const ahora = Date.now();
   const res = await db.batch([
@@ -267,7 +284,7 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
     db.prepare(
       `INSERT INTO documentos (tipo, numero, cliente_id, usuario_id, creado_por, origen_id, cadena_id, emision,
          cliente_nombre, destino, total, abonado, saldo, datos, busqueda, creado, actualizado)
-       SELECT ?1, ?2 || CASE WHEN ?2 = '' THEN '' ELSE '-' END || printf('%04d', n), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
+       SELECT ?1, ?2 || CASE WHEN ?2 = '' THEN '' ELSE '-' END || printf('%0${cifras}d', n), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
          ?15 || ' ' || CASE WHEN ?2 = '' THEN ?1 ELSE lower(?2) END || ' ' || printf('%04d', n), ?16, ?16
        FROM contadores WHERE tipo = ?1 RETURNING id, numero`,
     ).bind(tipo, prefijo, datos.cliente.id, usuarioId, yo.id, origenId, cadenaId, emision || hoyVE(),
@@ -368,20 +385,24 @@ async function guardarHotel(req, db) {
   return json({ ok: true, id: r.id });
 }
 
-async function condicionesVoucher(db, conf) {
-  const r = await db.prepare("SELECT valor FROM ajustes WHERE clave = 'condiciones_voucher'").first();
+/** Las condiciones de cada documento: las que guardó el Administrador o, si no, las de la configuración. */
+async function condicionesDe(db, conf, tipo) {
+  if (!TIPOS.includes(tipo)) tipo = "voucher";
+  const r = await db.prepare("SELECT valor FROM ajustes WHERE clave = ?").bind("condiciones_" + tipo).first();
   if (r) return JSON.parse(r.valor);
-  const v = conf.documentos.voucher;
-  return { notas: v.notas_destacadas || [], texto: v.condiciones || [] };
+  const v = conf.documentos[tipo] || {};
+  return { notas: v.notas_destacadas || [], texto: v.condiciones_agencia || v.condiciones || [] };
 }
+const condicionesVoucher = (db, conf) => condicionesDe(db, conf, "voucher");
 
 async function guardarCondiciones(req, db, yo) {
   if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia las condiciones.", 403);
   const d = await cuerpo(req);
+  const tipo = TIPOS.includes(d.tipo) ? d.tipo : "voucher";
   const partes = (v, max, largo) => (Array.isArray(v) ? v : []).map((x) => limpiar(x, largo, true)).filter(Boolean).slice(0, max);
   const k = { notas: partes(d.notas, 6, 600), texto: partes(d.texto, 30, 5000) };
-  if (!k.texto.length) throw new Aviso("Las condiciones no pueden quedar vacías.");
-  await db.prepare("INSERT INTO ajustes (clave, valor) VALUES ('condiciones_voucher', ?1) ON CONFLICT (clave) DO UPDATE SET valor = ?1").bind(JSON.stringify(k)).run();
+  if (!k.texto.length && tipo === "voucher") throw new Aviso("Las condiciones no pueden quedar vacías.");
+  await db.prepare("INSERT INTO ajustes (clave, valor) VALUES (?1, ?2) ON CONFLICT (clave) DO UPDATE SET valor = ?2").bind("condiciones_" + tipo, JSON.stringify(k)).run();
   return json({ ok: true });
 }
 
@@ -425,9 +446,11 @@ async function editarDoc(req, db, yo, id) {
       if (doc.datos.sumo) contenido.saldo_pendiente = Math.max(0, doc.datos.saldo_pendiente + doc.datos.pago.monto - Number(contenido.pago.monto || 0));
     }
   }
+  if (doc.datos.formato === 2) contenido.formato = 2;
   let lim;
   try { lim = limpiarContenido(doc.tipo, contenido); } catch (e) { throw comoAviso(e); }
   const { datos, total, abonado, saldo } = lim;
+  if (doc.datos.condiciones) datos.condiciones = doc.datos.condiciones;
   datos.cliente.id = await guardarCliente(db, datos.cliente, yo);
   datos.cliente.documento = limpiarDocumento(datos.cliente.documento);
   const emision = fechaValida(d.emision) || doc.emision;
@@ -458,25 +481,37 @@ async function proformaDe(db, id) {
 function sentenciaProforma(db, p, abonos, ahora) {
   let lim;
   try { lim = limpiarContenido("proforma", { ...p.datos, abonos }); } catch (e) { throw comoAviso(e); }
+  if (p.datos.condiciones) lim.datos.condiciones = p.datos.condiciones;
   return db.prepare("UPDATE documentos SET abonado = ?2, saldo = ?3, datos = ?4, actualizado = ?5 WHERE id = ?1")
     .bind(p.id, lim.abonado, lim.saldo, JSON.stringify(lim.datos), ahora);
 }
 
-async function convertir(db, yo, id, conf) {
+async function convertir(db, yo, id, conf, pedido = {}) {
   const doc = await docVisible(db, yo, id);
   if (!puedeEditar(yo, doc)) throw new Aviso("No puede convertir este documento.", 403);
   if (doc.estado === "anulado") throw new Aviso("Este documento está anulado.");
-  const destino = doc.tipo === "cotizacion" ? "proforma" : doc.tipo === "comprobante" ? "voucher" : null;
-  if (!destino) throw new Aviso(doc.tipo === "proforma" ? "Para seguir, registre un pago." : "De este documento no sale otro.");
-  // Un toque de más no crea dos documentos: si ya existe el siguiente, se devuelve ese.
-  const ya = destino === "proforma"
-    ? await db.prepare("SELECT id, numero FROM documentos WHERE origen_id = ? AND tipo = 'proforma' AND estado = 'activo' LIMIT 1").bind(doc.id).first()
-    : await db.prepare("SELECT id, numero FROM documentos WHERE cadena_id = ? AND tipo = 'voucher' AND estado = 'activo' LIMIT 1").bind(doc.cadena_id || doc.id).first();
+  if (doc.tipo === "recibo") throw new Aviso("De este documento no sale otro.");
+  // De cualquier documento del viaje sale cualquier otro (el comprobante, con "Registrar pago").
+  const destino = ["cotizacion", "proforma", "voucher"].includes(pedido && pedido.a) ? pedido.a
+    : doc.tipo === "cotizacion" ? "proforma" : doc.tipo === "comprobante" ? "voucher" : null;
+  if (!destino || destino === doc.tipo) throw new Aviso(doc.tipo === "proforma" ? "Para seguir, registre un pago." : "De este documento no sale otro.");
+  const hoteles = doc.datos.hospedajes || [];
+  const i = Number.isInteger(pedido.hotel) && hoteles[pedido.hotel] ? pedido.hotel : 0;
+  const hosp = destino === "voucher" ? hoteles[i] : null;
+  // Un toque de más no crea dos documentos: si ya existe (un voucher por hotel), se devuelve ese.
+  const ya = await db.prepare(
+    `SELECT id, numero FROM documentos WHERE cadena_id = ?1 AND tipo = ?2 AND estado = 'activo'
+       AND (?3 = '' OR json_extract(datos, '$.viaje.hotel') = ?3) LIMIT 1`,
+  ).bind(doc.cadena_id || doc.id, destino, hosp ? hosp.hotel : "").first();
   if (ya) return json({ ok: true, id: ya.id, numero: ya.numero, existia: true });
   const contenido = { ...doc.datos };
-  delete contenido.abonos; delete contenido.abonos_previos; delete contenido.pago;
+  delete contenido.abonos; delete contenido.abonos_previos; delete contenido.pago; delete contenido.condiciones; delete contenido.titulo_doc;
+  if (destino === "proforma") contenido.abonos = [];
+  if (hosp) {
+    contenido.viaje = { ...contenido.viaje, hotel: hosp.hotel, ida: hosp.entrada, vuelta: hosp.salida, regimen: hosp.plan };
+  }
   if (destino === "voucher" && conf.documentos.voucher.formato === "hotel") {
-    const v = doc.datos.viaje, cfg = conf.documentos.voucher;
+    const v = contenido.viaje, cfg = conf.documentos.voucher;
     const h = v.hotel ? await db.prepare("SELECT * FROM hoteles WHERE nombre = ?").bind(v.hotel).first() : null;
     contenido.voucher = {
       estatus: cfg.estatus, asesor: doc.asesor, plan: v.regimen,
@@ -485,6 +520,14 @@ async function convertir(db, yo, id, conf) {
       montos: { mostrar: false, total: doc.total, anticipo: doc.abonado },
       condiciones: await condicionesVoucher(db, conf),
     };
+    if (hosp) {
+      const w = contenido.voucher;
+      Object.assign(w, {
+        habitacion: hosp.habitacion, plan: hosp.plan || w.plan, descripcion: hosp.descripcion || w.descripcion,
+        incluye_hotel: hosp.incluye || w.incluye_hotel, direccion: hosp.direccion || w.direccion,
+        hora_entrada: hosp.hora_entrada || w.hora_entrada, hora_salida: hosp.hora_salida || w.hora_salida,
+      });
+    }
   }
   try {
     const hecho = await crearDoc(db, { tipo: destino, contenido, yo, usuarioId: doc.usuario_id, origenId: doc.id, cadenaId: doc.cadena_id || doc.id }, conf);
@@ -511,7 +554,7 @@ async function registrarPago(req, db, yo, id) {
   } else {
     previos = [...(doc.datos.abonos_previos || []), doc.datos.pago].filter(Boolean);
   }
-  const contenido = { ...base.datos, abonos_previos: previos, pago };
+  const contenido = { ...base.datos, abonos_previos: previos, pago, titulo_doc: limpiar(d.titulo_doc, 40) };
   delete contenido.abonos;
   try {
     const hecho = await crearDoc(db, {
@@ -556,7 +599,7 @@ async function listarClientes(req, db, yo) {
     donde += ` AND c.busqueda LIKE ?${binds.length}`;
   }
   const { results } = await db.prepare(
-    `SELECT c.id, c.nombre, c.documento, c.telefono, c.correo, ${SALDO} AS saldo, ${CUANTOS} AS documentos
+    `SELECT c.id, c.nombre, c.documento, c.telefono, c.correo, c.direccion, ${SALDO} AS saldo, ${CUANTOS} AS documentos
      FROM clientes c WHERE ${donde} ORDER BY c.actualizado DESC LIMIT 60`,
   ).bind(...binds).all();
   return json({ clientes: results });

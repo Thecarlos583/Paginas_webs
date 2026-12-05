@@ -30,6 +30,40 @@ export function idCorto() {
 
 const hora = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || "")) ? String(v) : "");
 
+/* ---------- bloques del viaje (formato 2): se escriben una vez y salen en todos los documentos ---------- */
+
+export const importe = (r) => cent(cent((r.cantidad || 0) * (r.precio || 0)) + cent((r.cantidad_nino || 0) * (r.precio_nino || 0)));
+
+// Cada bloque: [campo, largo, "f" fecha | "h" hora | "m" varias líneas]
+const BLOQUES = {
+  pasajeros: [30, [["nombre", 120], ["documento", 30], ["ticket", 60]]],
+  vuelos: [12, [["aerolinea", 60], ["numero", 20], ["origen", 60], ["destino", 60], ["fecha", 0, "f"], ["salida", 0, "h"], ["llegada", 0, "h"], ["clase", 40], ["equipaje", 160]]],
+  hospedajes: [6, [["hotel", 120], ["plan", 80], ["habitacion", 80], ["entrada", 0, "f"], ["salida", 0, "f"], ["hora_entrada", 0, "h"], ["hora_salida", 0, "h"],
+    ["descripcion", 900, "m"], ["incluye", 1500, "m"], ["no_incluye", 800, "m"], ["direccion", 250]]],
+  traslados: [10, [["ruta", 160], ["vehiculo", 100], ["fecha", 0, "f"], ["hora", 0, "h"], ["detalle", 800, "m"]]],
+  actividades: [30, [["fecha", 0, "f"], ["nombre", 120], ["descripcion", 2500, "m"]]],
+};
+
+export function bloquesLimpios(e) {
+  const o = {};
+  for (const [k, [max, campos]] of Object.entries(BLOQUES)) {
+    o[k] = (Array.isArray(e[k]) ? e[k] : []).slice(0, max).map((x) => {
+      const r = {};
+      for (const [c, largo, t] of campos) {
+        const v = x && x[c];
+        r[c] = t === "f" ? fechaValida(v) || "" : t === "h" ? hora(v) : limpiar(v, largo, t === "m");
+      }
+      return r;
+    }).filter((r) => Object.values(r).some(Boolean));
+  }
+  for (const h of o.hospedajes) {
+    if (!h.hotel) throw new Error("Falta el nombre de un hotel.");
+    if (h.entrada && h.salida && h.salida <= h.entrada) throw new Error(`En ${h.hotel}, la salida debe ser posterior a la entrada.`);
+    h.noches = h.entrada && h.salida ? Math.round((Date.parse(h.salida) - Date.parse(h.entrada)) / 864e5) : 0;
+  }
+  return o;
+}
+
 /** Los campos propios del voucher de hotel. Las noches salen de las fechas. */
 function voucherLimpio(w, viaje) {
   const m = w.montos || {};
@@ -75,6 +109,7 @@ export function limpiarContenido(tipo, e) {
     documento: limpiar(c.documento, 30),
     telefono: limpiar(c.telefono, 30),
     correo: limpiar(c.correo, 120),
+    direccion: limpiar(c.direccion, 250),
   };
   if (!cliente.nombre) throw new Error("Falta el nombre del cliente.");
 
@@ -100,11 +135,19 @@ export function limpiarContenido(tipo, e) {
   if (viaje.ida && viaje.vuelta && viaje.vuelta < viaje.ida) throw new Error("La fecha de regreso es antes de la salida.");
   if (viaje.adultos + viaje.ninos + viaje.infantes === 0) throw new Error("Indique cuántos pasajeros viajan.");
 
-  const renglones = (Array.isArray(e.renglones) ? e.renglones : []).slice(0, 30).map((r) => ({
-    descripcion: limpiar(r && r.descripcion, 160),
-    cantidad: numero(r && r.cantidad, 0, 999) ?? 1,
-    precio: cent(numero(r && r.precio, 0, 1000000) ?? 0),
-  })).filter((r) => r.descripcion || r.precio);
+  const renglones = (Array.isArray(e.renglones) ? e.renglones : []).slice(0, 30).map((r) => {
+    const o = {
+      descripcion: limpiar(r && r.descripcion, 160),
+      cantidad: numero(r && r.cantidad, 0, 999) ?? 1,
+      precio: cent(numero(r && r.precio, 0, 1000000000) ?? 0),
+    };
+    if (e.formato === 2) {
+      o.codigo = limpiar(r && r.codigo, 6).toUpperCase();
+      o.cantidad_nino = numero(r && r.cantidad_nino, 0, 999) ?? 0;
+      o.precio_nino = cent(numero(r && r.precio_nino, 0, 1000000000) ?? 0);
+    }
+    return o;
+  }).filter((r) => r.descripcion || r.precio || r.precio_nino);
   for (const r of renglones) if (!r.descripcion) throw new Error("Hay un renglón con precio pero sin descripción.");
 
   const tasa = numero(e.bs && e.bs.tasa, 0.0001, 100000000);
@@ -121,6 +164,21 @@ export function limpiarContenido(tipo, e) {
     notas: limpiar(e.notas, 1000, true),
   };
 
+  if (e.formato === 2) {
+    Object.assign(datos, bloquesLimpios(e), {
+      formato: 2,
+      forma_pago: limpiar(e.forma_pago, 60),
+      condicion_pago: limpiar(e.condicion_pago, 40),
+      solicitado_por: limpiar(e.solicitado_por, 80),
+      orden_compra: limpiar(e.orden_compra, 40),
+      cuotas: { inicial: entero(e.cuotas && e.cuotas.inicial, 0, 100, 0), dias: entero(e.cuotas && e.cuotas.dias, 0, 365, 0) },
+    });
+    // El primer hotel es el del viaje (búsqueda, voucher y listas). El voucher manda con el suyo.
+    const h = datos.hospedajes[0];
+    if (tipo !== "voucher" && h) Object.assign(viaje, { hotel: h.hotel, regimen: h.plan || viaje.regimen });
+    if (tipo === "comprobante") datos.titulo_doc = limpiar(e.titulo_doc, 40);
+  }
+
   if (tipo === "proforma") datos.abonos = (Array.isArray(e.abonos) ? e.abonos : []).slice(0, 40).map(pagoLimpio).filter(Boolean);
   if (tipo === "comprobante") {
     datos.abonos_previos = (Array.isArray(e.abonos_previos) ? e.abonos_previos : []).slice(0, 40).map(pagoLimpio).filter(Boolean);
@@ -135,7 +193,7 @@ export function limpiarContenido(tipo, e) {
     if (k) datos.voucher.condiciones = { notas: lista(k.notas, 6, 600), texto: lista(k.texto, 30, 5000) };
   }
 
-  const total = cent(renglones.reduce((s, r) => s + cent(r.cantidad * r.precio), 0));
+  const total = cent(renglones.reduce((s, r) => s + importe(r), 0));
   let abonado = 0;
   if (tipo === "proforma") abonado = datos.abonos.reduce((s, p) => s + p.monto, 0);
   if (tipo === "comprobante") abonado = datos.abonos_previos.reduce((s, p) => s + p.monto, 0) + datos.pago.monto;
