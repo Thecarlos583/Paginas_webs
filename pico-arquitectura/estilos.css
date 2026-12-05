@@ -66,4 +66,4 @@ footer{background:var(--carbon);padding:56px 20px 40px}.grande{font-size:clamp(2
 @media(prefers-reduced-motion:no-preference){.portada h1 span{animation:entra .6s var(--out) both}.portada .monta{animation-delay:.12s}.foto-portada img{animation:acerca 1.2s var(--out) both}.rapida{animation:entra .5s .3s var(--out) both}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @keyframes entra{from{opacity:.001;transform:translateY(18px)}}@keyframes acerca{from{transform:scale(1.07)}}
-.portada .ref figcaption{top:0;bottom:auto}.portada .monta{pointer-events:none}.cab.corta+.bloque{padding-top:24px}
+.portada .ref figcaption{left:0;right:auto}.portada .monta{pointer-events:none}.cab.corta+.bloque{padding-top:24px}
