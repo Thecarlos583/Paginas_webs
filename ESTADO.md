@@ -23,6 +23,12 @@
 - Hecho y publicado en `/admin` (sigue en demostración): facturas internas de servicio (FS) y de fee (FF) desde el viaje, pendientes en el Inicio, estado del viaje, clientes por Asesor y viajes en el respaldo. Migración D1 `002-facturas.sql` sin borrar datos (copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48z.sql`). Regreso: etiqueta `antes-de-48z`. Detalle en el LEEME del módulo.
 - **Falta:** que la clienta confirme el IVA (8 % boletos, 16 % fee, resto exento), los números iniciales y si imprime sobre papel con membrete. Pasar a real cuando pague: `pasar-a-real.ps1`.
 
+## 07-12-2026: YouTravel 48x (reenviado), pasada de textos
+
+- El prompt 48x llegó otra vez, igual al del 05-12 más la sección «Textos». Las fases 0 a 4 ya estaban hechas y publicadas, así que no se repitieron.
+- Pasada con la skill humanizer por la prosa visible del panel (`src/cliente/app.js`, 140 textos, y `src/panel.js`): no hubo nada que cambiar (sin rayas, emojis, mayúsculas de adorno ni frases de relleno). Código sin cambios, nada que publicar.
+- **Sigue:** el 48za (ajustes de la Sra. Patricia), en sesión nueva.
+
 ## 05-12-2026: YouTravel 48x, panel con los formatos reales de la agencia
 
 - Hecho y publicado en `/admin` (sigue en demostración): presupuesto, proforma y comprobante o recibo como los modelos de la clienta (un solo documento con título elegible); un viaje con pasajeros, vuelos, hoteles, traslados y actividades del que salen los cuatro documentos; formulario por pasos con vista previa; duplicar viaje; condiciones editables por documento; numeración por fecha. Documentos viejos abren igual (sin cambios de esquema; copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48x-formatos.sql`). Regreso: etiqueta `antes-de-48x-formatos`. Detalle en `herramientas/modulos/documentos/LEEME.md`.
