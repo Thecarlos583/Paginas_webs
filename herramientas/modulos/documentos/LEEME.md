@@ -40,7 +40,7 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 
 - **"Comprobante o recibo":** el archivo trae un solo formato, así que es un solo documento con el título elegible (`documentos.comprobante.titulos`). Los `REC-` hechos antes siguen abriendo; ya no se crean nuevos.
 - **Cotización unificada:** un solo formato con bloques que salen solo si se llenan (pasajeros, vuelos, hoteles, traslados, actividades). La estructura la marca la hoja de Los Roques.
-- **No se incluyó:** el texto de franquicia de equipaje y de boleto que está fuera del área de impresión de la proforma y de la hoja "hotel", ni la factura ni el comprobante y recibo internos que van debajo (filas 59 en adelante).
+- **No se incluyó:** el texto de franquicia de equipaje y de boleto que está fuera del área de impresión de la proforma y de la hoja "hotel", ni el comprobante y el recibo internos que van debajo de las facturas.
 - **Errores vistos en los modelos:** fórmulas `#REF!` en la parte de factura; dos direcciones distintas (PB local B21-B y piso 1 local D-22; se usa B21-B); "5 días y 4 noches" con fechas de 3 noches (Canaima y Los Roques); voucher con salida anterior a la entrada y anticipo mayor que el total; vuelos de 2025 en un presupuesto de 2026; edad de niño 4-10 y 4-11 mezclada; actividades de Margarita dentro del presupuesto de Los Roques.
 
 ### Cómo funciona
@@ -76,6 +76,23 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 - **Una hoja:** presupuesto, proforma y comprobante se compactan solos si se pasan; queda la versión de menos hojas.
 - **Pruebas de la lógica:** `node --test pruebas/boletos.test.mjs`.
 - **Base creada antes del 48za:** correr `instalar.ps1` (crea `versiones`, no borra nada) antes de publicar.
+
+## Las dos facturas del Excel, comparadas (48zb)
+
+Van en la misma hoja, una encima de la otra, con corte de página entre las dos (filas 18 a 46 y 67 a 97). A4 vertical, sin título ni número: se imprimen sobre la forma libre. No hay filas ocultas.
+
+| Orden | Factura del proveedor (arriba) | Factura de cargos por fee (abajo) |
+|---|---|---|
+| 1 | Fecha de emisión y datos del receptor (nombre, RIF, dirección, teléfono, forma y condición de pago) | Igual, tomados de la de arriba |
+| 2 | Código, concepto, alícuota o (E), cantidad, precio unitario, monto en Bs. | Mismas columnas |
+| 3 | NAC "Boleto Nº" y TAX "Tasas y Otros Impuestos Aéreos" por pasajero | SEBN, EIVA, MGDS y GAYT, con "FACT Nº" en el primer renglón |
+| 4 | Pax | Pax |
+| 5 | Rutas, itinerario y Dom/Tlf | **No los lleva** (`sin_viaje: true`) |
+| 6 | Tasa cambiaria BCV | Igual |
+| 7 | "Ventas por Cuentas de Terceros con", RIF y nota del Art. 10 de la Ley IVA | **No los lleva** |
+| 8 | Sub-total, IVA 8 % sobre base, exento, total en Bs. | Sub-total, IVA 16 % sobre base, exento, total en Bs. |
+
+Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un recibo de pago internos con casillas de forma de pago. No son facturas y no se hicieron.
 
 ## Seguridad
 
