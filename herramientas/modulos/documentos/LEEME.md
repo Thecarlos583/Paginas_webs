@@ -67,6 +67,16 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 - **Asesor:** ve solo sus documentos y los clientes que registró o a los que les hizo documentos.
 - **Base creada antes del 48z:** `instalar.ps1` y después, una vez, `migraciones/002-facturas.sql` (con copia previa).
 
+## Boletos, tasa, pasajero por vuelo y factura por aerolínea (48za, 7-12-2026)
+
+- **Boletos:** sin noches y regreso opcional. "Incluye" sale de los vuelos (ida y vuelta, solo ida o, si unos regresan y otros no, "lo especificado arriba"); se cambia con un toque y solo lo elegido a mano se conserva al editar (`datos.boleto_manual`). La regla está en `src/boletos.js` y repetida en `cliente/app.js`.
+- **Actualizar tasa** (proforma): mismo número y emisión. Cada cambio guarda cómo estaba en la tabla `versiones` (ahí se vuelve a ver ese PDF); va en el respaldo (hoja Tasas).
+- **Pasajero por vuelo:** cada pasajero tiene `id` y cada vuelo una lista `pax` (vacía = todos). El PDF ordena el itinerario por pasajero; quienes vuelan lo mismo comparten encabezado.
+- **Facturas:** si el viaje tiene vuelos, "Generar facturas" arma un bloque por aerolínea (se puede pasar un pasajero de bloque), reparte el precio de la proforma y crea una factura de proveedor por aerolínea y una sola del fee (precio por pasajero). Sin vuelos, siguen los dos botones del 48z.
+- **Una hoja:** presupuesto, proforma y comprobante se compactan solos si se pasan; queda la versión de menos hojas.
+- **Pruebas de la lógica:** `node --test pruebas/boletos.test.mjs`.
+- **Base creada antes del 48za:** correr `instalar.ps1` (crea `versiones`, no borra nada) antes de publicar.
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.

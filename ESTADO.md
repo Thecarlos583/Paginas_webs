@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: YouTravel 48za, ajustes de la Sra. Patricia al panel
+- Hecho y publicado en `/admin` (sigue en demostración): boletos sin noches e "Incluye" según los vuelos, actualizar la tasa de una proforma con versiones anteriores, pasajeros en cada vuelo, facturas por aerolínea más una del fee y proforma en una hoja. Tabla nueva `versiones`; no se borraron datos (copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48za.sql`). Regreso: etiqueta `antes-de-48za`. Detalle en el LEEME del módulo.
+- **Falta:** que la Sra. Patricia lo revise. Las proformas guardadas antes siguen diciendo "ida y vuelta" hasta abrirlas en Editar y guardar. La tasa sale con 2 decimales y el monto se calcula con todos los que se escriban.
+
 ## 07-12-2026: Agropecuaria El Galpón, web completa (prompt 63)
 - Hecho: `agropecuaria-el-galpon/` rehecha como web de 5 páginas (inicio, quiénes somos, productos, cómo pedir, contacto), noindex. Portón corredizo que abre una vez y deja ver 4 categorías, lista de pedido con cantidad y nota que se conserva entre páginas y sale por WhatsApp, 11 productos de ejemplo sin precios, enfoque avicultura. Verificador en 0. La landing anterior queda en la etiqueta `antes-63`.
 - Generador: `contexto-claude-code/_generadores/agropecuaria_el_galpon.py` (+ _estilos.css y _sitio.js). Se edita ahí y se regenera.
