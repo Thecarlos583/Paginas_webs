@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: YouTravel 48y, «Novedades» pasa a «Requisitos»
+
+- Hecho y publicado (marca 48y-20261207-1842): la sección vive en `/requisitos`; `/novedades` y los enlaces ya compartidos redirigen con 301. El panel sigue en `/panel`, ahora pide el país; el listado sale ordenado por país y con buscador. El artículo de República Dominicana se conservó sin tocarlo. Configurable por cliente (`seccion`, ver el LEEME del módulo). Regreso: etiqueta `antes-de-48y`.
+- Se publicó con el panel `/admin` tal como estaba en producción (sin las fases del 48za, que salen cuando esa tarea publique).
+- **Falta:** que la Sra. Patricia lo revise. Cada artículo admite 1500 caracteres: si un país necesita más, subir el límite.
+
 ## 05-12-2026: Casa & Diseños, propuesta de mejora (prompt 61)
 - Hecho: `casa-y-disenos/` publicada (9 páginas, noindex). v2 el mismo día: su negro y dorado, su video, fotos, textos y preguntas frecuentes; muestrario con su foto donde solo cambia la pared (telas en tablero aparte), presupuesto que sí llega por WhatsApp. Generador `contexto-claude-code/_generadores/casa_disenos.py`. v3 el mismo día: en la foto ahora cambian también el sofá (7 telas) y los tres cojines (6 juegos), con máscaras propias en `mascaras.css`; puntos dorados para tocar sobre la foto, botón "Ver la original" y 4 combinaciones sugeridas. Movimiento como el de su web: brillo dorado en "en Lechería", línea que se traza, fotos que se acercan, botones que pasan a blanco, cinta de servicios y clientes con pausa, total del presupuesto que cuenta.
 - Falta: respuesta de Wendy; permiso de fotos y logo (van por enlace desde su web), precios vigentes.
