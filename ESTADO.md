@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: Franklin Ramírez, web completa (prompt 62)
+- Hecho: `franklin-ramirez/` rehecha como web de 6 páginas (noindex): Inicio, Estudio, Áreas (8 anclas), Obras, Zonas y Cuéntenos su proyecto. Nombre completo «Estudio de Arquitectura Franklin Ramírez & Asociados». Lámina en azul de copia heliográfica; escena firma: la obra pasa de plano a maqueta y a construida (regla, botones y arrastre). El formulario arma una lámina en vivo (planta con el área) y envía por WhatsApp. Imágenes por enlace marcadas «Imagen referencial». Generador `contexto-claude-code/_generadores/franklin.py` (+ `franklin_estilos.css`, `franklin_sitio.js`). Regreso a la landing del 58: etiqueta `antes-62`.
+- Se quitó «37 años de experiencia, desde que tenía 16»: el 16 sigue sin confirmar. La frase se suma en `TRAYECTORIA` del generador.
+- Falta: confirmar los nombres de las dos obras (hoy «Obra por confirmar»), la frase de trayectoria, fotos de obras y logo.
+
 ## 07-12-2026: YouTravel 48y, «Novedades» pasa a «Requisitos»
 
 - Hecho y publicado (marca 48y-20261207-1842): la sección vive en `/requisitos`; `/novedades` y los enlaces ya compartidos redirigen con 301. El panel sigue en `/panel`, ahora pide el país; el listado sale ordenado por país y con buscador. El artículo de República Dominicana se conservó sin tocarlo. Configurable por cliente (`seccion`, ver el LEEME del módulo). Regreso: etiqueta `antes-de-48y`.
