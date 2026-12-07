@@ -91,6 +91,18 @@ CREATE TABLE IF NOT EXISTS viajes (
   actualizado INTEGER NOT NULL
 );
 
+-- Tasa actualizada en una proforma: registro interno y cómo estaba antes (para volver a ver ese PDF).
+CREATE TABLE IF NOT EXISTS versiones (
+  id INTEGER PRIMARY KEY,
+  documento_id INTEGER NOT NULL,
+  creado INTEGER NOT NULL,
+  usuario_id INTEGER NOT NULL,
+  tasa_anterior REAL,                  -- vacío si antes no mostraba bolívares
+  tasa_nueva REAL NOT NULL,
+  datos TEXT NOT NULL                  -- el documento tal como estaba
+);
+CREATE INDEX IF NOT EXISTS versiones_documento ON versiones (documento_id);
+
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL

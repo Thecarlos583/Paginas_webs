@@ -445,6 +445,9 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .viaje-estado label { font: 600 15px/1.2 var(--f-tit); }
 .viaje-sel { width: auto; min-width: 210px; min-height: 48px; }
 .fact-botones { display: grid; gap: 8px; }
+.versiones { display: grid; gap: 4px; min-width: 0; }
+.versiones ul { margin: 0; padding: 0; list-style: none; }
+.versiones li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: 14px; color: var(--suave); }
 .bloque.bloque-fact { justify-items: stretch; }
 .fact-linea { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--linea); border-radius: 14px; min-width: 0; }
 .fact-linea legend { font: 700 13px/1 var(--f-tit); color: var(--suave); padding: 0 6px; }

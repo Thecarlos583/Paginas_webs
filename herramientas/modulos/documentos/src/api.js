@@ -2,7 +2,7 @@
 // el Administrador ve todo; el Asesor solo los documentos de los que es responsable.
 import {
   COOKIE, SESION_DIAS, aleatorio, claveCorrecta, claveNueva, cookieSesion, fechaValida, hashClave,
-  hoyVE, json, leerCookie, limpiar, norm, sha256,
+  hoyVE, json, leerCookie, limpiar, norm, numero, sha256,
 } from "./util.js";
 import { SIGUIENTE, TIPOS, idCorto, limpiarContenido } from "./contenido.js";
 import { FACTURAS, facturaDesdeViaje } from "./factura.js";
@@ -45,7 +45,7 @@ export async function api(req, env, ruta, conf) {
       if (metodo === "GET") return await listarDocs(req, db, yo);
       if (metodo === "POST") return await nuevoDoc(req, db, yo);
     }
-    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|viaje))?$/);
+    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|viaje|tasa))?$/);
     if (m) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
@@ -55,6 +55,7 @@ export async function api(req, env, ruta, conf) {
       if (m[2] === "anular" && metodo === "POST") return await anular(db, yo, id);
       if (m[2] === "factura" && metodo === "GET") return await prepararFactura(req, db, yo, id, conf);
       if (m[2] === "viaje" && metodo === "PUT") return await marcarViaje(req, db, yo, id);
+      if (m[2] === "tasa" && metodo === "POST") return await actualizarTasa(req, db, yo, id);
     }
 
     // Vista previa: limpia y calcula igual que al guardar, pero no escribe nada.
@@ -223,7 +224,44 @@ async function cadenaDe(db, yo, doc) {
 
 async function verDoc(db, yo, id) {
   const doc = await docVisible(db, yo, id);
-  return json({ documento: doc, cadena: await cadenaDe(db, yo, doc), viaje: await viajeDe(db, yo, doc) });
+  return json({ documento: doc, cadena: await cadenaDe(db, yo, doc), viaje: await viajeDe(db, yo, doc), versiones: await versionesDe(db, doc) });
+}
+
+/* ---------- tasa de una proforma ---------- */
+
+async function versionesDe(db, doc) {
+  if (doc.tipo !== "proforma") return [];
+  const { results } = await db.prepare(
+    `SELECT v.id, v.creado, v.tasa_anterior, v.tasa_nueva, v.datos, u.nombre AS quien FROM versiones v
+     LEFT JOIN usuarios u ON u.id = v.usuario_id WHERE v.documento_id = ? ORDER BY v.id DESC LIMIT 20`,
+  ).bind(doc.id).all();
+  return results.map((r) => ({ ...r, datos: JSON.parse(r.datos) }));
+}
+
+// Guarda cómo estaba la proforma antes de cambiarle la tasa. `doc.datos` es lo anterior.
+function sentenciaVersion(db, doc, tasaNueva, yo, ahora) {
+  const antes = doc.datos.bs || {};
+  return db.prepare("INSERT INTO versiones (documento_id, creado, usuario_id, tasa_anterior, tasa_nueva, datos) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(doc.id, ahora, yo.id, antes.mostrar ? antes.tasa : null, tasaNueva, JSON.stringify(doc.datos));
+}
+
+/** Mismo código, misma fecha de emisión y mismos datos: solo cambian la tasa y la fecha de la conversión. */
+async function actualizarTasa(req, db, yo, id) {
+  const doc = await docVisible(db, yo, id);
+  if (!puedeEditar(yo, doc)) throw new Aviso("No puede editar este documento.", 403);
+  if (doc.tipo !== "proforma") throw new Aviso("La tasa se actualiza en la proforma.");
+  if (doc.estado === "anulado") throw new Aviso("Este documento está anulado.");
+  const tasa = numero((await cuerpo(req)).tasa, 0.0001, 100000000);
+  if (tasa === null) throw new Aviso("Escriba la tasa BCV.");
+  const antes = doc.datos.bs || {};
+  const bs = { mostrar: true, tasa, fecha: hoyVE() };
+  if (antes.mostrar && antes.tasa === tasa && antes.fecha === bs.fecha) return json({ ok: true, igual: true });
+  const ahora = Date.now();
+  await db.batch([
+    sentenciaVersion(db, doc, tasa, yo, ahora),
+    db.prepare("UPDATE documentos SET datos = ?2, actualizado = ?3 WHERE id = ?1").bind(id, JSON.stringify({ ...doc.datos, bs }), ahora),
+  ]);
+  return json({ ok: true });
 }
 
 /* ---------- viaje (la cadena) y pendientes ---------- */
@@ -557,6 +595,9 @@ async function editarDoc(req, db, yo, id) {
          datos = ?9, busqueda = ?10 || ' ' || lower(replace(numero, '-', ' ')), actualizado = ?11 WHERE id = ?1`,
     ).bind(id, datos.cliente.id, emision, datos.cliente.nombre, datos.viaje.destino, total, abonado, saldo, JSON.stringify(datos), textoBusqueda(datos), ahora),
   ];
+  if (doc.tipo === "proforma" && datos.bs.mostrar && doc.datos.bs && doc.datos.bs.mostrar && datos.bs.tasa !== doc.datos.bs.tasa) {
+    sentencias.push(sentenciaVersion(db, doc, datos.bs.tasa, yo, ahora));
+  }
   // Si se corrige el pago de un comprobante, se corrige también en su proforma.
   if ((doc.tipo === "comprobante" || (doc.tipo === "recibo" && datos.sumo)) && doc.origen_id) {
     const p = await proformaDe(db, doc.origen_id);
@@ -793,11 +834,12 @@ async function cambiarUsuario(req, db, yo, id) {
 }
 
 async function respaldo(db) {
-  const [cl, docs, us, marcas] = await db.batch([
+  const [cl, docs, us, marcas, tasas] = await db.batch([
     db.prepare("SELECT id, nombre, documento, telefono, correo, direccion, creado FROM clientes ORDER BY id"),
     db.prepare("SELECT d.*, u.nombre AS asesor FROM documentos d LEFT JOIN usuarios u ON u.id = d.usuario_id ORDER BY d.id"),
     db.prepare("SELECT id, usuario, nombre, rol, activo FROM usuarios ORDER BY id"),
     db.prepare("SELECT cadena_id, estado FROM viajes"),
+    db.prepare("SELECT d.numero, v.creado, u.nombre AS quien, v.tasa_anterior, v.tasa_nueva FROM versiones v JOIN documentos d ON d.id = v.documento_id LEFT JOIN usuarios u ON u.id = v.usuario_id ORDER BY v.id"),
   ]);
   const marca = new Map(marcas.results.map((x) => [x.cadena_id, x.estado]));
   const grupos = new Map();
@@ -817,5 +859,6 @@ async function respaldo(db) {
     documentos: docs.results.map((r) => ({ ...filaCorta(r), origen_id: r.origen_id, cadena_id: r.cadena_id, datos: JSON.parse(r.datos) })),
     usuarios: us.results,
     viajes,
+    tasas: tasas.results,
   });
 }

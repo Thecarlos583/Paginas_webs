@@ -403,6 +403,7 @@
       var q = d.cuotas || {}; m.cuotas = { inicial: coma(q.inicial), dias: coma(q.dias) };
     } else { delete m.formato; m.renglones.forEach(function (r) { delete r.cantidad_nino; delete r.precio_nino; }); }
     m.bs = { mostrar: !!(d.bs && d.bs.mostrar), tasa: d.bs && d.bs.tasa ? String(d.bs.tasa).replace(".", ",") : "" };
+    if (m.bs.tasa) { m.bs.fecha = d.bs.fecha || doc.emision; m.bs.guardada = m.bs.tasa; }
     m.validez_dias = d.validez_dias != null ? d.validez_dias : m.validez_dias;
     m.notas = d.notas || "";
     if (doc.tipo === "recibo") {
@@ -437,7 +438,7 @@
       voucher: w ? Object.assign({}, w, { condiciones: undefined, montos: { mostrar: w.montos.mostrar, total: aNum(w.montos.total), anticipo: aNum(w.montos.anticipo), limite: w.montos.limite } }) : undefined,
       cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye,
       renglones: m.renglones.map(function (r) { return { codigo: r.codigo, descripcion: r.descripcion, cantidad: aNum(r.cantidad), precio: aNum(r.precio), cantidad_nino: aNum(r.cantidad_nino) || 0, precio_nino: aNum(r.precio_nino) || 0 }; }),
-      bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: m.emision },
+      bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: !m.bs.guardada ? m.emision : m.bs.tasa === m.bs.guardada ? m.bs.fecha : hoy() },
       validez_dias: m.validez_dias, notas: m.notas,
       pago: m.pago ? { monto: aNum(m.pago.monto), fecha: m.pago.fecha, metodo: m.pago.metodo, referencia: m.pago.referencia } : undefined,
     });
@@ -1331,7 +1332,7 @@
     var c = cargando(v);
     api("documentos/" + id).then(function (r) {
       c.remove();
-      dibujarDoc(v, r.documento, r.cadena, r.viaje);
+      dibujarDoc(v, r.documento, r.cadena, r.viaje, r.versiones || []);
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
@@ -1357,7 +1358,7 @@
     return caja;
   }
 
-  function dibujarDoc(v, doc, cadena, viaje) {
+  function dibujarDoc(v, doc, cadena, viaje, versiones) {
     var cfg = DOCS[doc.tipo];
     var d = doc.datos;
     var puede = yo.rol === "admin" || doc.usuario_id === yo.id;
@@ -1422,6 +1423,7 @@
     var acciones = el("div", { class: "acciones" }, bWa, el("div", { class: "acc-dos" }, bDesc, bImp));
 
     var otras = el("div", { class: "otras" });
+    if (activo && puede && doc.tipo === "proforma") otras.append(el("button", { type: "button", class: "btn btn-suave", text: "Actualizar tasa", onclick: function () { dlgTasa(doc); } }));
     if (activo && puede) otras.append(el("a", { class: "btn btn-suave", href: "#/doc/" + doc.id + "/editar", icono: "editar" }, el("span", { text: "Editar" })));
     if (doc.tipo !== "recibo" && !esFactura(doc.tipo)) otras.append(el("button", { type: "button", class: "btn btn-suave", text: "Duplicar viaje", onclick: function () { duplicar(doc); } }));
     otras.append(el("a", { class: "btn btn-suave", href: "#/cliente/" + doc.cliente_id, icono: "clientes" }, el("span", { text: "Ficha del cliente" })));
@@ -1441,6 +1443,15 @@
       cfg.pagos ? el("div", null, el("dt", { text: E.saldo }), el("dd", { class: doc.saldo > 0.004 ? "debe" : "", text: din(doc.saldo) })) : null);
     lado.append(sig, acciones);
     mas.append(info, otras);
+    if (versiones.length) {
+      mas.append(el("section", { class: "versiones" }, el("h2", { class: "sec-tit", text: "Versiones anteriores" }),
+        el("ul", null, versiones.map(function (x) {
+          var cuando = P.fecha(new Date(x.creado - 4 * 3600 * 1000).toISOString().slice(0, 10));
+          return el("li", null,
+            el("span", { text: "Antes del " + cuando + (x.tasa_anterior ? ", tasa " + NUM.format(x.tasa_anterior) : ", sin bolívares") + ". Cambió a " + NUM.format(x.tasa_nueva) + (x.quien ? " (" + x.quien + ")" : "") + "." }),
+            el("button", { type: "button", class: "btn-texto", text: "Ver ese PDF", onclick: function () { dlgVersion(doc, x); } }));
+        }))));
+    }
 
     hacerPDF(doc).then(function (bytes) {
       estadoPdf.bytes = bytes;
@@ -1492,6 +1503,45 @@
     }
   }
 
+  function dlgTasa(doc) {
+    var antes = doc.datos.bs || {};
+    var tasa = el("input", { class: "llenar llenar-monto", id: "t-tasa", inputmode: "decimal", placeholder: "0,00", autocomplete: "off" });
+    var queda = el("p", { class: "ayuda", "aria-live": "polite" });
+    var err = el("div");
+    tasa.addEventListener("input", function () { var n = aNum(tasa.value); queda.textContent = n ? "Monto total: " + bs(doc.total * n) : ""; });
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Actualizar y ver PDF", onclick: function () {
+      vaciar(err);
+      var n = aNum(tasa.value);
+      if (!(n > 0)) { err.append(error("Escriba la tasa BCV de hoy.")); tasa.focus(); return; }
+      btn.disabled = true;
+      api("documentos/" + doc.id + "/tasa", { method: "POST", body: { tasa: n } }).then(function (r) {
+        d.close(); aviso(r.igual ? "Ya tenía esa tasa con fecha de hoy." : "Tasa actualizada en " + doc.numero + "."); vDoc(doc.id);
+      }).catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+    var d = dialogo("Actualizar tasa", el("div", { class: "pila" },
+      el("p", { class: "linea", text: doc.numero + " conserva su número y su fecha de emisión." + (antes.mostrar && antes.tasa ? " Tasa actual: " + NUM.format(antes.tasa) + "." : "") }),
+      el("div", { class: "campo" }, el("label", { for: "t-tasa", text: "Tasa BCV de hoy (Bs. por dólar)" }), tasa), queda, err), [btn]);
+    setTimeout(function () { tasa.focus(); }, 60);
+  }
+
+  // El PDF como estaba antes de un cambio de tasa.
+  function dlgVersion(doc, x) {
+    var paginas = el("div", { class: "paginas" }, el("p", { class: "cargando", text: "Preparando el PDF…" }));
+    var archivo = null;
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Descargar PDF", disabled: true, onclick: function () {
+      var url = URL.createObjectURL(archivo), a = el("a", { href: url, download: archivo.name });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    } });
+    dialogo(doc.numero + ", versión anterior", paginas, [btn]);
+    var viejo = Object.assign({}, doc, { datos: x.datos });
+    hacerPDF(viejo).then(function (bytes) {
+      archivo = new File([bytes], P.nombreArchivo(viejo).replace(/\.pdf$/, " (version anterior).pdf"), { type: "application/pdf" });
+      btn.disabled = false;
+      return pintarPaginas(paginas, bytes);
+    }).catch(function (e) { console.error(e); if (!archivo) vaciar(paginas).append(error("No se pudo preparar el PDF.")); });
+  }
+
   function botonPaso(txt, sub, accion, apagado) {
     var b = el("button", { type: "button", class: "paso", disabled: apagado, onclick: function () { accion(b); } },
       el("span", { class: "paso-txt" }, el("strong", { text: txt }), el("span", { text: sub })), el("span", { class: "paso-ico", icono: "flecha" }));
@@ -1511,7 +1561,7 @@
     var m = modeloDe(doc), base = modeloVacio("cotizacion");
     if (m.formato !== 2) { ponerBloques(m); m.condicion_pago = "Contado"; }
     delete m.pago; delete m.abonos; delete m.abonos_previos; delete m.voucher; delete m.concepto; delete m.saldo_pendiente; m.titulo_doc = "";
-    m.emision = hoy(); m.validez_dias = base.validez_dias;
+    m.emision = hoy(); m.validez_dias = base.validez_dias; delete m.bs.guardada; delete m.bs.fecha;
     if (!m.renglones.length) m.renglones = base.renglones;
     m.viaje.ida = ""; m.viaje.vuelta = ""; m.viaje.noches = 0; m.viaje.nochesAMano = false;
     m.vuelos.forEach(function (x) { x.fecha = ""; }); m.traslados.forEach(function (x) { x.fecha = ""; }); m.actividades.forEach(function (x) { x.fecha = ""; });
@@ -1811,6 +1861,7 @@
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(docs), "Documentos");
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(renglones), "Renglones");
       X.utils.book_append_sheet(libro, X.utils.json_to_sheet(pagos), "Pagos");
+      X.utils.book_append_sheet(libro, X.utils.json_to_sheet((d.tasas || []).map(function (t) { return { Proforma: t.numero, Fecha: new Date(t.creado - 4 * 3600 * 1000).toISOString().slice(0, 10), "Tasa anterior": t.tasa_anterior, "Tasa nueva": t.tasa_nueva, Quien: t.quien }; })), "Tasas");
       X.writeFile(libro, "respaldo-" + norm(AG.nombre_corto).replace(/[^a-z0-9]+/g, "") + "-" + hoy() + ".xlsx");
       aviso("Respaldo descargado.");
     }).catch(function (e) { aviso(e.message); }).then(function () { b.disabled = false; });

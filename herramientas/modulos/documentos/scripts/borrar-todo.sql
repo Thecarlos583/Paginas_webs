@@ -4,6 +4,7 @@ DELETE FROM sesiones;
 DELETE FROM intentos;
 DELETE FROM documentos;
 DELETE FROM viajes;
+DELETE FROM versiones;
 DELETE FROM ajustes WHERE clave LIKE 'inicio_%';
 DELETE FROM clientes;
 DELETE FROM usuarios;
