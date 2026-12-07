@@ -420,6 +420,8 @@
       m.abonos_previos = d.abonos_previos || [];
     }
     if (doc.tipo === "proforma") m.abonos = d.abonos || [];
+    // Si lo guardado no es lo que saldría solo de los vuelos, fue elegido a mano y se respeta.
+    if (m.viaje.clase === "boletos" && boletoEn(m.incluye)) m.incluyeManual = boletoEn(m.incluye) !== incluyeDeVuelos(m.vuelos, m.pasajeros, m.viaje.vuelta);
     return m;
   }
 
@@ -440,6 +442,22 @@
       pago: m.pago ? { monto: aNum(m.pago.monto), fecha: m.pago.fecha, metodo: m.pago.metodo, referencia: m.pago.referencia } : undefined,
     });
   }
+
+  // Boletos: qué dice "Incluye" según los vuelos (misma regla que src/boletos.js).
+  var INCLUYE_BOLETO = ["Boleto aéreo ida y vuelta", "Boleto aéreo solo ida", "Solo boleto aéreo (lo especificado arriba)"];
+  function vuelosDe(vuelos, p) { return vuelos.filter(function (x) { return !x.pax || !x.pax.length || x.pax.indexOf(p.id) >= 0; }); }
+  function regresa(tramos) {
+    var ciudad = function (s) { return norm(s).trim(); };
+    return tramos.some(function (b, j) { return tramos.slice(0, j).some(function (a) { return ciudad(a.origen) && ciudad(a.origen) === ciudad(b.destino); }); });
+  }
+  function incluyeDeVuelos(vuelos, pasajeros, vuelta) {
+    var hay = (vuelos || []).filter(function (x) { return x.origen || x.destino; });
+    if (!hay.length) return INCLUYE_BOLETO[vuelta ? 0 : 1];
+    var grupos = (pasajeros && pasajeros.length ? pasajeros.map(function (p) { return vuelosDe(hay, p); }) : [hay]).filter(function (g) { return g.length; });
+    var si = grupos.filter(regresa).length;
+    return INCLUYE_BOLETO[si === grupos.length ? 0 : si === 0 ? 1 : 2];
+  }
+  function boletoEn(lista) { return lista.filter(function (x) { return INCLUYE_BOLETO.indexOf(x) >= 0; })[0]; }
 
   function importeDe(r) { return cent(cent((aNum(r.cantidad) || 0) * (aNum(r.precio) || 0)) + cent((aNum(r.cantidad_nino) || 0) * (aNum(r.precio_nino) || 0))); }
   function totalDe(m) { return cent(m.renglones.reduce(function (s, r) { return s + importeDe(r); }, 0)); }
@@ -476,7 +494,16 @@
         try { localStorage.setItem(clave, JSON.stringify({ m: m, actualizado: doc ? doc.actualizado : null, cuando: Date.now() })); } catch (e) { /* sin espacio */ }
       }, 350);
     }
-    function cambio() { calcular(); guardarBorrador(); }
+    function cambio() { ajustarIncluye(); calcular(); guardarBorrador(); }
+    var dibujarIncluye = null;
+    function ajustarIncluye() {
+      if (m.formato !== 2 || m.viaje.clase !== "boletos" || tipo === "voucher" || tipo === "recibo") return;
+      var actual = boletoEn(m.incluye);
+      var nuevo = (m.incluyeManual && actual) || incluyeDeVuelos(m.vuelos, m.pasajeros, m.viaje.vuelta);
+      if (nuevo === actual) return;
+      m.incluye = [nuevo].concat(m.incluye.filter(function (x) { return INCLUYE_BOLETO.indexOf(x) < 0; }));
+      if (dibujarIncluye) dibujarIncluye();
+    }
 
     // Campos enlazados al modelo.
     function entrada(obj, k, props) {
@@ -643,9 +670,10 @@
     var clase = el("div", { class: "segmento", role: "radiogroup", "aria-label": E.tipo_viaje });
     [["paquete", "Paquete"], ["boletos", "Boletos"]].forEach(function (o) {
       clase.append(el("button", { type: "button", role: "radio", "aria-checked": String(V.clase === o[0]), text: o[1], onclick: function (e) {
+        if (V.clase === "boletos" && o[0] !== "boletos") { m.incluye = m.incluye.filter(function (x) { return INCLUYE_BOLETO.indexOf(x) < 0; }); m.incluyeManual = false; }
         V.clase = o[0];
         clase.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", String(b === e.currentTarget)); });
-        cambio();
+        segunClase(); cambio(); if (dibujarIncluye) dibujarIncluye();
       } }));
     });
     var noches = el("input", { class: "llenar llenar-chico", type: "number", inputmode: "numeric", min: "0", max: "365", value: V.noches ? String(V.noches) : "" });
@@ -665,11 +693,19 @@
     var secViaje = el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_viaje }));
     var rej = el("div", { class: "rejilla" });
     destinoInp = entrada(V, "destino", { attrs: { autocomplete: "off", autocapitalize: "words" } });
+    var filaVuelta = fila(E.vuelta, vuelta), filaNoches = fila(E.noches, noches);
+    // Boletos: sin noches y con el regreso opcional.
+    function segunClase() {
+      var b = V.clase === "boletos";
+      filaNoches.hidden = b;
+      filaVuelta.querySelector("label").textContent = E.vuelta + (b ? " (opcional)" : "");
+    }
+    segunClase();
     if (tipo === "voucher") rej.append(fila(E.confirmacion, entrada(V, "confirmacion", { attrs: { autocomplete: "off", autocapitalize: "characters" }, clase: "llenar-codigo" }), { ancha: true }));
     poner(rej, [
       fila(E.tipo_viaje, clase, { ancha: true }),
       fila(E.destino, destinoInp, { ancha: true }),
-      fila(E.ida, ida), fila(E.vuelta, vuelta), fila(E.noches, noches),
+      fila(E.ida, ida), filaVuelta, filaNoches,
       fila(E.pasajeros, el("div", { class: "contadores" }, contador("adultos", "Adultos"), contador("ninos", "Niños"), contador("infantes", "Infantes")), { ancha: true }),
       ag ? null : [fila(E.hotel, entrada(V, "hotel", { attrs: { autocomplete: "off", autocapitalize: "words" } }), { ancha: true }),
         fila(E.regimen, conLista(V, "regimen", L.regimen, "Elija o escriba")),
@@ -686,6 +722,16 @@
         vaciar(caja);
         var todas = base.slice();
         m[k].forEach(function (x) { if (todas.indexOf(x) < 0) todas.push(x); });
+        if (k === "incluye" && ag && V.clase === "boletos") {
+          todas = todas.filter(function (x) { return INCLUYE_BOLETO.indexOf(x) < 0; });
+          caja.append(el("div", { class: "segmento segmento-envuelve boleto-incluye", role: "radiogroup", "aria-label": "Boleto incluido" }, INCLUYE_BOLETO.map(function (o) {
+            return el("button", { type: "button", role: "radio", "aria-checked": String(m.incluye.indexOf(o) >= 0), text: o, onclick: function () {
+              m.incluyeManual = true;
+              m.incluye = [o].concat(m.incluye.filter(function (x) { return INCLUYE_BOLETO.indexOf(x) < 0; }));
+              dibujar(); cambio();
+            } });
+          })));
+        }
         todas.forEach(function (o) {
           var on = m[k].indexOf(o) >= 0;
           caja.append(el("button", { type: "button", class: "opc", "aria-pressed": String(on), icono: on ? "listo" : null, onclick: function () {
@@ -700,6 +746,7 @@
         caja.append(el("span", { class: "otro" }, otro, el("button", { type: "button", class: "otro-b", "aria-label": "Agregar", icono: "mas", onclick: agregar })));
       }
       dibujar();
+      if (k === "incluye") dibujarIncluye = dibujar;
       return el("div", { class: "opc-grupo" }, el("h3", { class: "fijo-sub", text: titulo }), caja);
     }
     enPaso(2, el("section", { class: "hoja-sec" }, el("div", { class: "dos" }, opciones("incluye", L.incluye, E.incluye), opciones("no_incluye", L.no_incluye, E.no_incluye))));
@@ -1012,6 +1059,7 @@
       if (mover) { guia.scrollIntoView({ block: "start" }); if (ultimo) verPrevia(); }
     }
     verPaso(pasos[0]);
+    ajustarIncluye();
 
     if (clienteId && !recuperado) {
       api("clientes/" + clienteId).then(function (d) { elegir(d.cliente); }).catch(function () { /* sin cliente */ });

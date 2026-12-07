@@ -36,12 +36,19 @@ export function facturaLimpia(e, cliente) {
     factura: {
       tasa, tasa_fecha: fechaValida(f.tasa_fecha) || hoyVE(), condicion: limpiar(f.condicion, 40), forma_pago: limpiar(f.forma_pago, 60),
       renglones, pasajeros: limpiar(f.pasajeros, 900, true), ruta: limpiar(f.ruta, 120), itinerario: limpiar(f.itinerario, 600, true),
-      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), fact_ref: limpiar(f.fact_ref, 80),
+      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), fact_ref: limpiar(f.fact_ref, 160),
       subtotal, exento, iva, total,
     },
   };
   return { datos, total, abonado: 0, saldo: 0 };
 }
+
+export const lineaPasajero = (p) => [p.nombre, p.documento, p.ticket ? "Boleto " + p.ticket : ""].filter(Boolean).join("  ");
+export const lineaVuelo = (x) => [
+  [x.aerolinea, x.numero].filter(Boolean).join(" "), [x.origen, x.destino].filter(Boolean).join(" - "),
+  x.fecha ? x.fecha.split("-").reverse().join("/") : "", x.salida ? "Salida " + x.salida : "", x.llegada ? "Llegada " + x.llegada : "",
+].filter(Boolean).join("  ");
+export const rutaDe = (vuelos) => [...new Set(vuelos.map((x) => [x.origen, x.destino].filter(Boolean).join(" - ")).filter(Boolean))].join(", ");
 
 /** La factura ya llena con lo que se sabe del viaje. `docs` son los documentos activos de la cadena. */
 export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
@@ -50,7 +57,8 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
   const base = de("proforma") || de("cotizacion") || de("comprobante") || origen;
   const v = base.datos.viaje || {};
   const pagos = docs.filter((d) => d.datos.pago).map((d) => d.datos.pago);
-  const conTasa = docs.find((d) => d.datos.bs && d.datos.bs.tasa);
+  // La tasa más nueva: la de la proforma (que se puede actualizar) antes que la de la cotización.
+  const conTasa = [base, ...docs].find((d) => d.datos.bs && d.datos.bs.tasa);
   const molde = cfg.renglones.map((r) => ({ ...r, alicuota: r.alicuota ?? cfg.iva, cantidad: 1, precio_usd: 0 }));
   let renglones = molde;
   if (tipo === "factura_servicio" && (base.datos.renglones || []).length) {
@@ -67,13 +75,8 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
     });
   }
   const c = base.datos.cliente;
-  const pasajeros = (base.datos.pasajeros || [])
-    .map((p) => [p.nombre, p.documento, p.ticket ? "Boleto " + p.ticket : ""].filter(Boolean).join("  "));
-  const vuelos = (base.datos.vuelos || []).map((x) => [
-    [x.aerolinea, x.numero].filter(Boolean).join(" "), [x.origen, x.destino].filter(Boolean).join(" - "),
-    x.fecha ? x.fecha.split("-").reverse().join("/") : "", x.salida ? "Salida " + x.salida : "", x.llegada ? "Llegada " + x.llegada : "",
-  ].filter(Boolean).join("  "));
-  const rutas = (base.datos.vuelos || []).map((x) => [x.origen, x.destino].filter(Boolean).join(" - ")).filter(Boolean);
+  const pasajeros = (base.datos.pasajeros || []).map(lineaPasajero);
+  const vuelos = (base.datos.vuelos || []).map(lineaVuelo);
   return {
     cliente: { ...c, direccion: c.direccion || (cliente && cliente.direccion) || "", telefono: c.telefono || (cliente && cliente.telefono) || "" },
     viaje: { destino: v.destino || "" },
@@ -82,7 +85,7 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
       forma_pago: pagos.length ? pagos[pagos.length - 1].metodo : base.datos.forma_pago || "",
       renglones: renglones.length ? renglones : molde,
       pasajeros: pasajeros.join("\n") || `${c.nombre}${c.documento ? "  " + c.documento : ""}`,
-      ruta: [...new Set(rutas)].join(", ") || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "",
+      ruta: rutaDe(base.datos.vuelos || []) || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "",
       proveedor: (base.datos.vuelos || []).map((x) => x.aerolinea).find(Boolean) || "", proveedor_rif: "",
       fact_ref: tipo === "factura_fee" ? docs.filter((d) => d.tipo === "factura_servicio").map((d) => d.numero).join(", ") : "",
     },

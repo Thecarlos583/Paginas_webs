@@ -1,6 +1,7 @@
 // Contenido de un documento: lo limpia (nada de HTML, largos máximos) y calcula total, abonado y saldo.
 // Todo lo que llega del panel pasa por aquí antes de guardarse.
 import { FACTURAS, facturaLimpia } from "./factura.js";
+import { INCLUYE_BOLETO, incluyeDeVuelos } from "./boletos.js";
 import { cent, entero, fechaValida, limpiar, numero } from "./util.js";
 
 export const TIPOS = ["cotizacion", "proforma", "comprobante", "voucher", "recibo", ...FACTURAS];
@@ -38,7 +39,7 @@ export const importe = (r) => cent(cent((r.cantidad || 0) * (r.precio || 0)) + c
 // Cada bloque: [campo, largo, "f" fecha | "h" hora | "m" varias líneas]
 const BLOQUES = {
   pasajeros: [30, [["nombre", 120], ["documento", 30], ["ticket", 60]]],
-  vuelos: [12, [["aerolinea", 60], ["numero", 20], ["origen", 60], ["destino", 60], ["fecha", 0, "f"], ["salida", 0, "h"], ["llegada", 0, "h"], ["clase", 40], ["equipaje", 160]]],
+  vuelos: [30, [["aerolinea", 60], ["numero", 20], ["origen", 60], ["destino", 60], ["fecha", 0, "f"], ["salida", 0, "h"], ["llegada", 0, "h"], ["clase", 40], ["equipaje", 160]]],
   hospedajes: [6, [["hotel", 120], ["plan", 80], ["habitacion", 80], ["entrada", 0, "f"], ["salida", 0, "f"], ["hora_entrada", 0, "h"], ["hora_salida", 0, "h"],
     ["descripcion", 900, "m"], ["incluye", 1500, "m"], ["no_incluye", 800, "m"], ["direccion", 250]]],
   traslados: [10, [["ruta", 160], ["vehiculo", 100], ["fecha", 0, "f"], ["hora", 0, "h"], ["detalle", 800, "m"]]],
@@ -54,9 +55,15 @@ export function bloquesLimpios(e) {
         const v = x && x[c];
         r[c] = t === "f" ? fechaValida(v) || "" : t === "h" ? hora(v) : limpiar(v, largo, t === "m");
       }
-      return r;
-    }).filter((r) => Object.values(r).some(Boolean));
+      return [r, x || {}];
+    }).filter(([r]) => Object.values(r).some(Boolean)).map(([r, x]) =>
+      // Cada pasajero lleva su id para poder asignarle vuelos aunque se borre o se reordene la lista.
+      k === "pasajeros" ? { id: /^[a-z0-9]{6,24}$/.test(String(x.id || "")) ? String(x.id) : idCorto(), ...r }
+        : k === "vuelos" ? { ...r, pax: Array.isArray(x.pax) ? x.pax : [] } : r);
   }
+  const ids = new Set();
+  for (const p of o.pasajeros) { if (ids.has(p.id)) p.id = idCorto(); ids.add(p.id); }
+  for (const x of o.vuelos) x.pax = [...new Set(x.pax.map(String))].filter((i) => ids.has(i));
   for (const h of o.hospedajes) {
     if (!h.hotel) throw new Error("Falta el nombre de un hotel.");
     if (h.entrada && h.salida && h.salida <= h.entrada) throw new Error(`En ${h.hotel}, la salida debe ser posterior a la entrada.`);
@@ -132,6 +139,7 @@ export function limpiarContenido(tipo, e) {
     vuelos: limpiar(v.vuelos, 600, true),
     confirmacion: limpiar(v.confirmacion, 60),
   };
+  if (viaje.clase === "boletos") viaje.noches = 0;
   if (tipo === "voucher" && e.voucher) viaje.destino = viaje.hotel;
   if (!viaje.destino && !(tipo === "voucher" && e.voucher)) throw new Error("Falta el destino.");
   if (viaje.ida && viaje.vuelta && viaje.vuelta < viaje.ida) throw new Error("La fecha de regreso es antes de la salida.");
@@ -179,6 +187,11 @@ export function limpiarContenido(tipo, e) {
     const h = datos.hospedajes[0];
     if (tipo !== "voucher" && h) Object.assign(viaje, { hotel: h.hotel, regimen: h.plan || viaje.regimen });
     if (tipo === "comprobante") datos.titulo_doc = limpiar(e.titulo_doc, 40);
+    // Boletos: "Incluye" lleva un solo texto de boleto; si no se eligió, sale de los vuelos.
+    if (viaje.clase === "boletos" && tipo !== "voucher") {
+      const elegido = datos.incluye.find((x) => INCLUYE_BOLETO.includes(x)) || incluyeDeVuelos(datos.vuelos, datos.pasajeros, viaje.vuelta);
+      datos.incluye = [elegido, ...datos.incluye.filter((x) => !INCLUYE_BOLETO.includes(x))];
+    }
   }
 
   if (tipo === "proforma") datos.abonos = (Array.isArray(e.abonos) ? e.abonos : []).slice(0, 40).map(pagoLimpio).filter(Boolean);

@@ -112,7 +112,7 @@
       "receptor": "Datos del receptor o adquiriente del servicio",
       "numero_fecha": "AAMMDD",
       "numero_cifras": 2,
-      "aviso": "Esta cotización está sujeta a cambio y disponibilidad.",
+      "aviso": "Esta proforma está sujeta a cambio y disponibilidad.",
       "condiciones_agencia": [
         "Tarifas sujetas a cambio sin previo aviso (ciertas condiciones aplican).",
         "Toda anulación o disminución de servicios garantizados y pagados generará un cobro adicional por gastos administrativos.",
