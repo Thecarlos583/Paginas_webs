@@ -44,6 +44,21 @@
   }
   function importe(r) { return Math.round((Number(r.cantidad) || 0) * (Number(r.precio) || 0) * 100) / 100; }
 
+  // El itinerario ordenado por pasajero. Quienes vuelan lo mismo comparten encabezado;
+  // si todos vuelan lo mismo (o no hay pasajeros por nombre), sale una sola vez y sin encabezado.
+  function porPasajero(vuelos, pax) {
+    var grupos = [], porClave = {};
+    (pax || []).forEach(function (p, i) {
+      var suyos = vuelos.filter(function (x) { return !x.pax || !x.pax.length || x.pax.indexOf(p.id) >= 0; });
+      if (!suyos.length) return;
+      var clave = suyos.map(function (x) { return vuelos.indexOf(x); }).join(",");
+      if (!porClave[clave]) grupos.push(porClave[clave] = { nombres: [], vuelos: suyos });
+      porClave[clave].nombres.push(p.nombre || "Pasajero " + (i + 1));
+    });
+    if (grupos.length < 2) return [{ nombres: "", vuelos: vuelos }];
+    return grupos.map(function (g) { return { nombres: g.nombres.join(", "), vuelos: g.vuelos }; });
+  }
+
   function nombreArchivo(doc) {
     var c = String((doc.datos && doc.datos.cliente && doc.datos.cliente.nombre) || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9 ]+/g, "").trim().replace(/\s+/g, " ").slice(0, 40);
@@ -58,7 +73,9 @@
     };
   }
 
-  function armar(doc, conf) {
+  // nivel: cuánto se aprieta una proforma o cotización para que quepa en una hoja (0 normal, 1 y 2 compactos).
+  function armar(doc, conf, nivel) {
+    nivel = nivel || 0;
     var tipo = conf.documentos[doc.tipo];
     var E = conf.etiquetas, A = conf.agencia, col = conf.panel.colores, M = conf.moneda;
     var d = doc.datos, v = d.viaje, c = d.cliente;
@@ -315,13 +332,22 @@
       // Detalle de cada código.
       var detalle = {};
       var ficha = function (pares) { return { table: { widths: [86, "*"], body: pares.filter(function (p) { return p[1]; }).map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }; };
+      var filasVuelo = 0;
       if ((d.vuelos || []).length) {
         var fv = [[th("Itinerario"), th("Ruta"), th("Fecha"), th("Salida"), th("Llegada")]];
-        d.vuelos.forEach(function (x, i) {
+        var poner = function (x, i) {
+          var linea = [x.aerolinea, x.numero].filter(Boolean).join(" ");
           var abajo = [x.clase, x.equipaje ? "Equipaje: " + x.equipaje : ""].filter(Boolean).join(". ");
-          fv.push([t(i + 1), { stack: [t([x.origen, x.destino].filter(Boolean).join(" - "), "valB"), t([x.aerolinea, x.numero].filter(Boolean).join(" "), "etq")].concat(abajo ? [t(abajo, "etq")] : []) },
+          var resto = nivel ? [[linea, abajo].filter(Boolean).join(". ")] : [linea, abajo];
+          fv.push([t(i + 1), { stack: [t([x.origen, x.destino].filter(Boolean).join(" - "), "valB")].concat(resto.filter(Boolean).map(function (r) { return t(r, "etq"); })) },
             t(fecha(x.fecha)), t(hora12(x.salida)), t(hora12(x.llegada))]);
+        };
+        var grupos = porPasajero(d.vuelos, pax);
+        grupos.forEach(function (g) {
+          if (g.nombres) fv.push([{ text: g.nombres, style: "subTit", colSpan: 5, margin: [0, 1, 0, 0] }, {}, {}, {}, {}]);
+          g.vuelos.forEach(poner);
         });
+        filasVuelo = fv.length;
         detalle.NAC = [{ stack: [tabla([44, "*", 60, 56, 56], fv, true), t("Horario referencial.", "etq", { margin: [6, 2, 0, 0] })] }];
       }
       detalle.HTL = (d.hospedajes || []).map(function (h) {
@@ -364,7 +390,8 @@
           bloques.push({ unbreakable: filas.length < 20, margin: [0, 4, 0, 0], stack: [tabla(hayNino ? ["*", 28, 66, 28, 62, 74] : ["*", 40, 82, 88], [cab].concat(cuerpo), true),
             t("Sub-total " + (K[k] || "servicios").toLowerCase() + ": " + din(filas.reduce(function (s, r) { return s + imp(r); }, 0)), "valB", { alignment: "right", margin: [0, 3, 4, 0] })] });
         }
-        // La franja del código nunca queda sola al final de una hoja.
+        // La franja del código nunca queda sola al final de una hoja (salvo un itinerario más largo que la hoja).
+        if (det.length && (k === "NAC" || k === "INT") && filasVuelo > 14) { contenido.push(barra); bloques.forEach(function (b) { contenido.push(b); }); return; }
         contenido.push({ unbreakable: true, stack: [barra].concat(bloques.slice(0, 1)) });
         bloques.slice(1).forEach(function (b) { contenido.push(b); });
       });

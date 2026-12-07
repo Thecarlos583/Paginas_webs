@@ -354,6 +354,7 @@
     m.cuotas = m.cuotas || { inicial: "", dias: "" };
     return m;
   }
+  function idPax() { return "p" + Math.random().toString(36).slice(2, 10).padEnd(8, "0"); }
   function nombreDe(doc) { return (doc.datos && doc.datos.titulo_doc) || DOCS[doc.tipo].nombre || DOCS[doc.tipo].titulo; }
 
   function modeloVacio(tipo) {
@@ -398,6 +399,7 @@
     if (d.formato === 2) {
       ponerBloques(m);
       LISTAS_AG.forEach(function (k) { m[k] = d[k] || []; });
+      m.pasajeros.forEach(function (p) { p.id = p.id || idPax(); });
       CAMPOS_AG.forEach(function (k) { m[k] = d[k] || ""; });
       if (doc.tipo === "comprobante" && !m.titulo_doc) m.titulo_doc = TITULOS[0] || "";
       var q = d.cuotas || {}; m.cuotas = { inicial: coma(q.inicial), dias: coma(q.dias) };
@@ -860,7 +862,9 @@
     }
 
     // Pasajeros, vuelos, hoteles, traslados y actividades: cada bloque aparece solo si se agrega.
+    var pintarVuelos = null;
     function seccionesViaje() {
+      m.pasajeros.forEach(function (p) { p.id = p.id || idPax(); });
       var fecha = { type: "date", max: "2100-12-31" }, hora = { type: "time" };
       var fichas = [];
       var dl = el("datalist", { id: "dl-fichas" });
@@ -895,21 +899,44 @@
               rej.append(fila(c[1], ctrl, { ancha: o.ancha }));
             });
             if (k === "hospedajes") { rej.append(fila(E.noches, noches, { ancha: true })); calc(); }
+            if (k === "vuelos" && m.pasajeros.length) rej.append(fila("Pasajeros de este vuelo", quienes(obj), { ancha: true }));
             caja.append(el("fieldset", { class: "bloque-item" }, el("legend", { text: uno + " " + (i + 1) }), rej,
-              el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar " + uno.toLowerCase(), onclick: function () { m[k].splice(i, 1); pintar(); cambio(); } })));
+              el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar " + uno.toLowerCase(), onclick: function () {
+                var quitado = m[k].splice(i, 1)[0];
+                if (k === "pasajeros") m.vuelos.forEach(function (x) { x.pax = (x.pax || []).filter(function (id) { return id !== quitado.id; }); });
+                pintar(); cambio();
+              } })));
           });
         }
         pintar();
+        if (k === "vuelos") pintarVuelos = pintar;
         enPaso(n, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: titulo }), caja,
           el("button", { type: "button", class: "btn-texto agregar", icono: "mas", onclick: function () {
             m[k].push(nuevo ? nuevo() : {}); pintar(); cambio();
             var u = caja.lastElementChild; if (u) u.querySelector("input").focus();
           } }, el("span", { text: "Agregar " + uno.toLowerCase() }))));
       }
+      // Quién va en cada vuelo. Sin marcar a nadie, es de todos.
+      function quienes(vuelo) {
+        var caja = el("div", { class: "quienes" });
+        function dibujar() {
+          var marcados = vuelo.pax || [];
+          vaciar(caja).append(el("div", { class: "opciones" }, m.pasajeros.map(function (p, i) {
+            var on = marcados.indexOf(p.id) >= 0;
+            return el("button", { type: "button", class: "opc", "aria-pressed": String(on), icono: on ? "listo" : null, onclick: function () {
+              vuelo.pax = on ? marcados.filter(function (id) { return id !== p.id; }) : marcados.concat(p.id);
+              dibujar(); cambio();
+            } }, el("span", { text: (p.nombre || "").trim() || "Pasajero " + (i + 1) }));
+          })), el("p", { class: "ayuda", text: marcados.length ? "Solo para quienes están marcados." : "Sin marcar a nadie, este vuelo es de todos." }));
+        }
+        dibujar();
+        return caja;
+      }
       v.append(dl);
-      bloque(1, "pasajeros", "Pasajeros por nombre (opcional)", "Pasajero", [["nombre", "Nombre", { ancha: true }], ["documento", "Cédula o pasaporte"], ["ticket", "Ticket"]]);
+      bloque(1, "pasajeros", "Pasajeros por nombre (opcional)", "Pasajero", [["nombre", "Nombre", { ancha: true }], ["documento", "Cédula o pasaporte"], ["ticket", "Ticket"]], function () { return { id: idPax() }; });
       bloque(2, "vuelos", "Vuelos", "Vuelo", [["aerolinea", "Aerolínea"], ["numero", "Número de vuelo"], ["origen", "Desde"], ["destino", "Hasta"], ["fecha", "Fecha", { attrs: fecha }],
-        ["salida", "Salida", { attrs: hora }], ["llegada", "Llegada", { attrs: hora }], ["clase", "Clase", { ops: ["Clase económica", "Clase ejecutiva"] }], ["equipaje", "Equipaje", { ancha: true }]]);
+        ["salida", "Salida", { attrs: hora }], ["llegada", "Llegada", { attrs: hora }], ["clase", "Clase", { ops: ["Clase económica", "Clase ejecutiva"] }], ["equipaje", "Equipaje", { ancha: true }]],
+        function () { return { pax: [] }; });
       bloque(2, "hospedajes", "Hospedaje", "Hotel", [["hotel", E.hotel, { ancha: true, attrs: { list: "dl-fichas", placeholder: "Elija una ficha o escriba" } }],
         ["plan", "Categoría o plan", { ops: L.regimen }], ["habitacion", "Habitación", { ops: L.habitaciones || [] }], ["entrada", "Check-in", { attrs: fecha }], ["salida", "Check-out", { attrs: fecha }],
         ["hora_entrada", "Hora de entrada", { attrs: hora }], ["hora_salida", "Hora de salida", { attrs: hora }], ["descripcion", "Descripción", { multi: true, ancha: true }],
@@ -1051,6 +1078,7 @@
     function verPaso(n, mover) {
       paso = n;
       hoja.querySelectorAll("[data-paso]").forEach(function (s) { s.hidden = Number(s.getAttribute("data-paso")) !== n; });
+      if (n === 2 && pintarVuelos) pintarVuelos();
       guia.querySelectorAll("button").forEach(function (b) {
         if (Number(b.getAttribute("data-ir")) === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
       });
