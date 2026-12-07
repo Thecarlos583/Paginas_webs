@@ -69,7 +69,7 @@ small{font-size:.58em;font-weight:500;letter-spacing:0;color:var(--gris);white-s
 .fondos img.on{opacity:1}
 .velo{z-index:-2;transition:opacity .6s var(--ease)}
 .velo-dia{background:linear-gradient(180deg,rgba(222,243,252,.96) 0%,rgba(222,243,252,.76) 32%,rgba(203,235,248,.42) 62%,rgba(238,247,251,.92) 100%)}
-.velo-noche{opacity:0;background:linear-gradient(180deg,rgba(6,17,26,.96) 0%,rgba(6,17,26,.86) 32%,rgba(6,17,26,.6) 62%,rgba(6,17,26,.95) 100%)}
+.velo-noche{opacity:0;background:linear-gradient(180deg,rgba(6,17,26,.93) 0%,rgba(6,17,26,.66) 32%,rgba(6,17,26,.34) 62%,rgba(6,17,26,.9) 100%)}
 .portada>.ref{bottom:42px}
 .portada-in{width:min(1160px,100% - 32px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 0 76px;gap:10px}
 .portada h1{margin:0;font-size:clamp(34px,10vw,88px);line-height:.94}
@@ -360,7 +360,7 @@ legend,.campo>span{font-weight:700;font-size:15px;margin-bottom:7px;padding:0}
   .perilla{width:62px;height:62px;margin:-31px 0 0 -31px}
   .sello247{width:76px;height:76px;font-size:20px}
   .portada .velo-dia{background:linear-gradient(90deg,rgba(222,243,252,.96) 0%,rgba(222,243,252,.84) 42%,rgba(203,235,248,.18) 100%)}
-  .portada .velo-noche{background:linear-gradient(90deg,rgba(6,17,26,.97) 0%,rgba(6,17,26,.88) 40%,rgba(6,17,26,.45) 100%)}
+  .portada .velo-noche{background:linear-gradient(90deg,rgba(6,17,26,.95) 0%,rgba(6,17,26,.82) 42%,rgba(6,17,26,.22) 100%)}
   .quien{width:min(680px,100% - 28px);grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;padding:10px 10px 10px 22px;gap:8px}
   .quien p{grid-column:auto;margin:0 12px 0 0}
   .seccion{padding:96px 0}
