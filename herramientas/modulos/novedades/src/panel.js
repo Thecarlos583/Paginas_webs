@@ -1,11 +1,12 @@
 // Panel de la clienta (/panel): pensado para el teléfono. Una sola página; el JS cambia de pantalla.
 // Todo lo que escribe la clienta se pinta con textContent (nunca como HTML).
-import { LIMITES, esc } from "./util.js";
+import { LIMITES, esc, seccion } from "./util.js";
+import { PAISES } from "./paises.js";
 
 export function panelManifiesto(c) {
   const ic = c.iconos || {};
   const m = {
-    name: c.panel_nombre || "Panel de novedades", short_name: c.panel_nombre || "Panel", lang: "es-VE",
+    name: c.panel_nombre || seccion(c).panel_titulo, short_name: c.panel_nombre || "Panel", lang: "es-VE",
     id: "/panel", start_url: "/panel", scope: "/panel", display: "standalone",
     background_color: (c.colores && c.colores.fondo) || "#FFFFFF", theme_color: (c.colores && c.colores.tema) || "#000000",
     icons: [
@@ -25,7 +26,9 @@ export function panelSW() {
 
 export function panel(c, seguridad) {
   const col = c.colores || {};
+  const s = seccion(c);
   const datos = {
+    ruta: s.ruta, por_pais: s.por_pais,
     nombre: c.nombre_corto, dominio: c.dominio || "", limites: LIMITES,
     imagen_compartir: c.imagen_compartir || "/img/compartir.jpg", logo_claro: c.logo_claro || c.logo,
   };
@@ -34,7 +37,7 @@ export function panel(c, seguridad) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(c.panel_nombre || "Panel de novedades")}</title>
+<title>${esc(c.panel_nombre || s.panel_titulo)}</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="${esc(col.tema || "#000")}">
 <meta name="color-scheme" content="only light">
@@ -91,6 +94,7 @@ main { max-width: 600px; margin: 0 auto; padding: 24px 18px calc(env(safe-area-i
 .entrada { width: 100%; min-height: 56px; padding: 14px 16px; border: 1.5px solid var(--linea-f); border-radius: 14px; background: #fff; font-size: 18px; line-height: 1.45; transition: border-color .2s, box-shadow .2s; }
 .entrada:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 4px var(--foco); }
 textarea.entrada { resize: vertical; min-height: 120px; }
+select.entrada { -webkit-appearance: none; appearance: none; padding-right: 48px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475A62' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 20px; }
 textarea.entrada-tit { min-height: 0; resize: none; overflow: hidden; font-family: var(--f-tit); font-weight: 700; }
 #f-cuerpo { min-height: 260px; }
 .cont { justify-self: end; font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
@@ -174,7 +178,7 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
 <body>
 <header class="cab"><div class="cab-in">
  <img class="cab-logo" src="${esc(datos.logo_claro)}" alt="${esc(c.nombre_corto)}" width="${c.logo_ancho || 960}" height="${c.logo_alto || 243}">
- <span class="cab-txt">Novedades</span>
+ <span class="cab-txt">${esc(s.nombre)}</span>
  <button class="cab-salir" type="button" id="salir" hidden>Salir</button>
 </div></header>
 <main>
@@ -183,7 +187,7 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
 
 <section class="vista" id="v-entrar" hidden aria-labelledby="t-entrar">
  <div class="entrar-caja pila">
-  <h1 class="tit" id="t-entrar">Panel de novedades</h1>
+  <h1 class="tit" id="t-entrar">${esc(s.panel_titulo)}</h1>
   <p class="linea">Escriba su contraseña para publicar artículos en la página de ${esc(c.nombre_corto)}.</p>
   <form class="pila" id="f-entrar" novalidate>
    <div class="campo">
@@ -204,7 +208,7 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
  <div class="lista-cab"><h1 class="tit" id="t-lista">Sus artículos</h1></div>
  <a class="btn btn-marca" href="#nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo artículo</a>
  <div class="pila" id="lista" aria-live="polite"></div>
- <a class="btn btn-suave" href="/novedades" target="_blank" rel="noopener">Ver la página de novedades</a>
+ <a class="btn btn-suave" href="/${s.ruta}" target="_blank" rel="noopener">${esc(s.panel_ver)}</a>
  <div class="instalar" id="instalar" hidden>
   <p><strong>Tenga el panel a un toque.</strong> <span id="instalar-txt">Agréguelo a la pantalla de inicio de su teléfono.</span></p>
   <button class="btn btn-borde" type="button" id="instalar-btn" hidden>Agregar a la pantalla de inicio</button>
@@ -216,6 +220,11 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
  <h1 class="tit" id="t-editor">Nuevo artículo</h1>
  <div class="nota" id="recuperado" hidden><p>Recuperamos lo que estaba escribiendo en este teléfono.</p><button class="btn btn-suave" type="button" id="descartar">Empezar de cero</button></div>
  <form class="pila" id="f-art" novalidate>
+  ${s.por_pais ? `<div class="campo">
+   <label for="f-pais">País</label>
+   <span class="ayuda">El país de estos requisitos. La página se ordena y se busca por él.</span>
+   <select class="entrada" id="f-pais" name="pais"><option value="">Elija un país</option>${PAISES.map((p) => `<option>${esc(p)}</option>`).join("")}</select>
+  </div>` : ""}
   <div class="campo">
    <label for="f-titulo">Título</label>
    <textarea class="entrada entrada-tit" id="f-titulo" name="titulo" rows="2" maxlength="${LIMITES.titulo}" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" aria-describedby="c-titulo"></textarea>
@@ -263,7 +272,7 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
 <div class="pila">
   <button class="btn btn-wa" type="button" id="listo-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>Compartir por WhatsApp</button>
   <button class="btn btn-borde" type="button" id="listo-copiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar enlace</button>
-  <a class="btn btn-suave" id="listo-ver" href="/novedades" target="_blank" rel="noopener">Ver el artículo en la página</a>
+  <a class="btn btn-suave" id="listo-ver" href="/${s.ruta}" target="_blank" rel="noopener">Ver el artículo en la página</a>
   <a class="btn btn-suave" href="#lista">Volver a sus artículos</a>
  </div>
 </section>
@@ -319,7 +328,7 @@ const PANEL_JS = String.raw`
   function largo(s) { return Array.from(s || "").length; }
   function fecha(ms) { var d = new Date(Number(ms) - 4 * 3600 * 1000); return d.getUTCDate() + " de " + MESES[d.getUTCMonth()] + " de " + d.getUTCFullYear(); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function enlace(slug) { return location.origin + "/novedades/" + slug; }
+  function enlace(slug) { return location.origin + "/" + CFG.ruta + "/" + slug; }
   function dominio() { return CFG.dominio || location.host; }
 
   function mostrar(v) {
@@ -383,7 +392,7 @@ const PANEL_JS = String.raw`
   var ICO_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
 
   function miniatura(a) {
-    if (a.foto) { var i = el("img", "mini"); i.src = "/novedades/foto/" + a.foto.id + "." + a.foto.ext; i.alt = ""; i.loading = "lazy"; return i; }
+    if (a.foto) { var i = el("img", "mini"); i.src = "/" + CFG.ruta + "/foto/" + a.foto.id + "." + a.foto.ext; i.alt = ""; i.loading = "lazy"; return i; }
     var s = el("span", "mini mini-marca"); var l = el("img"); l.src = CFG.logo_claro; l.alt = ""; s.appendChild(l); return s;
   }
   function boton(cls, html, fn) { var b = el("button", "btn " + cls); b.type = "button"; b.innerHTML = html; b.addEventListener("click", fn); return b; }
@@ -401,6 +410,7 @@ const PANEL_JS = String.raw`
       var meta = el("p", "art-meta");
       var pub = a.estado === "publicado";
       meta.appendChild(el("span", "chip " + (pub ? "chip-pub" : "chip-bor"), pub ? "Publicado" : "Borrador"));
+      if (CFG.por_pais && a.pais) meta.appendChild(el("span", "", a.pais));
       meta.appendChild(el("span", "", fecha(a.fecha)));
       txt.appendChild(meta); arriba.appendChild(txt); c.appendChild(arriba);
       var acc = el("div", "art-acc");
@@ -478,7 +488,7 @@ const PANEL_JS = String.raw`
   function guardarLocal() {
     clearTimeout(guardarT);
     guardarT = setTimeout(function () {
-      var datos = { titulo: campos.titulo.value, subtitulo: campos.subtitulo.value, cuerpo: campos.cuerpo.value, t: Date.now() };
+      var datos = { pais: pais(), titulo: campos.titulo.value, subtitulo: campos.subtitulo.value, cuerpo: campos.cuerpo.value, t: Date.now() };
       try { localStorage.setItem(claveBorrador(), JSON.stringify(datos)); } catch (e) {}
     }, 400);
   }
@@ -494,7 +504,11 @@ const PANEL_JS = String.raw`
   });
   campos.titulo.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); campos.subtitulo.focus(); } });
 
+  function pais() { return $("f-pais") ? $("f-pais").value : ""; }
+  if ($("f-pais")) $("f-pais").addEventListener("change", guardarLocal);
+
   function llenar(d) {
+    if ($("f-pais")) $("f-pais").value = (d && d.pais) || "";
     Object.keys(campos).forEach(function (n) { campos[n].value = (d && d[n]) || ""; contar(n); });
     crecer();
   }
@@ -502,7 +516,7 @@ const PANEL_JS = String.raw`
   function pintarFoto() {
     var prev = $("foto-prev"), src = null;
     if (ed.nueva) src = ed.nueva.url;
-    else if (ed.foto && !ed.quitar) src = "/novedades/foto/" + ed.foto.id + "." + ed.foto.ext;
+    else if (ed.foto && !ed.quitar) src = "/" + CFG.ruta + "/foto/" + ed.foto.id + "." + ed.foto.ext;
     prev.hidden = !src; if (src) prev.src = src;
     $("foto-elegir").hidden = !!src; $("foto-acc").hidden = !src;
     $("foto-ayuda").hidden = !!src;
@@ -517,8 +531,8 @@ const PANEL_JS = String.raw`
     $("publicar").textContent = art && art.estado === "publicado" ? "Ver cómo queda y guardar" : "Ver cómo queda y publicar";
     $("prev-publicar").textContent = art && art.estado === "publicado" ? "Guardar cambios" : "Publicar";
     var local = leerLocal();
-    var usarLocal = local && (local.titulo || local.subtitulo || local.cuerpo) && (!art || local.t > (art.actualizado || 0)) &&
-      (!art || local.titulo !== art.titulo || local.subtitulo !== art.subtitulo || local.cuerpo !== art.cuerpo);
+    var usarLocal = local && (local.pais || local.titulo || local.subtitulo || local.cuerpo) && (!art || local.t > (art.actualizado || 0)) &&
+      (!art || (local.pais || "") !== (art.pais || "") || local.titulo !== art.titulo || local.subtitulo !== art.subtitulo || local.cuerpo !== art.cuerpo);
     llenar(usarLocal ? local : art);
     $("recuperado").hidden = !usarLocal;
     $("recuperado").firstChild.textContent = art ? "Recuperamos los cambios que no alcanzó a guardar en este teléfono." : "Recuperamos lo que estaba escribiendo en este teléfono.";
@@ -615,9 +629,10 @@ const PANEL_JS = String.raw`
   function mostrarError(t) { var e = $("art-error"); e.textContent = t; e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
 
   function valores() {
-    return { titulo: campos.titulo.value.trim(), subtitulo: campos.subtitulo.value.trim(), cuerpo: campos.cuerpo.value.trim() };
+    return { pais: pais(), titulo: campos.titulo.value.trim(), subtitulo: campos.subtitulo.value.trim(), cuerpo: campos.cuerpo.value.trim() };
   }
   function faltante(v, publicar) {
+    if (publicar && CFG.por_pais && !v.pais) return ["pais", "Elija el país."];
     if (!v.titulo) return ["titulo", "Escriba el título."];
     if (publicar && !v.subtitulo) return ["subtitulo", "Escriba el subtítulo."];
     if (publicar && !v.cuerpo) return ["cuerpo", "Escriba el desarrollo."];
@@ -628,7 +643,7 @@ const PANEL_JS = String.raw`
   // vista previa: el chat de WhatsApp y la página
   function imagenCompartir() {
     if (ed.nueva) return ed.nueva.urlCompartir;
-    if (ed.foto && !ed.quitar) return "/novedades/compartir/" + ed.foto.id + ".jpg";
+    if (ed.foto && !ed.quitar) return "/" + CFG.ruta + "/compartir/" + ed.foto.id + ".jpg";
     return CFG.imagen_compartir;
   }
   function tarjetaWA(destino, titulo, subtitulo, img, url) {
@@ -642,15 +657,15 @@ const PANEL_JS = String.raw`
   }
   function vistaPrevia() {
     var v = valores(), f = faltante(v, true);
-    if (f) { mostrarError(f[1]); campos[f[0]].focus(); return; }
+    if (f) { mostrarError(f[1]); (campos[f[0]] || $("f-pais")).focus(); return; }
     $("art-error").hidden = true; $("prev-error").hidden = true;
-    var url = ed.slug ? enlace(ed.slug) : location.origin + "/novedades/" + slugDe(v.titulo);
+    var url = ed.slug ? enlace(ed.slug) : enlace(slugDe(v.titulo));
     tarjetaWA($("prev-chat"), v.titulo, v.subtitulo, imagenCompartir(), url);
     var p = $("prev-pag"); p.textContent = "";
-    p.appendChild(el("p", "fecha", fecha(Date.now())));
+    p.appendChild(el("p", "fecha", (v.pais ? v.pais + " · " : "") + fecha(Date.now())));
     p.appendChild(el("h3", "", v.titulo));
     if (v.subtitulo) p.appendChild(el("p", "sub", v.subtitulo));
-    var foto = ed.nueva ? ed.nueva.url : (ed.foto && !ed.quitar ? "/novedades/foto/" + ed.foto.id + "." + ed.foto.ext : null);
+    var foto = ed.nueva ? ed.nueva.url : (ed.foto && !ed.quitar ? "/" + CFG.ruta + "/foto/" + ed.foto.id + "." + ed.foto.ext : null);
     if (foto) { var im = el("img"); im.src = foto; im.alt = ""; p.appendChild(im); }
     var cu = el("div", "cuerpo");
     v.cuerpo.split(/\n{2,}/).forEach(function (par) { if (par.trim()) cu.appendChild(el("p", "", par.trim())); });
@@ -670,13 +685,13 @@ const PANEL_JS = String.raw`
   $("prev-publicar").addEventListener("click", function () { enviar("publicado", this, $("prev-error")); });
   $("borrador").addEventListener("click", function () {
     var v = valores(), f = faltante(v, false);
-    if (f) { mostrarError(f[1]); campos[f[0]].focus(); return; }
+    if (f) { mostrarError(f[1]); (campos[f[0]] || $("f-pais")).focus(); return; }
     enviar("borrador", this, $("art-error"));
   });
 
   function enviar(estado, btn, cajaError) {
     var v = valores(), fd = new FormData();
-    fd.append("titulo", v.titulo); fd.append("subtitulo", v.subtitulo); fd.append("cuerpo", v.cuerpo); fd.append("estado", estado);
+    fd.append("pais", v.pais); fd.append("titulo", v.titulo); fd.append("subtitulo", v.subtitulo); fd.append("cuerpo", v.cuerpo); fd.append("estado", estado);
     if (ed.nueva) {
       fd.append("foto", ed.nueva.foto, ed.nueva.foto.type === "image/webp" ? "foto.webp" : "foto.jpg");
       fd.append("compartir", ed.nueva.compartir, "compartir.jpg");
@@ -714,7 +729,7 @@ const PANEL_JS = String.raw`
     if (!ultimo) return ir("#lista", true);
     var url = enlace(ultimo.slug);
     tarjetaWA($("listo-chat"), ultimo.titulo, ultimo.subtitulo, ultimo.img, url);
-   $("listo-ver").href = "/novedades/" + ultimo.slug;
+   $("listo-ver").href = "/" + CFG.ruta + "/" + ultimo.slug;
     mostrar("listo");
     $("t-listo").focus({ preventScroll: true });
   }

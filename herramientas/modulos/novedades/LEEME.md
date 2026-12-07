@@ -39,6 +39,16 @@ visitante ──> dominio del cliente (Cloudflare) ──> Worker "<cliente>"
 | `publicar.ps1` | publica un cliente: `.\publicar.ps1 youtravel` |
 | `redireccion-www/` | Worker único que manda `www.` al dominio sin `www` (sirve para todos los clientes) |
 
+## Cambiar el nombre de la sección u ordenarla por país
+
+En `vars.CLIENTE` del `wrangler.jsonc`, la clave `seccion` (YouTravel la usa como "Requisitos"). Sin ella todo sigue siendo Novedades en `/novedades`.
+
+- `ruta` y `nombre`: dirección y título. Hay que poner lo mismo en `config.json` de la web (`novedades_seccion`), cambiar `plantilla` a `/<ruta>.html` y sumar `/<ruta>`, `/<ruta>.html` y `/<ruta>/*` a `run_worker_first`. Las de `/novedades` se quedan: redirigen con 301 y las fotos ya compartidas siguen saliendo.
+- `por_pais: true`: el panel pide el país al publicar, la lista sale en orden alfabético y trae buscador. Los artículos anteriores toman el país del título (`src/paises.js`), sin reescribir nada en KV.
+- Textos opcionales: `panel_titulo`, `panel_ver`, `otras`, `ver_todas`, `ver`, `buscar`, `buscar_ejemplo`, `sin_resultados`.
+
+El `/panel`, la API `/api/novedades` y el espacio KV no cambian de nombre.
+
 ## Instalar en un cliente nuevo
 
 1. **La web tiene que tener `novedades.html`** con el menú y el pie del sitio y un elemento `data-novedades` donde van las tarjetas, más los estilos `nov-*`.

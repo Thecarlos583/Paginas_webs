@@ -133,6 +133,16 @@ export function cliente(env) {
   return c || {};
 }
 
+/** Cómo se llama la sección y dónde vive. Sin `seccion` en la configuración, es "Novedades" en /novedades. */
+export function seccion(c) {
+  return {
+    ruta: "novedades", nombre: "Novedades", por_pais: false,
+    panel_titulo: "Panel de novedades", panel_ver: "Ver la página de novedades",
+    otras: "Otras novedades", ver_todas: "Ver todas las novedades", ver: "Ver las novedades",
+    ...(c.seccion || {}),
+  };
+}
+
 /** URL pública base: el dominio del cliente si la visita llega por él; si no, el origen de la visita (pruebas). */
 export function origenPublico(req, c) {
   const u = new URL(req.url);

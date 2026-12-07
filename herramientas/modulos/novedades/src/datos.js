@@ -16,7 +16,7 @@ export async function guardarIndice(env, lista) {
 
 export function resumen(a) {
   return {
-    slug: a.slug, titulo: a.titulo, subtitulo: a.subtitulo, estado: a.estado,
+    slug: a.slug, pais: a.pais || "", titulo: a.titulo, subtitulo: a.subtitulo, estado: a.estado,
     fecha: a.publicado_en || a.creado, actualizado: a.actualizado, foto: a.foto || null,
   };
 }

@@ -111,5 +111,6 @@
  },
  "url_publica": "https://youtravelagenciadeviajes.com/",
  "novedades": true,
- "novedades_textos": {"linea": "Anuncios, publicaciones y noticias de viajes de YouTravel.", "vacio": "Muy pronto, novedades de viajes."}
+ "novedades_seccion": {"ruta": "requisitos", "nombre": "Requisitos"},
+ "novedades_textos": {"etiqueta": "Por país", "linea": "Revisa lo que te piden en el país que vas a visitar.", "vacio": "Muy pronto, requisitos de viaje por país.", "descripcion": "Requisitos de viaje por país publicados por YouTravel Agencia de Viajes."}
 }

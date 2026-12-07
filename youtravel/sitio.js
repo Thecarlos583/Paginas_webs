@@ -730,6 +730,20 @@
       });
     });
   }
+  /* ---------- sección por país: busca sin tildes ni mayúsculas ---------- */
+  function initBuscarPais() {
+    var caja = $("[data-buscar-pais]"); if (!caja) return;
+    var campo = $("input", caja), vacio = $("[data-sin-pais]"), tarjetas = $$("[data-pais]");
+    function llano(s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+    function filtrar() {
+      var q = llano(campo.value), n = 0;
+      tarjetas.forEach(function (t) { var si = !q || llano(t.getAttribute("data-pais")).indexOf(q) !== -1; t.hidden = !si; if (si) n++; });
+      if (vacio) vacio.hidden = n > 0;
+    }
+    caja.hidden = false;
+    campo.addEventListener("input", filtrar);
+    filtrar();
+  }
   /* [/novedades] */
 
   /* ---------- compartir la ficha de un hotel: menú del teléfono; si no existe, copia el enlace ---------- */
@@ -775,6 +789,7 @@
   safe(initApp, "app");
   /* [novedades] */
   safe(initCompartir, "compartir");
+  safe(initBuscarPais, "buscar-pais");
   /* [/novedades] */
   safe(initCompartirHotel, "compartir-hotel");
   safe(initPausa, "pausa");

@@ -1,5 +1,6 @@
 // API del panel: entrar, salir, listar, crear, editar y borrar artículos.
-import { LIMITES, RESERVADOS, SLUG_OK, aSlug, claveCorrecta, cookieSesion, crearSesion, idNuevo, json, largo, limpiar, sesionValida, SESION_DIAS } from "./util.js";
+import { LIMITES, RESERVADOS, SLUG_OK, aSlug, claveCorrecta, cookieSesion, crearSesion, idNuevo, json, largo, limpiar, sesionValida, seccion, SESION_DIAS } from "./util.js";
+import { PAISES, paisDe } from "./paises.js";
 import { articulo, borrarArticulo, borrarFotos, guardarArticulo, indice, slugLibre } from "./datos.js";
 
 const INTENTOS = 5;
@@ -7,7 +8,8 @@ const ESPERA_SEG = 15 * 60;
 const FOTO_MAX = 700 * 1024;
 const COMPARTIR_MAX = 400 * 1024;
 
-export async function api(req, env, ruta) {
+export async function api(req, env, ruta, c) {
+  const s = seccion(c);
   const metodo = req.method;
 
   // Las escrituras solo valen desde el propio panel (mismo origen y cabecera propia).
@@ -26,15 +28,15 @@ export async function api(req, env, ruta) {
   if (!(await sesionValida(req, env))) return json({ error: "Su sesión venció. Entre de nuevo." }, 401);
 
   if (ruta === "/api/panel/yo") return json({ ok: true });
-  if (ruta === "/api/novedades" && metodo === "GET") return json({ articulos: await indice(env) });
-  if (ruta === "/api/novedades" && metodo === "POST") return guardar(req, env, null);
+  if (ruta === "/api/novedades" && metodo === "GET") return json({ articulos: (await indice(env)).map((x) => ({ ...x, pais: paisDe(x) })) });
+  if (ruta === "/api/novedades" && metodo === "POST") return guardar(req, env, null, s);
 
   const m = ruta.match(/^\/api\/novedades\/([a-z0-9-]+)$/);
   if (m && SLUG_OK.test(m[1])) {
     const a = await articulo(env, m[1]);
     if (!a) return json({ error: "Ese artículo ya no existe." }, 404);
-    if (metodo === "GET") return json({ articulo: a });
-    if (metodo === "POST") return guardar(req, env, a);
+    if (metodo === "GET") return json({ articulo: { ...a, pais: paisDe(a) } });
+    if (metodo === "POST") return guardar(req, env, a, s);
     if (metodo === "DELETE") {
       await borrarArticulo(env, a);
       return json({ ok: true });
@@ -90,7 +92,7 @@ function entero(v, min, max) {
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 
-async function guardar(req, env, previo) {
+async function guardar(req, env, previo, s) {
   let f;
   try { f = await req.formData(); } catch { return json({ error: "No se pudo leer el artículo. Intente de nuevo." }, 400); }
 
@@ -98,6 +100,10 @@ async function guardar(req, env, previo) {
   const subtitulo = limpiar(f.get("subtitulo"));
   const cuerpo = limpiar(f.get("cuerpo"), true);
   const estado = f.get("estado") === "borrador" ? "borrador" : "publicado";
+
+  const pais = s.por_pais ? limpiar(f.get("pais")) : "";
+  if (pais && !PAISES.includes(pais)) return json({ error: "Elija un país de la lista." }, 400);
+  if (s.por_pais && estado === "publicado" && !pais) return json({ error: "Falta el país." }, 400);
 
   if (!titulo) return json({ error: "Falta el título." }, 400);
   if (largo(titulo) > LIMITES.titulo) return json({ error: `El título pasa de ${LIMITES.titulo} caracteres.` }, 400);
@@ -119,6 +125,7 @@ async function guardar(req, env, previo) {
   const ahora = Date.now();
   const a = previo ? { ...previo } : { slug: await slugLibre(env, aSlug(titulo), RESERVADOS), creado: ahora, foto: null };
   Object.assign(a, { titulo, subtitulo, cuerpo, estado, actualizado: ahora });
+  if (s.por_pais) a.pais = pais;
   if (estado === "publicado" && !a.publicado_en) a.publicado_en = ahora;
 
   const fotoVieja = a.foto;
@@ -136,5 +143,5 @@ async function guardar(req, env, previo) {
   await guardarArticulo(env, a);
   if (fotoVieja && (!a.foto || a.foto.id !== fotoVieja.id)) await borrarFotos(env, fotoVieja.id);
 
-  return json({ ok: true, articulo: a, ruta: "/novedades/" + a.slug });
+  return json({ ok: true, articulo: a, ruta: "/" + s.ruta + "/" + a.slug });
 }

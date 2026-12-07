@@ -13,7 +13,7 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": ["/", "/sitemap.xml", "/novedades", "/novedades.html", "/novedades/*", "/panel", "/panel/*", "/api/*", "/admin", "/admin/*"]
+    "run_worker_first": ["/", "/sitemap.xml", "/novedades", "/novedades.html", "/novedades/*", "/requisitos", "/requisitos.html", "/requisitos/*", "/panel", "/panel/*", "/api/*", "/admin", "/admin/*"]
   },
   // app.js y app.css del panel de documentos van dentro del Worker como texto.
   "rules": [{ "type": "Text", "globs": ["**/cliente/*.js", "**/cliente/*.css"], "fallthrough": true }],
@@ -32,8 +32,21 @@
       "whatsapp": "584249572232",
       "msg_cotizar": "Hola YouTravel, vi la publicación «{titulo}» y quiero información.",
       "texto_fin": "¿Te interesa? Escríbenos y te damos todos los detalles.",
-      "texto_vacio": "Muy pronto, novedades de viajes.",
-      "plantilla": "/novedades.html",
+      "texto_vacio": "Muy pronto, requisitos de viaje por país.",
+      "seccion": {
+        "ruta": "requisitos",
+        "nombre": "Requisitos",
+        "por_pais": true,
+        "panel_titulo": "Panel de requisitos",
+        "panel_ver": "Ver la página de requisitos",
+        "otras": "Requisitos de otros países",
+        "ver_todas": "Ver todos los países",
+        "ver": "Ver los requisitos",
+        "buscar": "Busca por país",
+        "buscar_ejemplo": "Escribe el nombre del país",
+        "sin_resultados": "Todavía no hay requisitos publicados para ese país."
+      },
+      "plantilla": "/requisitos.html",
       "imagen_compartir": "/img/novedades-compartir.jpg",
       "indexar": true,
       "panel_nombre": "Panel YouTravel",
