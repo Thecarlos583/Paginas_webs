@@ -1,0 +1,90 @@
+{
+  "whatsapp": "584122787760",
+  "instagram": "tucasameridave",
+  "inmuebles": [
+    {
+      "id": "TC-01", "operacion": "venta", "tipo": "apartamento",
+      "titulo": "Apartamento de 3 habitaciones", "zona": "Avenida Las Américas",
+      "habitaciones": 3, "banos": 2, "metros": 85, "precio": 38000, "destacado": true, "ejemplo": true,
+      "descripcion": "Sala comedor, cocina aparte y tres habitaciones. Buena entrada de luz.",
+      "fotos": ["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2", "https://images.unsplash.com/photo-1556912173-3bb406ef7e77", "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85", "https://images.unsplash.com/photo-1584622650111-993a426fbf0a"]
+    },
+    {
+      "id": "TC-02", "operacion": "alquiler", "tipo": "apartamento",
+      "titulo": "Apartamento de 1 habitación", "zona": "Zona norte",
+      "habitaciones": 1, "banos": 1, "metros": 45, "precio": 220, "destacado": true, "ejemplo": true,
+      "descripcion": "Espacio cómodo para una persona o una pareja, con sala y cocina juntas.",
+      "fotos": ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267", "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688", "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14"]
+    },
+    {
+      "id": "TC-03", "operacion": "venta", "tipo": "apartamento",
+      "titulo": "Apartamento de 2 habitaciones con balcón", "zona": "Centro",
+      "habitaciones": 2, "banos": 1, "metros": 62, "precio": 27000, "destacado": false, "ejemplo": true,
+      "descripcion": "Dos habitaciones, balcón y sala comedor. Cerca de comercios y transporte.",
+      "fotos": ["https://images.unsplash.com/photo-1460317442991-0ec209397118", "https://images.unsplash.com/photo-1493809842364-78817add7ffb", "https://images.unsplash.com/photo-1560440021-33f9b867899d", "https://images.unsplash.com/photo-1540518614846-7eded433c457"]
+    },
+    {
+      "id": "TC-04", "operacion": "venta", "tipo": "casa",
+      "titulo": "Casa de 4 habitaciones con patio", "zona": "La Parroquia",
+      "habitaciones": 4, "banos": 3, "metros": 180, "precio": 75000, "destacado": true, "ejemplo": true,
+      "descripcion": "Casa amplia con patio, cuatro habitaciones y espacio para la familia.",
+      "fotos": ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6", "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c", "https://images.unsplash.com/photo-1616594039964-ae9021a400a0", "https://images.unsplash.com/photo-1617806118233-18e1de247200"]
+    },
+    {
+      "id": "TC-05", "operacion": "venta", "tipo": "casa",
+      "titulo": "Casa de 3 habitaciones", "zona": "Ejido",
+      "habitaciones": 3, "banos": 2, "metros": 120, "precio": 45000, "destacado": false, "ejemplo": true,
+      "descripcion": "Tres habitaciones, sala, comedor y cocina en una casa de líneas sencillas.",
+      "fotos": ["https://images.unsplash.com/photo-1523217582562-09d0def993a6", "https://images.unsplash.com/photo-1554995207-c18c203602cb", "https://images.unsplash.com/photo-1484154218962-a197022b5858"]
+    },
+    {
+      "id": "TC-06", "operacion": "alquiler", "tipo": "casa",
+      "titulo": "Casa de 3 habitaciones con garaje", "zona": "Zona norte",
+      "habitaciones": 3, "banos": 2, "metros": 140, "precio": 400, "destacado": true, "ejemplo": true,
+      "descripcion": "Casa con garaje, tres habitaciones y área social amplia.",
+      "fotos": ["https://images.unsplash.com/photo-1568605114967-8130f3a36994", "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6", "https://images.unsplash.com/photo-1505691938895-1758d7feb511"]
+    },
+    {
+      "id": "TC-07", "operacion": "venta", "tipo": "townhouse",
+      "titulo": "Town house de 3 habitaciones", "zona": "Zona norte",
+      "habitaciones": 3, "banos": 3, "metros": 130, "precio": 62000, "destacado": true, "ejemplo": true,
+      "descripcion": "Dos niveles, tres habitaciones con closet y puesto de estacionamiento.",
+      "fotos": ["https://images.unsplash.com/photo-1494526585095-c41746248156", "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0", "https://images.unsplash.com/photo-1620626011761-996317b8d101"]
+    },
+    {
+      "id": "TC-08", "operacion": "alquiler", "tipo": "townhouse",
+      "titulo": "Town house de 2 habitaciones", "zona": "Ejido",
+      "habitaciones": 2, "banos": 2, "metros": 95, "precio": 320, "destacado": false, "ejemplo": true,
+      "descripcion": "Town house de dos niveles con dos habitaciones y dos baños.",
+      "fotos": ["https://images.unsplash.com/photo-1567496898669-ee935f5f647a", "https://images.unsplash.com/photo-1560185127-6ed189bf02f4", "https://images.unsplash.com/photo-1513694203232-719a280e022f"]
+    },
+    {
+      "id": "TC-09", "operacion": "venta", "tipo": "townhouse",
+      "titulo": "Town house de 4 habitaciones", "zona": "Avenida Las Américas",
+      "habitaciones": 4, "banos": 3, "metros": 165, "precio": 85000, "destacado": false, "ejemplo": true,
+      "descripcion": "Cuatro habitaciones, terraza y área social abierta al exterior.",
+      "fotos": ["https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3", "https://images.unsplash.com/photo-1604014237800-1c9102c219da", "https://images.unsplash.com/photo-1598928506311-c55ded91a20c"]
+    },
+    {
+      "id": "TC-10", "operacion": "alquiler", "tipo": "local",
+      "titulo": "Local comercial en avenida", "zona": "Avenida Las Américas",
+      "habitaciones": 0, "banos": 1, "metros": 45, "precio": 300, "destacado": true, "ejemplo": true,
+      "descripcion": "Local con frente a la calle y vitrina, para tienda o servicio.",
+      "fotos": ["https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d", "https://images.unsplash.com/photo-1441986300917-64674bd600d8"]
+    },
+    {
+      "id": "TC-11", "operacion": "venta", "tipo": "local",
+      "titulo": "Local en centro comercial", "zona": "Centro",
+      "habitaciones": 0, "banos": 1, "metros": 30, "precio": 22000, "destacado": false, "ejemplo": true,
+      "descripcion": "Local pequeño dentro de un centro comercial, listo para acondicionar.",
+      "fotos": ["https://images.unsplash.com/photo-1524758631624-e2822e304c36", "https://images.unsplash.com/photo-1497366216548-37526070297c"]
+    },
+    {
+      "id": "TC-12", "operacion": "alquiler", "tipo": "local",
+      "titulo": "Local para oficina", "zona": "Zona norte",
+      "habitaciones": 0, "banos": 2, "metros": 70, "precio": 350, "destacado": false, "ejemplo": true,
+      "descripcion": "Espacio abierto para oficina o consultorio, con dos baños.",
+      "fotos": ["https://images.unsplash.com/photo-1497366216548-37526070297c", "https://images.unsplash.com/photo-1524758631624-e2822e304c36"]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+Cómo cambiar los inmuebles
+
+Todo sale del archivo inmuebles.json. Cada inmueble tiene:
+
+id            Código corto y único (TC-13, TC-14...)
+operacion     venta  o  alquiler
+tipo          apartamento, casa, townhouse  o  local
+titulo        Nombre que ve el cliente
+zona          Zona o sector
+habitaciones  Número (0 en los locales)
+banos         Número
+metros        Metros cuadrados
+precio        Solo el número, en dólares (en alquiler es por mes)
+destacado     true para que salga en el inicio
+ejemplo       true muestra las etiquetas "Ejemplo" e "Imagen referencial". En un inmueble real, false.
+descripcion   Una o dos frases
+fotos         Lista de fotos; la primera es la principal
+
+Para quitar un inmueble, se borra su bloque completo. Para agregar uno, se copia un bloque y se cambian los datos.
