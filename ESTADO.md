@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: YouTravel 48zb, las dos facturas del Excel
+- Revisado: el 48z ya había tomado las dos. Solo faltaba que la del fee saliera sin Rutas, Itinerario ni Dom/Tlf, como el modelo. Arreglado (`sin_viaje` en la configuración) y publicado en `/admin` (marca `48zb-20261207-1900`). Regreso: etiqueta `antes-de-48zb`. Comparación campo por campo en el LEEME del módulo.
+- Preguntar a la Sra. Patricia: (1) el fee del modelo, ¿es por pasajero o por todo el viaje? Hoy se multiplica por pasajero. (2) En la del fee, ¿van todos los pasajeros o solo el primero? Hoy van todos. (3) ¿Imprime sobre forma libre? El modelo no trae membrete, título ni número y el panel sí los pone. (4) ¿Quiere NAC y TAX por cada pasajero, como en el modelo? Hoy las tasas salen en un solo renglón.
+
 ## 07-12-2026: YouTravel 48za, ajustes de la Sra. Patricia al panel
 - Hecho y publicado en `/admin` (sigue en demostración): boletos sin noches e "Incluye" según los vuelos, actualizar la tasa de una proforma con versiones anteriores, pasajeros en cada vuelo, facturas por aerolínea más una del fee y proforma en una hoja. Tabla nueva `versiones`; no se borraron datos (copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48za.sql`). Regreso: etiqueta `antes-de-48za`. Detalle en el LEEME del módulo.
 - **Falta:** que la Sra. Patricia lo revise. Las proformas guardadas antes siguen diciendo "ida y vuelta" hasta abrirlas en Editar y guardar. La tasa sale con 2 decimales y el monto se calcula con todos los que se escriban.
