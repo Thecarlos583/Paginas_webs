@@ -81,12 +81,12 @@ ul,ol{list-style:none}
 }
 
 /* dock del telefono */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--hoja);border-top:3px solid var(--monte);padding-bottom:env(safe-area-inset-bottom);view-transition-name:dock}
-.dock a,.dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:63px;background:none;border:0;text-decoration:none;font:700 11.5px/1 var(--t);color:var(--suave);white-space:nowrap}
-.dock [aria-current]{color:var(--monte);box-shadow:inset 0 3px 0 var(--maiz)}
-.dock .dock-lista{background:var(--maiz);color:var(--tierra-osc);margin-top:-12px;height:75px;border-radius:12px 12px 0 0;border-top:3px solid var(--monte)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--monte);border-top:3px solid var(--maiz);padding-bottom:env(safe-area-inset-bottom);view-transition-name:dock}
+.dock a,.dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:63px;background:none;border:0;text-decoration:none;font:700 11.5px/1 var(--t);color:#D3E0D6;white-space:nowrap}
+.dock [aria-current]{color:var(--maiz);box-shadow:inset 0 -4px 0 var(--maiz)}
+.dock .dock-lista{background:var(--maiz);color:var(--tierra-osc)}
 .dock [data-cuenta]{position:absolute;top:5px;left:calc(50% + 6px);background:var(--monte);color:#fff}
-.dock a:active,.dock button:active{background-color:var(--cal)}
+.dock a:active,.dock button:active{background-color:var(--monte2)}
 .dock .dock-lista:active{background-color:var(--maiz-claro)}
 @media (min-width:1000px){.dock{display:none}}
 
@@ -380,6 +380,7 @@ ul,ol{list-style:none}
 .contacto .w{display:grid;gap:30px}
 .contacto-datos>p{margin:10px 0 4px}
 .contacto .numero{color:var(--maiz);margin:0 0 16px;white-space:nowrap;font-size:clamp(32px,9.4vw,58px)}
+.contacto .numero{padding-block:6px}
 @media (min-width:900px){.contacto .numero{font-size:clamp(36px,4.4vw,58px)}}
 .contacto-datos .btn-linea{color:var(--hoja)}
 .contacto-datos>.foto{margin-top:24px;aspect-ratio:4/2.8;border:8px solid var(--tierra);display:none}

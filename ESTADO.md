@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: Agropecuaria El Galpón, web completa (prompt 63)
+- Hecho: `agropecuaria-el-galpon/` rehecha como web de 5 páginas (inicio, quiénes somos, productos, cómo pedir, contacto), noindex. Portón corredizo que abre una vez y deja ver 4 categorías, lista de pedido con cantidad y nota que se conserva entre páginas y sale por WhatsApp, 11 productos de ejemplo sin precios, enfoque avicultura. Verificador en 0. La landing anterior queda en la etiqueta `antes-63`.
+- Generador: `contexto-claude-code/_generadores/agropecuaria_el_galpon.py` (+ _estilos.css y _sitio.js). Se edita ahí y se regenera.
+- Falta confirmar: qué venden (pollos, huevos o insumos), ciudad, productos reales, fotos, logo, retiro, entrega y formas de pago.
+
 ## 07-12-2026: Franklin Ramírez, web completa (prompt 62)
 - Hecho: `franklin-ramirez/` rehecha como web de 6 páginas (noindex): Inicio, Estudio, Áreas (8 anclas), Obras, Zonas y Cuéntenos su proyecto. Nombre completo «Estudio de Arquitectura Franklin Ramírez & Asociados». Lámina en azul de copia heliográfica; escena firma: la obra pasa de plano a maqueta y a construida (regla, botones y arrastre). El formulario arma una lámina en vivo (planta con el área) y envía por WhatsApp. Imágenes por enlace marcadas «Imagen referencial». Generador `contexto-claude-code/_generadores/franklin.py` (+ `franklin_estilos.css`, `franklin_sitio.js`). Regreso a la landing del 58: etiqueta `antes-62`.
 - Se quitó «37 años de experiencia, desde que tenía 16»: el 16 sigue sin confirmar. La frase se suma en `TRAYECTORIA` del generador.
