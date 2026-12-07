@@ -191,6 +191,8 @@ export function limpiarContenido(tipo, e) {
     if (viaje.clase === "boletos" && tipo !== "voucher") {
       const elegido = datos.incluye.find((x) => INCLUYE_BOLETO.includes(x)) || incluyeDeVuelos(datos.vuelos, datos.pasajeros, viaje.vuelta);
       datos.incluye = [elegido, ...datos.incluye.filter((x) => !INCLUYE_BOLETO.includes(x))];
+      // Solo lo tocado a mano se respeta al editar; lo demás vuelve a salir de los vuelos.
+      datos.boleto_manual = !!e.boleto_manual;
     }
   }
 

@@ -424,8 +424,7 @@
       m.abonos_previos = d.abonos_previos || [];
     }
     if (doc.tipo === "proforma") m.abonos = d.abonos || [];
-    // Si lo guardado no es lo que saldría solo de los vuelos, fue elegido a mano y se respeta.
-    if (m.viaje.clase === "boletos" && boletoEn(m.incluye)) m.incluyeManual = boletoEn(m.incluye) !== incluyeDeVuelos(m.vuelos, m.pasajeros, m.viaje.vuelta);
+    m.incluyeManual = !!d.boleto_manual;
     return m;
   }
 
@@ -439,7 +438,7 @@
     return Object.assign(extra, {
       concepto: m.concepto, saldo_pendiente: aNum(m.saldo_pendiente),
       voucher: w ? Object.assign({}, w, { condiciones: undefined, montos: { mostrar: w.montos.mostrar, total: aNum(w.montos.total), anticipo: aNum(w.montos.anticipo), limite: w.montos.limite } }) : undefined,
-      cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye,
+      cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye, boleto_manual: !!m.incluyeManual,
       renglones: m.renglones.map(function (r) { return { codigo: r.codigo, descripcion: r.descripcion, cantidad: aNum(r.cantidad), precio: aNum(r.precio), cantidad_nino: aNum(r.cantidad_nino) || 0, precio_nino: aNum(r.precio_nino) || 0 }; }),
       bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: !m.bs.guardada ? m.emision : m.bs.tasa === m.bs.guardada ? m.bs.fecha : hoy() },
       validez_dias: m.validez_dias, notas: m.notas,
@@ -1440,10 +1439,26 @@
     return pdfjsListo;
   }
 
+  // Presupuesto, proforma y comprobante: si se pasan de una hoja, se prueba más compacto
+  // y queda la versión de menos hojas (a igualdad, la menos apretada).
   function hacerPDF(doc) {
     return cargarPdfmake().then(function (pm) {
-      return new Promise(function (ok, mal) {
-        try { pm.createPdf(P.armar(doc, CONF)).getBuffer(function (b) { ok(new Uint8Array(b)); }); } catch (e) { mal(e); }
+      function intento(nivel) {
+        return new Promise(function (ok, mal) {
+          try {
+            var dd = P.armar(doc, CONF, nivel), hojas = 1, pie = dd.footer;
+            dd.footer = function (p, total) { hojas = total; return pie(p, total); };
+            pm.createPdf(dd).getBuffer(function (b) { ok({ bytes: new Uint8Array(b), hojas: hojas }); });
+          } catch (e) { mal(e); }
+        });
+      }
+      return intento(0).then(function (normal) {
+        if (normal.hojas === 1 || doc.datos.formato !== 2 || ["cotizacion", "proforma", "comprobante"].indexOf(doc.tipo) < 0) return normal.bytes;
+        return intento(1).then(function (a) {
+          var mejor = a.hojas < normal.hojas ? a : normal;
+          if (mejor.hojas === 1) return mejor.bytes;
+          return intento(2).then(function (b) { return b.hojas < mejor.hojas ? b.bytes : mejor.bytes; });
+        });
       });
     });
   }

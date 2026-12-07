@@ -92,6 +92,8 @@
       paddingTop: function () { return 3; },
       paddingBottom: function () { return 3; },
     };
+    // Aire vertical según el nivel de compactado: [normal, apretado, muy apretado].
+    var aire = function (a, b, c) { return [a, b, c][nivel]; };
 
     function pares(lista) {
       lista = lista.filter(function (p) { return p && (p[2] || p[1] !== ""); });
@@ -102,7 +104,7 @@
       };
     }
     function seccion(titulo, cuerpo, extra) {
-      var s = { stack: [{ text: titulo, style: "secTit" }, cuerpo], margin: [0, 11, 0, 0] };
+      var s = { stack: [{ text: titulo, style: "secTit" }, cuerpo], margin: [0, aire(11, 7, 5), 0, 0] };
       if (extra) for (var k in extra) s[k] = extra[k];
       return s;
     }
@@ -298,7 +300,7 @@
         ],
         columnGap: 14,
       });
-      contenido.push({ canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, 8, 0, 10] });
+      contenido.push({ canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, aire(8, 6, 4), 0, aire(10, 7, 5)] });
 
       var meta = [t("Fecha de emisión: " + fecha(doc.emision), "val", der)];
       if (doc.tipo === "cotizacion" && d.validez_dias) meta.push(t(E.valida_hasta + ": " + fecha(sumarDias(doc.emision, d.validez_dias)), "etq", der));
@@ -308,7 +310,11 @@
       var datos = [["Nombre o razón social", c.nombre], ["N° de RIF, cédula o pasaporte", c.documento], ["Dirección", c.direccion], ["Teléfono", c.telefono], ["Correo", c.correo],
         ["Forma de pago", d.forma_pago], ["Condición de pago", d.condicion_pago], ["Condición de cotización", tipo.condicion_cotizacion], ["Solicitado por", d.solicitado_por], ["Orden de compra", d.orden_compra]]
         .filter(function (p) { return p[1]; });
-      contenido.push(seccion(tipo.receptor, { table: { widths: [132, "*"], body: datos.map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }, { unbreakable: true }));
+      var fichaDatos = function (lista, ancho) { return { table: { widths: [ancho, "*"], body: lista.map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }; };
+      var mitad = Math.ceil(datos.length / 2);
+      // En lo más apretado, los datos del receptor van en dos columnas.
+      contenido.push(seccion(tipo.receptor, nivel < 2 || datos.length < 2 ? fichaDatos(datos, 132)
+        : { columns: [fichaDatos(datos.slice(0, mitad), 96), fichaDatos(datos.slice(mitad), 96)], columnGap: 16 }, { unbreakable: true }));
 
       var tabla = function (widths, body, cabeza) {
         return {
@@ -316,7 +322,7 @@
           layout: {
             hLineWidth: function (i) { return i === 0 ? 0 : 0.6; }, vLineWidth: sinBorde, hLineColor: function () { return col.linea; },
             fillColor: function (i) { return cabeza && i === 0 ? col.campo : null; },
-            paddingLeft: function (i) { return i === 0 ? 6 : 4; }, paddingRight: function (i) { return 4; }, paddingTop: function () { return 3; }, paddingBottom: function () { return 3; },
+            paddingLeft: function (i) { return i === 0 ? 6 : 4; }, paddingRight: function (i) { return 4; }, paddingTop: function () { return aire(3, 2, 1.2); }, paddingBottom: function () { return aire(3, 2, 1.2); },
           },
         };
       };
@@ -375,8 +381,8 @@
         var filas = R.filter(function (r) { return (r.codigo || "") === k; });
         var det = detalle[k] || [];
         if (!filas.length && !det.length) return;
-        var barra = { table: { widths: [34, "*"], body: [[t(k || " ", "numero", { fontSize: 9 }), t(K[k] || "Servicios", "subTit", { margin: [0, 0, 0, 0] })]] }, layout: franja(), margin: [0, primero ? 12 : 10, 0, 2] };
-        if (primero) contenido.push(t("Concepto o descripción de los servicios turísticos", "secTit", { margin: [0, 12, 0, -8] }));
+        var barra = { table: { widths: [34, "*"], body: [[t(k || " ", "numero", { fontSize: 9 }), t(K[k] || "Servicios", "subTit", { margin: [0, 0, 0, 0] })]] }, layout: franja(), margin: [0, primero ? aire(12, 8, 6) : aire(10, 7, 5), 0, 2] };
+        if (primero) contenido.push(t("Concepto o descripción de los servicios turísticos", "secTit", { margin: [0, aire(12, 7, 5), 0, -aire(8, 4, 3)] }));
         primero = false;
         var bloques = det.slice();
         if (filas.length) {
@@ -422,26 +428,34 @@
           [t(q.dias ? "Cancelar " + q.dias + " días antes de la fecha del disfrute" : "Resto"), t((100 - q.inicial) + " %", "val", der), t(din(total - ini), "valB", der)],
         ]));
       }
-      contenido.push({ unbreakable: true, margin: [0, 10, 0, 0], stack: cierre });
+      // Los totales y lo que sigue viajan juntos: las condiciones nunca quedan solas en otra hoja.
+      var final = [{ margin: [0, aire(10, 6, 4), 0, 0], stack: cierre }];
 
       if (doc.tipo === "comprobante" ? pagos.length > 1 : pagos.length) {
-        contenido.push(seccion(E.seccion_pagos, tabla([70, "*", "*", 88], [[th("Fecha"), th("Método"), th("Referencia"), th("Monto", der)]].concat(pagos.map(function (a) {
+        final.push(seccion(E.seccion_pagos, tabla([70, "*", "*", 88], [[th("Fecha"), th("Método"), th("Referencia"), th("Monto", der)]].concat(pagos.map(function (a) {
           return [t(fecha(a.fecha)), t(a.metodo), t(a.referencia), t(din(a.monto), "val", der)];
         })), true)));
       }
       var lista = function (titulo, items) { return { width: "*", stack: items && items.length ? [t(titulo, "subTit"), { ul: items, style: "val" }] : [] }; };
-      if ((d.incluye || []).length || (d.no_incluye || []).length) contenido.push({ columns: [lista(E.incluye, d.incluye), lista(E.no_incluye, d.no_incluye)], columnGap: 24, margin: [0, 10, 0, 0], unbreakable: true });
-      if (d.notas) contenido.push(seccion(E.notas, { text: d.notas, style: "val" }, { unbreakable: true }));
-      if (tipo.aviso) contenido.push(t(tipo.aviso, "nota", { margin: [0, 10, 0, 0] }));
+      if ((d.incluye || []).length || (d.no_incluye || []).length) final.push({ columns: [lista(E.incluye, d.incluye), lista(E.no_incluye, d.no_incluye)], columnGap: 24, margin: [0, aire(10, 6, 4), 0, 0] });
+      if (d.notas) final.push(seccion(E.notas, { text: d.notas, style: "val" }));
+      if (tipo.aviso) final.push(t(tipo.aviso, "nota", { margin: [0, aire(10, 6, 4), 0, 0] }));
       var cond = d.condiciones || tipo.condiciones_agencia || [];
-      if (cond.length) contenido.push(seccion(tipo.titulo_condiciones_agencia, cond.length > 1 ? { ul: cond, style: "cond" } : { text: cond[0], style: "cond" }, { unbreakable: cond.join("").length < 1800 }));
+      var largo = cond.join("").length + String(d.notas || "").length;
+      if (cond.length) final.push(seccion(tipo.titulo_condiciones_agencia, cond.length > 1 ? { ul: cond, style: "cond" } : { text: cond[0], style: "cond" }));
+      if (largo < 1500 && pagos.length <= 8) contenido.push({ unbreakable: true, stack: final });
+      else {
+        // Condiciones largas (con datos bancarios): pueden seguir en otra hoja, pero los totales van enteros.
+        final[0].unbreakable = true;
+        contenido = contenido.concat(final);
+      }
       return pagina();
     }
 
     function filetes() {
       return {
         hLineWidth: function () { return 0.6; }, vLineWidth: function () { return 0; }, hLineColor: function () { return col.linea; },
-        paddingLeft: function () { return 0; }, paddingRight: function () { return 6; }, paddingTop: function () { return 4; }, paddingBottom: function () { return 4; },
+        paddingLeft: function () { return 0; }, paddingRight: function () { return 6; }, paddingTop: function () { return aire(4, 2.4, 1.4); }, paddingBottom: function () { return aire(4, 2.4, 1.4); },
       };
     }
     function sinLineas() {
@@ -578,20 +592,20 @@
     function pagina() {
     var dd = {
       pageSize: CARTA ? "LETTER" : "A4",
-      pageMargins: [40, 34, 40, 50],
+      pageMargins: [40, aire(34, 26, 20), 40, aire(50, 40, 34)],
       info: { title: (d.titulo_doc || tipo.nombre || tipo.titulo) + " " + doc.numero, author: A.nombre, subject: tipo.titulo + (v.destino ? ", " + v.destino : ""), creator: A.nombre, producer: A.nombre },
       content: contenido,
       images: { logo: location.origin + conf.pdf.logo },
       footer: function (pag, total) {
         return {
-          margin: [40, 16, 40, 0],
+          margin: [40, aire(16, 12, 10), 40, 0],
           columns: [
             { text: conf.pdf.pie, style: "pie" },
             { text: doc.numero + ", página " + pag + " de " + total, style: "pie", alignment: "right", width: 160 },
           ],
         };
       },
-      defaultStyle: { font: "Txt", fontSize: 9.2, color: col.tinta, lineHeight: 1.18 },
+      defaultStyle: { font: "Txt", fontSize: aire(9.2, 9.2, 8.8), color: col.tinta, lineHeight: aire(1.18, 1.1, 1.04) },
       styles: {
         agNombre: { font: "Tit", bold: true, fontSize: 11, color: col.tinta, margin: [0, 0, 0, 2] },
         agDatos: { fontSize: 8, color: col.suave, lineHeight: 1.3 },
@@ -601,8 +615,8 @@
         secTit: { font: "Tit", bold: true, fontSize: 9, color: col.acento, margin: [0, 0, 0, 4], characterSpacing: 0.3 },
         subTit: { font: "Tit", bold: true, fontSize: 9, color: col.tinta, margin: [0, 0, 0, 2] },
         etq: { fontSize: 8.5, color: col.suave },
-        val: { fontSize: 9.2, color: col.tinta },
-        valB: { fontSize: 9.2, color: col.tinta, bold: true },
+        val: { fontSize: aire(9.2, 9.2, 8.8), color: col.tinta },
+        valB: { fontSize: aire(9.2, 9.2, 8.8), color: col.tinta, bold: true },
         th: { font: "Tit", bold: false, fontSize: 8, color: col.suave },
         totEtq: { font: "Tit", bold: true, fontSize: 10 },
         totVal: { font: "Tit", bold: true, fontSize: 10 },
