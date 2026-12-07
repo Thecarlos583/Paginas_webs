@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 07-12-2026: Clínica Veterinaria Nehru, vista previa (prompt 65)
+- Hecho y publicado: `clinica-nehru/` (inicio, servicios, urgencias, cita, como-llegar), noindex. Dial de 24 horas en la portada, ficha de la mascota guardada en el telefono, urgencia que arma el mensaje. 7 servicios marcados (ejemplo), sin precios. Verificador en 0.
+- Datos del negocio en `clinica-nehru/datos/config.json` (WhatsApp, Instagram, ciudad, direccion). Sin numero, los botones muestran un aviso con el mensaje.
+- Generador: `contexto-claude-code/_generadores/clinica_nehru.py`.
+- Falta: logo (`Descargas/logo-nehru.png` y regenerar), WhatsApp, ciudad y direccion, Instagram, servicios reales y fotos.
+
 ## 07-12-2026: YouTravel 48zb, las dos facturas del Excel
 - Revisado: el 48z ya había tomado las dos. Solo faltaba que la del fee saliera sin Rutas, Itinerario ni Dom/Tlf, como el modelo. Arreglado (`sin_viaje` en la configuración) y publicado en `/admin` (marca `48zb-20261207-1900`). Regreso: etiqueta `antes-de-48zb`. Comparación campo por campo en el LEEME del módulo.
 - Preguntar a la Sra. Patricia: (1) el fee del modelo, ¿es por pasajero o por todo el viaje? Hoy se multiplica por pasajero. (2) En la del fee, ¿van todos los pasajeros o solo el primero? Hoy van todos. (3) ¿Imprime sobre forma libre? El modelo no trae membrete, título ni número y el panel sí los pone. (4) ¿Quiere NAC y TAX por cada pasajero, como en el modelo? Hoy las tasas salen en un solo renglón.
