@@ -6,6 +6,7 @@ import {
 } from "./util.js";
 import { SIGUIENTE, TIPOS, idCorto, limpiarContenido } from "./contenido.js";
 import { FACTURAS, facturaDesdeViaje } from "./factura.js";
+import { bloquesPorAerolinea, facturasDeBloques } from "./boletos.js";
 import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
 
 const INTENTOS = 5;
@@ -45,7 +46,7 @@ export async function api(req, env, ruta, conf) {
       if (metodo === "GET") return await listarDocs(req, db, yo);
       if (metodo === "POST") return await nuevoDoc(req, db, yo);
     }
-    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|viaje|tasa))?$/);
+    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|facturas|viaje|tasa))?$/);
     if (m) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
@@ -56,6 +57,8 @@ export async function api(req, env, ruta, conf) {
       if (m[2] === "factura" && metodo === "GET") return await prepararFactura(req, db, yo, id, conf);
       if (m[2] === "viaje" && metodo === "PUT") return await marcarViaje(req, db, yo, id);
       if (m[2] === "tasa" && metodo === "POST") return await actualizarTasa(req, db, yo, id);
+      if (m[2] === "facturas" && metodo === "GET") return await prepararBloques(db, yo, id, conf);
+      if (m[2] === "facturas" && metodo === "POST") return await generarFacturas(req, db, yo, id, conf);
     }
 
     // Vista previa: limpia y calcula igual que al guardar, pero no escribe nada.
@@ -321,6 +324,62 @@ async function nuevaFactura(db, yo, d, conf) {
   if (ya) return json({ ok: true, ...ya, existia: true });
   const hecho = await crearDoc(db, { tipo: d.tipo, contenido: d.contenido, emision: fechaValida(d.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
   return json({ ok: true, ...hecho });
+}
+
+/* ---------- facturas por aerolínea ---------- */
+
+// Los documentos activos del viaje, de dónde salen los datos (la proforma) y las facturas ya hechas.
+async function viajeFacturable(db, yo, id) {
+  const origen = await docVisible(db, yo, id);
+  if (!puedeEditar(yo, origen)) throw new Aviso("No puede facturar este viaje.", 403);
+  if (origen.estado === "anulado") throw new Aviso("Ese documento está anulado.");
+  const cadena = origen.cadena_id || origen.id;
+  const { results } = await db.prepare(`SELECT d.id, d.tipo, d.numero, d.datos FROM documentos d WHERE d.cadena_id = ?3 AND d.estado = 'activo' AND ${PUEDE} ORDER BY d.creado`)
+    .bind(yo.rol, yo.id, cadena).all();
+  const docs = results.map((r) => ({ ...r, datos: JSON.parse(r.datos) }));
+  const de = (t) => [...docs].reverse().find((d) => d.tipo === t);
+  const base = de("proforma") || de("cotizacion") || de("comprobante") || origen;
+  const ficha = await db.prepare("SELECT telefono, direccion FROM clientes WHERE id = ?").bind(origen.cliente_id).first();
+  const c = base.datos.cliente;
+  const datos = { ...base.datos, cliente: { ...c, direccion: c.direccion || (ficha && ficha.direccion) || "", telefono: c.telefono || (ficha && ficha.telefono) || "" } };
+  const hechas = docs.filter((d) => FACTURAS.includes(d.tipo)).map((d) => ({ id: d.id, tipo: d.tipo, numero: d.numero, proveedor: d.datos.factura.proveedor }));
+  return { origen, cadena, datos, hechas };
+}
+
+const facturaDe = (hechas, tipo, proveedor) => hechas.find((h) => h.tipo === tipo && (tipo === "factura_fee" || norm(h.proveedor).trim() === norm(proveedor).trim()));
+
+async function prepararBloques(db, yo, id, conf) {
+  const { datos, hechas } = await viajeFacturable(db, yo, id);
+  const cfg = conf.documentos;
+  const bloques = bloquesPorAerolinea(datos, datos.cliente).map((b) => ({ ...b, iva: cfg.factura_servicio.iva, hecha: facturaDe(hechas, "factura_servicio", b.aerolinea) || null }));
+  return json({
+    cliente: datos.cliente.nombre,
+    tasa: datos.bs && datos.bs.tasa ? datos.bs.tasa : "", tasa_fecha: hoyVE(),
+    bloques,
+    fee: cfg.factura_fee.renglones.map((r) => ({ ...r, alicuota: r.alicuota ?? cfg.factura_fee.iva, precio_usd: 0 })),
+    fee_hecha: facturaDe(hechas, "factura_fee") || null,
+  });
+}
+
+/** Crea de una vez la factura de cada aerolínea y la del fee. Las que ya existen no se repiten. */
+async function generarFacturas(req, db, yo, id, conf) {
+  const { origen, cadena, datos, hechas } = await viajeFacturable(db, yo, id);
+  const pedido = await cuerpo(req);
+  let nuevas;
+  try {
+    nuevas = facturasDeBloques({ base: datos, pedido }, conf).filter((f) => !facturaDe(hechas, f.tipo, f.contenido.factura.proveedor));
+    // Se revisan todas antes de crear la primera: o salen todas o ninguna.
+    nuevas.forEach((f) => limpiarContenido(f.tipo, f.contenido));
+  } catch (e) { throw comoAviso(e); }
+  const creadas = [];
+  for (const f of nuevas) {
+    if (f.tipo === "factura_fee") {
+      f.contenido.factura.fact_ref = [...hechas, ...creadas].filter((h) => h.tipo === "factura_servicio").map((h) => h.numero).join(", ");
+    }
+    const hecho = await crearDoc(db, { tipo: f.tipo, contenido: f.contenido, emision: fechaValida(pedido.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
+    creadas.push({ ...hecho, tipo: f.tipo });
+  }
+  return json({ ok: true, creadas });
 }
 
 async function inicioDe(db, tipo, conf) {

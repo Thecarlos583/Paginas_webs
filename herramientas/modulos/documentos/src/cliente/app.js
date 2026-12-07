@@ -192,6 +192,7 @@
     if (!yo && h !== "#/entrar") { location.replace("#/entrar"); return; }
     if (yo && h === "#/entrar") { location.replace("#/"); return; }
     var m;
+    if ((m = h.match(/^#\/facturas\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturasDe(Number(m[1])); }
     if ((m = h.match(/^#\/factura\/(servicio|fee)\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaDe("factura_" + m[1], Number(m[2])); }
     if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
     var base = (h.match(/^#\/[a-z]*/) || ["#/"])[0];
@@ -1264,6 +1265,122 @@
     calcular();
   }
 
+  /* ---------- facturas por aerolínea ---------- */
+
+  function vFacturasDe(id) {
+    var v = pantalla("Generar facturas", ["#/doc/" + id, "Volver al documento"]);
+    var c = cargando(v);
+    api("documentos/" + id + "/facturas").then(function (r) { c.remove(); pintarBloques(v, id, r); })
+      .catch(function (e) { c.remove(); v.append(error(e.message)); });
+  }
+
+  function pintarBloques(v, id, r) {
+    var coma = function (n) { return n ? String(n).replace(".", ",") : ""; };
+    var bloques = r.bloques;
+    bloques.forEach(function (b) { b.pax.forEach(function (p) { p.precio_usd = coma(p.precio_usd); p.tasas_usd = coma(p.tasas_usd); }); });
+    var deProforma = bloques.reduce(function (s, b) { return s + b.pax.reduce(function (t, p) { return t + (aNum(p.precio_usd) || 0); }, 0); }, 0);
+    var n = 0;
+    function campo(obj, k, etq, extra) {
+      var i = el("input", Object.assign({ class: "llenar", id: "fb" + (++n), value: obj[k] == null ? "" : String(obj[k]), autocomplete: "off" }, extra || {}));
+      i.addEventListener("input", function () { obj[k] = i.value; resumir(); });
+      return el("div", { class: "campo" }, el("label", { for: i.id, text: etq }), i);
+    }
+    var tasa = { tasa: coma(r.tasa), tasa_fecha: r.tasa_fecha };
+    var fee = r.fee.map(function (x) { return Object.assign({}, x, { precio_usd: "" }); });
+    var caja = el("div", { class: "pila" }), resumen = el("p", { class: "fact-total", "aria-live": "polite" }), cuenta = el("p", { class: "ayuda" });
+    var titulo = function (b, i) { return b.aerolinea.trim() || "Aerolínea " + (i + 1); };
+
+    // Pasa un pasajero a otro bloque (o a uno nuevo). Si ya estaba allí, se suman sus montos.
+    function mover(desde, p, hacia) {
+      var destino = hacia === "nuevo" ? { aerolinea: "", proveedor_rif: "", iva: desde.iva, pax: [], hecha: null } : bloques[Number(hacia)];
+      if (hacia === "nuevo") bloques.push(destino);
+      desde.pax.splice(desde.pax.indexOf(p), 1);
+      var ya = destino.pax.filter(function (x) { return x.id === p.id; })[0];
+      if (ya) ["precio_usd", "tasas_usd"].forEach(function (k) { ya[k] = coma(cent((aNum(ya[k]) || 0) + (aNum(p[k]) || 0))); });
+      else destino.pax.push(p);
+      if (!desde.pax.length) bloques.splice(bloques.indexOf(desde), 1);
+      dibujar();
+    }
+
+    function dibujar() {
+      vaciar(caja);
+      bloques.forEach(function (b, i) {
+        if (b.hecha) {
+          caja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: titulo(b, i) }),
+            el("p", { class: "linea" }, "Ya facturada: ", el("a", { class: "p-num", href: "#/doc/" + b.hecha.id, text: b.hecha.numero }), ". Para rehacerla, anúlela."),
+            el("p", { class: "ayuda", text: b.pax.map(function (p) { return p.nombre; }).join(", ") })));
+          return;
+        }
+        var filas = b.pax.map(function (p) {
+          var sel = el("select", { class: "llenar", id: "fb" + (++n) },
+            bloques.map(function (o, j) { return o.hecha ? null : el("option", { value: String(j), text: titulo(o, j) }); }),
+            el("option", { value: "nuevo", text: "Otro bloque nuevo" }));
+          sel.value = String(i);
+          sel.addEventListener("change", function () { mover(b, p, sel.value); });
+          return el("div", { class: "fact-pax" }, el("p", { class: "fact-pax-nom", text: p.nombre || "Pasajero sin nombre" }),
+            campo(p, "precio_usd", "Boleto " + M.simbolo, { inputmode: "decimal", placeholder: "0,00" }),
+            campo(p, "tasas_usd", "Tasas " + M.simbolo, { inputmode: "decimal", placeholder: "0,00" }),
+            el("div", { class: "campo fact-mover" }, el("label", { for: sel.id, text: "Va en la factura de" }), sel));
+        });
+        caja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: titulo(b, i) }),
+          campo(b, "aerolinea", "Aerolínea (proveedor)"), el("div", { class: "fact-dos" }, campo(b, "proveedor_rif", "Rif del proveedor"), campo(b, "iva", "IVA % del boleto", { inputmode: "decimal" })),
+          filas));
+      });
+      resumir();
+    }
+
+    function resumir() {
+      var total = 0, gente = {}, prov = 0, t = aNum(tasa.tasa) || 0;
+      bloques.forEach(function (b) {
+        var suma = 0;
+        b.pax.forEach(function (p) {
+          var x = (aNum(p.precio_usd) || 0) + (aNum(p.tasas_usd) || 0);
+          suma += x; total += aNum(p.precio_usd) || 0;
+          if (x > 0) gente[p.id] = true;
+        });
+        if (suma > 0 && !b.hecha) prov++;
+      });
+      var cuantos = Object.keys(gente).length;
+      var porPax = fee.reduce(function (s, x) { return s + (aNum(x.precio_usd) || 0); }, 0);
+      var hayFee = !r.fee_hecha && porPax > 0 && cuantos > 0;
+      resumen.textContent = prov + (prov === 1 ? " factura de proveedor" : " facturas de proveedor") + (hayFee ? " y 1 del fee" : "");
+      cuenta.textContent = "Boletos en la proforma: " + din(deProforma) + ". En los bloques: " + din(total) + "." +
+        (hayFee ? " Fee: " + din(porPax) + " por " + cuantos + (cuantos === 1 ? " pasajero" : " pasajeros") + (t ? ", sin IVA " + bs(porPax * cuantos * t) : "") + "." : "") +
+        (!r.fee_hecha && !porPax ? " Sin precio en el fee, no se crea su factura." : "");
+    }
+
+    var err = el("div");
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Generar facturas", onclick: function () {
+      vaciar(err);
+      if (!(aNum(tasa.tasa) > 0)) { err.append(error("Escriba la tasa BCV.")); return; }
+      btn.disabled = true;
+      api("documentos/" + id + "/facturas", { method: "POST", body: {
+        tasa: aNum(tasa.tasa), tasa_fecha: tasa.tasa_fecha, emision: hoy(),
+        bloques: bloques.map(function (b) {
+          return { aerolinea: b.aerolinea, proveedor_rif: b.proveedor_rif, iva: aNum(b.iva), pax: b.pax.map(function (p) {
+            return { id: p.id, nombre: p.nombre, documento: p.documento, ticket: p.ticket, precio_usd: aNum(p.precio_usd) || 0, tasas_usd: aNum(p.tasas_usd) || 0 };
+          }) };
+        }),
+        fee: fee.map(function (x) { return { codigo: x.codigo, descripcion: x.descripcion, alicuota: x.alicuota, precio_usd: aNum(x.precio_usd) || 0 }; }),
+      } }).then(function (x) {
+        aviso(x.creadas.length ? "Listo: " + x.creadas.map(function (f) { return f.numero; }).join(", ") + ". Ábralas desde «Ya hechas»." : "Esas facturas ya existían.");
+        ir("#/doc/" + id);
+      }).catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+
+    var cajaFee = el("fieldset", { class: "fact-bloque" }, el("legend", { text: "Fee de la agencia (una sola factura)" }));
+    if (r.fee_hecha) {
+      cajaFee.append(el("p", { class: "linea" }, "Ya facturado: ", el("a", { class: "p-num", href: "#/doc/" + r.fee_hecha.id, text: r.fee_hecha.numero }), "."));
+    } else {
+      cajaFee.append(el("p", { class: "ayuda", text: "Precio por pasajero. Se multiplica por todos los pasajeros." }));
+      fee.forEach(function (x) { cajaFee.append(campo(x, "precio_usd", x.descripcion + " (" + M.simbolo + ")", { inputmode: "decimal", placeholder: "0,00" })); });
+    }
+    v.append(el("p", { class: "linea", text: r.cliente + ". Una factura por aerolínea y una del fee. Documentos internos, no fiscales." }),
+      el("section", { class: "bloque bloque-fact" }, el("div", { class: "fact-dos" }, campo(tasa, "tasa", "Tasa BCV (Bs. por dólar)", { inputmode: "decimal" }), campo(tasa, "tasa_fecha", "Fecha de la tasa", { type: "date" }))),
+      caja, cajaFee, el("section", { class: "bloque" }, resumen, cuenta, err, btn));
+    dibujar();
+  }
+
   /* ---------- fichas de hotel y condiciones ---------- */
 
   function areaDlg(id, etq, valor, filas) {
@@ -1437,7 +1554,13 @@
       if (doc.tipo !== "proforma" && doc.tipo !== "cotizacion" && !hay("proforma")) otro("Hacer la proforma", { a: "proforma" });
     }
 
-    if (activo && puede && !esFactura(doc.tipo) && FACTURAS.length) {
+    if (activo && puede && !esFactura(doc.tipo) && FACTURAS.length && (d.vuelos || []).length) {
+      // Con vuelos: una factura por aerolínea y una del fee, todas desde un botón.
+      var hechas = cadena.filter(function (x) { return esFactura(x.tipo) && x.estado === "activo"; });
+      sig.append(el("div", { class: "fact-botones" }, el("span", { class: "etq", text: "Facturas internas" }),
+        el("a", { class: "btn btn-borde", href: "#/facturas/de/" + doc.id, text: "Generar facturas" }),
+        hechas.length ? el("p", { class: "ligados" }, "Ya hechas: ", hechas.map(function (x) { return el("a", { class: "p-num", href: "#/doc/" + x.id, text: x.numero }); })) : null));
+    } else if (activo && puede && !esFactura(doc.tipo) && FACTURAS.length) {
       sig.append(el("div", { class: "fact-botones" }, el("span", { class: "etq", text: "Facturas internas" }), el("div", { class: "acc-dos" }, FACTURAS.map(function (t) {
         var ya = cadena.filter(function (x) { return x.tipo === t && x.estado === "activo"; })[0];
         return el("a", { class: "btn btn-borde", href: ya ? "#/doc/" + ya.id : "#/factura/" + t.slice(8) + "/de/" + doc.id, text: ya ? "Ver " + ya.numero : DOCS[t].nombre });
