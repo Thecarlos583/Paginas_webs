@@ -1257,7 +1257,7 @@
         campo("condicion", F.condicion, f.condicion), campo("forma_pago", F.forma_pago, f.forma_pago)]),
       bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
         el("button", { type: "button", class: "btn btn-borde", text: "Agregar renglón", onclick: function () { ponerLinea({ alicuota: cfg.iva, cantidad: 1 }); } }), resumen]),
-      bloque("Detalle", [campo("pasajeros", "Pasajeros (uno por línea, con su cédula)", f.pasajeros, 3), campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3),
+      bloque("Detalle", [campo("pasajeros", "Pasajeros (uno por línea, con su cédula)", f.pasajeros, 3), cfg.sin_viaje ? null : [campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3)],
         cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)]
           : campo("fact_ref", "Factura de servicio a la que corresponde", f.fact_ref)]),
       err, btn);

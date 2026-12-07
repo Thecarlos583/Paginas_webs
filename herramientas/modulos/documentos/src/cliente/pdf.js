@@ -567,9 +567,12 @@
       });
       var libre = function (etq, valor) { if (valor) filas.push([e(etq), { text: valor, style: "val", colSpan: 5 }, {}, {}, {}, {}]); };
       String(f.pasajeros || "").split("\n").filter(Boolean).forEach(function (p, i) { libre(F.pax + " " + (i + 1), p); });
-      libre(F.ruta, f.ruta);
-      libre(F.itinerario, f.itinerario);
-      libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
+      // El modelo de la factura del fee no lleva ruta, itinerario ni domicilio: solo cargos, pasajeros y tasa.
+      if (!tipo.sin_viaje) {
+        libre(F.ruta, f.ruta);
+        libre(F.itinerario, f.itinerario);
+        libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
+      }
       libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));
       contenido.push({ margin: [0, 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
 
