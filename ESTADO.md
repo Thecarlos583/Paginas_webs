@@ -1,5 +1,12 @@
 # ESTADO de Paginas_webs
 
+## 08-12-2026: Agropecuaria La Granja, versión definitiva (prompt 70)
+- El negocio cambió de nombre: El Galpón ahora es **Agropecuaria La Granja**. Web nueva en `agropecuaria-la-granja/` (16 páginas: inicio, quiénes somos, productos, cómo pedir, contacto y una ficha por cada uno de los 11 productos de ejemplo), noindex, WhatsApp +58 414 744 5040, sin ciudad.
+- Colores en la línea de Pico + amarillo Caterpillar #FFCD11 sobre carbón; Barlow Condensed / Barlow; fotos referenciales en duotono. Portón de tranquera que gira al cargar (una vez por sesión) y deja ver 4 corrales con vista rápida; palanca de etapa que anota 4 productos; lista de pedido (guía de despacho) con cantidad, nota por producto y nota general, que se guarda entre páginas y sale por WhatsApp; contador de rodillos tipo horómetro.
+- `agropecuaria-el-galpon/` quedó con un solo `index.html` que redirige a la nueva. La versión anterior está en la etiqueta `antes-70`. La lista guardada con el nombre viejo se pasa sola a la nueva.
+- Generador: `contexto-claude-code/_generadores/agropecuaria_la_granja.py` (+ _estilos.css y _sitio.js). Se edita ahí y se regenera. El de El Galpón queda solo como referencia.
+- Falta confirmar: productos reales y su presentación, ciudad, fotos propias, logo, retiro, entrega y formas de pago.
+
 ## 08-12-2026: Tu Casa Mérida, vista previa (prompt 66)
 - Hecho y publicado: `tu-casa-merida/` (inicio, comprar, alquilar, inmueble, vender, favoritos, nosotros, contacto), noindex. Vitrina de tres preguntas que se voltea en inmuebles, filtros guardados en la URL, favoritos que salen en un solo mensaje, 12 inmuebles de ejemplo en `datos/inmuebles.json` (las páginas lo leen). Verificador en 0 y probado en la dirección real.
 - WhatsApp +58 412 278 7760 (el que abre su enlace wa.link/xosdu7). No se encontró web propia, solo redes y directorios.
@@ -20,7 +27,7 @@
 - Hecho y publicado en `/admin` (sigue en demostración): boletos sin noches e "Incluye" según los vuelos, actualizar la tasa de una proforma con versiones anteriores, pasajeros en cada vuelo, facturas por aerolínea más una del fee y proforma en una hoja. Tabla nueva `versiones`; no se borraron datos (copia en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-48za.sql`). Regreso: etiqueta `antes-de-48za`. Detalle en el LEEME del módulo.
 - **Falta:** que la Sra. Patricia lo revise. Las proformas guardadas antes siguen diciendo "ida y vuelta" hasta abrirlas en Editar y guardar. La tasa sale con 2 decimales y el monto se calcula con todos los que se escriban.
 
-## 07-12-2026: Agropecuaria El Galpón, web completa (prompt 63)
+## 07-12-2026: Agropecuaria El Galpón (hoy La Granja), web completa (prompt 63, reemplazada por el 70)
 - Hecho: `agropecuaria-el-galpon/` rehecha como web de 5 páginas (inicio, quiénes somos, productos, cómo pedir, contacto), noindex. Portón corredizo que abre una vez y deja ver 4 categorías, lista de pedido con cantidad y nota que se conserva entre páginas y sale por WhatsApp, 11 productos de ejemplo sin precios, enfoque avicultura. Verificador en 0. La landing anterior queda en la etiqueta `antes-63`.
 - Generador: `contexto-claude-code/_generadores/agropecuaria_el_galpon.py` (+ _estilos.css y _sitio.js). Se edita ahí y se regenera.
 - Falta confirmar: qué venden (pollos, huevos o insumos), ciudad, productos reales, fotos, logo, retiro, entrega y formas de pago.
@@ -40,7 +47,7 @@
 - Hecho: `casa-y-disenos/` publicada (9 páginas, noindex). v2 el mismo día: su negro y dorado, su video, fotos, textos y preguntas frecuentes; muestrario con su foto donde solo cambia la pared (telas en tablero aparte), presupuesto que sí llega por WhatsApp. Generador `contexto-claude-code/_generadores/casa_disenos.py`. v3 el mismo día: en la foto ahora cambian también el sofá (7 telas) y los tres cojines (6 juegos), con máscaras propias en `mascaras.css`; puntos dorados para tocar sobre la foto, botón "Ver la original" y 4 combinaciones sugeridas. Movimiento como el de su web: brillo dorado en "en Lechería", línea que se traza, fotos que se acercan, botones que pasan a blanco, cinta de servicios y clientes con pausa, total del presupuesto que cuenta.
 - Falta: respuesta de Wendy; permiso de fotos y logo (van por enlace desde su web), precios vigentes.
 
-## 05-12-2026: Agropecuaria El Galpón, landing (prompt 59)
+## 05-12-2026: Agropecuaria El Galpón (hoy La Granja), landing (prompt 59)
 - Hecho: `agropecuaria-el-galpon/` publicada (una página, noindex). Galpón con puertas corredizas que abren a las categorías, enfocada en avicultura, pollos (lo aclaró Carlos el 05-12), 8 productos de ejemplo sin precios con filtros y lista de pedido por WhatsApp.
 - Falta: si venden pollos, huevos o solo insumos; ciudad, productos reales, fotos propias y logo.
 
