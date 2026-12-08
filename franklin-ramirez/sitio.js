@@ -108,7 +108,7 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var t = f.tipo.value, c = f.ciudad.value;
-      var m = "Hola, Franklin. Vi su página y tengo un proyecto";
+      var m = "Buenas, arquitecto. Vi su página y tengo un proyecto";
       m += t ? " de " + t.toLowerCase() : "";
       m += c ? " en " + c : "";
       m += ". ¿Podemos conversar?";
@@ -134,7 +134,7 @@
         puntos.forEach(function (pt) { pt.classList.toggle("activo", pt.getAttribute("data-z") === z); });
         bots.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-zona") === z)); });
         var b = bots.filter(function (x) { return x.getAttribute("data-zona") === z; })[0];
-        if (b && ir) { ir.href = wa("Hola, Franklin. Tengo un proyecto en " + b.getAttribute("data-donde") + ". ¿Podemos conversar?"); }
+        if (b && ir) { ir.href = wa("Buenas, arquitecto. Tengo un proyecto en " + b.getAttribute("data-donde") + ". ¿Podemos conversar?"); }
         if (b && nom) nom.textContent = b.getAttribute("data-donde");
       }
       puntos.forEach(function (pt) {
@@ -187,7 +187,7 @@
       return { tipo: tipo, ciudad: ciudad, m2: m2, desc: (desc.value || "").trim(), nombre: (f.nombre.value || "").trim() };
     }
     function msg(v) {
-      var l = ["Hola, Franklin. Le escribo desde su página para contarle mi proyecto.", ""];
+      var l = ["Buenas, arquitecto. Le escribo desde su página para contarle mi proyecto.", ""];
       l.push("Tipo de espacio: " + v.tipo);
       l.push("Ciudad: " + v.ciudad);
       if (v.m2) l.push("Metros cuadrados aproximados: " + v.m2 + " m²");
