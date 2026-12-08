@@ -1,5 +1,12 @@
 # ESTADO de Paginas_webs
 
+## 08-12-2026: Franklin Ramírez, ajustes 69b (pedido de Carlos)
+- Sin «Estudio» ni «& Asociados»: ahora es «Franklin Ramírez, arquitecto». Se quitó la página Estudio.
+- Obras ocultas por ahora (se agregan después): en el generador, MOSTRAR_OBRAS = True las devuelve con su página y sus fichas. estudio.html, obras.html y las fichas de obra redirigen al inicio.
+- Zonas: queda claro que tiene obras en Mérida, La Grita y el Táchira.
+- Lectura: la letra ancha solo en títulos grandes; textos chicos más grandes y gris más claro; rótulos del mapa más grandes; los textos chicos del dibujo se ocultan en el teléfono.
+- Quedan 4 páginas: inicio, áreas, zonas, cuéntenos su proyecto. Regreso a la versión con obras y estudio: etiqueta antes-69b.
+
 ## 08-12-2026: Franklin Ramírez, plano nocturno (prompt 69, reemplaza al 62)
 - Hecho y publicado: `franklin-ramirez/` rehecha desde cero, 8 páginas (inicio, estudio, áreas con 8 anclas, obras, una ficha por obra, zonas, cuéntenos su proyecto), noindex. Build `69-20261208-1011` confirmado en vivo.
 - Negro carbón + blanco cálido + amarillo Caterpillar #FFCD11; Panchang / Switzer (Fontshare). Escena firma: una plomada que se arrastra con el dedo y levanta la fachada de ejemplo del plano a la obra gris y a la obra terminada (botones Plano, Obra gris, Terminada; teclado). Escalímetro con la consulta montado sobre el borde de la portada. Menú a pantalla completa con fotos; barra de 5 abajo en el teléfono.

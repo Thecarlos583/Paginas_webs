@@ -1,4 +1,4 @@
-/* Franklin Ramírez & Asociados · plano nocturno (prompt 69). JS clásico; la página se lee completa sin él. */
+/* Franklin Ramírez, arquitecto · plano nocturno (prompt 69). JS clásico; la página se lee completa sin él. */
 (function () {
   "use strict";
   var TEL = document.documentElement.getAttribute("data-tel") || "";
@@ -57,7 +57,7 @@
       esc.style.setProperty("--p", p + "%");
       esc.style.setProperty("--q", q + "%");
       esc.style.setProperty("--pn", (p / 100).toFixed(4));
-      esc.classList.toggle("lado-izq", p > 70);
+      esc.classList.toggle("lado-izq", p > 52);
       var n = nombre(p);
       if (lect) lect.textContent = Math.round(p) + " % · " + n;
       if (agarre) { agarre.setAttribute("aria-valuenow", Math.round(p)); agarre.setAttribute("aria-valuetext", Math.round(p) + " por ciento, " + n); }
@@ -108,7 +108,7 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var t = f.tipo.value, c = f.ciudad.value;
-      var m = "Hola, Franklin Ramírez & Asociados. Vi su página y tengo un proyecto";
+      var m = "Hola, Franklin. Vi su página y tengo un proyecto";
       m += t ? " de " + t.toLowerCase() : "";
       m += c ? " en " + c : "";
       m += ". ¿Podemos conversar?";
@@ -134,7 +134,7 @@
         puntos.forEach(function (pt) { pt.classList.toggle("activo", pt.getAttribute("data-z") === z); });
         bots.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-zona") === z)); });
         var b = bots.filter(function (x) { return x.getAttribute("data-zona") === z; })[0];
-        if (b && ir) { ir.href = wa("Hola, Franklin Ramírez & Asociados. Tengo un proyecto en " + b.getAttribute("data-donde") + ". ¿Podemos conversar?"); }
+        if (b && ir) { ir.href = wa("Hola, Franklin. Tengo un proyecto en " + b.getAttribute("data-donde") + ". ¿Podemos conversar?"); }
         if (b && nom) nom.textContent = b.getAttribute("data-donde");
       }
       puntos.forEach(function (pt) {
@@ -187,7 +187,7 @@
       return { tipo: tipo, ciudad: ciudad, m2: m2, desc: (desc.value || "").trim(), nombre: (f.nombre.value || "").trim() };
     }
     function msg(v) {
-      var l = ["Hola, Franklin Ramírez & Asociados. Les escribo desde su página para contarles mi proyecto.", ""];
+      var l = ["Hola, Franklin. Le escribo desde su página para contarle mi proyecto.", ""];
       l.push("Tipo de espacio: " + v.tipo);
       l.push("Ciudad: " + v.ciudad);
       if (v.m2) l.push("Metros cuadrados aproximados: " + v.m2 + " m²");
@@ -217,7 +217,7 @@
       abrir(wa(msg(v)));
       setTimeout(function () { enviar.removeAttribute("aria-busy"); $(".txt", enviar).textContent = "Enviar por WhatsApp"; }, 1800);
     });
-    /* Guarde su lámina: imagen PNG con el cajetín del estudio */
+    /* Guarde su lámina: imagen PNG con cajetín de plano */
     if (guardar) guardar.addEventListener("click", function () {
       var v = pinta(); if (!v.tipo || !v.ciudad) return;
       var c = document.createElement("canvas"), W = 1080, H = 1350; c.width = W; c.height = H;
@@ -248,8 +248,8 @@
       /* cajetín */
       var cy = H - 230; x.strokeStyle = AM; x.lineWidth = 2; x.strokeRect(80, cy, W - 160, 150);
       x.beginPath(); x.moveTo(600, cy); x.lineTo(600, cy + 150); x.moveTo(800, cy); x.lineTo(800, cy + 150); x.stroke();
-      x.fillStyle = AM; x.font = eti; x.fillText("ESTUDIO", 100, cy + 36); x.fillText("ZONAS", 620, cy + 36); x.fillText("FECHA", 820, cy + 36);
-      x.fillStyle = BL; x.font = "700 26px Panchang, 'Arial Black', sans-serif"; x.fillText("Franklin Ramírez", 100, cy + 84); x.fillText("& Asociados", 100, cy + 122);
+      x.fillStyle = AM; x.font = eti; x.fillText("ARQUITECTO", 100, cy + 36); x.fillText("OBRAS EN", 620, cy + 36); x.fillText("FECHA", 820, cy + 36);
+      x.fillStyle = BL; x.font = "700 26px Panchang, 'Arial Black', sans-serif"; x.fillText("Franklin Ramírez", 100, cy + 100);
       x.font = "500 22px Switzer, 'Segoe UI', sans-serif"; x.fillStyle = GR; x.fillText("Mérida", 620, cy + 80); x.fillText("La Grita", 620, cy + 108); x.fillText("Táchira", 620, cy + 136);
       var d = new Date(); x.fillText(("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(), 820, cy + 80);
       x.fillStyle = GR; x.font = "500 20px Switzer, 'Segoe UI', sans-serif"; x.fillText("WhatsApp " + (document.documentElement.getAttribute("data-tel-ver") || ""), 80, H - 52);
