@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 08-12-2026: Franklin Ramírez, ajustes 69c (pedido de Carlos)
+- Trato profesional: la marca dice «Arq. Franklin Ramírez»; los mensajes de WhatsApp empiezan «Buenas, arquitecto.»; en los textos va «el arquitecto» o redacción directa, nunca «Franklin» suelto.
+- Textos sin tono de presentación ni de venta: se quitaron «Franklin tiene obras…», «Franklin le responde…», «¿Quiere ver más trabajos?» y «Escribir no lo compromete a nada».
+- Pendiente igual que en la 69b: obras con nombres y fotos, el «16» y el logo.
+
 ## 08-12-2026: Franklin Ramírez, ajustes 69b (pedido de Carlos)
 - Sin «Estudio» ni «& Asociados»: ahora es «Franklin Ramírez, arquitecto». Se quitó la página Estudio.
 - Obras ocultas por ahora (se agregan después): en el generador, MOSTRAR_OBRAS = True las devuelve con su página y sus fichas. estudio.html, obras.html y las fichas de obra redirigen al inicio.
