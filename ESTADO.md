@@ -1,5 +1,13 @@
 # ESTADO de Paginas_webs
 
+## 08-12-2026: Franklin Ramírez, plano nocturno (prompt 69, reemplaza al 62)
+- Hecho y publicado: `franklin-ramirez/` rehecha desde cero, 8 páginas (inicio, estudio, áreas con 8 anclas, obras, una ficha por obra, zonas, cuéntenos su proyecto), noindex. Build `69-20261208-1011` confirmado en vivo.
+- Negro carbón + blanco cálido + amarillo Caterpillar #FFCD11; Panchang / Switzer (Fontshare). Escena firma: una plomada que se arrastra con el dedo y levanta la fachada de ejemplo del plano a la obra gris y a la obra terminada (botones Plano, Obra gris, Terminada; teclado). Escalímetro con la consulta montado sobre el borde de la portada. Menú a pantalla completa con fotos; barra de 5 abajo en el teléfono.
+- Novedad: «Guarde su lámina» en el formulario: crea una imagen PNG con los datos del proyecto en un cajetín de plano (en el teléfono se comparte, en la computadora se descarga). El mensaje de WhatsApp sale completo con tildes.
+- Las obras (Residencia Villa Los Pratos, La Guajira) salen como «Obra por confirmar» con espacio para fotos; el «16» no se menciona. Fotos de Unsplash por enlace marcadas «Imagen referencial».
+- Generador `contexto-claude-code/_generadores/franklin.py` (+ _estilos.css y _sitio.js); para sumar fotos u obras se edita la lista OBRAS arriba. Versión 62 en la etiqueta `antes-69` y en `_generadores/_viejos/franklin_62*`.
+- Falta: confirmar nombres de las obras, el «16», fotos de obras y logo.
+
 ## 08-12-2026: Agropecuaria La Granja, versión definitiva (prompt 70)
 - El negocio cambió de nombre: El Galpón ahora es **Agropecuaria La Granja**. Web nueva en `agropecuaria-la-granja/` (16 páginas: inicio, quiénes somos, productos, cómo pedir, contacto y una ficha por cada uno de los 11 productos de ejemplo), noindex, WhatsApp +58 414 744 5040, sin ciudad.
 - Colores en la línea de Pico + amarillo Caterpillar #FFCD11 sobre carbón; Barlow Condensed / Barlow; fotos referenciales en duotono. Portón de tranquera que gira al cargar (una vez por sesión) y deja ver 4 corrales con vista rápida; palanca de etapa que anota 4 productos; lista de pedido (guía de despacho) con cantidad, nota por producto y nota general, que se guarda entre páginas y sale por WhatsApp; contador de rodillos tipo horómetro.
