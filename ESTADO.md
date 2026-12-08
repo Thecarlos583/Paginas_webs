@@ -19,7 +19,8 @@
 - Hecho y publicado: `tu-casa-merida/` (inicio, comprar, alquilar, inmueble, vender, favoritos, nosotros, contacto), noindex. Vitrina de tres preguntas que se voltea en inmuebles, filtros guardados en la URL, favoritos que salen en un solo mensaje, 12 inmuebles de ejemplo en `datos/inmuebles.json` (las páginas lo leen). Verificador en 0 y probado en la dirección real.
 - WhatsApp +58 412 278 7760 (el que abre su enlace wa.link/xosdu7). No se encontró web propia, solo redes y directorios.
 - Generador: `contexto-claude-code/_generadores/tu_casa_merida.py` (+ _estilos.css y _sitio.js). Se edita ahí y se regenera; no pisa el JSON.
-- Falta: logo (`Descargas/logo-tucasamerida.png` y regenerar), inmuebles, fotos y precios reales, y su respuesta.
+- Se quitaron los precios y el filtro de precio por pedido de Carlos: el precio se consulta por WhatsApp o en la oficina.
+- Falta: logo (`Descargas/logo-tucasamerida.png` y regenerar), inmuebles y fotos reales, y su respuesta.
 
 ## 07-12-2026: Clínica Veterinaria Nehru, vista previa (prompt 65)
 - Hecho y publicado: `clinica-nehru/` (inicio, servicios, urgencias, cita, como-llegar), noindex. Dial de 24 horas en la portada, ficha de la mascota guardada en el telefono, urgencia que arma el mensaje. 7 servicios marcados (ejemplo), sin precios. Verificador en 0.

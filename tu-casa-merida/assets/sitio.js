@@ -22,8 +22,6 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
     });
   }
-  function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function precioTxt(p) { return "US$ " + miles(p.precio) + (p.operacion === "alquiler" ? " al mes" : ""); }
   function foto(url, w, h) {
     if (!url) return "";
     if (url.indexOf("images.unsplash.com") === -1) return url;
@@ -88,14 +86,14 @@
     if (!items.length) return "Hola, Tu Casa Mérida. Quiero información sobre sus inmuebles.";
     var t = "Hola, Tu Casa Mérida. " + (items.length === 1 ? "Me interesa este inmueble" : "Me interesan estos inmuebles") + " de la vista previa:\n";
     t += items.map(function (p, i) {
-      return (i + 1) + ". " + p.id + ", " + p.titulo + ", " + p.zona + ", " + precioTxt(p) + (p.ejemplo ? " (ejemplo)" : "");
+      return (i + 1) + ". " + p.id + ", " + p.titulo + ", " + p.zona + (p.ejemplo ? " (ejemplo)" : "");
     }).join("\n");
     if (nota) t += "\n" + nota.trim();
-    return t + "\n¿Me pueden dar información?";
+    return t + "\n¿Me pueden dar " + (items.length === 1 ? "el precio" : "los precios") + " y más información?";
   }
   function mensajeUno(p) {
-    return "Hola, Tu Casa Mérida. Me interesa el " + p.id + " (" + p.titulo + ", " + p.zona + ", " + precioTxt(p) + ")" +
-      (p.ejemplo ? ", que vi como ejemplo en la vista previa" : "") + ". ¿Me pueden dar información?";
+    return "Hola, Tu Casa Mérida. Me interesa el " + p.id + " (" + p.titulo + ", " + p.zona + ")" +
+      (p.ejemplo ? ", que vi como ejemplo en la vista previa" : "") + ". ¿Me pueden dar el precio y más información?";
   }
 
   /* ---------- Afiche de inmueble ---------- */
@@ -115,7 +113,7 @@
       "<p class=\"banda\"><span>" + OP[p.operacion] + "</span><span class=\"ref\">" + esc(p.id) + "</span></p>" +
       "<a class=\"marco\" href=\"" + href + "\" tabindex=\"-1\" aria-hidden=\"true\"><img src=\"" + foto(p.fotos[0], 640, 440) + "\" alt=\"\" width=\"640\" height=\"440\" loading=\"lazy\" decoding=\"async\">" +
       (p.ejemplo ? "<span class=\"et et-ej\">Ejemplo</span><span class=\"et et-ref\">Imagen referencial</span>" : "") + "</a>" +
-      "<div class=\"cuerpo\"><p class=\"precio\">US$ " + miles(p.precio) + (p.operacion === "alquiler" ? "<small> al mes</small>" : "") + "</p>" +
+      "<div class=\"cuerpo\">" +
       "<" + h + " class=\"nombre\"><a href=\"" + href + "\">" + esc(p.titulo) + "</a></" + h + ">" +
       "<p class=\"zona\">" + ICO.pin + esc(p.zona) + "</p>" + rasgos(p) +
       "<div class=\"pie-ficha\"><a class=\"ver\" href=\"" + href + "\">Ver ficha</a>" + botonGuardar(p) + "</div></div></article>";
@@ -205,8 +203,8 @@
         var p = muestra[k], caja = $(".cara-res", li), parecido = p && exactos.indexOf(p) === -1;
         voltear(li, function () {
           caja.innerHTML = p ? (parecido ? '<p class="parecido">Se le parece</p>' : "") + afiche(p) :
-            '<div class="sin-mas"><p class="grande">¿Busca algo distinto?</p><p>Cuéntenos la zona y el presupuesto que tiene en mente.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="' +
-            wa("Hola, Tu Casa Mérida. " + frase(vit) + ". Les cuento mi zona y presupuesto:") + '">' + ICO.wa + '<span>Contarles más</span></a></div>';
+            '<div class="sin-mas"><p class="grande">¿Busca algo distinto?</p><p>Cuéntenos la zona y lo que necesita.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="' +
+            wa("Hola, Tu Casa Mérida. " + frase(vit) + ". Les cuento mi zona y lo que necesito:") + '">' + ICO.wa + '<span>Contarles más</span></a></div>';
           caja.hidden = false; $(".cara-preg", li).hidden = true; marcarBotones();
         }, k * 90);
       });
@@ -297,7 +295,7 @@
       }).join("");
       var l = todos().filter(function (p) { return p.zona === actual; });
       panel.innerHTML = '<h3>En ' + esc(actual) + '</h3><ul>' + l.slice(0, 4).map(function (p) {
-        return '<li><a href="inmueble.html?id=' + encodeURIComponent(p.id) + '"><img src="' + foto(p.fotos[0], 180, 140) + '" alt="" width="90" height="70" loading="lazy"><span class="t"><b>' + esc(p.titulo) + "</b><span>" + OP[p.operacion] + (p.ejemplo ? ", ejemplo" : "") + '</span></span><span class="p">US$ ' + miles(p.precio) + "</span></a></li>";
+        return '<li><a href="inmueble.html?id=' + encodeURIComponent(p.id) + '"><img src="' + foto(p.fotos[0], 180, 140) + '" alt="" width="90" height="70" loading="lazy"><span class="t"><b>' + esc(p.titulo) + "</b><span>" + OP[p.operacion] + (p.ejemplo ? ", ejemplo" : "") + '</span></span></a></li>';
       }).join("") + "</ul>";
     }
     caja.onclick = function (e) {
@@ -312,7 +310,7 @@
     var l = todos().filter(function (p) { return p.destacado; }).slice(0, 4);
     var v = favoritos();
     c.innerHTML = l.map(function (p) {
-      return '<div class="mini"><img src="' + foto(p.fotos[0], 360, 270) + '" alt="' + esc(p.titulo) + '" width="360" height="270" loading="lazy"><p><b>US$ ' + miles(p.precio) + "</b><span>" + esc(p.titulo) + "</span></p>" + botonGuardar(p) + "</div>";
+      return '<div class="mini"><img src="' + foto(p.fotos[0], 360, 270) + '" alt="' + esc(p.titulo) + '" width="360" height="270" loading="lazy"><p><b>' + esc(p.titulo) + "</b><span>" + esc(p.zona) + "</span></p>" + botonGuardar(p) + "</div>";
     }).join("");
     m.textContent = v.length ? mensajeLista(v) : "Toque Guardar en los que le gusten y aquí se escribe su mensaje.";
     m.classList.toggle("vacia", !v.length);
@@ -336,31 +334,24 @@
     var rej = $("#rejilla"); if (!rej) return;
     var op = D.body.dataset.op, f = $("#filtros"), cuenta = $("#cuenta"), hoja = $("#panel-filtros"), abrir = $("#abrir-filtros");
     var base = function () { return todos().filter(function (p) { return p.operacion === op; }); };
-    var precios = op === "venta" ? [20000, 30000, 45000, 60000, 80000, 100000] : [200, 250, 300, 350, 400, 500];
-    ["desde", "hasta"].forEach(function (n) {
-      var s = f.elements[n];
-      s.innerHTML = '<option value="">' + (n === "desde" ? "Sin mínimo" : "Sin máximo") + "</option>" +
-        precios.map(function (x) { return '<option value="' + x + '">US$ ' + miles(x) + "</option>"; }).join("");
-    });
     f.elements.zona.innerHTML = '<option value="">Todas las zonas</option>' + zonas().map(function (z) { return "<option>" + esc(z) + "</option>"; }).join("");
     var q = new URLSearchParams(location.search);
-    ["tipo", "hab", "banos", "zona", "desde", "hasta"].forEach(function (n) {
+    ["tipo", "hab", "banos", "zona"].forEach(function (n) {
       var v = q.get(n); if (v == null) return;
       var campo = f.elements[n];
       if (campo.tagName === "SELECT") campo.value = $$("option", campo).some(function (o) { return o.value === v; }) ? v : "";
       else if ($$("input[name=" + n + "]", f).some(function (i) { return i.value === v; })) campo.value = v;
     });
     function valores() {
-      var o = {}; ["tipo", "hab", "banos", "zona", "desde", "hasta"].forEach(function (n) { o[n] = f.elements[n].value || ""; }); return o;
+      var o = {}; ["tipo", "hab", "banos", "zona"].forEach(function (n) { o[n] = f.elements[n].value || ""; }); return o;
     }
     function pintar(escribirURL) {
       var v = valores();
-      var desde = Number(v.desde) || 0, hasta = Number(v.hasta) || Infinity;
       var l = base().filter(function (p) {
         return (!v.tipo || p.tipo === v.tipo) && (!v.hab || p.habitaciones >= Number(v.hab)) &&
-          (!v.banos || p.banos >= Number(v.banos)) && (!v.zona || p.zona === v.zona) && p.precio >= desde && p.precio <= hasta;
+          (!v.banos || p.banos >= Number(v.banos)) && (!v.zona || p.zona === v.zona);
       });
-      l.sort(function (a, b) { return a.precio - b.precio; });
+      l.sort(function (a, b) { return !!b.destacado - !!a.destacado; });
       rej.innerHTML = l.length ? l.map(function (p) { return afiche(p, "h2"); }).join("") :
         '<div class="vacio"><h2>Ningún ejemplo cumple todos esos filtros</h2><p>Quite alguno o cuéntenos lo que busca.</p><div class="fila"><button type="button" class="btn btn-linea" data-limpiar>Quitar filtros</button><a class="btn btn-wa" target="_blank" rel="noopener" href="' +
         wa("Hola, Tu Casa Mérida. Busco " + VERBO[op] + " algo en Mérida y quiero contarles los detalles.") + '">' + ICO.wa + "<span>Escribir por WhatsApp</span></a></div></div>";
@@ -368,15 +359,6 @@
       var activos = Object.keys(v).filter(function (k) { return v[k]; }).length;
       $$("[data-activos]").forEach(function (x) { x.textContent = activos; x.hidden = !activos; });
       var ap = $("#aplicar"); if (ap) ap.textContent = "Ver " + plural(l.length, "inmueble", "inmuebles");
-      var regla = $("#regla");
-      if (regla) {
-        var todosP = base().map(function (p) { return p.precio; });
-        var min = Math.min.apply(null, todosP), max = Math.max.apply(null, todosP);
-        regla.innerHTML = base().map(function (p) {
-          var x = max === min ? 50 : (p.precio - min) / (max - min) * 100;
-          return '<i style="left:' + x.toFixed(1) + '%"' + (p.precio >= desde && p.precio <= hasta ? ' class="dentro"' : "") + "></i>";
-        }).join("");
-      }
       if (escribirURL) {
         var s = new URLSearchParams();
         Object.keys(v).forEach(function (k) { if (v[k]) s.set(k, v[k]); });
@@ -421,7 +403,7 @@
       return '<button type="button" class="g-foto" data-i="' + i + '" aria-label="Ampliar foto ' + (i + 1) + " de " + p.fotos.length + '"><img src="' + foto(u, 1100, 800) + '" srcset="' + foto(u, 640, 465) + " 640w, " + foto(u, 1100, 800) + ' 1100w" sizes="(min-width: 900px) 60vw, 100vw" alt="' + (i === 0 ? esc(p.titulo) : "") + '" width="1100" height="800"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + "></button>";
     }).join("");
     var parecidos = todos().filter(function (x) { return x.operacion === p.operacion && x.id !== p.id; })
-      .sort(function (a, b) { return (b.tipo === p.tipo) - (a.tipo === p.tipo) || Math.abs(a.precio - p.precio) - Math.abs(b.precio - p.precio); }).slice(0, 3);
+      .sort(function (a, b) { return (b.tipo === p.tipo) - (a.tipo === p.tipo) || Math.abs(a.habitaciones - p.habitaciones) - Math.abs(b.habitaciones - p.habitaciones); }).slice(0, 3);
     c.innerHTML =
       (falta ? '<p class="contenedor aviso-falta">Ese inmueble ya no está en la lista. Le mostramos otro.</p>' : "") +
       '<nav class="miga contenedor" aria-label="Ruta"><a href="' + lista + '">Volver a ' + (p.operacion === "venta" ? "Comprar" : "Alquilar") + "</a></nav>" +
@@ -436,8 +418,7 @@
       (p.habitaciones ? "<div><dt>Habitaciones</dt><dd>" + p.habitaciones + "</dd></div>" : "") +
       "<div><dt>Baños</dt><dd>" + p.banos + "</dd></div><div><dt>Superficie</dt><dd>" + p.metros + " m²</dd></div></dl></div>" +
       '<aside class="ficha-caja op-' + p.operacion + '"><p class="banda"><span>' + OP[p.operacion] + '</span><span class="ref">' + esc(p.id) + "</span></p>" +
-      '<div class="cuerpo"><p class="precio">US$ ' + miles(p.precio) + (p.operacion === "alquiler" ? "<small> al mes</small>" : "") + "</p>" +
-      (p.ejemplo ? '<p class="nota">Precio de ejemplo.</p>' : "") +
+      '<div class="cuerpo"><p class="consulta">Consulte el precio por WhatsApp o en la oficina.</p>' +
       '<a class="btn btn-wa ancho" target="_blank" rel="noopener" href="' + wa(mensajeUno(p)) + '">' + ICO.wa + "<span>Preguntar por WhatsApp</span></a>" +
       '<div class="fila">' + botonGuardar(p) + '<button type="button" class="guardar" id="compartir-ficha"><span>Compartir</span></button></div>' +
       '<p class="mensaje-listo">Su mensaje ya va escrito:<q>' + esc(mensajeUno(p)) + "</q></p></div></aside></div>" +
@@ -493,7 +474,7 @@
     var v = favoritos(), nota = $("#nota"), msg = $("#mensaje"), enviar = $("#enviar-lista");
     c.innerHTML = v.length ? v.map(porId).map(function (p) {
       var href = "inmueble.html?id=" + encodeURIComponent(p.id);
-      return '<li><a href="' + href + '" class="f"><img src="' + foto(p.fotos[0], 300, 240) + '" alt="" width="150" height="120"></a><div class="t"><p class="precio">US$ ' + miles(p.precio) + (p.operacion === "alquiler" ? "<small> al mes</small>" : "") + '</p><a href="' + href + '"><b>' + esc(p.titulo) + "</b></a><span>" + OP[p.operacion] + ", " + esc(p.zona) + (p.ejemplo ? ". Ejemplo" : "") + '</span><button type="button" data-guardar="' + esc(p.id) + '" class="quitar">Quitar</button></div></li>';
+      return '<li><a href="' + href + '" class="f"><img src="' + foto(p.fotos[0], 300, 240) + '" alt="" width="150" height="120"></a><div class="t"><a href="' + href + '"><b>' + esc(p.titulo) + "</b></a><span>" + OP[p.operacion] + ", " + esc(p.zona) + (p.ejemplo ? ". Ejemplo" : "") + '</span><button type="button" data-guardar="' + esc(p.id) + '" class="quitar">Quitar</button></div></li>';
     }).join("") : '<li class="vacio"><h2>Todavía no ha guardado ninguno</h2><p>Toque Guardar en los inmuebles que le gusten y aparecen aquí.</p><div class="fila"><a class="btn btn-rojo" href="comprar.html">Ver en venta</a><a class="btn btn-linea" href="alquilar.html">Ver en alquiler</a></div></li>';
     var texto = mensajeLista(v, nota && nota.value);
     if (msg) { msg.textContent = v.length ? texto : "Aquí se escribe su mensaje cuando guarde un inmueble."; msg.classList.toggle("vacia", !v.length); }

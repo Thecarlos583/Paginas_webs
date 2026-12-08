@@ -10,7 +10,6 @@ zona          Zona o sector
 habitaciones  Número (0 en los locales)
 banos         Número
 metros        Metros cuadrados
-precio        Solo el número, en dólares (en alquiler es por mes)
 destacado     true para que salga en el inicio
 ejemplo       true muestra las etiquetas "Ejemplo" e "Imagen referencial". En un inmueble real, false.
 descripcion   Una o dos frases

@@ -218,9 +218,7 @@ p{text-wrap:pretty}
 .et-ej{left:8px;top:8px;background:#fff;color:var(--rojo-2)}
 .et-ref{right:8px;bottom:8px;background:rgb(12 22 51/.78);color:#fff;font-weight:600}
 .cuerpo{display:flex;flex-direction:column;gap:6px;padding:14px;flex:1}
-.precio{font-stretch:112%;font-weight:800;font-size:1.5rem;color:var(--azul);line-height:1.1;font-variant-numeric:tabular-nums}
-.precio small{font-size:.8rem;font-weight:600;color:var(--tinta-2);font-stretch:100%}
-.nombre{font-size:1.04rem;font-stretch:100%;letter-spacing:0;line-height:1.25}
+.nombre{font-size:1.15rem;font-stretch:100%;letter-spacing:0;line-height:1.25}
 .nombre a{text-decoration:none}
 .zona{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--tinta-2)}
 .zona svg{color:var(--rojo)}
@@ -273,13 +271,12 @@ p{text-wrap:pretty}
 .zona-panel{background:#fff;color:var(--tinta);border-radius:var(--r2);padding:18px;box-shadow:var(--sombra-2);min-width:0;align-self:start}
 .zona-panel h3{font-size:1.3rem;padding-bottom:12px;border-bottom:3px solid var(--rojo)}
 .zona-panel ul{list-style:none}
-.zona-panel li a{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--linea);text-decoration:none}
+.zona-panel li a{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--linea);text-decoration:none}
 .zona-panel li:last-child a{border-bottom:0}
 .zona-panel img{width:76px;height:60px;object-fit:cover;border-radius:var(--r1)}
 .zona-panel .t{display:grid;line-height:1.3}
 .zona-panel .t b{font-size:.92rem}
 .zona-panel .t span{font-size:.8rem;color:var(--tinta-2)}
-.zona-panel .p{font-weight:800;color:var(--azul);font-size:.92rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (min-width:900px){.zona-s .contenedor{grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:60px;min-height:640px;align-content:center}.zona-panel{min-height:340px}}
 
 /* ---------- Favoritos en el inicio y teléfono de mensaje ---------- */
@@ -383,10 +380,6 @@ legend{font-weight:700;font-size:.92rem;margin-bottom:8px;padding:0}
 .filtros-cab{display:flex;align-items:center;justify-content:space-between}
 .filtros-cab h2{font-size:1.3rem}
 .filtros-pie{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dos-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.regla{position:relative;height:22px;margin:0 6px 10px;border-bottom:3px solid var(--linea)}
-.regla i{position:absolute;bottom:-7px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #9AA5BC;transition:background-color 200ms ease,border-color 200ms ease}
-.regla i.dentro{background:var(--rojo);border-color:var(--rojo)}
 .vacio{grid-column:1/-1;list-style:none;background:var(--fondo-2);border-radius:var(--r2);padding:30px 22px;display:grid;gap:14px;justify-items:start}
 .vacio h2{font-size:1.4rem}
 @media (max-width:979px){
@@ -400,7 +393,6 @@ legend{font-weight:700;font-size:.92rem;margin-bottom:8px;padding:0}
   .catalogo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;align-items:start;padding-block:36px 80px}
   .filtros{background:#fff;border:1px solid var(--linea);border-top:4px solid var(--rojo);border-radius:var(--r2);padding:20px;box-shadow:var(--sombra)}
   .filtros .cerrar,#abrir-filtros,#aplicar{display:none}
-  .filtros .dos-campos{grid-template-columns:1fr}
   .catalogo .rejilla{grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
 }
 .franja-ayuda{background:var(--azul);color:#fff;padding-block:48px}
@@ -441,7 +433,7 @@ legend{font-weight:700;font-size:.92rem;margin-bottom:8px;padding:0}
 .datos dd{font-weight:700;font-variant-numeric:tabular-nums}
 .ficha-caja{background:#fff;border:1px solid var(--linea);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sombra);align-self:start}
 .ficha-caja .cuerpo{padding:18px;gap:12px}
-.ficha-caja .precio{font-size:2.2rem}
+.consulta{font-size:1.12rem;font-weight:800;color:var(--azul);line-height:1.3}
 .ficha-caja .fila .guardar{flex:1}
 .mensaje-listo{font-size:.84rem;color:var(--tinta-2)}
 .mensaje-listo q{display:block;margin-top:6px;background:#D9FDD3;color:var(--tinta);border-radius:12px 12px 3px 12px;padding:9px 12px;quotes:none}
@@ -480,7 +472,6 @@ legend{font-weight:700;font-size:.92rem;margin-bottom:8px;padding:0}
 .mi-lista .t{display:grid;gap:2px;line-height:1.3;align-content:start}
 .mi-lista .t>span{font-size:.84rem;color:var(--tinta-2)}
 .mi-lista .t>a{text-decoration:none}
-.mi-lista .precio{font-size:1.15rem}
 .quitar{justify-self:start;min-height:40px;text-decoration:underline;font-size:.88rem;font-weight:600;color:var(--rojo-2)}
 @media (min-width:600px){.mi-lista li:not(.vacio){grid-template-columns:170px minmax(0,1fr)}.mi-lista .f img{width:170px}}
 @media (min-width:900px){.favoritos{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;padding-block:44px 80px}}
