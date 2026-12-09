@@ -188,3 +188,6 @@ Publicada vista previa en pico-arquitectura/ (generador contexto-claude-code/_ge
 
 ## YouTravel, panel /admin: 48zc (2026-12-08)
 Publicado en youtravelagenciadeviajes.com/admin (build 48zc-20261208-2019). Hecho: ticket electronico opcional por vuelo y pasajero (la cotizacion no lo muestra), montos en un renglon o desglosados, hoja de confirmacion de WhatsApp con persona de contacto, acomodacion junto a la categoria de habitacion, cuotas con desglose automatico, busqueda por RIF e importar clientes de Excel/CSV, boton Nueva factura (Factura 1 y 2). Migracion 004-contacto.sql aplicada en D1 (copia previa en secretos\respaldos). Pendiente: que la Sra. Patricia confirme si la proforma conserva el ticket y si la acomodacion reemplaza o suma a la categoria; probar la importacion con su Excel real; en el voucher de hotel el ticket no aparece porque ese formato no lleva tabla de pasajeros.
+
+## 9-dic: seguridad 71, Parte B y barrido de repos
+Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo-* y 6 posadas de demostracion; SRI en GSAP de mansion-la-faraona; .gitignore ampliado. Pendiente de Carlos: ver la lista final del informe (renovacion automatica en Porkbun, publicar la landing en Netlify con `_headers`).

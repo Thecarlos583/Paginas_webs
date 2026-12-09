@@ -1,3 +1,10 @@
 
 # caché local de wrangler
 .wrangler/
+# secretos y datos locales (71)
+.env
+.dev.vars
+node_modules/
+CLAUDE.local.md
+.venv/
+venv/
