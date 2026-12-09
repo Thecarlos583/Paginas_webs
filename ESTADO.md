@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 09-12-2026: Franklin Ramírez, web sobria (prompt 69 nuevo, reemplaza al plano nocturno)
+- Hecho: `franklin-ramirez/` rehecha desde cero, 7 páginas (inicio, obras, una por obra: Villa Los Pratos y La Guaimarala, estudio, zonas, cuéntenos su proyecto), noindex. Vuelve el nombre «Estudio de Arquitectura Franklin Ramírez & Asociados» y la página Estudio (el prompt del 09-12 manda sobre el 69b). Portada: la firma del arquitecto se escribe sola sobre carbón (2 s, una vez; quieta con movimiento reducido). Blanco cálido y carbón; amarillo CAT solo en la línea de los títulos, el botón principal y la página activa. Bricolage Grotesque / Atkinson Hyperlegible Next en `assets/fuentes`. Formulario que arma el WhatsApp con «Buenas, arquitecto.» y muestra el mensaje en vivo. `areas.html` lleva a `estudio.html#areas` y `obra-la-guajira.html` a `obras.html`.
+- Build `69-20261209-1148`. Regreso: etiqueta `antes-69-sobrio` (versión 69c). Generador `contexto-claude-code/_generadores/franklin.py` (+ _estilos.css y _sitio.js); fotos de obras en `contexto-claude-code/clientes/franklin-ramirez/material/obras/<id>/` y se vuelve a correr.
+- Pendiente: fotos reales de las dos obras (las 5 del 09-12 eran flyers de Agropecuaria Mi Granja, no se usaron), logo si lo tiene, y que Franklin la vea.
+
 ## 09-12-2026: YouTravel panel, 48zc fase 8 (Actividades: Título)
 - Hecho: «Nombre» de cada actividad pasa a llamarse «Título (nombre del tour)» (era el mismo dato, no se duplicó; los documentos viejos siguen igual). Obligatorio al guardar si la actividad tiene fecha o descripción (el aviso lleva a la casilla). En negrita sobre la descripción en cotización, proforma, comprobante y voucher (el voucher ahora imprime las actividades). Sin título no sale línea vacía; los textos se ven como texto, sin HTML. Sin migración. Etiqueta `antes-de-48zc-f8`, build `48zc-20261209-1129`.
 - Pendiente: que la Sra. Patricia pruebe la casilla.

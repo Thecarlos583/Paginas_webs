@@ -1,272 +1,150 @@
-/* Franklin Ramírez, arquitecto · plano nocturno (prompt 69). JS clásico; la página se lee completa sin él. */
+/* Estudio de Arquitectura Franklin Ramírez & Asociados · prompt 69 sobrio.
+   JS clásico; cada parte en su propia función protegida. Todo el contenido ya está en el HTML. */
 (function () {
   "use strict";
-  var TEL = document.documentElement.getAttribute("data-tel") || "";
+  var TEL = "584147445040";
   var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function $(s, c) { return (c || document).querySelector(s); }
-  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
-  function wa(t) { return "https://wa.me/" + TEL + "?text=" + encodeURIComponent(t); }
-  function abrir(url) { var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
-  function seguro(f) { try { f(); } catch (e) { if (window.console) console.warn(e); } }
+  var raiz = document.documentElement;
 
-  /* ---------- Menú a pantalla completa ---------- */
-  seguro(function () {
-    var menu = $("#menu"); if (!menu) return;
-    var ultimo = null;
-    function abre(e) {
-      if (e) e.preventDefault();
-      ultimo = document.activeElement;
-      menu.hidden = false;
-      requestAnimationFrame(function () { menu.classList.add("abierto"); });
-      document.body.style.overflow = "hidden";
-      $$("[data-abre-menu]").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
-      var c = $(".cerrar-menu", menu); if (c) c.focus();
+  function seguro(fn) { try { fn(); } catch (e) { if (window.console) console.warn(e); } }
+
+  /* Telón entre páginas: sale al tocar un enlace interno y se retira en la página nueva */
+  function telon() {
+    if (raiz.classList.contains("telon-llega")) setTimeout(function () { raiz.classList.remove("telon-llega"); }, 700);
+    if (quieto) return;
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      if (a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("data-visor")) return;
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || /^(https?:|mailto:|tel:)/i.test(href)) return;
+      var destino = new URL(a.href, location.href);
+      if (destino.pathname === location.pathname) return;
+      ev.preventDefault();
+      try { sessionStorage.setItem("telon", "1"); } catch (e) {}
+      raiz.classList.add("saliendo");
+      setTimeout(function () { location.href = a.href; }, 380);
+    });
+    window.addEventListener("pageshow", function (ev) {
+      if (ev.persisted) raiz.classList.remove("saliendo", "telon-llega");
+    });
+  }
+
+  /* Hoja con las páginas (teléfono) */
+  function hoja() {
+    var d = document.getElementById("hoja");
+    var abrir = document.querySelector(".barra-indice");
+    if (!d || !abrir || typeof d.showModal !== "function") return;
+    function cerrar() {
+      d.classList.remove("abierta");
+      setTimeout(function () { if (d.open) d.close(); }, quieto ? 0 : 280);
     }
-    function cierra() {
-      menu.classList.remove("abierto");
-      document.body.style.overflow = "";
-      $$("[data-abre-menu]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
-      setTimeout(function () { if (!menu.classList.contains("abierto")) menu.hidden = true; }, 340);
-      if (ultimo && ultimo.focus) ultimo.focus();
+    abrir.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      d.showModal();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add("abierta"); }); });
+    });
+    d.querySelector(".hoja-cerrar").addEventListener("click", cerrar);
+    d.addEventListener("cancel", function (ev) { ev.preventDefault(); cerrar(); });
+    d.addEventListener("click", function (ev) { if (ev.target === d) cerrar(); });
+    d.addEventListener("close", function () { d.classList.remove("abierta"); });
+  }
+
+  /* Visor de fotos de una galería */
+  function visor() {
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-visor]"));
+    if (!items.length) return;
+    var d = document.createElement("dialog");
+    d.className = "visor";
+    d.setAttribute("aria-label", "Visor de fotos");
+    d.innerHTML = '<div class="visor-cab"><span class="visor-cuenta" aria-live="polite"></span>' +
+      '<button type="button" class="visor-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button></div>' +
+      '<div class="visor-img"><img alt=""></div>' +
+      '<div class="visor-nav"><button type="button" class="visor-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>' +
+      '<button type="button" class="visor-sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button></div>';
+    document.body.appendChild(d);
+    if (typeof d.showModal !== "function") return;
+    var img = d.querySelector(".visor-img img"), cuenta = d.querySelector(".visor-cuenta"), actual = 0, x0 = null;
+    function mostrar(i) {
+      actual = (i + items.length) % items.length;
+      var a = items[actual], chica = a.querySelector("img");
+      img.src = a.getAttribute("href");
+      img.alt = chica ? chica.alt : "";
+      cuenta.textContent = a.getAttribute("data-visor") + " · " + (actual + 1) + " de " + items.length;
     }
-    $$("[data-abre-menu]").forEach(function (b) { b.addEventListener("click", abre); });
-    $$(".cerrar-menu", menu).forEach(function (b) { b.addEventListener("click", cierra); });
-    $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { if (a.getAttribute("href").indexOf("#") > -1) cierra(); }); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("abierto")) cierra(); });
-    /* foto que cambia al pasar (computadora) */
-    var fotos = $$(".menu-foto img", menu);
-    $$(".menu-lista>li>a", menu).forEach(function (a, i) {
-      a.addEventListener("mouseenter", function () { fotos.forEach(function (f, j) { f.classList.toggle("ve", j === i); }); });
-      a.addEventListener("focus", function () { fotos.forEach(function (f, j) { f.classList.toggle("ve", j === i); }); });
+    items.forEach(function (a, i) {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); mostrar(i); d.showModal(); });
     });
-  });
+    d.querySelector(".visor-cerrar").addEventListener("click", function () { d.close(); });
+    d.querySelector(".visor-ant").addEventListener("click", function () { mostrar(actual - 1); });
+    d.querySelector(".visor-sig").addEventListener("click", function () { mostrar(actual + 1); });
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") mostrar(actual - 1);
+      if (ev.key === "ArrowRight") mostrar(actual + 1);
+    });
+    d.addEventListener("touchstart", function (ev) { x0 = ev.touches[0].clientX; }, { passive: true });
+    d.addEventListener("touchend", function (ev) {
+      if (x0 === null) return;
+      var dx = ev.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 48) mostrar(actual + (dx < 0 ? 1 : -1));
+    });
+  }
 
-  /* ---------- La plomada: del plano a la obra ---------- */
-  seguro(function () {
-    var esc = $("[data-escena]"); if (!esc) return;
-    var pl = $(".plomada", esc), lect = $(".plomada .lectura", esc), agarre = $(".agarre", esc);
-    var botones = $$(".estados button");
-    var DEF = window.matchMedia("(min-width: 1000px)").matches ? 80 : 66, p = DEF;
-    var bg = $(".estados [data-estado='Obra gris']"); if (bg) bg.setAttribute("data-p", DEF);
-    function nombre(v) { return v < 8 ? "Plano" : v > 92 ? "Obra terminada" : "Obra gris"; }
-    function pon(v, animado) {
-      p = Math.max(0, Math.min(100, v));
-      var banda = 30 * Math.sin(Math.PI * p / 100);
-      var q = Math.max(0, p - banda);
-      if (animado && !quieto) { esc.classList.add("anim"); clearTimeout(pon.t); pon.t = setTimeout(function () { esc.classList.remove("anim"); }, 760); }
-      esc.style.setProperty("--p", p + "%");
-      esc.style.setProperty("--q", q + "%");
-      esc.style.setProperty("--pn", (p / 100).toFixed(4));
-      esc.classList.toggle("lado-izq", p > 52);
-      var n = nombre(p);
-      if (lect) lect.textContent = Math.round(p) + " % · " + n;
-      if (agarre) { agarre.setAttribute("aria-valuenow", Math.round(p)); agarre.setAttribute("aria-valuetext", Math.round(p) + " por ciento, " + n); }
-      botones.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-estado") === n)); });
-    }
-    function x2p(x) { var r = esc.getBoundingClientRect(); return (x - r.left) / r.width * 100; }
-    var arrastra = false, ini = null, movio = false;
-    esc.addEventListener("pointerdown", function (e) {
-      if (e.button && e.button !== 0) return;
-      if (e.target.closest("button:not(.agarre),a,select,input")) return;
-      ini = { x: e.clientX, y: e.clientY }; movio = false;
-      arrastra = e.target.closest(".agarre") || e.pointerType === "mouse";
-      if (arrastra) { try { esc.setPointerCapture(e.pointerId); } catch (er) {} }
-    });
-    esc.addEventListener("pointermove", function (e) {
-      if (!ini) return;
-      var dx = e.clientX - ini.x, dy = e.clientY - ini.y;
-      if (!arrastra && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { arrastra = true; try { esc.setPointerCapture(e.pointerId); } catch (er) {} }
-      if (arrastra && (Math.abs(dx) > 3 || movio)) { movio = true; pon(x2p(e.clientX), false); }
-    });
-    function suelta(e) {
-      if (ini && !movio && e && e.type === "pointerup" && !e.target.closest(".agarre")) pon(x2p(e.clientX), true);
-      ini = null; arrastra = false;
-    }
-    esc.addEventListener("pointerup", suelta);
-    esc.addEventListener("pointercancel", function () { ini = null; arrastra = false; });
-    if (agarre) agarre.addEventListener("keydown", function (e) {
-      var k = e.key, v = null;
-      if (k === "ArrowRight" || k === "ArrowUp") v = p + 5;
-      else if (k === "ArrowLeft" || k === "ArrowDown") v = p - 5;
-      else if (k === "Home") v = 0; else if (k === "End") v = 100;
-      else if (k === "PageUp") v = p + 20; else if (k === "PageDown") v = p - 20;
-      if (v !== null) { e.preventDefault(); pon(v, true); }
-    });
-    botones.forEach(function (b) { b.addEventListener("click", function () { pon(parseFloat(b.getAttribute("data-p")), true); }); });
-    /* entrada: el plano se traza y la plomada levanta la obra, una sola vez */
-    if (!quieto) {
-      pon(0, false);
-      esc.classList.add("js-trazo");
-      setTimeout(function () { pon(DEF, true); }, 1250);
-      setTimeout(function () { esc.classList.remove("js-trazo"); }, 2500);
-    } else pon(DEF, false);
-  });
-
-  /* ---------- Escalímetro de la portada ---------- */
-  seguro(function () {
-    var f = $("#consulta"); if (!f) return;
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var t = f.tipo.value, c = f.ciudad.value;
-      var m = "Buenas, arquitecto. Vi su página y tengo un proyecto";
-      m += t ? " de " + t.toLowerCase() : "";
-      m += c ? " en " + c : "";
-      m += ". ¿Podemos conversar?";
-      abrir(wa(m));
-    });
-  });
-
-  /* ---------- Áreas: foto al pasar (computadora) ---------- */
-  seguro(function () {
-    var fotos = $$(".areas-foto img"), rot = $(".areas-foto .rot");
-    if (!fotos.length) return;
-    $$(".areas-lista a").forEach(function (a, i) {
-      function ve() { fotos.forEach(function (f, j) { f.classList.toggle("ve", j === i); }); if (rot) rot.textContent = a.getAttribute("data-esc"); }
-      a.addEventListener("mouseenter", ve); a.addEventListener("focus", ve);
-    });
-  });
-
-  /* ---------- Mapa de zonas ---------- */
-  seguro(function () {
-    $$("[data-mapa]").forEach(function (cont) {
-      var puntos = $$(".punto", cont), bots = $$("[data-zona]", cont), ir = $("[data-zona-wa]", cont), nom = $("[data-zona-nom]", cont);
-      function marca(z) {
-        puntos.forEach(function (pt) { pt.classList.toggle("activo", pt.getAttribute("data-z") === z); });
-        bots.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-zona") === z)); });
-        var b = bots.filter(function (x) { return x.getAttribute("data-zona") === z; })[0];
-        if (b && ir) { ir.href = wa("Buenas, arquitecto. Tengo un proyecto en " + b.getAttribute("data-donde") + ". ¿Podemos conversar?"); }
-        if (b && nom) nom.textContent = b.getAttribute("data-donde");
-      }
-      puntos.forEach(function (pt) {
-        pt.addEventListener("click", function () { marca(pt.getAttribute("data-z")); });
-        pt.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); marca(pt.getAttribute("data-z")); } });
-      });
-      bots.forEach(function (b) { b.addEventListener("click", function () { marca(b.getAttribute("data-zona")); }); });
-    });
-  });
-
-  /* ---------- Galería de obra (visor con miniaturas) ---------- */
-  seguro(function () {
-    var g = $("[data-galeria]"); if (!g) return;
-    var mins = $$(".miniaturas button", g), cuenta = $(".cuenta", g), grande = $(".grande", g);
-    mins.forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        mins.forEach(function (x) { x.removeAttribute("aria-current"); });
-        b.setAttribute("aria-current", "true");
-        if (cuenta) cuenta.textContent = (i + 1) + " de " + mins.length;
-        var src = b.getAttribute("data-src"), img = $("img", grande);
-        if (src && img) img.src = src;
-      });
-    });
-  });
-
-  /* ---------- Desplazamiento suave con el puntero (solo computadora, nunca con el scroll) ---------- */
-  seguro(function () {
-    if (quieto || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    $$("[data-deriva]").forEach(function (zona) {
-      var obj = $(zona.getAttribute("data-deriva"), zona) || zona; var fx = 0, fy = 0, pend = false;
-      zona.addEventListener("pointermove", function (e) {
-        var r = zona.getBoundingClientRect();
-        fx = ((e.clientX - r.left) / r.width - .5) * -12; fy = ((e.clientY - r.top) / r.height - .5) * -8;
-        if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; obj.style.transform = "translate3d(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px,0) scale(1.02)"; }); }
-      });
-      zona.addEventListener("pointerleave", function () { obj.style.transform = ""; });
-    });
-  });
-
-  /* ---------- Cuéntenos su proyecto ---------- */
-  seguro(function () {
-    var f = $("#proyecto"); if (!f) return;
-    var hoja = $("#hoja"), enviar = $("#enviar"), guardar = $("#guardar"), motivo = $("#motivo");
-    var otra = $(".otra", f), desc = f.descripcion, cont = $("#cont");
-    function val() {
-      var tipo = (f.querySelector("input[name=tipo]:checked") || {}).value || "";
-      var ciudad = (f.querySelector("input[name=ciudad]:checked") || {}).value || "";
-      if (ciudad === "Otra localidad") ciudad = (f.localidad.value || "").trim() ? f.localidad.value.trim() : "";
-      var m2 = (f.m2.value || "").trim();
-      return { tipo: tipo, ciudad: ciudad, m2: m2, desc: (desc.value || "").trim(), nombre: (f.nombre.value || "").trim() };
-    }
-    function msg(v) {
-      var l = ["Buenas, arquitecto. Le escribo desde su página para contarle mi proyecto.", ""];
-      l.push("Tipo de espacio: " + v.tipo);
-      l.push("Ciudad: " + v.ciudad);
-      if (v.m2) l.push("Metros cuadrados aproximados: " + v.m2 + " m²");
-      if (v.desc) l.push("Descripción: " + v.desc);
-      if (v.nombre) l.push("Mi nombre: " + v.nombre);
+  /* Formulario: arma el mensaje y lo abre en WhatsApp */
+  function formulario() {
+    var f = document.getElementById("proyecto");
+    if (!f) return;
+    var carta = document.getElementById("carta"), boton = document.getElementById("enviar"),
+      nota = document.getElementById("enviar-nota"), cuenta = document.getElementById("cuenta");
+    var NOTA_FALTA = nota.textContent;
+    function valor(n) { var e = f.elements[n]; return e ? String(e.value || "").trim() : ""; }
+    function tipo() { var e = f.querySelector('input[name="tipo"]:checked'); return e ? e.value : ""; }
+    function mensaje() {
+      var l = ["Buenas, arquitecto. Quiero contarle un proyecto.", ""];
+      l.push("Tipo de espacio: " + (tipo() || "por definir"));
+      l.push("Ciudad: " + (valor("ciudad") || "por definir"));
+      if (valor("metros")) l.push("Metros aproximados: " + valor("metros").replace(/\s*m(2|²)\s*$/i, "") + " m²");
+      if (valor("descripcion")) { l.push(""); l.push(valor("descripcion")); }
+      if (valor("nombre")) { l.push(""); l.push("Mi nombre es " + valor("nombre") + "."); }
       return l.join("\n");
     }
-    function pinta() {
-      var v = val();
-      var sel = (f.querySelector("input[name=ciudad]:checked") || {}).value;
-      if (otra) otra.hidden = sel !== "Otra localidad";
-      if (cont) cont.textContent = (desc.value || "").length + " / 400";
-      function dd(id, t, vac) { var e = $("#" + id); if (!e) return; e.textContent = t || vac; e.classList.toggle("vacio", !t); }
-      dd("h-tipo", v.tipo, "Por elegir"); dd("h-ciudad", v.ciudad, "Por elegir");
-      dd("h-m2", v.m2 ? v.m2 + " m²" : "", "Sin indicar"); dd("h-desc", v.desc, "Sin descripción todavía");
-      dd("h-nombre", v.nombre, "Opcional");
-      var listo = v.tipo && v.ciudad;
-      [enviar, guardar].forEach(function (b) { if (b) b.setAttribute("aria-disabled", listo ? "false" : "true"); });
-      if (motivo) motivo.textContent = listo ? "" : (!v.tipo ? "Elija el tipo de espacio para continuar." : "Elija la ciudad para continuar.");
-      return v;
+    function listo() { return !!tipo() && !!valor("ciudad"); }
+    function pintar() {
+      carta.textContent = mensaje();
+      cuenta.textContent = valor("descripcion").length;
+      var ok = listo();
+      boton.setAttribute("aria-disabled", ok ? "false" : "true");
+      nota.textContent = ok ? "Se abre WhatsApp con el mensaje listo." : NOTA_FALTA;
     }
-    f.addEventListener("input", pinta); f.addEventListener("change", pinta);
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = pinta(); if (!v.tipo || !v.ciudad) { if (motivo) motivo.focus && motivo.focus(); return; }
-      enviar.setAttribute("aria-busy", "true"); $(".txt", enviar).textContent = "Abriendo WhatsApp";
-      abrir(wa(msg(v)));
-      setTimeout(function () { enviar.removeAttribute("aria-busy"); $(".txt", enviar).textContent = "Enviar por WhatsApp"; }, 1800);
-    });
-    /* Guarde su lámina: imagen PNG con cajetín de plano */
-    if (guardar) guardar.addEventListener("click", function () {
-      var v = pinta(); if (!v.tipo || !v.ciudad) return;
-      var c = document.createElement("canvas"), W = 1080, H = 1350; c.width = W; c.height = H;
-      var x = c.getContext("2d"); if (!x) return;
-      var AM = "#FFCD11", CA = "#131311", BL = "#F2EEE6", GR = "#B9B4A8";
-      var tit = "700 44px Panchang, 'Arial Black', sans-serif", txt = "500 30px Switzer, 'Segoe UI', sans-serif", eti = "600 20px Switzer, 'Segoe UI', sans-serif";
-      x.fillStyle = CA; x.fillRect(0, 0, W, H);
-      x.strokeStyle = "rgba(255,205,17,.07)"; x.lineWidth = 1;
-      for (var i = 0; i <= W; i += 30) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, H); x.stroke(); }
-      for (var j = 0; j <= H; j += 30) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
-      x.strokeStyle = AM; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
-      x.fillStyle = AM; x.font = eti; x.fillText("CUÉNTENOS SU PROYECTO · LÁMINA DEL CLIENTE", 80, 112);
-      x.fillStyle = BL; x.font = tit; x.fillText("Mi proyecto", 80, 186);
-      function partir(t, ancho) {
-        var pal = t.split(/\s+/), r = [], l = "";
-        pal.forEach(function (w) { var p2 = l ? l + " " + w : w; if (x.measureText(p2).width > ancho && l) { r.push(l); l = w; } else l = p2; });
-        if (l) r.push(l); return r;
+    f.addEventListener("input", pintar);
+    f.addEventListener("change", pintar);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!listo()) {
+        nota.textContent = NOTA_FALTA;
+        var primero = !tipo() ? f.querySelector('input[name="tipo"]') : f.elements.ciudad;
+        if (primero) primero.focus();
+        return;
       }
-      var y = 250;
-      [["TIPO DE ESPACIO", v.tipo], ["CIUDAD", v.ciudad], ["METROS CUADRADOS APROX.", v.m2 ? v.m2 + " m²" : "Sin indicar"], ["DESCRIPCIÓN", v.desc || "Sin descripción"], ["NOMBRE", v.nombre || "Sin indicar"]].forEach(function (f2) {
-        x.strokeStyle = "rgba(255,205,17,.45)"; x.lineWidth = 1; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke();
-        x.fillStyle = AM; x.font = eti; x.fillText(f2[0], 80, y + 40);
-        x.fillStyle = BL; x.font = txt;
-        var ls = partir(f2[1], W - 160).slice(0, f2[0] === "DESCRIPCIÓN" ? 7 : 2);
-        ls.forEach(function (l, k) { x.fillText(l, 80, y + 86 + k * 40); });
-        y += 86 + ls.length * 40 + 18;
-      });
-      /* cajetín */
-      var cy = H - 230; x.strokeStyle = AM; x.lineWidth = 2; x.strokeRect(80, cy, W - 160, 150);
-      x.beginPath(); x.moveTo(600, cy); x.lineTo(600, cy + 150); x.moveTo(800, cy); x.lineTo(800, cy + 150); x.stroke();
-      x.fillStyle = AM; x.font = eti; x.fillText("ARQUITECTO", 100, cy + 36); x.fillText("OBRAS EN", 620, cy + 36); x.fillText("FECHA", 820, cy + 36);
-      x.fillStyle = BL; x.font = "700 26px Panchang, 'Arial Black', sans-serif"; x.fillText("Franklin Ramírez", 100, cy + 100);
-      x.font = "500 22px Switzer, 'Segoe UI', sans-serif"; x.fillStyle = GR; x.fillText("Mérida", 620, cy + 80); x.fillText("La Grita", 620, cy + 108); x.fillText("Táchira", 620, cy + 136);
-      var d = new Date(); x.fillText(("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(), 820, cy + 80);
-      x.fillStyle = GR; x.font = "500 20px Switzer, 'Segoe UI', sans-serif"; x.fillText("WhatsApp " + (document.documentElement.getAttribute("data-tel-ver") || ""), 80, H - 52);
-      c.toBlob(function (blob) {
-        if (!blob) return;
-        var nombre = "mi-proyecto-franklin-ramirez.png";
-        var archivo = null; try { archivo = new File([blob], nombre, { type: "image/png" }); } catch (er) {}
-        function baja() {
-          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
-          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-        }
-        var tactil = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        if (tactil && archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-          navigator.share({ files: [archivo], title: "Mi proyecto" }).catch(function (er) { if (!er || er.name !== "AbortError") baja(); });
-        } else baja();
-      }, "image/png");
+      var url = "https://wa.me/" + TEL + "?text=" + encodeURIComponent(mensaje());
+      boton.setAttribute("aria-busy", "true");
+      boton.querySelector("span").textContent = "Abriendo WhatsApp…";
+      window.open(url, "_blank", "noopener");
+      setTimeout(function () {
+        boton.removeAttribute("aria-busy");
+        boton.querySelector("span").textContent = "Enviar por WhatsApp";
+      }, 1400);
     });
-    pinta();
-  });
+    window.franklinMensaje = mensaje; /* para la prueba automática */
+    pintar();
+  }
+
+  function iniciar() {
+    seguro(telon);
+    seguro(hoja);
+    seguro(visor);
+    seguro(formulario);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
 })();
