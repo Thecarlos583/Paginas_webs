@@ -82,7 +82,7 @@ export function panel(conf, cabeceras) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.nombre || "Panel de documentos")}</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="build" content="48zd-20261208-2037">
+<meta name="build" content="48zc-20261209-0203">
 <meta name="theme-color" content="${esc(col.tema || "#000")}">
 <meta name="color-scheme" content="only light">
 <link rel="manifest" href="/admin/manifest.webmanifest">

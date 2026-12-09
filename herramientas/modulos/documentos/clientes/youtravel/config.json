@@ -326,16 +326,13 @@
       "ANULADO"
     ],
     "habitaciones": [
-      "Estándar",
-      "Superior",
-      "Suite",
-      "Familiar"
-    ],
-    "acomodaciones": [
       "Sencilla",
       "Doble",
       "Triple",
-      "Cuádruple"
+      "Cuádruple",
+      "Junior suite",
+      "Suite",
+      "Otro"
     ],
     "codigos": [
       "NAC",

@@ -397,7 +397,7 @@
       }
       detalle.HTL = (d.hospedajes || []).map(function (h) {
         return { stack: [t(h.hotel, "subTit", { margin: [0, 4, 0, 2] }), ficha([["Categoría o plan", h.plan], ["Check-in", [fecha(h.entrada), hora12(h.hora_entrada)].filter(Boolean).join(", ")],
-          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Habitación", h.habitacion], ["Acomodación", h.acomodacion],
+          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Tipo de habitación", h.habitacion], ["Acomodación", h.acomodacion],
           ["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]])] };
       });
       detalle.ACT = (d.actividades || []).map(function (a) {
@@ -527,7 +527,7 @@
       filas.push([e(V.entrada), x(fecha(v.ida), "valB"), e(V.hora_entrada), x(hora12(w.hora_entrada))]);
       filas.push([e(V.salida), x(fecha(v.vuelta), "valB"), e(V.hora_salida), x(hora12(w.hora_salida))]);
       ancha(V.habitacion, w.habitacion);
-      ancha(V.acomodacion || "Acomodación", w.acomodacion);
+      ancha("Acomodación", w.acomodacion);
       ancha(V.plan, w.plan);
       ancha(V.incluye, w.incluye_hotel);
       ancha(V.direccion, w.direccion);

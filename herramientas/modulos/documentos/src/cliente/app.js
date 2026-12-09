@@ -528,6 +528,24 @@
       return n;
     }
     var nId = 0;
+    // Tipo de habitación (48zc-b): selector con la lista de la agencia; "Otro" abre un campo de texto.
+    // Un valor guardado que no está en la lista (categoría vieja) se muestra en "Otro" sin reescribirlo.
+    function tipoHabitacion(obj, k, ops) {
+      var OTRO = "Otro", base = (ops || []).filter(function (o) { return o !== OTRO; });
+      var v = obj[k] == null ? "" : String(obj[k]);
+      var esOtro = v !== "" && base.indexOf(v) < 0;
+      var sel = el("select", { class: "llenar", "aria-label": "Tipo de habitación" }, el("option", { value: "", text: "Elija una opción" }),
+        base.map(function (o) { return el("option", { value: o, text: o }); }), el("option", { value: OTRO, text: OTRO }));
+      sel.value = esOtro ? OTRO : v;
+      var txt = el("input", { class: "llenar", value: esOtro ? v : "", placeholder: "Escriba el tipo de habitación", autocomplete: "off", maxlength: "60", "aria-label": "Otro tipo de habitación", hidden: !esOtro });
+      sel.addEventListener("change", function () {
+        txt.hidden = sel.value !== OTRO;
+        if (sel.value === OTRO) { obj[k] = txt.value; txt.focus(); } else obj[k] = sel.value;
+        cambio();
+      });
+      txt.addEventListener("input", function () { obj[k] = txt.value; cambio(); });
+      return el("div", { class: "tipo-hab" }, sel, txt);
+    }
     function fila(etq, control, props) {
       props = props || {};
       var id = "c" + (++nId);
@@ -961,6 +979,7 @@
               } });
               puestos[key] = inp;
               var ctrl = inp;
+              if (o.tipoHab) ctrl = tipoHabitacion(obj, key, L.habitaciones);
               if (o.ops) { var id = "dl" + (++nId); inp.setAttribute("list", id); ctrl = el("div", null, inp, el("datalist", { id: id }, o.ops.map(function (x) { return el("option", { value: x }); }))); }
               rej.append(fila(c[1], ctrl, { ancha: o.ancha }));
             });
@@ -1032,7 +1051,7 @@
         ["salida", "Salida", { attrs: hora }], ["llegada", "Llegada", { attrs: hora }], ["clase", "Clase", { ops: ["Clase económica", "Clase ejecutiva"] }], ["equipaje", "Equipaje", { ancha: true }]],
         function () { return { pax: [], tickets: {} }; });
       bloque(2, "hospedajes", "Hospedaje", "Hotel", [["hotel", E.hotel, { ancha: true, attrs: { list: "dl-fichas", placeholder: "Elija una ficha o escriba" } }],
-        ["plan", "Categoría o plan", { ops: L.regimen }], ["habitacion", "Habitación", { ops: L.habitaciones || [] }], ["acomodacion", "Acomodación", { ops: L.acomodaciones || [] }], ["entrada", "Check-in", { attrs: fecha }], ["salida", "Check-out", { attrs: fecha }],
+        ["plan", "Categoría o plan", { ops: L.regimen }], ["habitacion", "Tipo de habitación", { tipoHab: true }], ["entrada", "Check-in", { attrs: fecha }], ["salida", "Check-out", { attrs: fecha }],
         ["hora_entrada", "Hora de entrada", { attrs: hora }], ["hora_salida", "Hora de salida", { attrs: hora }], ["descripcion", "Descripción", { multi: true, ancha: true }],
         ["incluye", "Incluye", { multi: true, ancha: true }], ["no_incluye", "No incluye", { multi: true, ancha: true }], ["direccion", "Dirección", { ancha: true }]],
         function () { return { entrada: V.ida, salida: V.vuelta, hora_entrada: DOCS.voucher.hora_entrada, hora_salida: DOCS.voucher.hora_salida }; });
@@ -1116,8 +1135,8 @@
         fila(EV.entrada, ida), fila(EV.hora_entrada, campo(w, "hora_entrada", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.salida, vuelta), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.noches, noches, { ancha: true }),
-        fila(EV.habitacion, conOpciones(w, "habitacion", L.habitaciones || [])),
-        fila(EV.acomodacion || "Acomodación", conOpciones(w, "acomodacion", L.acomodaciones || [])),
+        fila(EV.habitacion, tipoHabitacion(w, "habitacion", L.habitaciones)),
+        w.acomodacion ? fila("Acomodación (documento anterior)", campo(w, "acomodacion", { attrs: { autocomplete: "off" } })) : null,
         fila(EV.plan, conOpciones(w, "plan", L.regimen)),
         fila(EV.descripcion, campo(w, "descripcion", { multi: true, attrs: { rows: "5" } }), { ancha: true }),
         fila(EV.incluye, campo(w, "incluye_hotel", { multi: true, attrs: { rows: "9" } }), { ancha: true }),
