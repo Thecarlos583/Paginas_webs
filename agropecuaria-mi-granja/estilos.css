@@ -1,4 +1,4 @@
-/* Agropecuaria La Granja (prompt 70). Se edita en _generadores/agropecuaria_la_granja_estilos.css */
+/* Agropecuaria Mi Granja (prompt 70b). Se edita en _generadores/agropecuaria_mi_granja_estilos.css */
 :root {
   --carbon: #15130F;
   --carbon2: #1E1B16;
@@ -711,3 +711,16 @@ body { padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom)); }
 .corral-pie { grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
 .corral-pie small { grid-column: 2; }
 .corral-pie .corral-num { grid-row: span 2; align-self: center; }
+
+/* ---------- local real: fachada, direccion y horario (70b) ---------- */
+.local { display: grid; gap: 20px; align-items: center; }
+.local-f { margin: 0; border-radius: 4px; overflow: hidden; border: 1px solid var(--linea); background: var(--carbon2); }
+.local-f img { display: block; width: 100%; height: auto; }
+.local-t { display: grid; gap: 14px; justify-items: start; }
+.local-d { margin: 0; display: grid; gap: 12px; }
+.local-d div { padding-left: 14px; border-left: 4px solid var(--amarillo); }
+.local-d dt { font: 700 14px/1 var(--t); letter-spacing: .12em; text-transform: uppercase; color: var(--gris); margin-bottom: 4px; }
+.local-d dd { margin: 0; font-size: 18px; color: var(--hueso); }
+.pie-dir { margin-top: 10px; font-size: 15px; color: var(--hueso2); }
+.pie-dir a { color: var(--amarillo); }
+@media (min-width: 800px) { .local { grid-template-columns: 5fr 6fr; gap: 48px; } .local-f { max-width: 520px; } }

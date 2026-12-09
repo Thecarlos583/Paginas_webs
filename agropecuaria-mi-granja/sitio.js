@@ -1,11 +1,12 @@
-/* Agropecuaria La Granja (prompt 70). Se edita en _generadores/agropecuaria_la_granja_sitio.js */
+/* Agropecuaria Mi Granja (prompt 70b). Se edita en _generadores/agropecuaria_mi_granja_sitio.js */
 (function () {
   "use strict";
-  var P = {"pollitos-engorde": ["Pollitos de engorde", "caja", "cajas"], "pollitas-ponedoras": ["Pollitas ponedoras", "unidad", "unidades"], "incubadora": ["Incubadora de huevos", "unidad", "unidades"], "iniciador": ["Alimento iniciador", "saco", "sacos"], "engorde": ["Alimento de engorde", "saco", "sacos"], "ponedoras": ["Alimento para ponedoras", "saco", "sacos"], "comedero": ["Comedero colgante", "unidad", "unidades"], "bebedero": ["Bebedero para pollitos", "unidad", "unidades"], "viruta": ["Viruta para la cama", "saco", "sacos"], "nidal": ["Nidales para ponedoras", "unidad", "unidades"], "cartones": ["Cartones para huevos", "paquete", "paquetes"]}; /* id: [nombre, unidad, plural] */
+  var P = {"pollitos-engorde": ["Pollitos de engorde", "caja", "cajas"], "pollitas-ponedoras": ["Pollitas ponedoras", "unidad", "unidades"], "pollo-mesa": ["Pollo para la mesa", "kilo", "kilos"], "incubadora": ["Incubadora de huevos", "unidad", "unidades"], "iniciador": ["Alimento iniciador", "saco", "sacos"], "engorde": ["Alimento de engorde", "saco", "sacos"], "ponedoras": ["Alimento para ponedoras", "saco", "sacos"], "alimento-perros": ["Alimento para perros", "saco", "sacos"], "alimento-gatos": ["Alimento para gatos", "saco", "sacos"], "alimento-ganado": ["Alimento para ganado", "saco", "sacos"], "alimento-ovejas": ["Alimento para ovejas", "saco", "sacos"], "las-tunas": ["Alimento especial multipropósito Las Tunas", "saco", "sacos"], "comedero": ["Comedero colgante", "unidad", "unidades"], "bebedero": ["Bebedero para pollitos", "unidad", "unidades"], "viruta": ["Viruta para la cama", "saco", "sacos"], "nidal": ["Nidales para ponedoras", "unidad", "unidades"], "cartones": ["Cartones para huevos", "paquete", "paquetes"]}; /* id: [nombre, unidad, plural] */
   var WA = "584147445040";
-  var CLAVE = "granja-pedido";
-  var CLAVE_VIEJA = "galpon-pedido";
-  var SALUDO = "Hola, Agropecuaria La Granja. Quisiera consultar este pedido:";
+  var CLAVE = "migranja-pedido";
+  var CLAVE_VIEJA = "granja-pedido";
+  var CLAVE_VIEJA2 = "galpon-pedido";
+  var SALUDO = "Hola, Agropecuaria Mi Granja. Quisiera consultar este pedido:";
   var todos = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var uno = function (s, r) { return (r || document).querySelector(s); };
   function safe(fn, nombre) { try { fn(); } catch (e) { if (window.console) console.warn("[" + nombre + "]", e); } }
@@ -67,7 +68,8 @@
     var d = null;
     try {
       d = JSON.parse(localStorage.getItem(CLAVE));
-      if (!d) d = JSON.parse(localStorage.getItem(CLAVE_VIEJA)); /* la lista que venía de El Galpón */
+      if (!d) d = JSON.parse(localStorage.getItem(CLAVE_VIEJA)); 
+      if (!d) d = JSON.parse(localStorage.getItem(CLAVE_VIEJA2)); 
     } catch (e) { d = memoria; }
     return limpiar(d);
   }
@@ -359,7 +361,7 @@
       cuenta.textContent = n;
       vacio.hidden = n > 0;
       var w = uno(".cat-vacio-wa");
-      if (w) w.href = enlaceWa("Hola, Agropecuaria La Granja. Quisiera saber si tienen: " + (q.value.trim() || "un producto que no vi en la página"));
+      if (w) w.href = enlaceWa("Hola, Agropecuaria Mi Granja. Quisiera saber si tienen: " + (q.value.trim() || "un producto que no vi en la página"));
       if (escribirUrl && history.replaceState) {
         var u = new URLSearchParams();
         if (cat !== "todos") u.set("cat", cat);
@@ -390,7 +392,7 @@
       var m = (uno("input[name=motivo]:checked", f) || {}).value || "otra";
       var t = f.elements.texto.value.trim();
       var aves = parseInt(f.elements.aves.value, 10);
-      var msj = "Hola, Agropecuaria La Granja. " + textos[m] + (t ? " " + t : "") + (aves > 0 ? "\nTengo " + aves + (aves === 1 ? " ave." : " aves.") : "");
+      var msj = "Hola, Agropecuaria Mi Granja. " + textos[m] + (t ? " " + t : "") + (aves > 0 ? "\nTengo " + aves + (aves === 1 ? " ave." : " aves.") : "");
       uno(".arm-msj").textContent = msj;
       uno(".arm-enviar").href = enlaceWa(msj);
     }
