@@ -1,4 +1,4 @@
-/* Estudio de Arquitectura Franklin Ramírez & Asociados · prompt 69 sobrio.
+/* Estudio de Arquitectura Franklin Ramírez & Asociados · prompt 69b (más presencia sin saturar).
    JS clásico; cada parte en su propia función protegida. Todo el contenido ya está en el HTML. */
 (function () {
   "use strict";
@@ -52,8 +52,9 @@
 
   /* Visor de fotos de una galería */
   function visor() {
-    var items = Array.prototype.slice.call(document.querySelectorAll("[data-visor]"));
-    if (!items.length) return;
+    var todos = Array.prototype.slice.call(document.querySelectorAll("[data-visor]"));
+    if (!todos.length) return;
+    var items = todos;
     var d = document.createElement("dialog");
     d.className = "visor";
     d.setAttribute("aria-label", "Visor de fotos");
@@ -72,8 +73,15 @@
       img.alt = chica ? chica.alt : "";
       cuenta.textContent = a.getAttribute("data-visor") + " · " + (actual + 1) + " de " + items.length;
     }
-    items.forEach(function (a, i) {
-      a.addEventListener("click", function (ev) { ev.preventDefault(); mostrar(i); d.showModal(); });
+    /* recorre solo las fotos visibles de la misma galería (el filtro del archivo puede esconder algunas) */
+    todos.forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var g = a.closest("[data-galeria]");
+        items = g ? Array.prototype.slice.call(g.querySelectorAll("[data-visor]")).filter(function (x) { return !x.closest("[hidden]"); }) : [a];
+        mostrar(items.indexOf(a));
+        d.showModal();
+      });
     });
     d.querySelector(".visor-cerrar").addEventListener("click", function () { d.close(); });
     d.querySelector(".visor-ant").addEventListener("click", function () { mostrar(actual - 1); });
@@ -88,6 +96,30 @@
       var dx = ev.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 48) mostrar(actual + (dx < 0 ? 1 : -1));
     });
+  }
+
+  /* Filtro del archivo: esconde y muestra piezas; el # de la dirección elige el filtro al llegar */
+  function archivo() {
+    var caja = document.getElementById("archivo");
+    if (!caja) return;
+    var botones = Array.prototype.slice.call(caja.querySelectorAll("[data-filtro]"));
+    var piezas = Array.prototype.slice.call(caja.querySelectorAll(".pieza"));
+    function aplicar(clave) {
+      botones.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filtro") === clave ? "true" : "false"); });
+      piezas.forEach(function (p) { p.hidden = !(clave === "todas" || p.getAttribute("data-tipo") === clave); });
+    }
+    botones.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var clave = b.getAttribute("data-filtro");
+        aplicar(clave);
+        try { history.replaceState(null, "", clave === "todas" ? "#archivo" : "#" + clave); } catch (e) {}
+      });
+    });
+    var h = (location.hash || "").slice(1);
+    if (h && h !== "archivo" && caja.querySelector('[data-filtro="' + h + '"]')) {
+      aplicar(h);
+      caja.scrollIntoView({ block: "start" });
+    }
   }
 
   /* Formulario: arma el mensaje y lo abre en WhatsApp */
@@ -142,6 +174,7 @@
   function iniciar() {
     seguro(telon);
     seguro(hoja);
+    seguro(archivo);
     seguro(visor);
     seguro(formulario);
   }

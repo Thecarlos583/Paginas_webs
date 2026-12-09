@@ -1,5 +1,12 @@
 # ESTADO de Paginas_webs
 
+## 09-12-2026: Franklin Ramírez, más presencia sin saturar (prompt 69b, sobre el 69 sobrio)
+- Hecho: llegaron 92 fotos y 4 videos del arquitecto. Se clasificaron: 42 en la web, 19 más guardadas en el material, 18 dudosas (posible imagen de internet, no se usan) y 11 descartes. Ninguna se asignó a Villa Los Pratos ni a La Guaimarala porque no hay cómo saber a cuál pertenecen; quedaron en grupos internos «obra sin nombre 1 a 10».
+- La web: Inicio con la firma, las dos obras, tres láminas grandes con foto (Diseño, Estructura, Ejecución, palabras del portafolio del estudio), el lema «Forjando espacios de distinción.» (de sus videos), las 8 áreas y el llamado. Obras con «Archivo del estudio»: mosaico de 42 fotos con filtro Proyecto / En obra / Terminadas y visor. Estudio, Zonas y Proyecto con franjas de foto y bandas de carbón alternadas; Proyecto suma «Después de enviarlo». Misma paleta, letras, barra, persiana y firma; nada más se mueve.
+- Build `69b-20261209-1648`. Regreso: etiqueta `antes-69b-2` (aquí y en archivo-claude-code). Generador `contexto-claude-code/_generadores/franklin.py`; material y clasificación en `contexto-claude-code/clientes/franklin-ramirez/material/` (galeria.json); capturas en `clientes/franklin-ramirez/capturas-69b/`; dudas en `clientes/franklin-ramirez/dudas-fotos-09-12.jpg`.
+- Videos sin usar: 360-480 px, con marca de VivaCut y textos encima.
+- Falta: que el arquitecto diga qué grupo de fotos es Villa Los Pratos y cuál La Guaimarala (y el nombre de las demás obras), si las 18 dudosas son suyas, qué es el proyecto «en el sector de Zumba, Mérida» del video, el logo si lo tiene, y que vea la web.
+
 ## 09-12-2026: Agropecuaria Mi Granja, datos reales (prompt 70b)
 - El nombre correcto es **Agropecuaria Mi Granja** (salió de los flyers del negocio). La web se movió a `agropecuaria-mi-granja/` (22 páginas: 5 principales y 17 fichas). Mismo diseño, estructura y animaciones; solo se actualizaron datos. Etiqueta de regreso: `antes-70b`.
 - Redirecciones: `agropecuaria-la-granja/` y `agropecuaria-el-galpon/` solo tienen páginas que redirigen a la misma página en la nueva (las 16 de La Granja y las 5 principales de El Galpón).
