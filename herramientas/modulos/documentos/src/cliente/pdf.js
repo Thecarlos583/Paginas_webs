@@ -59,6 +59,22 @@
     return grupos.map(function (g) { return { nombres: g.nombres.join(", "), vuelos: g.vuelos }; });
   }
 
+  // Plan de cuotas: la inicial se redondea a centavos y el resto es lo que falta, así suman el total exacto (en dólares y en bolívares).
+  function cuotas(total, pct, tasa) {
+    var c = function (n) { return Math.round(n * 100) / 100; };
+    var inicial = c(total * pct / 100), resto = c(total - inicial);
+    var bsTotal = tasa ? c(total * tasa) : 0, bsInicial = tasa ? c(inicial * tasa) : 0;
+    return { inicial: inicial, resto: resto, bsInicial: bsInicial, bsResto: tasa ? c(bsTotal - bsInicial) : 0, bsTotal: bsTotal };
+  }
+
+  // Las dos líneas del plan de cuotas, iguales en el panel y en el PDF.
+  function lineasCuotas(total, pct, dias, tasa, fd, fb) {
+    var cu = cuotas(total, pct, tasa);
+    var enBs = function (x) { return tasa ? " (" + fb(x) + ")" : ""; };
+    return ["Inicial (" + String(pct).replace(".", ",") + " %): " + fd(cu.inicial) + enBs(cu.bsInicial) + ".",
+      "Resto: " + fd(cu.resto) + enBs(cu.bsResto) + (dias ? ", a cancelar " + dias + (dias === 1 ? " día" : " días") + " antes de la salida" : "") + "."];
+  }
+
   function nombreArchivo(doc) {
     var c = String((doc.datos && doc.datos.cliente && doc.datos.cliente.nombre) || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9 ]+/g, "").trim().replace(/\s+/g, " ").slice(0, 40);
@@ -330,9 +346,17 @@
 
       var pax = d.pasajeros || [];
       if (pax.length) {
-        contenido.push(seccion(E.pasajeros, tabla([34, "*", 130, 120], [[th("Pax"), th("Nombre"), th("Cédula o pasaporte"), th("Ticket")]].concat(pax.map(function (p, i) {
-          return [t(i + 1), t(p.nombre), t(p.documento), t(p.ticket)];
-        })), true)));
+        // El ticket electrónico sale solo donde la configuración lo permite (la cotización no lo lleva) y solo si hay alguno escrito.
+        var ticketDe = function (p) {
+          var l = [];
+          (d.vuelos || []).forEach(function (x) { var k = x.tickets && x.tickets[p.id]; if (k && l.indexOf(k) < 0) l.push(k); });
+          return l.join(", ") || p.ticket || "";
+        };
+        var conTicket = tipo.mostrarTicket !== false && pax.some(function (p) { return ticketDe(p); });
+        contenido.push(seccion(E.pasajeros, tabla(conTicket ? [34, "*", 130, 120] : [34, "*", 150],
+          [conTicket ? [th("Pax"), th("Nombre"), th("Cédula o pasaporte"), th("Ticket")] : [th("Pax"), th("Nombre"), th("Cédula o pasaporte")]].concat(pax.map(function (p, i) {
+            return conTicket ? [t(i + 1), t(p.nombre), t(p.documento), t(ticketDe(p))] : [t(i + 1), t(p.nombre), t(p.documento)];
+          })), true)));
       }
 
       // Detalle de cada código.
@@ -358,7 +382,7 @@
       }
       detalle.HTL = (d.hospedajes || []).map(function (h) {
         return { stack: [t(h.hotel, "subTit", { margin: [0, 4, 0, 2] }), ficha([["Categoría o plan", h.plan], ["Check-in", [fecha(h.entrada), hora12(h.hora_entrada)].filter(Boolean).join(", ")],
-          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Habitación", h.habitacion],
+          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Habitación", h.habitacion], ["Acomodación", h.acomodacion],
           ["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]])] };
       });
       detalle.ACT = (d.actividades || []).map(function (a) {
@@ -422,11 +446,8 @@
       }
       var q = d.cuotas || {};
       if (doc.tipo === "cotizacion" && q.inicial > 0 && q.inicial < 100 && total > 0) {
-        var ini = Math.round(total * q.inicial) / 100;
-        cierre.push(t("Plan de cuotas", "subTit", { margin: [0, 8, 0, 2] }), tabla(["*", 40, 90], [
-          [t("Inicial"), t(q.inicial + " %", "val", der), t(din(ini), "valB", der)],
-          [t(q.dias ? "Cancelar " + q.dias + " días antes de la fecha del disfrute" : "Resto"), t((100 - q.inicial) + " %", "val", der), t(din(total - ini), "valB", der)],
-        ]));
+        var lc = lineasCuotas(total, q.inicial, q.dias, bsT, din, function (n) { return "Bs. " + num(n); });
+        cierre.push(t("Plan de cuotas", "subTit", { margin: [0, 8, 0, 2] }), t(lc[0], "val"), t(lc[1], "val"));
       }
       // Los totales y lo que sigue viajan juntos: las condiciones nunca quedan solas en otra hoja.
       var final = [{ margin: [0, aire(10, 6, 4), 0, 0], stack: cierre }];
@@ -487,6 +508,7 @@
       filas.push([e(V.entrada), x(fecha(v.ida), "valB"), e(V.hora_entrada), x(hora12(w.hora_entrada))]);
       filas.push([e(V.salida), x(fecha(v.vuelta), "valB"), e(V.hora_salida), x(hora12(w.hora_salida))]);
       ancha(V.habitacion, w.habitacion);
+      ancha(V.acomodacion || "Acomodación", w.acomodacion);
       ancha(V.plan, w.plan);
       ancha(V.incluye, w.incluye_hotel);
       ancha(V.direccion, w.direccion);
@@ -637,5 +659,5 @@
     }
   }
 
-  window.DocPDF = { armar: armar, fuentes: fuentes, nombreArchivo: nombreArchivo, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
+  window.DocPDF = { armar: armar, cuotas: cuotas, lineasCuotas: lineasCuotas, fuentes: fuentes, nombreArchivo: nombreArchivo, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
 })();

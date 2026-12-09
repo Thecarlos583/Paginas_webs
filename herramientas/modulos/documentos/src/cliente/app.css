@@ -464,3 +464,20 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .fact-linea .fl-descripcion { grid-column: span 4; }
 .fact-total { margin: 0; font: 700 18px/1.3 var(--f-tit); color: var(--acento); font-variant-numeric: tabular-nums; }
 .tipo-factura_servicio, .tipo-factura_fee { color: #7A4B00; background: #FFF1D9; }
+
+/* 48zc */
+.nuevo-factura .nuevo-ico { color: #7A4B00; }
+.tickets { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
+.tickets .llenar { width: 100%; min-width: 0; }
+.cuotas-vivo { margin: 0; font: 600 15px/1.45 var(--f-txt); color: var(--acento); min-width: 0; overflow-wrap: anywhere; }
+.wa-hoja textarea { min-height: 112px; resize: vertical; width: 100%; }
+.imp-caja { min-width: 0; }
+.imp-scroll { overflow-x: auto; margin: 0 -2px; }
+.imp-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.imp-tabla th, .imp-tabla td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.imp-tabla th { font: 700 12px/1.2 var(--f-tit); color: var(--suave); }
+.imp-resumen { margin: 0; font: 700 16px/1.4 var(--f-tit); }
+.imp-omitidos { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; max-height: 220px; overflow-y: auto; }
+.imp-caja, .imp-caja .pila, .imp-caja .imp-previa, .imp-caja .campo, .wa-hoja, .wa-hoja .campo { min-width: 0; max-width: 100%; }
+.imp-caja select.llenar, .imp-caja input.llenar { width: 100%; min-width: 0; }
+.imp-scroll { max-width: 100%; }

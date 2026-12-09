@@ -199,6 +199,8 @@
     var m;
     if ((m = h.match(/^#\/facturas\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturasDe(Number(m[1])); }
     if ((m = h.match(/^#\/factura\/(servicio|fee)\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaDe("factura_" + m[1], Number(m[2])); }
+    if (h === "#/nueva-factura" && FACTURAS.length) { pintarNav("#/documentos"); return vNuevaFactura(); }
+    if ((m = h.match(/^#\/nueva-factura\/(servicio|fee)$/)) && FACTURAS.length) { pintarNav("#/documentos"); return vFacturaSola("factura_" + m[1]); }
     if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
     var base = (h.match(/^#\/[a-z]*/) || ["#/"])[0];
     pintarNav(base === "#/doc" || base === "#/nuevo" ? "#/documentos" : base === "#/cliente" ? "#/clientes" : base);
@@ -288,7 +290,8 @@
         el("span", { class: "nuevo-ico", icono: "mas" }), el("span", { class: "nuevo-txt" }, el("strong", { text: NUEVO.cotizacion }), el("span", { text: "Paquetes y boletos" }))),
       ["proforma", "comprobante", "voucher"].map(function (t) {
         return el("a", { class: "nuevo nuevo-" + t, href: "#/nuevo/" + t }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: NUEVO[t] }));
-      })));
+      }),
+      FACTURAS.length ? el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura" }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: "Nueva factura" })) : null));
     var pend = el("div", { class: "pendientes" });
     v.append(pend);
     api("pendientes").then(function (p) {
@@ -358,6 +361,7 @@
     LISTAS_AG.forEach(function (k) { m[k] = m[k] || []; });
     CAMPOS_AG.forEach(function (k) { m[k] = m[k] || ""; });
     m.cuotas = m.cuotas || { inicial: "", dias: "" };
+    m.modo_montos = m.modo_montos || "desglose";
     return m;
   }
   function idPax() { return "p" + Math.random().toString(36).slice(2, 10).padEnd(8, "0"); }
@@ -367,7 +371,7 @@
     var cfg = DOCS[tipo];
     var m = {
       emision: hoy(),
-      cliente: { id: null, nombre: "", documento: "", telefono: "", correo: "", direccion: "" },
+      cliente: { id: null, nombre: "", documento: "", telefono: "", correo: "", direccion: "", contacto: "" },
       viaje: { clase: "paquete", destino: "", ida: "", vuelta: "", noches: 0, nochesAMano: false, adultos: 2, ninos: 0, infantes: 0, hotel: "", regimen: "", traslados: "", vuelos: "", confirmacion: "" },
       incluye: [], no_incluye: [],
       renglones: cfg.montos ? [{ descripcion: "Paquete por adulto", cantidad: 2, precio: "", auto: "adultos" }] : [],
@@ -379,7 +383,7 @@
     if (tipo === "recibo") { m.concepto = ""; m.saldo_pendiente = ""; }
     if (tipo === "voucher") {
       m.voucher = {
-        estatus: cfg.estatus || "", localizador: "", asesor: yo.nombre.replace(/\s*\(.*\)$/, ""), descripcion: "", habitacion: "", plan: "", incluye_hotel: "", direccion: "",
+        estatus: cfg.estatus || "", localizador: "", asesor: yo.nombre.replace(/\s*\(.*\)$/, ""), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
         hora_entrada: cfg.hora_entrada || "", hora_salida: cfg.hora_salida || "", montos: { mostrar: false, total: "", anticipo: "", limite: "" },
       };
     }
@@ -409,6 +413,7 @@
       CAMPOS_AG.forEach(function (k) { m[k] = d[k] || ""; });
       if (doc.tipo === "comprobante" && !m.titulo_doc) m.titulo_doc = TITULOS[0] || "";
       var q = d.cuotas || {}; m.cuotas = { inicial: coma(q.inicial), dias: coma(q.dias) };
+      m.modo_montos = d.modo_montos === "uno" ? "uno" : "desglose";
     } else { delete m.formato; m.renglones.forEach(function (r) { delete r.cantidad_nino; delete r.precio_nino; }); }
     m.bs = { mostrar: !!(d.bs && d.bs.mostrar), tasa: d.bs && d.bs.tasa ? String(d.bs.tasa).replace(".", ",") : "" };
     if (m.bs.tasa) { m.bs.fecha = d.bs.fecha || doc.emision; m.bs.guardada = m.bs.tasa; }
@@ -439,6 +444,7 @@
       extra.formato = 2;
       LISTAS_AG.concat(CAMPOS_AG).forEach(function (k) { extra[k] = m[k]; });
       extra.cuotas = { inicial: aNum(m.cuotas.inicial) || 0, dias: aNum(m.cuotas.dias) || 0 };
+      extra.modo_montos = m.modo_montos;
     }
     return Object.assign(extra, {
       concepto: m.concepto, saldo_pendiente: aNum(m.saldo_pendiente),
@@ -547,6 +553,12 @@
           nodos.saldo.textContent = din(t - ab);
         }
       }
+      if (nodos.cuotas) {
+        var pct = aNum(m.cuotas.inicial) || 0, tt = totalDe(m);
+        nodos.cuotas.textContent = pct > 0 && pct < 100 && tt > 0
+          ? P.lineasCuotas(tt, pct, aNum(m.cuotas.dias) || 0, m.bs.mostrar ? aNum(m.bs.tasa) || 0 : 0, din, bs).join(" ")
+          : "Escriba el porcentaje de la inicial y se calculan solos la inicial y el resto.";
+      }
       if (nodos.valida) nodos.valida.textContent = m.emision ? P.fecha(P.sumarDias(m.emision, Number(m.validez_dias) || 0)) : "";
     }
     function abonadoDe() {
@@ -594,7 +606,27 @@
 
     // Cliente.
     var sug = el("div", { class: "sugerencias", role: "listbox", hidden: true });
-    var cDoc = entrada(m.cliente, "documento", { attrs: { autocomplete: "off", autocapitalize: "characters" } });
+    var sugDoc = el("div", { class: "sugerencias", role: "listbox", hidden: true });
+    var tDoc;
+    var cDoc = entrada(m.cliente, "documento", { attrs: { autocomplete: "off", autocapitalize: "characters" }, alCambiar: function (txt) {
+      clearTimeout(tDoc);
+      var plano = txt.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (plano.length < 4) { sugDoc.hidden = true; return; }
+      tDoc = setTimeout(function () {
+        api("clientes?doc=" + encodeURIComponent(plano)).then(function (d) {
+          vaciar(sugDoc);
+          var lista = d.clientes.slice(0, 6);
+          if (!lista.length) { sugDoc.hidden = true; return; }
+          lista.forEach(function (c) {
+            sugDoc.append(el("button", { type: "button", class: "sug", role: "option", onclick: function () { elegir(c); } },
+              el("strong", { text: c.nombre }), el("span", { text: [c.documento, c.telefono].filter(Boolean).join("   ") })));
+          });
+          sugDoc.hidden = false;
+        }).catch(function () { sugDoc.hidden = true; });
+      }, 250);
+    } });
+    cDoc.addEventListener("blur", function () { setTimeout(function () { sugDoc.hidden = true; }, 200); });
+    var cContacto = entrada(m.cliente, "contacto", { attrs: { autocomplete: "off", autocapitalize: "words", placeholder: "Si es distinta del titular" } });
     var cTel = entrada(m.cliente, "telefono", { attrs: { type: "tel", inputmode: "tel", autocomplete: "off" } });
     var cCorreo = entrada(m.cliente, "correo", { attrs: { type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off" } });
     var tSug;
@@ -618,16 +650,18 @@
     } });
     cNombre.addEventListener("blur", function () { setTimeout(function () { sug.hidden = true; cNombre.setAttribute("aria-expanded", "false"); }, 200); });
     function elegir(c) {
-      m.cliente = { id: c.id, nombre: c.nombre, documento: c.documento || "", telefono: c.telefono || "", correo: c.correo || "" };
+      m.cliente = { id: c.id, nombre: c.nombre, documento: c.documento || "", telefono: c.telefono || "", correo: c.correo || "", contacto: c.contacto || "" };
+      cContacto.value = m.cliente.contacto;
       m.cliente.direccion = c.direccion || ""; if (cDir) cDir.value = m.cliente.direccion;
       cNombre.value = m.cliente.nombre; cDoc.value = m.cliente.documento; cTel.value = m.cliente.telefono; cCorreo.value = m.cliente.correo;
-      sug.hidden = true; cambio();
+      sug.hidden = true; sugDoc.hidden = true; cambio();
       aviso("Datos de " + c.nombre + " cargados.");
     }
     var secCliente = (el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_cliente }),
       el("div", { class: "rejilla" },
         fila(tipo === "voucher" ? CONF.etiquetas_voucher.titular : E.cliente, el("div", { class: "con-sug" }, cNombre, sug), { ancha: true }),
-        fila(E.documento, cDoc), fila(E.telefono, cTel), fila(E.correo, cCorreo, { ancha: true }))));
+        fila(E.documento, el("div", { class: "con-sug" }, cDoc, sugDoc)), fila(E.telefono, cTel), fila(E.correo, cCorreo, { ancha: true }),
+        fila("Persona de contacto (opcional)", cContacto, { ancha: true }))));
     var cDir = null;
     if (!ligado) enPaso(0, secCliente);
     function lista(obj, k, ops) {
@@ -805,7 +839,7 @@
           nino = el("div", { class: "renglon-nino" },
             el("label", { class: "rn" }, el("span", { class: "fijo-chico", text: "Niños" }), entrada(r, "cantidad_nino", { attrs: { inputmode: "numeric" }, clase: "llenar-cant", alCambiar: function () { r.auto = null; } })),
             el("label", { class: "rn" }, el("span", { class: "fijo-chico", text: "Precio niño " + M.simbolo }), entrada(r, "precio_nino", { attrs: { inputmode: "decimal", placeholder: "0,00" }, clase: "llenar-monto" })));
-          nino.hidden = !(V.ninos > 0 || aNum(r.precio_nino) > 0);
+          nino.hidden = m.modo_montos === "uno" || !(V.ninos > 0 || aNum(r.precio_nino) > 0);
         }
         cajaRenglones.append(el("div", { class: "renglon" }, arriba,
           el("div", { class: "renglon-nums" },
@@ -815,6 +849,22 @@
             el("button", { type: "button", class: "icono-btn quitar", "aria-label": "Quitar renglón " + (i + 1), icono: "cerrar", onclick: function () { m.renglones.splice(i, 1); pintarRenglones(); cambio(); } })), nino));
       });
       calcular();
+    }
+    // Dos modos: un solo renglón con el total, o un renglón por boleto o pasajero. Lo escrito en cada modo se conserva al pasar de uno a otro.
+    function pasarA(modo) {
+      if (m.modo_montos === modo) return;
+      m["pila_" + m.modo_montos] = JSON.parse(JSON.stringify(m.renglones));
+      var guardada = m["pila_" + modo];
+      if (guardada && guardada.length) m.renglones = guardada;
+      else if (modo === "uno") {
+        var total = totalDe(m), primero = m.renglones[0] || {};
+        var n = V.adultos + V.ninos + V.infantes;
+        var txt = m.renglones.length === 1 && primero.descripcion ? primero.descripcion
+          : (V.clase === "boletos" ? "Boletos aéreos" : "Paquete turístico") + (n > 1 ? ", " + n + " pasajeros" : "");
+        m.renglones = [{ codigo: primero.codigo || "", descripcion: txt, cantidad: 1, precio: total > 0 ? String(total).replace(".", ",") : "", cantidad_nino: 0, precio_nino: "", auto: null }];
+      }
+      m.modo_montos = modo;
+      pintarRenglones(); cambio();
     }
     if (cfg.montos) {
       pintarRenglones();
@@ -832,7 +882,17 @@
       var chk = el("input", { type: "checkbox", checked: m.bs.mostrar, id: "f-bs" });
       chk.addEventListener("change", function () { m.bs.mostrar = chk.checked; tasaFila.hidden = !chk.checked; if (chk.checked) tasa.focus(); cambio(); });
       bsCaja.append(el("label", { class: "interruptor", for: "f-bs" }, chk, el("span", { text: "Mostrar el equivalente en bolívares" })), tasaFila);
-      enPaso(3, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_montos }), cajaRenglones,
+      var selModo = null;
+      if (ag && tipo !== "comprobante") {
+        selModo = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Cómo se arman los montos" });
+        [["uno", "Un solo renglón con el total"], ["desglose", "Desglosar"]].forEach(function (o) {
+          selModo.append(el("button", { type: "button", role: "radio", "aria-checked": String(m.modo_montos === o[0]), text: o[1], onclick: function () {
+            pasarA(o[0]);
+            selModo.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-checked", String(["uno", "desglose"][i] === m.modo_montos)); });
+          } }));
+        });
+      }
+      enPaso(3, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_montos }), selModo, cajaRenglones,
         el("button", { type: "button", class: "btn-texto agregar", icono: "mas", onclick: function () {
           m.renglones.push({ codigo: "", descripcion: "", cantidad: 1, precio: "", cantidad_nino: 0, precio_nino: "", auto: null }); pintarRenglones(); cambio();
           var ult = cajaRenglones.querySelectorAll(".renglon"); ult = ult[ult.length - 1]; if (ult) ult.querySelector("input").focus();
@@ -840,7 +900,8 @@
         tot, bsCaja));
       if (ag && tipo === "cotizacion") enPaso(3, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Plan de cuotas (opcional)" }), el("div", { class: "rejilla" },
         fila("Inicial (%)", entrada(m.cuotas, "inicial", { attrs: { inputmode: "numeric", placeholder: "Ej.: 60" }, clase: "llenar-chico" })),
-        fila("Cancelar el resto (días antes)", entrada(m.cuotas, "dias", { attrs: { inputmode: "numeric", placeholder: "Ej.: 20" }, clase: "llenar-chico" })))));
+        fila("Cancelar el resto (días antes)", entrada(m.cuotas, "dias", { attrs: { inputmode: "numeric", placeholder: "Ej.: 20" }, clase: "llenar-chico" })),
+        el("div", { class: "fila ancha" }, el("span", { class: "fijo", text: "Desglose" }), (nodos.cuotas = el("p", { class: "cuotas-vivo", "aria-live": "polite" }))))));
     }
 
     // Pagos registrados (proforma): solo se muestran; se agregan con "Registrar pago".
@@ -932,18 +993,26 @@
               vuelo.pax = on ? marcados.filter(function (id) { return id !== p.id; }) : marcados.concat(p.id);
               dibujar(); cambio();
             } }, el("span", { text: (p.nombre || "").trim() || "Pasajero " + (i + 1) }));
-          })), el("p", { class: "ayuda", text: marcados.length ? "Solo para quienes están marcados." : "Sin marcar a nadie, este vuelo es de todos." }));
+          })), el("p", { class: "ayuda", text: marcados.length ? "Solo para quienes están marcados." : "Sin marcar a nadie, este vuelo es de todos." }),
+          // El ticket electrónico se escribe aquí, después de recibir el pago. Es opcional y la cotización no lo muestra.
+          el("div", { class: "tickets" }, (marcados.length ? m.pasajeros.filter(function (p) { return marcados.indexOf(p.id) >= 0; }) : m.pasajeros).map(function (p, i) {
+            vuelo.tickets = vuelo.tickets || {};
+            var nom = (p.nombre || "").trim() || "Pasajero " + (m.pasajeros.indexOf(p) + 1);
+            var inp = el("input", { class: "llenar", id: "tk-" + (++nId), value: vuelo.tickets[p.id] || "", autocomplete: "off", autocapitalize: "characters" });
+            inp.addEventListener("input", function () { vuelo.tickets[p.id] = inp.value; cambio(); });
+            return el("div", { class: "campo" }, el("label", { for: inp.id, text: "Ticket electrónico (opcional): " + nom }), inp);
+          })));
         }
         dibujar();
         return caja;
       }
       v.append(dl);
-      bloque(1, "pasajeros", "Pasajeros por nombre (opcional)", "Pasajero", [["nombre", "Nombre", { ancha: true }], ["documento", "Cédula o pasaporte"], ["ticket", "Ticket"]], function () { return { id: idPax() }; });
+      bloque(1, "pasajeros", "Pasajeros por nombre (opcional)", "Pasajero", [["nombre", "Nombre", { ancha: true }], ["documento", "Cédula o pasaporte"]], function () { return { id: idPax() }; });
       bloque(2, "vuelos", "Vuelos", "Vuelo", [["aerolinea", "Aerolínea"], ["numero", "Número de vuelo"], ["origen", "Desde"], ["destino", "Hasta"], ["fecha", "Fecha", { attrs: fecha }],
         ["salida", "Salida", { attrs: hora }], ["llegada", "Llegada", { attrs: hora }], ["clase", "Clase", { ops: ["Clase económica", "Clase ejecutiva"] }], ["equipaje", "Equipaje", { ancha: true }]],
-        function () { return { pax: [] }; });
+        function () { return { pax: [], tickets: {} }; });
       bloque(2, "hospedajes", "Hospedaje", "Hotel", [["hotel", E.hotel, { ancha: true, attrs: { list: "dl-fichas", placeholder: "Elija una ficha o escriba" } }],
-        ["plan", "Categoría o plan", { ops: L.regimen }], ["habitacion", "Habitación", { ops: L.habitaciones || [] }], ["entrada", "Check-in", { attrs: fecha }], ["salida", "Check-out", { attrs: fecha }],
+        ["plan", "Categoría o plan", { ops: L.regimen }], ["habitacion", "Habitación", { ops: L.habitaciones || [] }], ["acomodacion", "Acomodación", { ops: L.acomodaciones || [] }], ["entrada", "Check-in", { attrs: fecha }], ["salida", "Check-out", { attrs: fecha }],
         ["hora_entrada", "Hora de entrada", { attrs: hora }], ["hora_salida", "Hora de salida", { attrs: hora }], ["descripcion", "Descripción", { multi: true, ancha: true }],
         ["incluye", "Incluye", { multi: true, ancha: true }], ["no_incluye", "No incluye", { multi: true, ancha: true }], ["direccion", "Dirección", { ancha: true }]],
         function () { return { entrada: V.ida, salida: V.vuelta, hora_entrada: DOCS.voucher.hora_entrada, hora_salida: DOCS.voucher.hora_salida }; });
@@ -1020,6 +1089,7 @@
         fila(EV.salida, vuelta), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.noches, noches, { ancha: true }),
         fila(EV.habitacion, conOpciones(w, "habitacion", L.habitaciones || [])),
+        fila(EV.acomodacion || "Acomodación", conOpciones(w, "acomodacion", L.acomodaciones || [])),
         fila(EV.plan, conOpciones(w, "plan", L.regimen)),
         fila(EV.descripcion, campo(w, "descripcion", { multi: true, attrs: { rows: "5" } }), { ancha: true }),
         fila(EV.incluye, campo(w, "incluye_hotel", { multi: true, attrs: { rows: "9" } }), { ancha: true }),
@@ -1187,9 +1257,28 @@
       .catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
+  // Nueva factura desde el inicio: Factura 1 (servicio del proveedor) o Factura 2 (cargos por fee), cada una con su formato.
+  function vNuevaFactura() {
+    var v = pantalla("Nueva factura", ["#/", "Inicio"]);
+    v.append(el("p", { class: "linea", text: "Documentos internos, no fiscales. Si la factura es de un viaje ya hecho, ábrala desde ese viaje y salen los datos puestos." }),
+      el("div", { class: "nuevos" },
+        el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura/servicio" }, el("span", { class: "nuevo-ico", icono: "mas" }),
+          el("span", { class: "nuevo-txt" }, el("strong", { text: "Factura 1" }), el("span", { text: "Servicio del proveedor" }))),
+        el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura/fee" }, el("span", { class: "nuevo-ico", icono: "mas" }),
+          el("span", { class: "nuevo-txt" }, el("strong", { text: "Factura 2" }), el("span", { text: "Cargos por fee de la agencia" })))));
+  }
+  function vFacturaSola(tipo) {
+    var cfg = DOCS[tipo];
+    vFactura(tipo, {
+      cliente: { id: null, nombre: "", documento: "", telefono: "", correo: "", direccion: "" }, viaje: { destino: "" },
+      factura: { tasa: "", tasa_fecha: hoy(), condicion: "Contado", forma_pago: "", pasajeros: "", ruta: "", itinerario: "", proveedor: "", proveedor_rif: "", fact_ref: "",
+        renglones: (cfg.renglones || []).map(function (r) { return { codigo: r.codigo, descripcion: r.descripcion, alicuota: r.alicuota != null ? r.alicuota : cfg.iva, cantidad: 1, precio_usd: 0 }; }) },
+    }, null, null);
+  }
+
   function vFactura(tipo, datos, doc, origenId) {
     var cfg = DOCS[tipo], F = CONF.etiquetas_factura, f = datos.factura;
-    var atras = ["#/doc/" + (doc ? doc.id : origenId), "Volver al documento"];
+    var atras = doc || origenId ? ["#/doc/" + (doc ? doc.id : origenId), "Volver al documento"] : ["#/nueva-factura", "Nueva factura"];
     var v = pantalla(cfg.nombre + (doc ? " " + doc.numero : ""), atras);
     var coma = function (n) { return n || n === 0 ? String(n).replace(".", ",") : ""; };
     var campos = {};
@@ -1645,23 +1734,51 @@
       document.body.append(a); a.click(); a.remove();
     }
     function descargar() { bajarArchivo(); aviso("Se descargó " + estadoPdf.archivo.name + "."); }
-    function mensaje() {
-      return "Buen día, " + primerNombre(d.cliente.nombre) + ". Le envío su " + nombreDe(doc).toLowerCase() + " " + doc.numero +
+    function mensaje(nombre) {
+      return "Buen día, " + nombre + ". Le envío su " + nombreDe(doc).toLowerCase() + " " + doc.numero +
         (d.viaje.destino ? " (" + d.viaje.destino + ")" : "") + ". " + AG.nombre_corto + ".";
     }
+    // Antes de abrir WhatsApp, ella confirma a quién se saluda, a qué número va y qué dice el mensaje. Nada se envía solo.
     function compartir() {
       var f = estadoPdf.archivo;
-      if (esTelefono() && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: nombreDe(doc) + " " + doc.numero, text: mensaje() }).catch(function (e) {
+      var saludoPor = primerNombre(d.cliente.contacto) || primerNombre(d.cliente.nombre);
+      var iNombre = el("input", { class: "llenar", id: "wa-nombre", value: saludoPor, autocomplete: "off", autocapitalize: "words" });
+      var iTel = el("input", { class: "llenar", id: "wa-tel", value: d.cliente.telefono || "", type: "tel", inputmode: "tel", autocomplete: "off", placeholder: "Ej.: 0414 123 4567" });
+      var iMsg = el("textarea", { class: "llenar", id: "wa-msg", rows: "4" });
+      iMsg.value = mensaje(saludoPor);
+      var editado = false;
+      iMsg.addEventListener("input", function () { editado = true; });
+      iNombre.addEventListener("input", function () { if (!editado) iMsg.value = mensaje(iNombre.value.trim()); });
+      var err = el("div");
+      var celular = esTelefono() && navigator.canShare && navigator.canShare({ files: [f] });
+      function compartirPdf(d2) {
+        navigator.share({ files: [f], title: nombreDe(doc) + " " + doc.numero, text: iMsg.value }).then(function () { d2.close(); }).catch(function (e) {
           if (e && e.name !== "AbortError") aviso("No se pudo abrir la hoja de compartir. Use Descargar PDF.");
         });
-        return;
       }
-      // Computadora: baja el PDF y abre WhatsApp Web con el mensaje listo para adjuntarlo.
-      var tel = telWa(d.cliente.telefono);
-      window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(mensaje()), "_blank", "noopener");
-      bajarArchivo();
-      aviso("Se descargó el PDF. Adjúntelo en el chat de WhatsApp que se abrió.");
+      function enviar(aEste, d2) {
+        vaciar(err);
+        var texto = iMsg.value.trim();
+        if (!texto) { err.append(error("Escriba el mensaje.")); return; }
+        var tel = telWa(iTel.value);
+        if (aEste && !tel) { err.append(error("Revise el número: debe tener código de área, por ejemplo 0414 123 4567.")); return; }
+        // En el teléfono se comparte el PDF con la hoja del sistema y ella escoge el chat.
+        if (celular) { compartirPdf(d2); return; }
+        // Computadora: se baja el PDF y WhatsApp Web abre con el mensaje listo para adjuntarlo.
+        window.open("https://wa.me/" + (aEste ? tel : "") + "?text=" + encodeURIComponent(texto), "_blank", "noopener");
+        bajarArchivo();
+        aviso("Se descargó el PDF. Adjúntelo en el chat de WhatsApp que se abrió.");
+        d2.close();
+      }
+      var bEste = el("button", { type: "button", class: "btn btn-wa", text: "Enviar a este número", onclick: function () { enviar(true, dlg); } });
+      var bOtro = el("button", { type: "button", class: "btn btn-borde", text: "Elegir otro contacto", onclick: function () { enviar(false, dlg); } });
+      var dlg = dialogo("Antes de enviar", el("div", { class: "pila wa-hoja" },
+        el("p", { class: "linea", text: "Revise a quién va y qué dice. Nada se envía hasta que usted toque un botón y confirme en WhatsApp." }),
+        el("div", { class: "campo" }, el("label", { for: "wa-nombre", text: "Nombre al que se saluda" }), iNombre),
+        el("div", { class: "campo" }, el("label", { for: "wa-tel", text: "Número de WhatsApp" }), iTel),
+        el("div", { class: "campo" }, el("label", { for: "wa-msg", text: "Mensaje" }), iMsg),
+        celular ? el("p", { class: "ayuda", text: "En el teléfono se abre la hoja de compartir con el PDF adjunto: escoja WhatsApp y el chat." }) : null,
+        err), [bEste, bOtro]);
     }
     function imprimir() {
       if (esTelefono()) { window.open(estadoPdf.url, "_blank"); return; }
@@ -1791,7 +1908,9 @@
   function vClientes() {
     var v = pantalla("Clientes");
     var res = el("div");
-    v.append(el("p", { class: "linea", text: "Se guardan solos al hacer un documento." }), buscador("Nombre, cédula o teléfono", cargar), res);
+    v.append(el("p", { class: "linea", text: "Se guardan solos al hacer un documento." }),
+      yo.rol === "admin" ? el("button", { type: "button", class: "btn btn-borde", onclick: function () { dlgImportar(function () { cargar(""); }); } }, el("span", { text: "Importar desde Excel o CSV" })) : null,
+      buscador("Nombre, cédula o teléfono", cargar), res);
     function cargar(q) {
       vaciar(res); cargando(res);
       api("clientes" + (q ? "?q=" + encodeURIComponent(q) : "")).then(function (d) {
@@ -1809,6 +1928,122 @@
     cargar("");
   }
 
+  // Importar clientes desde Excel o CSV. El archivo se lee en este equipo; solo los clientes viajan a la base del panel.
+  function dlgImportar(alTerminar) {
+    var CAMPOS = [["documento", "RIF o cédula", /rif|c[eé]dula|documento|identidad|ci\b/i], ["nombre", "Nombre o razón social", /nombre|raz[oó]n|cliente|empresa/i],
+      ["direccion", "Dirección", /direcci/i], ["telefono", "Teléfono", /tel[eé]f|celular|whats|m[oó]vil|movil/i], ["correo", "Correo", /correo|mail/i], ["contacto", "Persona de contacto", /contacto/i]];
+    var filas = [], cabeza = [], plan = [];
+    var cuerpo = el("div", { class: "pila imp-caja" });
+    var archivo = el("input", { type: "file", id: "imp-archivo", class: "llenar", accept: ".xlsx,.xls,.csv,text/csv" });
+    var zona = el("div", { class: "pila" }), err = el("div");
+    cuerpo.append(el("p", { class: "linea", text: "Suba su archivo de clientes. Se lee aquí, en su equipo; solo se guardan los clientes en el panel." }),
+      el("div", { class: "campo" }, el("label", { for: "imp-archivo", text: "Archivo (.xlsx o .csv)" }), archivo), zona, err);
+    var dlg = dialogo("Importar clientes", cuerpo, []);
+    var plano = function (x) { return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+
+    archivo.addEventListener("change", function () {
+      var f = archivo.files[0]; vaciar(zona); vaciar(err);
+      if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { err.append(error("El archivo pesa demasiado. Use uno de menos de 8 MB.")); return; }
+      zona.append(el("p", { class: "cargando", text: "Leyendo el archivo…" }));
+      cargarScript(XLSX_URL).then(function () {
+        var lee = /\.csv$/i.test(f.name) ? f.text().then(function (t) { return window.XLSX.read(t.replace(/^\uFEFF/, ""), { type: "string" }); })
+          : f.arrayBuffer().then(function (b) { return window.XLSX.read(b, { type: "array" }); });
+        return lee;
+      }).then(function (libro) {
+        var hoja = libro.Sheets[libro.SheetNames[0]];
+        var datos = window.XLSX.utils.sheet_to_json(hoja, { header: 1, raw: false, defval: "" });
+        datos = datos.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+        if (datos.length < 2) throw new Error("No encontré clientes en el archivo. La primera fila debe tener los títulos de las columnas.");
+        if (datos.length > 5001) throw new Error("El archivo tiene más de 5.000 clientes. Divídalo en dos y súbalos por separado.");
+        cabeza = datos[0].map(function (c, i) { return String(c).trim() || "Columna " + (i + 1); }).slice(0, 40);
+        filas = datos.slice(1);
+        mapear();
+      }).catch(function (e) { vaciar(zona); err.append(error(e.message || "No se pudo leer el archivo.")); });
+    });
+
+    function mapear() {
+      vaciar(zona);
+      var sel = {}, previa = el("div", { class: "imp-previa" });
+      var rej = el("div", { class: "pila" });
+      CAMPOS.forEach(function (c) {
+        var s = el("select", { class: "llenar", id: "imp-" + c[0] }, el("option", { value: "-1", text: "No importar" }), cabeza.map(function (h, i) { return el("option", { value: String(i), text: h }); }));
+        var g = cabeza.findIndex(function (h) { return c[2].test(h); });
+        s.value = String(g);
+        s.addEventListener("change", pintarPrevia);
+        sel[c[0]] = s;
+        rej.append(el("div", { class: "campo" }, el("label", { for: s.id, text: c[1] }), s));
+      });
+      var modo = "omitir";
+      var radios = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Si el RIF o la cédula ya existe" });
+      [["omitir", "Omitir los que ya existen"], ["actualizar", "Actualizar los que ya existen"]].forEach(function (o) {
+        radios.append(el("button", { type: "button", role: "radio", "aria-checked": String(modo === o[0]), text: o[1], onclick: function () {
+          modo = o[0]; radios.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-checked", String(["omitir", "actualizar"][i] === modo)); });
+        } }));
+      });
+      zona.append(el("p", { class: "linea", text: filas.length + " filas. Diga qué columna va en cada dato." }), rej,
+        el("p", { class: "fijo", text: "Si un RIF o cédula ya está guardado" }), radios, previa);
+      function valoresDe(r) {
+        var o = {};
+        CAMPOS.forEach(function (c) { var i = Number(sel[c[0]].value); o[c[0]] = i >= 0 ? String(r[i] == null ? "" : r[i]).trim() : ""; });
+        return o;
+      }
+      function pintarPrevia() {
+        vaciar(previa);
+        var cols = CAMPOS.filter(function (c) { return Number(sel[c[0]].value) >= 0; });
+        var t = el("table", { class: "imp-tabla" }, el("thead", null, el("tr", null, cols.map(function (c) { return el("th", { text: c[1] }); }))),
+          el("tbody", null, filas.slice(0, 5).map(function (r) { var o = valoresDe(r); return el("tr", null, cols.map(function (c) { return el("td", { text: o[c[0]] }); })); })));
+        previa.append(el("p", { class: "fijo", text: "Vista previa de las primeras 5 filas" }), el("div", { class: "imp-scroll" }, t));
+      }
+      pintarPrevia();
+
+      var res = el("div", { class: "pila" });
+      var bRev = el("button", { type: "button", class: "btn btn-borde", text: "Revisar antes de importar", onclick: function () { correr(true); } });
+      var bImp = el("button", { type: "button", class: "btn btn-marca", text: "Importar ahora", onclick: function () { correr(false); } });
+      zona.append(el("div", { class: "acc-dos" }, bRev, bImp), res);
+
+      function correr(simular) {
+        vaciar(res); vaciar(err);
+        if (Number(sel.documento.value) < 0 || Number(sel.nombre.value) < 0) { err.append(error("Asigne al menos la columna del RIF o cédula y la del nombre.")); return; }
+        bRev.disabled = bImp.disabled = true;
+        res.append(el("p", { class: "cargando", text: simular ? "Revisando…" : "Importando…" }));
+        var resultado = filas.map(function () { return null; });
+        var visto = {}, envio = [];
+        filas.forEach(function (r, i) {
+          var o = valoresDe(r), k = plano(o.documento);
+          if (!k) resultado[i] = { estado: "omitido", motivo: "Sin RIF ni cédula" };
+          else if (!o.nombre) resultado[i] = { estado: "omitido", motivo: "Sin nombre" };
+          else if (visto[k]) resultado[i] = { estado: "omitido", motivo: "Repetido en el archivo (fila " + (visto[k] + 1) + ")" };
+          else { visto[k] = i + 2; envio.push([i, o]); }
+        });
+        // Las filas van por tandas para no pasar el límite del servidor.
+        var tandas = [];
+        for (var j = 0; j < envio.length; j += 100) tandas.push(envio.slice(j, j + 100));
+        var seguir = tandas.reduce(function (p, tanda) {
+          return p.then(function () {
+            return api("clientes/importar", { method: "POST", body: { filas: tanda.map(function (x) { return x[1]; }), modo: modo, simular: simular } }).then(function (r) {
+              r.filas.forEach(function (x, n) { resultado[tanda[n][0]] = x; });
+            });
+          });
+        }, Promise.resolve());
+        seguir.then(function () {
+          vaciar(res);
+          var cuenta = { creado: 0, actualizado: 0, omitido: 0 };
+          resultado.forEach(function (x) { cuenta[x.estado]++; });
+          res.append(el("p", { class: "imp-resumen", text: (simular ? "Si importa ahora: " : "Listo: ") + cuenta.creado + " nuevos, " + cuenta.actualizado + " actualizados, " + cuenta.omitido + " omitidos." }));
+          var omitidos = [];
+          resultado.forEach(function (x, i) { if (x.estado === "omitido") { var o = valoresDe(filas[i]); omitidos.push([i + 2, o.nombre || o.documento || "(sin datos)", x.motivo]); } });
+          if (omitidos.length) {
+            res.append(el("p", { class: "fijo", text: "Omitidos (el número es la fila del archivo, para que los corrija)" }),
+              el("ul", { class: "imp-omitidos" }, omitidos.slice(0, 200).map(function (o) { return el("li", { text: "Fila " + o[0] + ": " + o[1] + ". " + o[2] + "." }); })));
+          }
+          bRev.disabled = false; bImp.disabled = simular ? false : true;
+          if (!simular) { bRev.hidden = true; bImp.hidden = true; aviso("Importación terminada."); if (alTerminar) alTerminar(); }
+        }).catch(function (e) { vaciar(res); bRev.disabled = bImp.disabled = false; err.append(error(e.message)); });
+      }
+    }
+  }
+
   function vCliente(id) {
     var v = pantalla(null, ["#/clientes", "Clientes"]);
     var c0 = cargando(v);
@@ -1820,7 +2055,8 @@
         el("dl", { class: "cli-datos" },
           el("div", null, el("dt", { text: E.documento }), el("dd", { text: c.documento || "Sin registrar" })),
           el("div", null, el("dt", { text: E.telefono }), el("dd", null, c.telefono ? el("a", { href: "https://wa.me/" + telWa(c.telefono), target: "_blank", rel: "noopener", text: c.telefono }) : "Sin registrar")),
-          el("div", null, el("dt", { text: E.correo }), el("dd", { text: c.correo || "Sin registrar" }))),
+          el("div", null, el("dt", { text: E.correo }), el("dd", { text: c.correo || "Sin registrar" })),
+          c.contacto ? el("div", null, el("dt", { text: "Persona de contacto" }), el("dd", { text: c.contacto })) : null),
         el("button", { type: "button", class: "btn-texto", icono: "editar", onclick: function () { dlgCliente(c); } }, el("span", { text: "Editar datos" }))));
       v.append(el("div", { class: "cli-saldo" + (c.saldo > 0.004 ? " debe" : "") },
         el("span", { class: "fijo", text: c.saldo > 0.004 ? "Debe" : "Saldo" }), el("strong", { text: c.saldo > 0.004 ? din(c.saldo) : "Al día" })));
@@ -1846,7 +2082,7 @@
   function dlgCliente(c) {
     var campos = {};
     var cuerpo = el("div", { class: "pila" });
-    [["nombre", E.cliente], ["documento", E.documento], ["telefono", E.telefono], ["correo", E.correo], ["direccion", "Dirección"]].forEach(function (f) {
+    [["nombre", E.cliente], ["documento", E.documento], ["telefono", E.telefono], ["correo", E.correo], ["direccion", "Dirección"], ["contacto", "Persona de contacto (opcional)"]].forEach(function (f) {
       campos[f[0]] = el("input", { class: "llenar", id: "dc-" + f[0], value: c[f[0]] || "", autocomplete: "off", type: f[0] === "correo" ? "email" : f[0] === "telefono" ? "tel" : "text" });
       cuerpo.append(el("div", { class: "campo" }, el("label", { for: "dc-" + f[0], text: f[1] }), campos[f[0]]));
     });

@@ -94,6 +94,24 @@ Van en la misma hoja, una encima de la otra, con corte de página entre las dos 
 
 Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un recibo de pago internos con casillas de forma de pago. No son facturas y no se hicieron.
 
+## Ajustes de la Sra. Patricia (48zc, 8-12-2026)
+
+- **Ticket electrónico:** opcional, por vuelo y por pasajero (`vuelos[].tickets = {idPasajero: ticket}`). El interruptor `mostrarTicket` de cada documento en `config.json` decide si sale (cotización apagado, los demás encendidos). La columna solo aparece si hay algún ticket escrito. Se conserva al convertir un documento en otro. Las facturas lo toman de los vuelos de cada aerolínea.
+- **Montos:** selector «Un solo renglón con el total» / «Desglosar» (`datos.modo_montos`). Cada modo guarda lo suyo mientras se edita; siempre se puede agregar renglón.
+- **WhatsApp:** hoja de confirmación con nombre, número y mensaje editables; «Enviar a este número» y «Elegir otro contacto» (`wa.me/?text=`). En el teléfono se abre la hoja de compartir con el PDF. La ficha del cliente tiene «Persona de contacto» (columna `contacto`).
+- **Acomodación:** campo aparte de la categoría de habitación, en hospedaje y voucher. Las dos listas se editan en `config.json > listas` (`habitaciones` y `acomodaciones`); la etiqueta del voucher está en `etiquetas_voucher.acomodacion`.
+- **Plan de cuotas:** inicial y resto se calculan solos (dólares y bolívares si hay tasa), suman el total exacto al centavo y salen en el documento.
+- **Clientes:** búsqueda por RIF o cédula al escribirla (sin importar guiones o puntos) y botón «Importar desde Excel o CSV» (solo Administrador).
+- **Nueva factura** en el inicio: Factura 1 (servicio del proveedor) y Factura 2 (fee). Sin viaje queda como documento suelto.
+
+### Importar clientes para otra agencia
+
+1. Clientes, «Importar desde Excel o CSV». La primera fila del archivo lleva los títulos de las columnas.
+2. Asignar cada columna (RIF o cédula, nombre, dirección, teléfono, correo, persona de contacto). Se adivinan por el título.
+3. Elegir si los RIF ya guardados se omiten o se actualizan, tocar «Revisar antes de importar» y después «Importar ahora».
+4. El archivo se lee en el equipo (SheetJS) y viaja por tandas de 100 filas solo a la base D1. Se omiten filas sin RIF, sin nombre o repetidas dentro del archivo, y la lista sale al final con el número de fila. Nada de esos datos va al repo.
+- **Base creada antes del 48zc:** correr una vez `migraciones/004-contacto.sql` (con copia previa: `wrangler d1 export`).
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.
