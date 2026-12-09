@@ -6,8 +6,14 @@
 - Publicado (08-12, versión `8ebe0b07`) desde una copia limpia del commit, sin llevarse los cambios sin confirmar de `documentos/` de otra sesión. Comprobado en el dominio: panel, API (401 sin sesión), entrada, lista, registro, `/requisitos`, artículo y foto.
 - Falta: abrir `/panel` en el teléfono y entrar una vez (CSP nueva); pantalla para leer el registro; reglas de rate limiting en Cloudflare (no se pueden ver desde aquí).
 
+## 09-12-2026: YouTravel panel, 48zc actualizado (Tipo de habitación)
+- Hecho: un solo selector «Tipo de habitación» (Sencilla, Doble, Triple, Cuádruple, Junior suite, Suite y Otro con campo de texto) en hospedaje y voucher; reemplaza la categoría y la acomodación aparte. Lista editable en config.json `listas.habitaciones`. Documentos viejos intactos (categoría vieja se ve en «Otro» al editar y sale igual al imprimir; la acomodación vieja sigue saliendo). El resto del 48zc ya estaba hecho el 08-12.
+- Publicado, build 48zc-20261209-0203 verificado. Etiqueta `antes-de-48zc-b`.
+- Pendiente: que la Sra. Patricia pruebe el selector.
+
 ## 08-12-2026: YouTravel panel, 48zd Seguro de viaje y eSIM
-- Hecho: dos secciones nuevas en el documento (después de Actividades por día): Seguro de viaje y eSIM, con pasajeros elegibles, póliza y código tratados como el ticket (`mostrarTicket`), monto opcional con botón para pasarlo a los montos. Salen en cotización, proforma, comprobante y voucher de hotel solo si tienen datos; se conservan al convertir. Se encienden con `secciones.seguro` y `secciones.esim` en config.json (LEEME actualizado). Sin migración (va en el JSON del documento); respaldo previo en secretosespaldos\youtravel-antes-48zd.sql.
+- Hecho: dos secciones nuevas en el documento (después de Actividades por día): Seguro de viaje y eSIM, con pasajeros elegibles, póliza y código tratados como el ticket (`mostrarTicket`), monto opcional con botón para pasarlo a los montos. Salen en cotización, proforma, comprobante y voucher de hotel solo si tienen datos; se conservan al convertir. Se encienden con `secciones.seguro` y `secciones.esim` en config.json (LEEME actualizado). Sin migración (va en el JSON del documento); respaldo previo en secretos
+espaldos\youtravel-antes-48zd.sql.
 - Decisión de Carlos (08-12): Seguro y eSIM incluidos en el panel, sin cobro aparte.
 - Publicado en youtravelagenciadeviajes.com/admin, build 48zd-20261208-2037 verificado; secciones vistas en el dominio sin guardar nada. Etiqueta `antes-de-48zd`.
 - Pendiente: que la Sra. Patricia confirme los campos; en facturas no salen (siguen el Excel); el monto no se imprime aparte (va por el renglón SEG o SIM).
