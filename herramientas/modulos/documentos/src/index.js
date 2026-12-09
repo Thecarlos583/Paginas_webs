@@ -5,7 +5,7 @@ import { api } from "./api.js";
 import { archivo, manifiesto, panel, sw } from "./panel.js";
 import { json } from "./util.js";
 
-const NOINDEX = { "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "same-origin" };
+const NOINDEX = { "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()" };
 
 export function conDocumentos(conf, siguiente) {
   return {

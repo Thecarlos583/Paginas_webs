@@ -10,3 +10,4 @@ DELETE FROM clientes;
 DELETE FROM usuarios;
 UPDATE contadores SET n = 0;
 UPDATE ajustes SET valor = '0' WHERE clave = 'demo';
+DELETE FROM registro;

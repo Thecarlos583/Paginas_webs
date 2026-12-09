@@ -1,5 +1,14 @@
 # ESTADO de Paginas_webs
 
+## 08-12-2026: Panel de YouTravel, revisión de seguridad (prompt 71, parte A y C)
+- Hecho: revisión de los 14 puntos del panel (módulo `herramientas/modulos/documentos`). Resultado y cómo se comprobó: `herramientas/modulos/documentos/docs/seguridad.md`. Lista de cuentas para Carlos (parte C): `docs/seguridad-cuentas.md`.
+- Corregido: un Asesor podía cambiar la ficha de un cliente ajeno al guardar un documento con la misma cédula/RIF; el límite de intentos de entrada ahora también cuenta por IP (20 fallos); tope real del cuerpo de la petición; HSTS y Permissions-Policy; huellas SRI en pdfmake y SheetJS.
+- Nuevo: tabla `registro` (quién entró, cambió un monto, anuló, creó usuarios, bajó el respaldo; avisos de bloqueo; se purga a 90 días) y `GET /api/admin/registro` para el Administrador.
+- Pruebas automáticas: `node --test "pruebas/*.test.mjs"` dentro del módulo (28 pruebas, pasan).
+- Respaldo comprobado: Time Travel activo y restauración real de una exportación en una base local nueva (copia borrada).
+- Pendiente: publicar. Primero `migraciones/003-registro.sql` en D1 y luego `herramientas/modulos/novedades/publicar.ps1 youtravel` (NO se desplegó). Después, que Carlos haga la lista de cuentas. Falta pantalla para leer el registro.
+- Sin revisar aquí: Novedades, Mi Negocio, Cupo y las webs estáticas (otras sesiones del prompt 71); reglas de rate limiting en el borde de Cloudflare.
+
 ## 08-12-2026: Franklin Ramírez, ajustes 69c (pedido de Carlos)
 - Trato profesional: la marca dice «Arq. Franklin Ramírez»; los mensajes de WhatsApp empiezan «Buenas, arquitecto.»; en los textos va «el arquitecto» o redacción directa, nunca «Franklin» suelto.
 - Textos sin tono de presentación ni de venta: se quitaron «Franklin tiene obras…», «Franklin le responde…», «¿Quiere ver más trabajos?» y «Escribir no lo compromete a nada».

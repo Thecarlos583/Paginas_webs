@@ -30,7 +30,7 @@ export function json(datos, estado = 200, extra = {}) {
     status: estado,
     headers: {
       "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
-      "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow", ...extra,
+      "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow", "strict-transport-security": "max-age=31536000; includeSubDomains", ...extra,
     },
   });
 }

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS clientes (
   telefono TEXT NOT NULL DEFAULT '',
   correo TEXT NOT NULL DEFAULT '',
   direccion TEXT NOT NULL DEFAULT '',
+  contacto TEXT NOT NULL DEFAULT '',   -- persona de contacto (48zc)
   busqueda TEXT NOT NULL DEFAULT '',   -- nombre y documento en minúsculas y sin tildes
   creado_por INTEGER,
   creado INTEGER NOT NULL,
@@ -108,3 +109,15 @@ CREATE TABLE IF NOT EXISTS ajustes (
   valor TEXT NOT NULL
 );
 INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('demo', '0');
+
+-- 71: registro de actividad (se purga a los 90 días). Ver migraciones/003-registro.sql.
+CREATE TABLE IF NOT EXISTS registro (
+  id INTEGER PRIMARY KEY,
+  creado INTEGER NOT NULL,
+  usuario_id INTEGER,
+  usuario TEXT NOT NULL DEFAULT '',
+  accion TEXT NOT NULL,
+  detalle TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS registro_creado ON registro (creado DESC);

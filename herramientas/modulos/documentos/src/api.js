@@ -13,6 +13,8 @@ const INTENTOS = 5;
 const ESPERA_MS = 15 * 60 * 1000;
 const MAX_CUERPO = 96 * 1024;
 const USUARIO_OK = /^[a-z0-9._-]{3,30}$/;
+const INTENTOS_IP = 20;                 // fallos por IP (cualquier usuario) antes de bloquear
+const RETENCION_REGISTRO_MS = 90 * 864e5;
 
 // La configuración del cliente queda guardada con la petición, para no pasarla por todas las funciones.
 const CONF = new WeakMap();
@@ -51,7 +53,7 @@ export async function api(req, env, ruta, conf) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
       if (!m[2] && metodo === "PUT") return await editarDoc(req, db, yo, id);
-      if (m[2] === "convertir" && metodo === "POST") return await convertir(db, yo, id, conf, await req.json().catch(() => ({})));
+      if (m[2] === "convertir" && metodo === "POST") return await convertir(db, yo, id, conf, await cuerpo(req).catch(() => ({})));
       if (m[2] === "pago" && metodo === "POST") return await registrarPago(req, db, yo, id);
       if (m[2] === "anular" && metodo === "POST") return await anular(db, yo, id);
       if (m[2] === "factura" && metodo === "GET") return await prepararFactura(req, db, yo, id, conf);
@@ -77,16 +79,21 @@ export async function api(req, env, ruta, conf) {
     if (ruta === "/api/admin/numeracion") {
       if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
       if (metodo === "GET") return await verNumeracion(db, conf);
-      if (metodo === "PUT") return await guardarNumeracion(req, db);
+      if (metodo === "PUT") { const r = await guardarNumeracion(req, db); await anotar(db, yo, "numeracion_cambiada"); return r; }
+    }
+
+    if (ruta === "/api/admin/registro" && metodo === "GET") {
+      if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
+      return await verRegistro(req, db);
     }
 
     if (ruta === "/api/admin/hoteles") {
       if (metodo === "GET") return await listarHoteles(db);
-      if (metodo === "POST") return await guardarHotel(req, db);
+      if (metodo === "POST") { const r = await guardarHotel(req, db); await anotar(db, yo, "hotel_guardado"); return r; }
     }
     if (ruta === "/api/admin/condiciones") {
       if (metodo === "GET") return json({ condiciones: await condicionesDe(db, conf, new URL(req.url).searchParams.get("tipo") || "voucher") });
-      if (metodo === "PUT") return await guardarCondiciones(req, db, yo);
+      if (metodo === "PUT") { const r = await guardarCondiciones(req, db, yo); await anotar(db, yo, "condiciones_cambiadas"); return r; }
     }
 
     if (ruta === "/api/admin/clientes" && metodo === "GET") return await listarClientes(req, db, yo);
@@ -98,9 +105,9 @@ export async function api(req, env, ruta, conf) {
 
     if (ruta.startsWith("/api/admin/usuarios") || ruta === "/api/admin/respaldo") {
       if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
-      if (ruta === "/api/admin/respaldo" && metodo === "GET") return await respaldo(db);
+      if (ruta === "/api/admin/respaldo" && metodo === "GET") { await anotar(db, yo, "respaldo_descargado"); return await respaldo(db); }
       if (ruta === "/api/admin/usuarios" && metodo === "GET") return await listarUsuarios(db);
-      if (ruta === "/api/admin/usuarios" && metodo === "POST") return await crearUsuario(req, db);
+      if (ruta === "/api/admin/usuarios" && metodo === "POST") return await crearUsuario(req, db, yo);
       m = ruta.match(/^\/api\/admin\/usuarios\/(\d{1,9})$/);
       if (m && metodo === "POST") return await cambiarUsuario(req, db, yo, Number(m[1]));
     }
@@ -112,7 +119,31 @@ export async function api(req, env, ruta, conf) {
 }
 
 async function cuerpo(req) {
-  try { return await req.json(); } catch { throw new Aviso("No se pudo leer lo que envió. Intente de nuevo."); }
+  let texto;
+  try { texto = await req.text(); } catch { throw new Aviso("No se pudo leer lo que envió. Intente de nuevo."); }
+  // Tope real del cuerpo (la cabecera content-length se puede omitir con envío por partes).
+  if (texto.length > MAX_CUERPO) throw new Aviso("El documento es demasiado largo.", 413);
+  try { return JSON.parse(texto); } catch { throw new Aviso("No se pudo leer lo que envió. Intente de nuevo."); }
+}
+
+/* ---------- registro de actividad (se guarda 90 días) ---------- */
+
+/** Anota quién hizo qué. Si falla, no tumba la operación. */
+async function anotar(db, yo, accion, detalle = "", ip = "") {
+  try {
+    await db.prepare("INSERT INTO registro (creado, usuario_id, usuario, accion, detalle, ip) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(Date.now(), yo ? yo.id : null, yo ? yo.usuario : "", accion, String(detalle).slice(0, 300), ip).run();
+  } catch (e) { console.error("registro:", e && e.message); }
+}
+
+async function verRegistro(req, db) {
+  const q = new URL(req.url).searchParams;
+  const limite = Math.min(500, Math.max(1, Number(q.get("limite")) || 100));
+  const accion = q.get("accion") || "";
+  const { results } = accion
+    ? await db.prepare("SELECT id, creado, usuario, accion, detalle, ip FROM registro WHERE accion = ? ORDER BY id DESC LIMIT ?").bind(accion, limite).all()
+    : await db.prepare("SELECT id, creado, usuario, accion, detalle, ip FROM registro ORDER BY id DESC LIMIT ?").bind(limite).all();
+  return json({ registro: results });
 }
 
 /* ---------- sesión ---------- */
@@ -132,14 +163,29 @@ async function esDemo(db) {
   return !!(r && r.valor === "1");
 }
 
+/** Cuenta un intento fallido en `clave`; al llegar al límite bloquea 15 minutos. Devuelve { n, bloqueado }. */
+async function contarFallo(db, clave, limite, ahora) {
+  const r = await db.prepare(
+    `INSERT INTO intentos (clave, n, hasta, vence) VALUES (?1, 1, 0, ?2)
+     ON CONFLICT (clave) DO UPDATE SET n = CASE WHEN intentos.vence < ?3 THEN 1 ELSE intentos.n + 1 END, vence = ?2
+     RETURNING n`,
+  ).bind(clave, ahora + ESPERA_MS, ahora).first();
+  if (r.n >= limite) {
+    await db.prepare("UPDATE intentos SET n = 0, hasta = ? WHERE clave = ?").bind(ahora + ESPERA_MS, clave).run();
+    return { n: r.n, bloqueado: true };
+  }
+  return { n: r.n, bloqueado: false };
+}
+
 async function entrar(req, db) {
   const d = await cuerpo(req);
   const usuario = String(d.usuario || "").trim().toLowerCase().slice(0, 40);
   const ip = req.headers.get("cf-connecting-ip") || "local";
   const clave = `${ip}|${usuario}`;
+  const claveIp = `${ip}|*`;           // contador por IP: probar muchos usuarios distintos tampoco sirve
   const ahora = Date.now();
 
-  const bloq = await db.prepare("SELECT hasta FROM intentos WHERE clave = ?").bind(clave).first();
+  const bloq = await db.prepare("SELECT MAX(hasta) AS hasta FROM intentos WHERE clave IN (?1, ?2)").bind(clave, claveIp).first();
   if (bloq && bloq.hasta > ahora) {
     const min = Math.max(1, Math.ceil((bloq.hasta - ahora) / 60000));
     throw new Aviso(`Por seguridad, espere ${min} ${min === 1 ? "minuto" : "minutos"} antes de intentar de nuevo.`, 429, { bloqueado: true });
@@ -151,23 +197,26 @@ async function entrar(req, db) {
     const token = aleatorio(32);
     await db.batch([
       db.prepare("DELETE FROM intentos WHERE clave = ?").bind(clave),
+      db.prepare("DELETE FROM intentos WHERE vence < ? AND hasta < ?").bind(ahora, ahora),
       db.prepare("DELETE FROM sesiones WHERE vence < ?").bind(ahora),
       db.prepare("INSERT INTO sesiones (token, usuario_id, vence) VALUES (?, ?, ?)").bind(await sha256(token), u.id, ahora + SESION_DIAS * 864e5),
     ]);
+    // Retención: lo de más de 90 días se borra (si la tabla aún no existe, la entrada sigue funcionando).
+    try { await db.prepare("DELETE FROM registro WHERE creado < ?").bind(ahora - RETENCION_REGISTRO_MS).run(); } catch (e) { console.error("registro:", e && e.message); }
+    await anotar(db, u, "entrada", "", ip);
     return json({ ok: true, usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol } }, 200,
       { "set-cookie": cookieSesion(token, SESION_DIAS * 86400) });
   }
 
-  const r = await db.prepare(
-    `INSERT INTO intentos (clave, n, hasta, vence) VALUES (?1, 1, 0, ?2)
-     ON CONFLICT (clave) DO UPDATE SET n = CASE WHEN intentos.vence < ?3 THEN 1 ELSE intentos.n + 1 END, vence = ?2
-     RETURNING n`,
-  ).bind(clave, ahora + ESPERA_MS, ahora).first();
-  if (r.n >= INTENTOS) {
-    await db.prepare("UPDATE intentos SET n = 0, hasta = ? WHERE clave = ?").bind(ahora + ESPERA_MS, clave).run();
+  const porUsuario = await contarFallo(db, clave, INTENTOS, ahora);
+  const porIp = await contarFallo(db, claveIp, INTENTOS_IP, ahora);
+  await anotar(db, null, "entrada_fallida", `usuario: ${usuario.slice(0, 40)}`, ip);
+  if (porUsuario.bloqueado || porIp.bloqueado) {
+    // Aviso: muchos intentos fallidos seguidos desde la misma IP.
+    await anotar(db, null, "bloqueo", porIp.bloqueado ? "muchos intentos desde una IP" : `usuario: ${usuario.slice(0, 40)}`, ip);
     throw new Aviso("Por seguridad, espere 15 minutos antes de intentar de nuevo.", 429, { bloqueado: true });
   }
-  const quedan = INTENTOS - r.n;
+  const quedan = INTENTOS - porUsuario.n;
   throw new Aviso(`Usuario o contraseña incorrectos. ${quedan === 1 ? "Le queda 1 intento." : `Le quedan ${quedan} intentos.`}`, 401);
 }
 
@@ -264,6 +313,7 @@ async function actualizarTasa(req, db, yo, id) {
     sentenciaVersion(db, doc, tasa, yo, ahora),
     db.prepare("UPDATE documentos SET datos = ?2, actualizado = ?3 WHERE id = ?1").bind(id, JSON.stringify({ ...doc.datos, bs }), ahora),
   ]);
+  await anotar(db, yo, "tasa_cambiada", `${doc.numero} ${antes.mostrar ? antes.tasa : "sin"}->${tasa}`);
   return json({ ok: true });
 }
 
@@ -426,7 +476,8 @@ async function guardarCliente(db, c, yo) {
     if (r) id = r.id;
   }
   if (!id && documento) {
-    const r = await db.prepare("SELECT id FROM clientes WHERE documento = ?").bind(documento).first();
+    // Solo entre los clientes que puede ver: el documento de otro cliente no sirve para leerlo ni cambiarlo.
+    const r = await db.prepare(`SELECT c.id FROM clientes c WHERE c.documento = ?3 AND ${SUYO}`).bind(yo.rol, yo.id, documento).first();
     if (r) id = r.id;
   }
   if (!id) {
@@ -484,6 +535,7 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
     db.prepare("UPDATE documentos SET cadena_id = id WHERE cadena_id IS NULL"),
   ]);
   const fila = res[previas.length + 1].results[0];
+  await anotar(db, yo, "documento_creado", `${fila.numero} total ${total} abonado ${abonado}`);
   return { id: fila.id, numero: fila.numero };
 }
 
@@ -666,6 +718,8 @@ async function editarDoc(req, db, yo, id) {
     }
   }
   await db.batch(sentencias);
+  const cambio = total !== doc.total || abonado !== doc.abonado ? ` monto ${doc.total}->${total}, abonado ${doc.abonado}->${abonado}` : "";
+  await anotar(db, yo, cambio ? "documento_monto_cambiado" : "documento_editado", `${doc.numero}${cambio}`);
   return json({ ok: true, id, numero: doc.numero });
 }
 
@@ -756,6 +810,7 @@ async function registrarPago(req, db, yo, id) {
     const hecho = await crearDoc(db, {
       tipo: "comprobante", contenido, yo, usuarioId: base.usuario_id, origenId: base.id, cadenaId: base.cadena_id || base.id,
     }, CONF.get(req), previas);
+    await anotar(db, yo, "pago_registrado", `${base.numero} ${hecho.numero} monto ${contenido.pago.monto}`);
     return json({ ok: true, ...hecho });
   } catch (e) { throw comoAviso(e); }
 }
@@ -777,6 +832,7 @@ async function anular(db, yo, id) {
     if (p) sentencias.push(sentenciaProforma(db, p, (p.datos.abonos || []).filter((a) => a.id !== doc.datos.pago.id), ahora));
   }
   await db.batch(sentencias);
+  await anotar(db, yo, "documento_anulado", `${doc.numero} total ${doc.total}`);
   return json({ ok: true });
 }
 
@@ -843,6 +899,7 @@ async function cambiarClave(req, db, yo) {
     db.prepare("UPDATE usuarios SET clave = ? WHERE id = ?").bind(await hashClave(nueva), yo.id),
     db.prepare("DELETE FROM sesiones WHERE usuario_id = ? AND token <> ?").bind(yo.id, await sha256(leerCookie(req, COOKIE))),
   ]);
+  await anotar(db, yo, "clave_cambiada", "");
   return json({ ok: true });
 }
 
@@ -854,7 +911,7 @@ async function listarUsuarios(db) {
   return json({ usuarios: results });
 }
 
-async function crearUsuario(req, db) {
+async function crearUsuario(req, db, yo) {
   const d = await cuerpo(req);
   const nombre = limpiar(d.nombre, 60);
   const usuario = String(d.usuario || "").trim().toLowerCase();
@@ -866,6 +923,7 @@ async function crearUsuario(req, db) {
   const clave = claveNueva();
   await db.prepare("INSERT INTO usuarios (usuario, nombre, rol, clave, activo, creado) VALUES (?, ?, ?, ?, 1, ?)")
     .bind(usuario, nombre, rol, await hashClave(clave), Date.now()).run();
+  await anotar(db, yo, "usuario_creado", `${usuario} (${rol})`);
   return json({ ok: true, usuario, clave });
 }
 
@@ -889,6 +947,7 @@ async function cambiarUsuario(req, db, yo, id) {
   }
   if (!sentencias.length) throw new Aviso("No hay cambios.");
   await db.batch(sentencias);
+  await anotar(db, yo, "usuario_cambiado", `${u.usuario}:${typeof d.activo === "boolean" ? ` activo=${d.activo}` : ""}${d.rol === "admin" || d.rol === "asesor" ? ` rol=${d.rol}` : ""}${clave ? " clave nueva" : ""}`);
   return json({ ok: true, clave });
 }
 

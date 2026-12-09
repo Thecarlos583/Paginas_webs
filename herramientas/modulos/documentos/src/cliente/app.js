@@ -111,9 +111,14 @@
   }
 
   var scripts = {};
+  // Huellas SRI: si el archivo del CDN cambia o lo alteran, el navegador no lo ejecuta.
+  var SRI = {};
+  SRI[PDFMAKE] = "sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs";
+  SRI[XLSX_URL] = "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT";
   function cargarScript(url) {
     if (!scripts[url]) scripts[url] = new Promise(function (ok, mal) {
       var s = document.createElement("script"); s.src = url; s.async = true; s.crossOrigin = "anonymous";
+      if (SRI[url]) s.integrity = SRI[url];
       s.onload = ok; s.onerror = function () { delete scripts[url]; mal(new Error("No se pudo cargar una herramienta. Revise el internet.")); };
       document.head.appendChild(s);
     });
