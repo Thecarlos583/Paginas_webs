@@ -6,7 +6,7 @@
 - Nuevo: tabla `registro` (quién entró, cambió un monto, anuló, creó usuarios, bajó el respaldo; avisos de bloqueo; se purga a 90 días) y `GET /api/admin/registro` para el Administrador.
 - Pruebas automáticas: `node --test "pruebas/*.test.mjs"` dentro del módulo (28 pruebas, pasan).
 - Respaldo comprobado: Time Travel activo y restauración real de una exportación en una base local nueva (copia borrada).
-- Pendiente: publicar. Primero `migraciones/003-registro.sql` en D1 y luego `herramientas/modulos/novedades/publicar.ps1 youtravel` (NO se desplegó). Después, que Carlos haga la lista de cuentas. Falta pantalla para leer el registro.
+- Publicado (08-12): el código salió con el despliegue del 48zc y la migración `003-registro.sql` se aplicó en D1 después (solo crea la tabla). Entrada con usuario demo y lectura del registro comprobadas en el dominio; HSTS, CSP, noindex y Permissions-Policy presentes. Después, que Carlos haga la lista de cuentas. Falta pantalla para leer el registro.
 - Sin revisar aquí: Novedades, Mi Negocio, Cupo y las webs estáticas (otras sesiones del prompt 71); reglas de rate limiting en el borde de Cloudflare.
 
 ## 08-12-2026: Franklin Ramírez, ajustes 69c (pedido de Carlos)

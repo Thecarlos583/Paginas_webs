@@ -42,7 +42,9 @@ Otros ajustes: el tope de 96 KB del cuerpo ahora se aplica al texto recibido y n
 2. Publicar con `herramientas\modulos\novedades\publicar.ps1 youtravel`.
 3. Entrar al panel y comprobar que entra; luego `GET /api/admin/registro` como administrador.
 
-Estos cambios **no se han desplegado**.
+**Publicado el 08-12-2026.** El código salió con el despliegue del 48zc (build `48zc-20261208-2019`). La tabla `registro` faltaba en D1 y por eso la entrada estuvo caída un rato; se aplicó `003-registro.sql` y se comprobó en el dominio: entrada con el usuario demo (200), registro legible por el administrador (200, anota la entrada), 401 sin sesión y cabeceras HSTS, CSP, noindex y Permissions-Policy presentes.
+
+Lección para los demás módulos: si un cambio de código depende de una tabla nueva, la migración va **antes** de cualquier despliegue, también el de otra tarea que comparta la carpeta.
 
 ## Qué no se pudo comprobar sin ayuda externa
 
