@@ -1,5 +1,14 @@
 # ESTADO de Paginas_webs
 
+## 09-12-2026: Restaurant Yaneth J&H, vista previa (Porlamar, tanda 89)
+- Hecho: `vista-previa/restaurant-yaneth-gzgk/`, 8 páginas (inicio, menú, pescado por kilo, reservar, eventos, fotos, nosotros, cómo llegar), noindex, WhatsApp real +58 426-6869939 en todos los botones (pedido de Carlos), aviso de datos de ejemplo en el pie.
+- Portada "la mesa servida": 6 platos margariteños vistos desde arriba que llegan uno a uno (una vez por visita) + comanda de papel perforado montada en el borde (fecha, hora, personas con palitos de conteo, nombre → WhatsApp).
+- Escena firma nueva E26 "La balanza de la pescadería": escoge el pescado, para cuántos, preparación y dos contornos; la balanza pesa (pantalla de 7 segmentos que se estabiliza), imprime la etiqueta y arma el WhatsApp; "Llevarlo a mi reserva" lo suma a la comanda de reservar.html.
+- Novedad: plato del día por día de la semana con hoy marcado solo (hora de Caracas). Telón azul entre páginas, barra de 5 abajo en el teléfono con hoja "Más".
+- Fotos por enlace: comida y zona de Margarita en Wikimedia (Wilfredor CC0/CC BY-SA, créditos en el pie) + Unsplash para salón y mariscos.
+- Generador: `contexto-claude-code/_generadores/restaurant_yaneth.py` (+ _estilos.css y _sitio.js). Datos de ejemplo en las listas de arriba.
+- Pendiente: logo, fotos reales, menú y precios reales, horario, dirección e Instagram (ver `contexto-claude-code/clientes/restaurant-yaneth/pendientes.md`).
+
 ## 09-12-2026: Franklin Ramírez, web sobria (prompt 69 nuevo, reemplaza al plano nocturno)
 - Hecho: `franklin-ramirez/` rehecha desde cero, 7 páginas (inicio, obras, una por obra: Villa Los Pratos y La Guaimarala, estudio, zonas, cuéntenos su proyecto), noindex. Vuelve el nombre «Estudio de Arquitectura Franklin Ramírez & Asociados» y la página Estudio (el prompt del 09-12 manda sobre el 69b). Portada: la firma del arquitecto se escribe sola sobre carbón (2 s, una vez; quieta con movimiento reducido). Blanco cálido y carbón; amarillo CAT solo en la línea de los títulos, el botón principal y la página activa. Bricolage Grotesque / Atkinson Hyperlegible Next en `assets/fuentes`. Formulario que arma el WhatsApp con «Buenas, arquitecto.» y muestra el mensaje en vivo. `areas.html` lleva a `estudio.html#areas` y `obra-la-guajira.html` a `obras.html`.
 - Build `69-20261209-1148`. Regreso: etiqueta `antes-69-sobrio` (versión 69c). Generador `contexto-claude-code/_generadores/franklin.py` (+ _estilos.css y _sitio.js); fotos de obras en `contexto-claude-code/clientes/franklin-ramirez/material/obras/<id>/` y se vuelve a correr.
