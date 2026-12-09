@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet. Cambiar VERSION en cada publicación.
-const VERSION = 'dd-54-2';
+const VERSION = 'dd-54-3';
 const ARCHIVOS = ['./', 'index.html', 'crear-enlace.html', 'app.js', 'estilos.css', 'manifest.json',
   'fuentes/atkinson-400.woff2', 'fuentes/atkinson-700.woff2', 'fuentes/bricolage-600.woff2', 'fuentes/bricolage-800.woff2',
   'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png', 'iconos/apple-touch-icon.png', 'iconos/favicon-48.png'];

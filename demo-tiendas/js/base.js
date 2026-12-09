@@ -23,7 +23,7 @@ function leerNumero(txt) {
   else if (coma > -1) s = s.replace(',', '.');
   else if (punto > -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   const n = parseFloat(s);
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) && Math.abs(n) <= 1e9 ? n : 0;
 }
 
 const aTexto = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

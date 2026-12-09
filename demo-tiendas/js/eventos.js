@@ -184,7 +184,7 @@ function textoLista() {
 }
 ACC.csv = () => {
   const ev = E.evento;
-  const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const q = (s) => { let t = String(s ?? ''); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+([.,]\d+)?$/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }; // evita fórmulas al abrir en Excel
   const filas = [['Número', 'Nadador', 'Nacimiento', 'Edad', 'Categoría', 'Club', 'Pruebas', 'Pago', 'Referencia', 'Verificado']]
     .concat(E.inscritos.slice().sort((a, b) => a.num.localeCompare(b.num)).map((i) => [i.num, i.nombre, i.nac, edadEn(i.nac, ev.fecha), (categoriaDe(i.nac, ev) || { nombre: 'Sin categoría' }).nombre, i.club, i.pruebas.join(' / '), METODOS[i.pago.metodo], i.pago.ref, i.verificado ? 'Sí' : 'No']));
   const txt = '﻿' + filas.map((f) => f.map(q).join(';')).join('\r\n');

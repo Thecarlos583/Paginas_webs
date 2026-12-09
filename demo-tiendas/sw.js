@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet. publicar.py sube VERSION en cada publicación.
-const VERSION = 'dt-57-2';
+const VERSION = 'dt-57-3';
 const ARCHIVOS = ['./', 'index.html', 'crear-enlace.html', 'estilos.css', 'manifest.json',
   'js/base.js', 'js/datos.js', 'js/tienda.js', 'js/panel.js', 'js/eventos.js', 'js/arranque.js',
   'fuentes/anton.woff2', 'fuentes/instrument-sans.woff2',
