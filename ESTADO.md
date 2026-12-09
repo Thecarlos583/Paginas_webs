@@ -6,6 +6,12 @@
 - Publicado (08-12, versión `8ebe0b07`) desde una copia limpia del commit, sin llevarse los cambios sin confirmar de `documentos/` de otra sesión. Comprobado en el dominio: panel, API (401 sin sesión), entrada, lista, registro, `/requisitos`, artículo y foto.
 - Falta: abrir `/panel` en el teléfono y entrar una vez (CSP nueva); pantalla para leer el registro; reglas de rate limiting en Cloudflare (no se pueden ver desde aquí).
 
+## 08-12-2026: YouTravel panel, 48zd Seguro de viaje y eSIM
+- Hecho: dos secciones nuevas en el documento (después de Actividades por día): Seguro de viaje y eSIM, con pasajeros elegibles, póliza y código tratados como el ticket (`mostrarTicket`), monto opcional con botón para pasarlo a los montos. Salen en cotización, proforma, comprobante y voucher de hotel solo si tienen datos; se conservan al convertir. Se encienden con `secciones.seguro` y `secciones.esim` en config.json (LEEME actualizado). Sin migración (va en el JSON del documento); respaldo previo en secretosespaldos\youtravel-antes-48zd.sql.
+- Decisión de Carlos (08-12): Seguro y eSIM incluidos en el panel, sin cobro aparte.
+- Publicado en youtravelagenciadeviajes.com/admin, build 48zd-20261208-2037 verificado; secciones vistas en el dominio sin guardar nada. Etiqueta `antes-de-48zd`.
+- Pendiente: que la Sra. Patricia confirme los campos; en facturas no salen (siguen el Excel); el monto no se imprime aparte (va por el renglón SEG o SIM).
+
 ## 08-12-2026: Panel de YouTravel, revisión de seguridad (prompt 71, parte A y C)
 - Hecho: revisión de los 14 puntos del panel (módulo `herramientas/modulos/documentos`). Resultado y cómo se comprobó: `herramientas/modulos/documentos/docs/seguridad.md`. Lista de cuentas para Carlos (parte C): `docs/seguridad-cuentas.md`.
 - Corregido: un Asesor podía cambiar la ficha de un cliente ajeno al guardar un documento con la misma cédula/RIF; el límite de intentos de entrada ahora también cuenta por IP (20 fallos); tope real del cuerpo de la petición; HSTS y Permissions-Policy; huellas SRI en pdfmake y SheetJS.
