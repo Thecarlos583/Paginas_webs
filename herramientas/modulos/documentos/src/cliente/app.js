@@ -354,7 +354,7 @@
   function esAgencia(tipo) { return DOCS[tipo].formato === "agencia"; }
   var TITULOS = (DOCS.comprobante && DOCS.comprobante.titulos) || [];
   var CAMPOS_AG = ["forma_pago", "condicion_pago", "solicitado_por", "orden_compra", "titulo_doc"];
-  var LISTAS_AG = ["pasajeros", "vuelos", "hospedajes", "traslados", "actividades"];
+  var LISTAS_AG = ["pasajeros", "vuelos", "hospedajes", "traslados", "actividades", "seguros", "esims"];
   var coma = function (n) { return n ? String(n).replace(".", ",") : ""; };
   function ponerBloques(m) {
     m.formato = 2;
@@ -966,8 +966,28 @@
             });
             if (k === "hospedajes") { rej.append(fila(E.noches, noches, { ancha: true })); calc(); }
             if (k === "vuelos" && m.pasajeros.length) rej.append(fila("Pasajeros de este vuelo", quienes(obj), { ancha: true }));
+            if ((k === "seguros" || k === "esims") && m.pasajeros.length) rej.append(fila(k === "seguros" ? "Pasajeros cubiertos" : "Pasajeros con esta eSIM", quienes(obj, true), { ancha: true }));
+            if (k === "seguros") {
+              var dias = el("output", { class: "hoja-valida" });
+              var calcS = function () {
+                var dd = obj.desde && obj.hasta ? diasEntre(obj.desde, obj.hasta) + 1 : null;
+                dias.textContent = dd === null ? "Se calculan con las fechas" : dd > 0 ? dd + (dd === 1 ? " día" : " días") : "La fecha final debe ser posterior a la inicial";
+                dias.classList.toggle("mal", dd !== null && dd <= 0);
+              };
+              puestos.desde.addEventListener("input", calcS); puestos.hasta.addEventListener("input", calcS);
+              rej.append(fila("Días de cobertura", dias, { ancha: true })); calcS();
+            }
+            if ((k === "seguros" || k === "esims") && cfg.montos) {
+              rej.append(el("div", { class: "fila ancha" }, el("button", { type: "button", class: "btn-texto agregar", icono: "mas", onclick: function () {
+                var mt = aNum(obj.monto);
+                if (!(mt > 0)) { aviso("Escriba primero el monto."); return; }
+                var quien = k === "seguros" ? obj.aseguradora : obj.proveedor;
+                m.renglones.push({ codigo: k === "seguros" ? "SEG" : "SIM", descripcion: (k === "seguros" ? "Seguro de viaje" : "eSIM") + (quien ? ", " + quien : ""), cantidad: 1, precio: String(mt).replace(".", ","), cantidad_nino: 0, precio_nino: "", auto: null });
+                pintarRenglones(); cambio(); aviso("Quedó en los montos del documento.");
+              } }, el("span", { text: "Pasar el monto al detalle de montos" }))));
+            }
             caja.append(el("fieldset", { class: "bloque-item" }, el("legend", { text: uno + " " + (i + 1) }), rej,
-              el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar " + uno.toLowerCase(), onclick: function () {
+              el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar " + (uno === "eSIM" ? uno : uno.toLowerCase()), onclick: function () {
                 var quitado = m[k].splice(i, 1)[0];
                 if (k === "pasajeros") m.vuelos.forEach(function (x) { x.pax = (x.pax || []).filter(function (id) { return id !== quitado.id; }); });
                 pintar(); cambio();
@@ -980,10 +1000,10 @@
           el("button", { type: "button", class: "btn-texto agregar", icono: "mas", onclick: function () {
             m[k].push(nuevo ? nuevo() : {}); pintar(); cambio();
             var u = caja.lastElementChild; if (u) u.querySelector("input").focus();
-          } }, el("span", { text: "Agregar " + uno.toLowerCase() }))));
+          } }, el("span", { text: "Agregar " + (uno === "eSIM" ? uno : uno.toLowerCase()) }))));
       }
       // Quién va en cada vuelo. Sin marcar a nadie, es de todos.
-      function quienes(vuelo) {
+      function quienes(vuelo, sinTickets) {
         var caja = el("div", { class: "quienes" });
         function dibujar() {
           var marcados = vuelo.pax || [];
@@ -993,9 +1013,9 @@
               vuelo.pax = on ? marcados.filter(function (id) { return id !== p.id; }) : marcados.concat(p.id);
               dibujar(); cambio();
             } }, el("span", { text: (p.nombre || "").trim() || "Pasajero " + (i + 1) }));
-          })), el("p", { class: "ayuda", text: marcados.length ? "Solo para quienes están marcados." : "Sin marcar a nadie, este vuelo es de todos." }),
+          })), el("p", { class: "ayuda", text: marcados.length ? "Solo para quienes están marcados." : "Sin marcar a nadie, es de todos." }),
           // El ticket electrónico se escribe aquí, después de recibir el pago. Es opcional y la cotización no lo muestra.
-          el("div", { class: "tickets" }, (marcados.length ? m.pasajeros.filter(function (p) { return marcados.indexOf(p.id) >= 0; }) : m.pasajeros).map(function (p, i) {
+          sinTickets ? null : el("div", { class: "tickets" }, (marcados.length ? m.pasajeros.filter(function (p) { return marcados.indexOf(p.id) >= 0; }) : m.pasajeros).map(function (p, i) {
             vuelo.tickets = vuelo.tickets || {};
             var nom = (p.nombre || "").trim() || "Pasajero " + (m.pasajeros.indexOf(p) + 1);
             var inp = el("input", { class: "llenar", id: "tk-" + (++nId), value: vuelo.tickets[p.id] || "", autocomplete: "off", autocapitalize: "characters" });
@@ -1018,6 +1038,14 @@
         function () { return { entrada: V.ida, salida: V.vuelta, hora_entrada: DOCS.voucher.hora_entrada, hora_salida: DOCS.voucher.hora_salida }; });
       bloque(2, "traslados", "Traslados", "Traslado", [["ruta", "Ruta", { ancha: true }], ["vehiculo", "Vehículo (opcional)", { ancha: true }], ["fecha", "Fecha", { attrs: fecha }], ["hora", "Hora", { attrs: hora }], ["detalle", "Detalle", { multi: true, ancha: true }]]);
       bloque(2, "actividades", "Actividades por día", "Actividad", [["fecha", "Fecha", { attrs: fecha }], ["nombre", "Nombre"], ["descripcion", "Descripción", { multi: true, ancha: true }]]);
+      var SEC = CONF.secciones || {};
+      var monto = { attrs: { inputmode: "decimal", placeholder: "0,00" } };
+      if (SEC.seguro) bloque(2, "seguros", "Seguro de viaje", "Seguro", [["aseguradora", "Aseguradora"], ["plan", "Plan o cobertura", { attrs: { placeholder: "Ej.: Cobertura US$ 60.000" } }],
+        ["destino", "Destino o región"], ["desde", "Desde", { attrs: fecha }], ["hasta", "Hasta", { attrs: fecha }],
+        ["poliza", "Número de póliza o voucher (opcional)"], ["monto", "Monto (" + M.simbolo + ", opcional)", monto], ["notas", "Notas", { multi: true, ancha: true }]]);
+      if (SEC.esim) bloque(2, "esims", "eSIM", "eSIM", [["proveedor", "Proveedor"], ["region", "País o región"], ["datos", "Datos incluidos", { attrs: { placeholder: "Ej.: 10 GB o Ilimitado" } }],
+        ["dias", "Días de vigencia", { attrs: { inputmode: "numeric" } }], ["activacion", "Fecha de activación", { attrs: fecha }],
+        ["codigo", "Código o número de la eSIM (opcional)"], ["monto", "Monto (" + M.simbolo + ", opcional)", monto], ["notas", "Notas", { multi: true, ancha: true }]]);
     }
 
     function seccionRecibo() {
@@ -1853,6 +1881,7 @@
     if (!m.renglones.length) m.renglones = base.renglones;
     m.viaje.ida = ""; m.viaje.vuelta = ""; m.viaje.noches = 0; m.viaje.nochesAMano = false;
     m.vuelos.forEach(function (x) { x.fecha = ""; }); m.traslados.forEach(function (x) { x.fecha = ""; }); m.actividades.forEach(function (x) { x.fecha = ""; });
+    m.seguros.forEach(function (x) { x.desde = ""; x.hasta = ""; x.poliza = ""; }); m.esims.forEach(function (x) { x.activacion = ""; x.codigo = ""; });
     m.hospedajes.forEach(function (x) { x.entrada = ""; x.salida = ""; });
     try { localStorage.setItem(claveBorrador("cotizacion"), JSON.stringify({ m: m, actualizado: null, cuando: Date.now() })); } catch (e) { aviso("No hay espacio en este equipo para copiarlo."); return; }
     ir("#/nuevo/cotizacion");

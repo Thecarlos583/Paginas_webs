@@ -112,6 +112,19 @@ Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un
 4. El archivo se lee en el equipo (SheetJS) y viaja por tandas de 100 filas solo a la base D1. Se omiten filas sin RIF, sin nombre o repetidas dentro del archivo, y la lista sale al final con el número de fila. Nada de esos datos va al repo.
 - **Base creada antes del 48zc:** correr una vez `migraciones/004-contacto.sql` (con copia previa: `wrangler d1 export`).
 
+## Seguro de viaje y eSIM (48zd, 8-12-2026)
+
+- **Dos secciones nuevas** en el paso Servicios, después de Actividades por día: «Seguro de viaje» (+ Agregar seguro) y «eSIM» (+ Agregar eSIM). Cada una sale en los PDF solo si tiene datos.
+- **Se apagan o encienden por agencia** en `config.json`: `"secciones": {"seguro": true, "esim": true}`. Sin la clave `secciones`, no aparecen (YouTravel las tiene encendidas). Solo hay que cambiar eso; no hay otra instalación.
+- **Seguro** (`datos.seguros[]`): aseguradora (lo único obligatorio), plan o cobertura, destino o región, desde, hasta (los días de cobertura se calculan solos, contando ambos extremos), pasajeros cubiertos (se eligen de la lista del documento; sin marcar es de todos), número de póliza o voucher, monto y notas.
+- **eSIM** (`datos.esims[]`): proveedor (obligatorio), país o región, datos incluidos, días de vigencia, fecha de activación, pasajeros, código o número de la eSIM, monto y notas.
+- **Póliza y código = como el ticket:** salen solo donde `mostrarTicket` del tipo de documento lo permite (en YouTravel, no en la cotización; sí en proforma, comprobante y voucher). El interruptor es el mismo, no hay otro.
+- **Dónde salen:** cotización, proforma y comprobante (con los códigos `SEG` y `SIM` de `codigos`, junto a su renglón de montos si lo hay) y voucher de hotel (bloques propios debajo de los datos del hotel). **No salen en las facturas** (FS y FF): esas siguen el Excel de la agencia, que solo lleva boletos y cargos de fee.
+- **Monto:** es opcional y no suma solo al total. El botón «Pasar el monto al detalle de montos» agrega un renglón `SEG` o `SIM` con ese precio. El monto no se imprime aparte para no duplicar.
+- **Se conservan** al convertir un documento en otro y al editar. «Copiar como cotización nueva» borra fechas, póliza y código.
+- **Base de datos:** sin cambios. Todo va dentro del JSON de cada documento (como los traslados): no hay migración nueva.
+- **Pruebas de la lógica:** `node --test pruebas/boletos.test.mjs pruebas/seguro-esim.test.mjs`.
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.

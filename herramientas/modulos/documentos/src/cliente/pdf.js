@@ -90,6 +90,21 @@
   }
 
   // nivel: cuánto se aprieta una proforma o cotización para que quepa en una hoja (0 normal, 1 y 2 compactos).
+  // Seguro de viaje y eSIM (48zd). El número de póliza y el código de la eSIM se tratan como el ticket: solo salen si el tipo de documento lo permite.
+  function nombresPax(x, pax) {
+    if (!x.pax || !x.pax.length) return "";
+    return (pax || []).filter(function (p) { return x.pax.indexOf(p.id) >= 0; }).map(function (p) { return (p.nombre || "").trim(); }).filter(Boolean).join(", ");
+  }
+  function paresSeguro(x, pax, verClave) {
+    return [["Aseguradora", x.aseguradora], ["Plan o cobertura", x.plan], ["Destino o región", x.destino],
+      ["Vigencia", x.desde && x.hasta ? fecha(x.desde) + " al " + fecha(x.hasta) + (x.dias ? " (" + plural(x.dias, "día", "días") + ")" : "") : fecha(x.desde || x.hasta)],
+      ["Pasajeros", nombresPax(x, pax)], ["Póliza o voucher", verClave ? x.poliza : ""], ["Notas", x.notas]];
+  }
+  function paresEsim(x, pax, verClave) {
+    return [["Proveedor", x.proveedor], ["País o región", x.region], ["Datos incluidos", x.datos], ["Vigencia", x.dias ? plural(x.dias, "día", "días") : ""],
+      ["Activación", fecha(x.activacion)], ["Pasajeros", nombresPax(x, pax)], ["Código de la eSIM", verClave ? x.codigo : ""], ["Notas", x.notas]];
+  }
+
   function armar(doc, conf, nivel) {
     nivel = nivel || 0;
     var tipo = conf.documentos[doc.tipo];
@@ -392,11 +407,15 @@
         return { margin: [0, 3, 0, 0], stack: [ficha([["Ruta", x.ruta], ["Vehículo", x.vehiculo], ["Fecha y hora", [fecha(x.fecha), hora12(x.hora)].filter(Boolean).join(", ")], ["Detalle", x.detalle]])] };
       });
 
+      var verClave = tipo.mostrarTicket !== false;
+      detalle.SEG = (d.seguros || []).map(function (x) { return { margin: [0, 3, 0, 0], stack: [ficha(paresSeguro(x, pax, verClave))] }; });
+      detalle.SIM = (d.esims || []).map(function (x) { return { margin: [0, 3, 0, 0], stack: [ficha(paresEsim(x, pax, verClave))] }; });
+
       var R = d.renglones || [];
       var hayNino = R.some(function (r) { return r.cantidad_nino || r.precio_nino; });
       var imp = function (r) { return Math.round(((r.cantidad || 0) * (r.precio || 0) + (r.cantidad_nino || 0) * (r.precio_nino || 0)) * 100) / 100; };
       var cant = function (n) { return String(n || 0).replace(".", ","); };
-      var codigos = ["NAC", "INT", "HTL", "ACT", "TRS", "SEG", ""];
+      var codigos = ["NAC", "INT", "HTL", "ACT", "TRS", "SEG", "SIM", ""];
       R.forEach(function (r) { if (codigos.indexOf(r.codigo || "") < 0) codigos.push(r.codigo); });
       // Los vuelos van con la boletería que exista (nacional o internacional).
       if (detalle.NAC && !R.some(function (r) { return r.codigo === "NAC"; }) && R.some(function (r) { return r.codigo === "INT"; })) { detalle.INT = detalle.NAC; delete detalle.NAC; }
@@ -513,6 +532,15 @@
       ancha(V.incluye, w.incluye_hotel);
       ancha(V.direccion, w.direccion);
       contenido.push({ table: { widths: [92, "*", 82, 104], dontBreakRows: true, body: filas }, layout: filetes(), margin: [0, 10, 0, 0] });
+
+      var extras = [];
+      (d.seguros || []).forEach(function (x) { extras.push(["Seguro de viaje", paresSeguro(x, d.pasajeros, tipo.mostrarTicket !== false)]); });
+      (d.esims || []).forEach(function (x) { extras.push(["eSIM", paresEsim(x, d.pasajeros, tipo.mostrarTicket !== false)]); });
+      extras.forEach(function (ex) {
+        var f = ex[1].filter(function (p) { return p[1]; });
+        if (f.length) contenido.push({ unbreakable: true, margin: [0, 10, 0, 0], stack: [{ text: ex[0], style: "secTit" },
+          { table: { widths: [92, "*"], body: f.map(function (p) { return [e(p[0]), x(p[1])]; }) }, layout: filetes() }] });
+      });
 
       var m = w.montos || {};
       if (m.mostrar) {

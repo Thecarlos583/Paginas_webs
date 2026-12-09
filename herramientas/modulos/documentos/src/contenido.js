@@ -44,6 +44,9 @@ const BLOQUES = {
     ["descripcion", 900, "m"], ["incluye", 1500, "m"], ["no_incluye", 800, "m"], ["direccion", 250]]],
   traslados: [10, [["ruta", 160], ["vehiculo", 100], ["fecha", 0, "f"], ["hora", 0, "h"], ["detalle", 800, "m"]]],
   actividades: [30, [["fecha", 0, "f"], ["nombre", 120], ["descripcion", 2500, "m"]]],
+  // Seguro de viaje y eSIM (48zd). poliza y codigo se tratan como el ticket: salen donde mostrarTicket lo permite.
+  seguros: [10, [["aseguradora", 100], ["plan", 160], ["destino", 100], ["desde", 0, "f"], ["hasta", 0, "f"], ["poliza", 60], ["monto", 0, "$"], ["notas", 800, "m"]]],
+  esims: [10, [["proveedor", 100], ["region", 100], ["datos", 60], ["dias", 0, "n"], ["activacion", 0, "f"], ["codigo", 80], ["monto", 0, "$"], ["notas", 800, "m"]]],
 };
 
 export function bloquesLimpios(e) {
@@ -53,12 +56,14 @@ export function bloquesLimpios(e) {
       const r = {};
       for (const [c, largo, t] of campos) {
         const v = x && x[c];
-        r[c] = t === "f" ? fechaValida(v) || "" : t === "h" ? hora(v) : limpiar(v, largo, t === "m");
+        r[c] = t === "f" ? fechaValida(v) || "" : t === "h" ? hora(v) : t === "n" ? (entero(v, 0, 365, 0) || "")
+          : t === "$" ? (numero(v, 0.01, 10000000) === null ? "" : cent(numero(v, 0.01, 10000000))) : limpiar(v, largo, t === "m");
       }
       return [r, x || {}];
     }).filter(([r]) => Object.values(r).some(Boolean)).map(([r, x]) =>
       // Cada pasajero lleva su id para poder asignarle vuelos aunque se borre o se reordene la lista.
       k === "pasajeros" ? { id: /^[a-z0-9]{6,24}$/.test(String(x.id || "")) ? String(x.id) : idCorto(), ...r }
+        : k === "seguros" || k === "esims" ? { ...r, pax: Array.isArray(x.pax) ? x.pax : [] }
         : k === "vuelos" ? { ...r, pax: Array.isArray(x.pax) ? x.pax : [], tickets: x.tickets && typeof x.tickets === "object" && !Array.isArray(x.tickets) ? x.tickets : {} } : r);
   }
   const ids = new Set();
@@ -70,6 +75,13 @@ export function bloquesLimpios(e) {
     for (const [id, valor] of Object.entries(x.tickets)) { const v = limpiar(valor, 60); if (ids.has(id) && v) t[id] = v; }
     x.tickets = t;
   }
+  for (const x of [...o.seguros, ...o.esims]) x.pax = [...new Set(x.pax.map(String))].filter((i) => ids.has(i));
+  for (const x of o.seguros) {
+    if (!x.aseguradora) throw new Error("Falta la aseguradora de un seguro de viaje.");
+    if (x.desde && x.hasta && x.hasta < x.desde) throw new Error(`En el seguro de ${x.aseguradora}, la fecha final es anterior a la inicial.`);
+    x.dias = x.desde && x.hasta ? Math.round((Date.parse(x.hasta) - Date.parse(x.desde)) / 864e5) + 1 : 0;
+  }
+  for (const x of o.esims) if (!x.proveedor) throw new Error("Falta el proveedor de una eSIM.");
   for (const h of o.hospedajes) {
     if (!h.hotel) throw new Error("Falta el nombre de un hotel.");
     if (h.entrada && h.salida && h.salida <= h.entrada) throw new Error(`En ${h.hotel}, la salida debe ser posterior a la entrada.`);

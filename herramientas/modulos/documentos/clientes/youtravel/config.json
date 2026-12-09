@@ -343,7 +343,8 @@
       "HTL",
       "ACT",
       "TRS",
-      "SEG"
+      "SEG",
+      "SIM"
     ],
     "condicion_pago": [
       "Contado",
@@ -382,7 +383,12 @@
     "HTL": "Hospedaje",
     "ACT": "Actividades",
     "TRS": "Traslados",
-    "SEG": "Seguros"
+    "SEG": "Seguro de viaje",
+    "SIM": "eSIM"
+  },
+  "secciones": {
+    "seguro": true,
+    "esim": true
   },
   "factura_pagina": {
     "tamano": "A4",
