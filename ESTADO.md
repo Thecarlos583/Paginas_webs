@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 09-12-2026: YouTravel panel, 48zc fase 8 (Actividades: Título)
+- Hecho: «Nombre» de cada actividad pasa a llamarse «Título (nombre del tour)» (era el mismo dato, no se duplicó; los documentos viejos siguen igual). Obligatorio al guardar si la actividad tiene fecha o descripción (el aviso lleva a la casilla). En negrita sobre la descripción en cotización, proforma, comprobante y voucher (el voucher ahora imprime las actividades). Sin título no sale línea vacía; los textos se ven como texto, sin HTML. Sin migración. Etiqueta `antes-de-48zc-f8`, build `48zc-20261209-1129`.
+- Pendiente: que la Sra. Patricia pruebe la casilla.
+
 ## 08-12-2026: Novedades (panel de «Requisitos»), revisión de seguridad (prompt 71, parte A)
 - Hecho: los 14 puntos sobre `herramientas/modulos/novedades`. Resultado: `herramientas/modulos/novedades/docs/seguridad.md`. Etiqueta de regreso `antes-de-71-novedades`.
 - Nuevo: registro de actividad en KV (entradas, fallos, bloqueos, crear/editar/borrar; 90 días; `GET /api/panel/registro`), aviso por muchos fallos repartidos, CSP del panel por huellas (sin `unsafe-inline` en scripts), HSTS/Permissions-Policy/nosniff en páginas y API, tope de 1,5 MB por petición, slug mal codificado da 404 (antes 500), `respaldo.mjs` (respaldar y restaurar el KV; restauración probada en un espacio temporal) y 12 pruebas (`node --test "pruebas/*.test.mjs"` dentro del módulo).

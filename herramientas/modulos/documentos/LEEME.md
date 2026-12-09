@@ -125,6 +125,14 @@ Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un
 - **Base de datos:** sin cambios. Todo va dentro del JSON de cada documento (como los traslados): no hay migración nueva.
 - **Pruebas de la lógica:** `node --test pruebas/boletos.test.mjs pruebas/seguro-esim.test.mjs`.
 
+## Actividades: casilla «Título» (48zc fase 8, 9-12-2026)
+
+- En Actividades por día, el campo que antes se llamaba «Nombre» ahora se llama **«Título (nombre del tour)»**. Era lo mismo que la Sra. Patricia pide como título, así que no se duplicó: se guarda en el mismo dato (`nombre`) y los documentos viejos siguen igual.
+- **Obligatorio al guardar:** una actividad con fecha o descripción pero sin título no deja guardar; el aviso dice cuál actividad falta y lleva a su casilla. Una actividad completamente vacía se ignora.
+- **En el PDF** sale en negrita encima de la descripción, junto a la fecha, en cotización, proforma, comprobante y voucher de hotel (el voucher ahora también imprime las actividades, en una sección «Actividades por día»). Si una actividad vieja no tiene título, sale solo la fecha, sin línea vacía.
+- Los textos no se interpretan como HTML: un título con `<script>` se ve como texto.
+- Base de datos: sin cambios ni migración.
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.

@@ -105,6 +105,14 @@
       ["Activación", fecha(x.activacion)], ["Pasajeros", nombresPax(x, pax)], ["Código de la eSIM", verClave ? x.codigo : ""], ["Notas", x.notas]];
   }
 
+  // Actividad: fecha y título (el nombre del tour) en negrita arriba de la descripción. Sin título ni fecha no sale línea vacía.
+  function actividadPdf(a) {
+    var cab = [fecha(a.fecha), a.nombre].filter(Boolean).join("  ");
+    var pila = [];
+    if (cab) pila.push({ text: cab, style: "subTit", margin: [0, 4, 0, 2] });
+    if (a.descripcion) pila.push({ text: a.descripcion, style: "val" });
+    return { stack: pila.length ? pila : [{ text: "" }] };
+  }
   function armar(doc, conf, nivel) {
     nivel = nivel || 0;
     var tipo = conf.documentos[doc.tipo];
@@ -400,9 +408,7 @@
           ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Tipo de habitación", h.habitacion], ["Acomodación", h.acomodacion],
           ["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]])] };
       });
-      detalle.ACT = (d.actividades || []).map(function (a) {
-        return { stack: [t([fecha(a.fecha), a.nombre].filter(Boolean).join("  "), "subTit", { margin: [0, 4, 0, 2] }), a.descripcion ? t(a.descripcion) : { text: "" }] };
-      });
+      detalle.ACT = (d.actividades || []).map(function (a) { return actividadPdf(a); });
       detalle.TRS = (d.traslados || []).map(function (x) {
         return { margin: [0, 3, 0, 0], stack: [ficha([["Ruta", x.ruta], ["Vehículo", x.vehiculo], ["Fecha y hora", [fecha(x.fecha), hora12(x.hora)].filter(Boolean).join(", ")], ["Detalle", x.detalle]])] };
       });
@@ -541,6 +547,9 @@
         if (f.length) contenido.push({ unbreakable: true, margin: [0, 10, 0, 0], stack: [{ text: ex[0], style: "secTit" },
           { table: { widths: [92, "*"], body: f.map(function (p) { return [e(p[0]), x(p[1])]; }) }, layout: filetes() }] });
       });
+
+      var acts = (d.actividades || []).map(actividadPdf).filter(function (a) { return a.stack[0].text !== ""; });
+      if (acts.length) contenido.push({ margin: [0, 10, 0, 0], stack: [{ text: "Actividades por día", style: "secTit" }].concat(acts) });
 
       var m = w.montos || {};
       if (m.mostrar) {

@@ -978,6 +978,7 @@
                 calc();
               } });
               puestos[key] = inp;
+              if (k === "actividades" && key === "nombre") inp.setAttribute("data-titulo-act", String(i));
               var ctrl = inp;
               if (o.tipoHab) ctrl = tipoHabitacion(obj, key, L.habitaciones);
               if (o.ops) { var id = "dl" + (++nId); inp.setAttribute("list", id); ctrl = el("div", null, inp, el("datalist", { id: id }, o.ops.map(function (x) { return el("option", { value: x }); }))); }
@@ -1056,7 +1057,7 @@
         ["incluye", "Incluye", { multi: true, ancha: true }], ["no_incluye", "No incluye", { multi: true, ancha: true }], ["direccion", "Dirección", { ancha: true }]],
         function () { return { entrada: V.ida, salida: V.vuelta, hora_entrada: DOCS.voucher.hora_entrada, hora_salida: DOCS.voucher.hora_salida }; });
       bloque(2, "traslados", "Traslados", "Traslado", [["ruta", "Ruta", { ancha: true }], ["vehiculo", "Vehículo (opcional)", { ancha: true }], ["fecha", "Fecha", { attrs: fecha }], ["hora", "Hora", { attrs: hora }], ["detalle", "Detalle", { multi: true, ancha: true }]]);
-      bloque(2, "actividades", "Actividades por día", "Actividad", [["fecha", "Fecha", { attrs: fecha }], ["nombre", "Nombre"], ["descripcion", "Descripción", { multi: true, ancha: true }]]);
+      bloque(2, "actividades", "Actividades por día", "Actividad", [["fecha", "Fecha", { attrs: fecha }], ["nombre", "Título (nombre del tour)", { ancha: true, attrs: { placeholder: "Ej.: Visita guiada al Palacio Real" } }], ["descripcion", "Descripción", { multi: true, ancha: true }]]);
       var SEC = CONF.secciones || {};
       var monto = { attrs: { inputmode: "decimal", placeholder: "0,00" } };
       if (SEC.seguro) bloque(2, "seguros", "Seguro de viaje", "Seguro", [["aseguradora", "Aseguradora"], ["plan", "Plan o cobertura", { attrs: { placeholder: "Ej.: Cobertura US$ 60.000" } }],
@@ -1224,6 +1225,10 @@
         : tipo === "voucher" && !(V.ida && V.vuelta && V.vuelta > V.ida) ? [destinoInp, "La fecha de salida debe ser posterior a la de entrada."] : null;
       if (!falta && tipo === "recibo" && !(aNum(m.pago.monto) > 0)) falta = [null, "Escriba el monto recibido."];
       if (!falta && tipo === "recibo" && !m.concepto.trim()) falta = [null, "Escriba el concepto del pago."];
+      if (!falta) (m.actividades || []).some(function (a, i) {
+        if (String(a.nombre || "").trim() || !(String(a.fecha || "").trim() || String(a.descripcion || "").trim())) return false;
+        falta = [document.querySelector("[data-titulo-act=\"" + i + "\"]"), "Falta el título de la actividad " + (i + 1) + ". Escriba el nombre del tour."]; return true;
+      });
       if (falta) {
         err.append(error(falta[1]));
         if (falta[0]) { var s = falta[0].closest("[data-paso]"); if (s) verPaso(Number(s.getAttribute("data-paso"))); falta[0].focus(); falta[0].scrollIntoView({ block: "center" }); }
