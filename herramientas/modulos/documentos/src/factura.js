@@ -43,6 +43,12 @@ export function facturaLimpia(e, cliente) {
   return { datos, total, abonado: 0, saldo: 0 };
 }
 
+/** Ticket electrónico de un pasajero: el que se escribió en sus vuelos (o el viejo de la ficha del pasajero). */
+export function ticketsDe(vuelos, p, aerolinea) {
+  const c = (x) => String(x || "").toLowerCase().trim();
+  const dellos = (vuelos || []).filter((x) => (!aerolinea || c(x.aerolinea) === c(aerolinea)) && x.tickets && x.tickets[p.id]).map((x) => x.tickets[p.id]);
+  return [...new Set(dellos)].join(", ") || p.ticket || "";
+}
 export const lineaPasajero = (p) => [p.nombre, p.documento, p.ticket ? "Boleto " + p.ticket : ""].filter(Boolean).join("  ");
 export const lineaVuelo = (x) => [
   [x.aerolinea, x.numero].filter(Boolean).join(" "), [x.origen, x.destino].filter(Boolean).join(" - "),
@@ -75,7 +81,7 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
     });
   }
   const c = base.datos.cliente;
-  const pasajeros = (base.datos.pasajeros || []).map(lineaPasajero);
+  const pasajeros = (base.datos.pasajeros || []).map((p) => lineaPasajero({ ...p, ticket: ticketsDe(base.datos.vuelos, p) }));
   const vuelos = (base.datos.vuelos || []).map(lineaVuelo);
   return {
     cliente: { ...c, direccion: c.direccion || (cliente && cliente.direccion) || "", telefono: c.telefono || (cliente && cliente.telefono) || "" },

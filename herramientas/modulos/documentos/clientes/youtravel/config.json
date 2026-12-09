@@ -71,6 +71,7 @@
   },
   "documentos": {
     "cotizacion": {
+      "mostrarTicket": false,
       "titulo": "Cotización",
       "prefijo": "COT",
       "validez_dias": 3,
@@ -97,6 +98,7 @@
       "titulo_condiciones_agencia": "Condiciones del servicio"
     },
     "proforma": {
+      "mostrarTicket": true,
       "titulo": "Proforma",
       "prefijo": "PRO",
       "montos": true,
@@ -121,6 +123,7 @@
       "titulo_condiciones_agencia": "Condiciones del servicio"
     },
     "comprobante": {
+      "mostrarTicket": true,
       "titulo": "Comprobante de pago",
       "prefijo": "CP",
       "montos": true,
@@ -143,6 +146,7 @@
       "titulo_condiciones_agencia": "Condiciones"
     },
     "voucher": {
+      "mostrarTicket": true,
       "titulo": "Voucher de servicio paquetes turísticos",
       "prefijo": "",
       "montos": false,
@@ -168,6 +172,7 @@
       "formato_viaje": true
     },
     "recibo": {
+      "mostrarTicket": true,
       "titulo": "Recibo de pago",
       "nombre": "Recibo de pago",
       "prefijo": "REC",
@@ -179,6 +184,7 @@
       ]
     },
     "factura_servicio": {
+      "mostrarTicket": true,
       "nombre": "Factura de servicio",
       "titulo": "Factura de servicios del proveedor",
       "prefijo": "FS",
@@ -202,6 +208,7 @@
       "condiciones": []
     },
     "factura_fee": {
+      "mostrarTicket": true,
       "nombre": "Factura de fee",
       "titulo": "Factura de cargos de la agencia",
       "prefijo": "FF",
@@ -324,6 +331,12 @@
       "Suite",
       "Familiar"
     ],
+    "acomodaciones": [
+      "Sencilla",
+      "Doble",
+      "Triple",
+      "Cuádruple"
+    ],
     "codigos": [
       "NAC",
       "INT",
@@ -354,6 +367,7 @@
     "salida": "Fecha de salida",
     "hora_salida": "Hora de salida",
     "habitacion": "Tipo de habitación",
+    "acomodacion": "Acomodación",
     "plan": "Plan",
     "incluye": "¿Qué incluye el hotel?",
     "direccion": "Dirección",

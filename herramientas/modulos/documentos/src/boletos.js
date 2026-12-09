@@ -1,6 +1,6 @@
 // Boletos (48za): qué dice "Incluye" según los vuelos y cómo se reparten las facturas por aerolínea.
 // El texto de incluyeDeVuelos se calcula igual en cliente/app.js para mostrarlo mientras se llena.
-import { lineaPasajero, lineaVuelo, rutaDe } from "./factura.js";
+import { lineaPasajero, lineaVuelo, rutaDe, ticketsDe } from "./factura.js";
 import { cent, norm } from "./util.js";
 
 export const INCLUYE_BOLETO = ["Boleto aéreo ida y vuelta", "Boleto aéreo solo ida", "Solo boleto aéreo (lo especificado arriba)"];
@@ -55,8 +55,9 @@ export function bloquesPorAerolinea(datos, cliente) {
     for (const x of vuelosDe(vuelos, p)) tramos.set(ciudad(x.aerolinea), (tramos.get(ciudad(x.aerolinea)) || 0) + 1);
     if (!tramos.size) tramos.set([...bloques.keys()][0], 1);
     const montos = repartir(partes[i], [...tramos.values()]);
+    const aeroDe = [...tramos.keys()].map((k) => bloques.get(k).aerolinea);
     [...tramos.keys()].forEach((k, j) => bloques.get(k).pax.push({
-      id: p.id, nombre: p.nombre || "", documento: p.documento || "", ticket: p.ticket || "", precio_usd: montos[j], tasas_usd: 0,
+      id: p.id, nombre: p.nombre || "", documento: p.documento || "", ticket: ticketsDe(vuelos, p, aeroDe[j]) || p.ticket || "", precio_usd: montos[j], tasas_usd: 0,
     }));
   });
   return [...bloques.values()].filter((b) => b.pax.length);

@@ -97,6 +97,10 @@ export async function api(req, env, ruta, conf) {
     }
 
     if (ruta === "/api/admin/clientes" && metodo === "GET") return await listarClientes(req, db, yo);
+    if (ruta === "/api/admin/clientes/importar" && metodo === "POST") {
+      if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
+      return await importarClientes(req, db, yo);
+    }
     m = ruta.match(/^\/api\/admin\/clientes\/(\d{1,9})$/);
     if (m && metodo === "GET") return await verCliente(db, yo, Number(m[1]));
     if (m && metodo === "PUT") return await editarCliente(req, db, yo, Number(m[1]));
@@ -364,7 +368,10 @@ async function prepararFactura(req, db, yo, id, conf) {
 }
 
 async function nuevaFactura(db, yo, d, conf) {
-  if (!Number.isInteger(d.origen_id)) throw new Aviso("La factura se crea desde un viaje.");
+  // Desde el inicio («Nueva factura») no hay viaje: queda como documento suelto, igual que un recibo hecho desde cero.
+  if (!Number.isInteger(d.origen_id)) {
+    return json({ ok: true, ...(await crearDoc(db, { tipo: d.tipo, contenido: d.contenido, emision: fechaValida(d.emision), yo, usuarioId: yo.id }, conf)) });
+  }
   const origen = await docVisible(db, yo, d.origen_id);
   if (!puedeEditar(yo, origen)) throw new Aviso("No puede facturar este viaje.", 403);
   if (origen.estado === "anulado") throw new Aviso("Ese documento está anulado.");
@@ -489,14 +496,15 @@ async function guardarCliente(db, c, yo) {
     await db.prepare(
       `UPDATE clientes SET nombre = ?2, documento = CASE WHEN ?3 = '' THEN documento ELSE ?3 END,
        telefono = CASE WHEN ?4 = '' THEN telefono ELSE ?4 END, correo = CASE WHEN ?5 = '' THEN correo ELSE ?5 END,
-       busqueda = ?6, actualizado = ?7, direccion = CASE WHEN ?8 = '' THEN direccion ELSE ?8 END WHERE id = ?1`,
-    ).bind(id, c.nombre, documento, c.telefono, c.correo, busqueda, ahora, c.direccion || "").run();
+       busqueda = ?6, actualizado = ?7, direccion = CASE WHEN ?8 = '' THEN direccion ELSE ?8 END,
+       contacto = CASE WHEN ?9 = '' THEN contacto ELSE ?9 END WHERE id = ?1`,
+    ).bind(id, c.nombre, documento, c.telefono, c.correo, busqueda, ahora, c.direccion || "", c.contacto || "").run();
     return id;
   }
   const r = await db.prepare(
-    `INSERT INTO clientes (nombre, documento, telefono, correo, busqueda, creado_por, creado, actualizado, direccion)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-  ).bind(c.nombre, documento, c.telefono, c.correo, busqueda, yo.id, ahora, ahora, c.direccion || "").first();
+    `INSERT INTO clientes (nombre, documento, telefono, correo, busqueda, creado_por, creado, actualizado, direccion, contacto)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+  ).bind(c.nombre, documento, c.telefono, c.correo, busqueda, yo.id, ahora, ahora, c.direccion || "", c.contacto || "").first();
   return r.id;
 }
 
@@ -773,7 +781,7 @@ async function convertir(db, yo, id, conf, pedido = {}) {
     if (hosp) {
       const w = contenido.voucher;
       Object.assign(w, {
-        habitacion: hosp.habitacion, plan: hosp.plan || w.plan, descripcion: hosp.descripcion || w.descripcion,
+        habitacion: hosp.habitacion, acomodacion: hosp.acomodacion || "", plan: hosp.plan || w.plan, descripcion: hosp.descripcion || w.descripcion,
         incluye_hotel: hosp.incluye || w.incluye_hotel, direccion: hosp.direccion || w.direccion,
         hora_entrada: hosp.hora_entrada || w.hora_entrada, hora_salida: hosp.hora_salida || w.hora_salida,
       });
@@ -845,15 +853,22 @@ const SUYO = "(?1 = 'admin' OR c.creado_por = ?2 OR EXISTS (SELECT 1 FROM docume
 const CUANTOS = `(SELECT COUNT(*) FROM documentos d WHERE d.cliente_id = c.id AND ${PUEDE})`;
 
 async function listarClientes(req, db, yo) {
-  const q = norm(new URL(req.url).searchParams.get("q") || "").slice(0, 60);
+  const url = new URL(req.url);
+  const q = norm(url.searchParams.get("q") || "").slice(0, 60);
   const binds = [yo.rol, yo.id];
   let donde = SUYO;
+  // Por RIF o cédula: se compara sin guiones, puntos ni espacios (J-12345678-9 = J123456789).
+  const doc = String(url.searchParams.get("doc") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+  if (doc) {
+    binds.push(`${doc}%`);
+    donde += ` AND REPLACE(REPLACE(REPLACE(c.documento, '-', ''), '.', ''), ' ', '') LIKE ?${binds.length}`;
+  }
   for (const palabra of q.split(" ").filter(Boolean).slice(0, 5)) {
     binds.push(`%${palabra}%`);
     donde += ` AND c.busqueda LIKE ?${binds.length}`;
   }
   const { results } = await db.prepare(
-    `SELECT c.id, c.nombre, c.documento, c.telefono, c.correo, c.direccion, ${SALDO} AS saldo, ${CUANTOS} AS documentos
+    `SELECT c.id, c.nombre, c.documento, c.telefono, c.correo, c.direccion, c.contacto, ${SALDO} AS saldo, ${CUANTOS} AS documentos
      FROM clientes c WHERE ${donde} ORDER BY c.actualizado DESC LIMIT 60`,
   ).bind(...binds).all();
   return json({ clientes: results });
@@ -878,11 +893,63 @@ async function editarCliente(req, db, yo, id) {
   if (!nombre) throw new Aviso("Falta el nombre del cliente.");
   const documento = limpiarDocumento(d.documento), telefono = limpiar(d.telefono, 30);
   const r = await db.prepare(
-    `UPDATE clientes SET nombre = ?2, documento = ?3, telefono = ?4, correo = ?5, direccion = ?6, busqueda = ?7, actualizado = ?8 WHERE id = ?1 RETURNING id`,
+    `UPDATE clientes SET nombre = ?2, documento = ?3, telefono = ?4, correo = ?5, direccion = ?6, busqueda = ?7, actualizado = ?8, contacto = ?9 WHERE id = ?1 RETURNING id`,
   ).bind(id, nombre, documento, telefono, limpiar(d.correo, 120), limpiar(d.direccion, 200),
-    `${norm(nombre)} ${norm(documento)} ${telefono.replace(/\D/g, "")}`.trim(), Date.now()).first();
+    `${norm(nombre)} ${norm(documento)} ${telefono.replace(/\D/g, "")}`.trim(), Date.now(), limpiar(d.contacto, 80)).first();
   if (!r) throw new Aviso("Ese cliente no existe.", 404);
   return json({ ok: true });
+}
+
+/**
+ * Importar clientes desde Excel o CSV (solo el Administrador). El navegador lee el archivo y manda las filas
+ * por tandas; aquí se limpian, se buscan repetidos por RIF o cédula y se guardan. Con `simular` no se escribe nada.
+ */
+async function importarClientes(req, db, yo) {
+  const d = await cuerpo(req);
+  const filas = Array.isArray(d.filas) ? d.filas.slice(0, 200) : [];
+  const actualizar = d.modo === "actualizar";
+  const simular = !!d.simular;
+  const { results } = await db.prepare("SELECT id, documento FROM clientes WHERE documento != ''").all();
+  const plano = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const existentes = new Map(results.map((r) => [plano(r.documento), r.id]));
+  const vistos = new Set();
+  const salida = [], sentencias = [];
+  const ahora = Date.now();
+  for (const f of filas) {
+    const c = {
+      documento: limpiarDocumento(f && f.documento), nombre: limpiar(f && f.nombre, 120), direccion: limpiar(f && f.direccion, 250),
+      telefono: limpiar(f && f.telefono, 30), correo: limpiar(f && f.correo, 120), contacto: limpiar(f && f.contacto, 80),
+    };
+    if (!c.documento) { salida.push({ estado: "omitido", motivo: "Sin RIF ni cédula" }); continue; }
+    if (!c.nombre) { salida.push({ estado: "omitido", motivo: "Sin nombre" }); continue; }
+    const k = plano(c.documento);
+    if (vistos.has(k)) { salida.push({ estado: "omitido", motivo: "Repetido en el archivo" }); continue; }
+    vistos.add(k);
+    const id = existentes.get(k);
+    const busqueda = `${norm(c.nombre)} ${norm(c.documento)} ${c.telefono.replace(/\D/g, "")}`.trim();
+    if (id) {
+      if (!actualizar) { salida.push({ estado: "omitido", motivo: "Ya estaba guardado" }); continue; }
+      salida.push({ estado: "actualizado", motivo: "" });
+      if (!simular) {
+        sentencias.push(db.prepare(
+          `UPDATE clientes SET nombre = ?2, telefono = CASE WHEN ?3 = '' THEN telefono ELSE ?3 END, correo = CASE WHEN ?4 = '' THEN correo ELSE ?4 END,
+           direccion = CASE WHEN ?5 = '' THEN direccion ELSE ?5 END, contacto = CASE WHEN ?6 = '' THEN contacto ELSE ?6 END,
+           busqueda = ?7, actualizado = ?8 WHERE id = ?1`,
+        ).bind(id, c.nombre, c.telefono, c.correo, c.direccion, c.contacto, busqueda, ahora));
+      }
+      continue;
+    }
+    salida.push({ estado: "creado", motivo: "" });
+    if (!simular) {
+      sentencias.push(db.prepare(
+        `INSERT INTO clientes (nombre, documento, telefono, correo, busqueda, creado_por, creado, actualizado, direccion, contacto)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(c.nombre, c.documento, c.telefono, c.correo, busqueda, yo.id, ahora, ahora, c.direccion, c.contacto));
+    }
+  }
+  if (sentencias.length) await db.batch(sentencias);
+  if (!simular && sentencias.length) await anotar(db, yo, "clientes_importados", `${sentencias.length} filas`);
+  return json({ filas: salida, simulado: simular });
 }
 
 /* ---------- usuarios ---------- */
@@ -953,7 +1020,7 @@ async function cambiarUsuario(req, db, yo, id) {
 
 async function respaldo(db) {
   const [cl, docs, us, marcas, tasas] = await db.batch([
-    db.prepare("SELECT id, nombre, documento, telefono, correo, direccion, creado FROM clientes ORDER BY id"),
+    db.prepare("SELECT id, nombre, documento, telefono, correo, direccion, contacto, creado FROM clientes ORDER BY id"),
     db.prepare("SELECT d.*, u.nombre AS asesor FROM documentos d LEFT JOIN usuarios u ON u.id = d.usuario_id ORDER BY d.id"),
     db.prepare("SELECT id, usuario, nombre, rol, activo FROM usuarios ORDER BY id"),
     db.prepare("SELECT cadena_id, estado FROM viajes"),
