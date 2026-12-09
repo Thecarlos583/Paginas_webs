@@ -1,14 +1,34 @@
 // Módulo de Novedades (agencia de Carlos): un Cloudflare Worker que sirve la web estática del cliente
 // y además /novedades, /novedades/<slug> y /panel. Configuración por cliente: clientes/<cliente>/wrangler.jsonc
-import { cliente, seccion } from "./util.js";
+import { CABECERAS_SEGURAS, cliente, seccion } from "./util.js";
 import { api } from "./api.js";
 import { imagen, paginaArticulo, paginaLista, sitemap } from "./publico.js";
 import { panel, panelManifiesto, panelSW } from "./panel.js";
 
-const SEGURIDAD = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin" };
+const SEGURIDAD = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin", "strict-transport-security": CABECERAS_SEGURAS["strict-transport-security"], "permissions-policy": CABECERAS_SEGURAS["permissions-policy"] };
+
+/** Las páginas y fotos que arma el Worker llevan las cabeceras de seguridad (lo que sale de los archivos estáticos las pone Cloudflare/la web). */
+function conCabeceras(r) {
+  if (r.status >= 300 && r.status < 400) return r;
+  const h = new Headers(r.headers);
+  for (const [k, v] of Object.entries(CABECERAS_SEGURAS)) if (!h.has(k)) h.set(k, v);
+  if (!h.has("content-security-policy") && (h.get("content-type") || "").startsWith("text/html")) h.set("content-security-policy", "frame-ancestors 'self'");
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
 
 export default {
   async fetch(req, env, ctx) {
+    const r = await manejar(req, env, ctx);
+    const p = new URL(req.url).pathname;
+    // solo lo que arma el Worker (no los archivos estáticos de la web, que traen sus propias cabeceras)
+    const sec = seccion(cliente(env)).ruta;
+    const mia = p.startsWith("/api/") || p.startsWith("/panel") || p === "/sitemap.xml" || p === "/" + sec || p.startsWith("/" + sec + "/") || p === "/" + sec + ".html" || p === "/novedades" || p.startsWith("/novedades/");
+    return mia ? conCabeceras(r) : r;
+  },
+};
+
+async function manejar(req, env, ctx) {
+  {
     const url = new URL(req.url);
     const ruta = url.pathname;
     const c = cliente(env);
@@ -40,12 +60,12 @@ export default {
         m = ruta.slice(base.length).match(/^\/([^/]+)\/?$/);
         if (m) {
           if (ruta.endsWith("/")) return Response.redirect(new URL(ruta.slice(0, -1), req.url).toString(), 301);
-          return await paginaArticulo(req, env, c, decodeURIComponent(m[1]).toLowerCase());
+          return await paginaArticulo(req, env, c, slugDe(m[1]));
         }
       }
 
       if (ruta === "/panel/" ) return Response.redirect(new URL("/panel", req.url).toString(), 301);
-      if (ruta === "/panel") return panel(c, SEGURIDAD);
+      if (ruta === "/panel") return await panel(c, SEGURIDAD);
       if (ruta === "/panel/manifest.webmanifest") return panelManifiesto(c);
       if (ruta === "/panel/sw.js") return panelSW();
 
@@ -59,5 +79,9 @@ export default {
       }
       return new Response("Algo falló. Intente de nuevo en un momento.", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
     }
-  },
-};
+  }
+}
+
+function slugDe(t) {
+  try { return decodeURIComponent(t).toLowerCase(); } catch { return ""; }
+}

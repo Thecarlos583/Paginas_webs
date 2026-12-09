@@ -4,6 +4,7 @@
 //   foto:<id>         la foto del artículo (WebP o JPEG, ~300 KB)
 //   compartir:<id>    la imagen de 1200 x 630 para WhatsApp y redes (JPEG)
 //   fallos:<ip> / bloqueo:<ip>   intentos fallidos de entrar al panel
+//   reg:<fecha>-<azar>   registro de actividad (entradas, fallos, publicar, editar, borrar); se borra solo a los 90 días
 
 export async function indice(env) {
   return (await env.NOVEDADES.get("indice", "json")) || [];
@@ -55,4 +56,24 @@ export async function slugLibre(env, base, reservados) {
     s = `${base}-${n}`;
   }
   return s;
+}
+
+const REG_DIAS = 90;
+
+/** Anota una acción en el registro. Nunca guarda contraseñas. No debe romper la acción principal si falla. */
+export async function registrar(env, accion, ip, extra = {}) {
+  try {
+    const ahora = Date.now();
+    const clave = `reg:${String(ahora).padStart(14, "0")}-${Math.random().toString(36).slice(2, 8)}`;
+    await env.NOVEDADES.put(clave, JSON.stringify({ t: ahora, accion, ip: ip || "", ...extra }), { expirationTtl: REG_DIAS * 86400 });
+  } catch (e) {
+    console.error("registro", e && e.message);
+  }
+}
+
+export async function leerRegistro(env, limite = 100) {
+  const l = await env.NOVEDADES.list({ prefix: "reg:", limit: 1000 });
+  const claves = l.keys.map((k) => k.name).sort().reverse().slice(0, limite);
+  const filas = await Promise.all(claves.map((k) => env.NOVEDADES.get(k, "json")));
+  return filas.filter(Boolean);
 }

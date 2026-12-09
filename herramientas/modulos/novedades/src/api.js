@@ -1,12 +1,14 @@
 // API del panel: entrar, salir, listar, crear, editar y borrar artículos.
 import { LIMITES, RESERVADOS, SLUG_OK, aSlug, claveCorrecta, cookieSesion, crearSesion, idNuevo, json, largo, limpiar, sesionValida, seccion, SESION_DIAS } from "./util.js";
 import { PAISES, paisDe } from "./paises.js";
-import { articulo, borrarArticulo, borrarFotos, guardarArticulo, indice, slugLibre } from "./datos.js";
+import { articulo, borrarArticulo, borrarFotos, guardarArticulo, indice, leerRegistro, registrar, slugLibre } from "./datos.js";
 
 const INTENTOS = 5;
 const ESPERA_SEG = 15 * 60;
 const FOTO_MAX = 700 * 1024;
 const COMPARTIR_MAX = 400 * 1024;
+const CUERPO_MAX = 1.5 * 1024 * 1024;   // tope de toda la petición (dos fotos + textos)
+const FALLOS_ALERTA = 20;               // fallos de entrada desde cualquier conexión en 15 min que disparan un aviso en el registro
 
 export async function api(req, env, ruta, c) {
   const s = seccion(c);
@@ -20,7 +22,10 @@ export async function api(req, env, ruta, c) {
     }
   }
 
-  if (ruta === "/api/panel/entrar" && metodo === "POST") return entrar(req, env);
+  const ip = req.headers.get("cf-connecting-ip") || "sin-ip";
+  if (metodo !== "GET" && Number(req.headers.get("content-length") || 0) > CUERPO_MAX) return json({ error: "El envío es demasiado grande." }, 413);
+
+  if (ruta === "/api/panel/entrar" && metodo === "POST") return entrar(req, env, ip);
   if (ruta === "/api/panel/salir" && metodo === "POST") {
     return json({ ok: true }, 200, { "set-cookie": cookieSesion("", 0) });
   }
@@ -28,25 +33,26 @@ export async function api(req, env, ruta, c) {
   if (!(await sesionValida(req, env))) return json({ error: "Su sesión venció. Entre de nuevo." }, 401);
 
   if (ruta === "/api/panel/yo") return json({ ok: true });
+  if (ruta === "/api/panel/registro" && metodo === "GET") return json({ registro: await leerRegistro(env, 200) });
   if (ruta === "/api/novedades" && metodo === "GET") return json({ articulos: (await indice(env)).map((x) => ({ ...x, pais: paisDe(x) })) });
-  if (ruta === "/api/novedades" && metodo === "POST") return guardar(req, env, null, s);
+  if (ruta === "/api/novedades" && metodo === "POST") return guardar(req, env, null, s, ip);
 
   const m = ruta.match(/^\/api\/novedades\/([a-z0-9-]+)$/);
   if (m && SLUG_OK.test(m[1])) {
     const a = await articulo(env, m[1]);
     if (!a) return json({ error: "Ese artículo ya no existe." }, 404);
     if (metodo === "GET") return json({ articulo: { ...a, pais: paisDe(a) } });
-    if (metodo === "POST") return guardar(req, env, a, s);
+    if (metodo === "POST") return guardar(req, env, a, s, ip);
     if (metodo === "DELETE") {
       await borrarArticulo(env, a);
+      await registrar(env, "borrar", ip, { slug: a.slug });
       return json({ ok: true });
     }
   }
   return json({ error: "No encontrado." }, 404);
 }
 
-async function entrar(req, env) {
-  const ip = req.headers.get("cf-connecting-ip") || "sin-ip";
+async function entrar(req, env, ip) {
   const bloqueo = await env.NOVEDADES.get("bloqueo:" + ip, "json");
   if (bloqueo && bloqueo.hasta > Date.now()) {
     const min = Math.max(1, Math.ceil((bloqueo.hasta - Date.now()) / 60000));
@@ -57,6 +63,7 @@ async function entrar(req, env) {
 
   if (await claveCorrecta(datos.clave, env)) {
     await env.NOVEDADES.delete("fallos:" + ip);
+    await registrar(env, "entrada", ip);
     const valor = await crearSesion(env);
     return json({ ok: true }, 200, { "set-cookie": cookieSesion(valor, SESION_DIAS * 86400) });
   }
@@ -65,9 +72,18 @@ async function entrar(req, env) {
   if (fallos >= INTENTOS) {
     await env.NOVEDADES.put("bloqueo:" + ip, JSON.stringify({ hasta: Date.now() + ESPERA_SEG * 1000 }), { expirationTtl: ESPERA_SEG });
     await env.NOVEDADES.delete("fallos:" + ip);
+    await registrar(env, "bloqueo", ip);
     return json({ error: "Por seguridad, espere 15 minutos antes de intentar de nuevo.", bloqueado: true, minutos: 15 }, 429);
   }
   await env.NOVEDADES.put("fallos:" + ip, JSON.stringify({ n: fallos }), { expirationTtl: ESPERA_SEG });
+  if (fallos === 1) await registrar(env, "fallo", ip);   // solo el primero de cada racha: cuida las 1000 escrituras diarias del plan gratis
+  // Aviso por muchos intentos fallidos en conjunto (ataque repartido entre varias conexiones).
+  const total = ((await env.NOVEDADES.get("fallos-total", "json")) || { n: 0 }).n + 1;
+  await env.NOVEDADES.put("fallos-total", JSON.stringify({ n: total }), { expirationTtl: ESPERA_SEG });
+  if (total === FALLOS_ALERTA) {
+    await registrar(env, "alerta-muchos-fallos", ip, { fallos: total });
+    console.warn("ALERTA: muchos intentos fallidos de entrada al panel");
+  }
   const quedan = INTENTOS - fallos;
   return json({ error: `Contraseña incorrecta. Le ${quedan === 1 ? "queda 1 intento" : `quedan ${quedan} intentos`}.` }, 401);
 }
@@ -92,7 +108,7 @@ function entero(v, min, max) {
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 
-async function guardar(req, env, previo, s) {
+async function guardar(req, env, previo, s, ip) {
   let f;
   try { f = await req.formData(); } catch { return json({ error: "No se pudo leer el artículo. Intente de nuevo." }, 400); }
 
@@ -141,6 +157,7 @@ async function guardar(req, env, previo, s) {
   }
 
   await guardarArticulo(env, a);
+  await registrar(env, previo ? "editar" : "crear", ip, { slug: a.slug, estado: a.estado });
   if (fotoVieja && (!a.foto || a.foto.id !== fotoVieja.id)) await borrarFotos(env, fotoVieja.id);
 
   return json({ ok: true, articulo: a, ruta: "/" + s.ruta + "/" + a.slug });

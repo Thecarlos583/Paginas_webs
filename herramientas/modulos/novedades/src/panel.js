@@ -24,7 +24,13 @@ export function panelSW() {
   return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache", "service-worker-allowed": "/panel" } });
 }
 
-export function panel(c, seguridad) {
+async function huella(texto) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  let b = ""; for (const x of new Uint8Array(h)) b += String.fromCharCode(x);
+  return "'sha256-" + btoa(b) + "'";
+}
+
+export async function panel(c, seguridad) {
   const col = c.colores || {};
   const s = seccion(c);
   const datos = {
@@ -32,6 +38,7 @@ export function panel(c, seguridad) {
     nombre: c.nombre_corto, dominio: c.dominio || "", limites: LIMITES,
     imagen_compartir: c.imagen_compartir || "/img/compartir.jpg", logo_claro: c.logo_claro || c.logo,
   };
+  const cfgJs = `var CFG = ${JSON.stringify(datos).replace(/</g, "\\u003c")};`;
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -300,14 +307,14 @@ dialog[open] { animation: sube .28s var(--suave-mov); }
 </dialog>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script>var CFG = ${JSON.stringify(datos).replace(/</g, "\\u003c")};</script>
+<script>${cfgJs}</script>
 <script>${PANEL_JS}</script>
 </body>
 </html>`;
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", ...seguridad,
-      "content-security-policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "content-security-policy": `default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' ${await huella(cfgJs)} ${await huella(PANEL_JS)}; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
     },
   });
 }

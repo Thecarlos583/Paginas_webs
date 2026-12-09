@@ -29,7 +29,7 @@ function marcaSinFoto(c) {
   return `<span class="nov-marca" aria-hidden="true"><img src="${esc(c.logo_claro || c.logo)}" alt="" width="${c.logo_ancho || 960}" height="${c.logo_alto || 243}" decoding="async"></span>`;
 }
 
-function tarjeta(a, c, grande = false, nivel = "h2") {
+export function tarjeta(a, c, grande = false, nivel = "h2") {
   const s = seccion(c);
   const href = "/" + s.ruta + "/" + a.slug;
   const foto = a.foto
@@ -96,7 +96,7 @@ export async function paginaLista(req, env, c) {
   return new Response(r.body, { status: 200, headers: HTML_CAB });
 }
 
-function metas(c, base, a, canonica) {
+export function metas(c, base, a, canonica) {
   const s = seccion(c);
   const img = a.foto ? `${base}/${s.ruta}/compartir/${a.foto.id}.jpg` : base + (c.imagen_compartir || "/img/compartir.jpg");
   const titulo = `${a.titulo} · ${c.nombre_corto}`;
@@ -126,7 +126,7 @@ ${c.indexar === false ? '<meta name="robots" content="noindex, nofollow">' : ""}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
 
-function articuloHTML(a, c, base, otras) {
+export function articuloHTML(a, c, base, otras) {
   const s = seccion(c);
   const url = base + "/" + s.ruta + "/" + a.slug;
   const msg = (c.msg_cotizar || "Hola, vi su publicación «{titulo}» y quiero información.").replace("{titulo}", a.titulo);

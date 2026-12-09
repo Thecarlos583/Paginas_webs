@@ -1,7 +1,15 @@
 // Utilidades del módulo de Novedades: textos, fechas, respuestas y sesión del panel.
 
 export const LIMITES = { titulo: 90, subtitulo: 160, cuerpo: 1500 };
-export const RESERVADOS = new Set(["foto", "compartir", "feed", "panel"]);
+export const RESERVADOS = new Set(["foto", "compartir", "feed", "panel", "registro"]);
+
+/** Cabeceras de seguridad que llevan todas las respuestas del Worker (el panel suma su propia CSP). */
+export const CABECERAS_SEGURAS = {
+  "x-content-type-options": "nosniff",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+};
 
 const ENC = new TextEncoder();
 // espacio de ancho cero y separadores de línea de Unicode, armados con códigos para que no queden sueltos en el archivo
@@ -69,7 +77,10 @@ export function parrafos(cuerpo) {
 export function json(datos, estado = 200, extra = {}) {
   return new Response(JSON.stringify(datos), {
     status: estado,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
+    headers: {
+      "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex, nofollow", "strict-transport-security": "max-age=31536000; includeSubDomains", ...extra,
+    },
   });
 }
 
