@@ -1,5 +1,15 @@
 # ESTADO de Paginas_webs
 
+## 09-12-2026: Agropecuaria Mi Granja, datos reales (prompt 70b)
+- El nombre correcto es **Agropecuaria Mi Granja** (salió de los flyers del negocio). La web se movió a `agropecuaria-mi-granja/` (22 páginas: 5 principales y 17 fichas). Mismo diseño, estructura y animaciones; solo se actualizaron datos. Etiqueta de regreso: `antes-70b`.
+- Redirecciones: `agropecuaria-la-granja/` y `agropecuaria-el-galpon/` solo tienen páginas que redirigen a la misma página en la nueva (las 16 de La Granja y las 5 principales de El Galpón).
+- Datos reales cargados: dirección Calle Ayacucho, vía al cementerio (sin ciudad; mapa con búsqueda de Google Maps), horario lunes a lunes de 9:00 am a 6:30 pm, en Contacto, Quiénes somos, Cómo pedir (Retiro) y pie. Frases del negocio adaptadas a usted.
+- Categorías ampliadas sin tocar los 4 corrales del portón: «Pollitos y pollo» y «Alimento para animales» (mascotas, aves y ganado). Productos nuevos de ejemplo: pollo para la mesa, alimento para perros, gatos, ganado y ovejas. Real: «Alimento especial multipropósito Las Tunas» (sin precio ni presentación).
+- Foto real del local (fachada y depósito, recortada del flyer, `assets/local.webp`, sin etiqueta de referencial) en Quiénes somos y Contacto.
+- Generador renombrado: `contexto-claude-code/_generadores/agropecuaria_mi_granja.py` (+ _estilos.css y _sitio.js). La lista de pedido guardada con los nombres anteriores se pasa sola.
+- Verificador: sin errores de desborde ni consola; el chequeo de cruces marca el botón «Cerrar el portón» sobre el portón en estado inicial, igual que en la versión 70 (no es nuevo).
+- Falta confirmar con el cliente: ciudad, logo original, productos reales con presentación, más fotos propias del local y de los productos, formas de entrega y de pago, y si desea publicar la dirección con mapa.
+
 ## 09-12-2026: Restaurant Yaneth J&H, vista previa (Porlamar, tanda 89)
 - Hecho: `vista-previa/restaurant-yaneth-gzgk/`, 8 páginas (inicio, menú, pescado por kilo, reservar, eventos, fotos, nosotros, cómo llegar), noindex, WhatsApp real +58 426-6869939 en todos los botones (pedido de Carlos), aviso de datos de ejemplo en el pie.
 - Portada "la mesa servida": 6 platos margariteños vistos desde arriba que llegan uno a uno (una vez por visita) + comanda de papel perforado montada en el borde (fecha, hora, personas con palitos de conteo, nombre → WhatsApp).
@@ -65,7 +75,7 @@ espaldos\youtravel-antes-48zd.sql.
 - Generador `contexto-claude-code/_generadores/franklin.py` (+ _estilos.css y _sitio.js); para sumar fotos u obras se edita la lista OBRAS arriba. Versión 62 en la etiqueta `antes-69` y en `_generadores/_viejos/franklin_62*`.
 - Falta: confirmar nombres de las obras, el «16», fotos de obras y logo.
 
-## 08-12-2026: Agropecuaria La Granja, versión definitiva (prompt 70)
+## 08-12-2026: Agropecuaria La Granja, versión definitiva (prompt 70; hoy Mi Granja, ver 70b)
 - El negocio cambió de nombre: El Galpón ahora es **Agropecuaria La Granja**. Web nueva en `agropecuaria-la-granja/` (16 páginas: inicio, quiénes somos, productos, cómo pedir, contacto y una ficha por cada uno de los 11 productos de ejemplo), noindex, WhatsApp +58 414 744 5040, sin ciudad.
 - Colores en la línea de Pico + amarillo Caterpillar #FFCD11 sobre carbón; Barlow Condensed / Barlow; fotos referenciales en duotono. Portón de tranquera que gira al cargar (una vez por sesión) y deja ver 4 corrales con vista rápida; palanca de etapa que anota 4 productos; lista de pedido (guía de despacho) con cantidad, nota por producto y nota general, que se guarda entre páginas y sale por WhatsApp; contador de rodillos tipo horómetro.
 - `agropecuaria-el-galpon/` quedó con un solo `index.html` que redirige a la nueva. La versión anterior está en la etiqueta `antes-70`. La lista guardada con el nombre viejo se pasa sola a la nueva.
