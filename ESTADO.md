@@ -173,3 +173,6 @@ El repo **público** con las webs de clientes, las vistas previas para prospecto
 
 ## Pico Arquitectura (2026-12-05)
 Publicada vista previa en pico-arquitectura/ (generador contexto-claude-code/_generadores/pico.py). Falta: confirmar nombre, ciudad, redes, dirección, logo y fotos propias.
+
+## YouTravel, panel /admin: 48zc (2026-12-08)
+Publicado en youtravelagenciadeviajes.com/admin (build 48zc-20261208-2019). Hecho: ticket electronico opcional por vuelo y pasajero (la cotizacion no lo muestra), montos en un renglon o desglosados, hoja de confirmacion de WhatsApp con persona de contacto, acomodacion junto a la categoria de habitacion, cuotas con desglose automatico, busqueda por RIF e importar clientes de Excel/CSV, boton Nueva factura (Factura 1 y 2). Migracion 004-contacto.sql aplicada en D1 (copia previa en secretos\respaldos). Pendiente: que la Sra. Patricia confirme si la proforma conserva el ticket y si la acomodacion reemplaza o suma a la categoria; probar la importacion con su Excel real; en el voucher de hotel el ticket no aparece porque ese formato no lleva tabla de pasajeros.
