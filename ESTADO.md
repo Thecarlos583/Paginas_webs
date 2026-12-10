@@ -237,3 +237,8 @@ Publicado en youtravelagenciadeviajes.com/admin (build 48zc-20261208-2019). Hech
 
 ## 9-dic: seguridad 71, Parte B y barrido de repos
 Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo-* y 6 posadas de demostracion; SRI en GSAP de mansion-la-faraona; .gitignore ampliado. Pendiente de Carlos: ver la lista final del informe (renovacion automatica en Porkbun, publicar la landing en Netlify con `_headers`).
+
+## 09-12-2026: Yaneth, mariscos por kilo (prompt 74)
+- Hecho: sección "Mariscos por kilo" en pescado.html (camarón, calamar, langosta, pescado), `precios.json` como fuente de los precios por kilo con `actualizado` y un interruptor `temporada` (alta/baja; langosta 45/35), lista de pedido por peso en todas las páginas (píldora "Mi pedido" + hoja) que arma el WhatsApp con total estimado. Módulo reutilizable en `herramientas/modulos/precios-por-peso/`. Etiqueta `antes-74`. Build 74-20261209-2133.
+- Precios de ejemplo (camarón 18, langosta 45/35); calamar y pescado "Precio por confirmar". No se publican costos de proveedor.
+- Pendiente: confirmar con la señora Yaneth precios reales (calamar, pescado, camarón, langosta), tasa/formas de pago y política de entrega; la balanza y la carta siguen con precios de ejemplo propios en el generador (no leen precios.json).
