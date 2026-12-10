@@ -1,0 +1,13 @@
+{
+  "negocio": "Nombre del negocio",
+  "moneda": "USD",
+  "simbolo": "$",
+  "unidad": "kilo",
+  "actualizado": "2026-12-09",
+  "temporada": "alta",
+  "productos": [
+    { "id": "producto-simple", "nombre": "Producto con un solo precio", "precio": 18 },
+    { "id": "producto-de-temporada", "nombre": "Producto con temporada", "temporadas": { "alta": 45, "baja": 35 } },
+    { "id": "producto-sin-precio", "nombre": "Producto sin precio todavia", "precio": null }
+  ]
+}
