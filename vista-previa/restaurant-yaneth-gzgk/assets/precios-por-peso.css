@@ -1,0 +1,99 @@
+/* Precios por peso: fichas, píldora y hoja del pedido.
+   Usa las variables del sitio si existen (--tinta, --papel, --linea, --acento, --wa, --f-tit, --f-txt) y trae valores propios por si no. */
+.pp-ficha,.pp-hoja,.pp-pildora{
+  --pp-tinta:var(--tinta,#0F2730);--pp-tinta-2:var(--tinta-2,#3D5961);--pp-papel:var(--papel,#FCFBF7);--pp-linea:var(--linea,#C9D6D3);
+  --pp-fondo-2:var(--fondo-2,#E4ECE9);--pp-acento:var(--acento,#C8402E);--pp-wa:var(--wa,#157F45);--pp-apoyo:var(--apoyo,#F2B632);
+  --pp-tit:var(--f-tit,system-ui,sans-serif);--pp-ease:var(--ease-cajon,cubic-bezier(.32,.72,0,1))
+}
+
+/* ---------- Fichas ---------- */
+.pp-grilla{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;list-style:none;padding:0;margin:0}
+@media (min-width:700px){.pp-grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
+@media (min-width:1180px){.pp-grilla{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pp-ficha{display:flex;flex-direction:column;background:var(--pp-papel);border:1.5px solid var(--pp-linea);border-radius:20px;overflow:hidden;color:var(--pp-tinta)}
+.pp-foto{aspect-ratio:16/10;overflow:hidden;background:var(--pp-fondo-2)}
+.pp-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-cuerpo{display:flex;flex-direction:column;gap:10px;padding:16px 16px 18px;flex:1}
+.pp-cuerpo h3{font:900 1.9rem/1 var(--pp-tit);margin:0}
+.pp-precio{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-family:var(--pp-tit)}
+.pp-precio b{font:900 2.1rem/1 var(--pp-tit);font-variant-numeric:tabular-nums;color:var(--pp-acento)}
+.pp-precio b.pp-pendiente,.pp-pendiente{color:var(--pp-tinta-2);font-size:1.25rem;font-weight:800}
+.pp-precio span{font:700 1.1rem/1 var(--pp-tit);color:var(--pp-tinta-2)}
+.pp-temp{margin:0;font:800 .98rem/1 var(--pp-tit);letter-spacing:.04em;text-transform:uppercase;color:var(--pp-tinta-2);min-height:1em}
+.pp-temp:empty{display:none}
+.pp-nota-ficha{margin:0;font-size:.95rem;color:var(--pp-tinta-2)}
+.pp-ctrl{display:none;flex-direction:column;gap:10px;margin-top:auto;padding-top:6px}
+.js .pp-ctrl{display:flex}
+.js .pp-sin-js{display:none}
+.pp-ctrl fieldset{border:0;margin:0;padding:0;min-width:0}
+.pp-ctrl legend{font:800 1.05rem/1 var(--pp-tit);padding:0;margin-bottom:8px}
+.pp-kg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pp-kg .chip span{white-space:nowrap}
+.pp-otro{width:96px;min-height:44px;border:1.5px solid var(--pp-linea);border-radius:999px;padding:0 14px;font:700 1.08rem var(--pp-tit);background:#fff;color:var(--pp-tinta);text-align:center}
+.pp-otro:focus-visible{border-color:var(--pp-acento);outline:2px solid var(--pp-acento);outline-offset:2px}
+.pp-error{margin:0;color:var(--pp-acento);font-size:.92rem;min-height:0}
+.pp-error:empty{display:none}
+.pp-ok{margin:0;font-size:.92rem;color:var(--pp-wa)}
+.pp-ok:empty{display:none}
+.pp-agregar{width:100%}
+.pp-agregar.pp-hecho{animation:pp-toque 280ms var(--ease-out,ease-out)}
+@keyframes pp-toque{0%{transform:scale(.96)}100%{transform:none}}
+.pp-aviso{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 20px;padding:12px 16px;border-radius:14px;background:var(--pp-fondo-2);font-size:.98rem}
+.pp-aviso b{font-family:var(--pp-tit);font-size:1.1rem}
+
+/* ---------- Píldora flotante ---------- */
+.pp-pildora{position:fixed;z-index:60;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 8px 6px 18px;
+  border:0;border-radius:999px;background:var(--pp-tinta);color:#fff;font:800 1.1rem/1.05 var(--pp-tit);cursor:pointer;box-shadow:0 12px 28px -8px rgb(4 24 31/.55);
+  animation:pp-entra 260ms var(--ease-out,ease-out)}
+.pp-pildora[hidden]{display:none}
+.pp-pildora small{display:block;font:700 .9rem/1 var(--pp-tit);opacity:.8;margin-top:2px}
+.pp-pildora .pp-pild-ir{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border-radius:999px;background:var(--pp-apoyo);color:var(--pp-tinta);font-variant-numeric:tabular-nums}
+.pp-pildora:active{transform:scale(.97)}
+.pp-pildora:focus-visible{outline:2px solid var(--pp-apoyo);outline-offset:3px}
+@keyframes pp-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (min-width:900px){.pp-pildora{bottom:24px;right:24px}}
+
+/* ---------- Hoja del pedido ---------- */
+.pp-hoja{position:fixed;inset:0;z-index:95}
+.pp-hoja[hidden]{display:none}
+.pp-fondo{position:absolute;inset:0;background:rgb(5 20 26/.5);opacity:0;transition:opacity 260ms ease}
+.pp-hoja-int{position:absolute;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--pp-papel);border-radius:26px 26px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform 320ms var(--pp-ease);max-width:600px;margin-inline:auto;color:var(--pp-tinta)}
+.pp-hoja.abierta .pp-fondo{opacity:1}
+.pp-hoja.abierta .pp-hoja-int{transform:none}
+.pp-asa{display:block;width:44px;height:5px;border-radius:5px;background:var(--pp-linea);margin:0 auto 12px}
+.pp-hoja h2{font:900 1.8rem/1 var(--pp-tit);margin:0 56px 6px 0}
+.pp-sub{margin:0 0 14px;font-size:.95rem;color:var(--pp-tinta-2)}
+.pp-cerrar{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--pp-fondo-2);display:grid;place-items:center;cursor:pointer;font:900 1.4rem/1 var(--pp-tit);color:var(--pp-tinta)}
+.pp-lineas{list-style:none;margin:0;padding:0}
+.pp-linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--pp-linea)}
+.pp-l-nom b{display:block;font:900 1.35rem/1 var(--pp-tit)}
+.pp-l-nom small{display:block;margin-top:3px;font-size:.88rem;color:var(--pp-tinta-2)}
+.pp-paso{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--pp-linea);border-radius:999px;background:#fff;padding:2px}
+.pp-paso button{width:40px;height:40px;border-radius:50%;border:0;background:var(--pp-fondo-2);font:900 1.4rem/1 var(--pp-tit);cursor:pointer;color:var(--pp-tinta)}
+.pp-paso button:active{transform:scale(.94)}
+.pp-paso output{min-width:4.2ch;text-align:center;font:900 1.2rem/1 var(--pp-tit);font-variant-numeric:tabular-nums}
+.pp-l-sub{margin:0;font:900 1.3rem/1 var(--pp-tit);font-variant-numeric:tabular-nums}
+.pp-quitar{justify-self:end;border:0;background:none;padding:8px 0 8px 8px;min-height:40px;font:800 1rem var(--pp-tit);color:var(--pp-acento);text-decoration:underline;cursor:pointer}
+.pp-vacio{margin:8px 0 16px;color:var(--pp-tinta-2)}
+.pp-total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;font:800 1.2rem/1 var(--pp-tit)}
+.pp-total b{font:900 2.2rem/1 var(--pp-tit);font-variant-numeric:tabular-nums}
+.pp-nota{margin:4px 0 14px;font-size:.92rem;color:var(--pp-tinta-2)}
+.pp-acc{display:grid;gap:10px}
+.pp-vaciar{border:0;background:none;min-height:44px;font:800 1.05rem var(--pp-tit);color:var(--pp-tinta-2);text-decoration:underline;cursor:pointer}
+.pp-hoja button:focus-visible,.pp-hoja a:focus-visible{outline:2px solid var(--pp-acento);outline-offset:3px}
+@media (min-width:900px){.pp-hoja-int{bottom:auto;top:50%;border-radius:26px;transform:translateY(-46%);opacity:0;transition:transform 320ms var(--pp-ease),opacity 220ms ease}
+  .pp-hoja.abierta .pp-hoja-int{transform:translateY(-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .pp-fondo,.pp-hoja-int{transition:none}.pp-pildora,.pp-agregar.pp-hecho{animation:none}
+}
+
+/* Opciones de kilos (propias del módulo) */
+.pp-chip{position:relative;display:inline-flex}
+.pp-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pp-chip span{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1.5px solid var(--pp-linea);border-radius:999px;background:#fff;font:700 1.08rem/1.05 var(--pp-tit);white-space:nowrap;
+  transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,transform 120ms var(--ease-out,ease-out)}
+.pp-chip input:checked+span{background:var(--pp-tinta);border-color:var(--pp-tinta);color:var(--pp-papel)}
+.pp-chip input:focus-visible+span{outline:2px solid var(--pp-acento);outline-offset:3px}
+.pp-chip input:active+span{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.pp-chip:hover span{border-color:var(--pp-tinta)}}

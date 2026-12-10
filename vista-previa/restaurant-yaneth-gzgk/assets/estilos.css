@@ -682,3 +682,5 @@ html.telon-sale .telon{transform:none;animation:telon-sale 420ms var(--ease-cajo
   .telon{display:none}
 }
 body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state:paused !important}
+.sec-mariscos{scroll-margin-top:80px}
+.build{font-size:.8rem}

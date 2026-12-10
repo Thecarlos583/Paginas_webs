@@ -1,0 +1,14 @@
+{
+  "negocio": "Restaurant Yaneth J&H",
+  "moneda": "USD",
+  "simbolo": "$",
+  "unidad": "kilo",
+  "actualizado": "2026-12-09",
+  "temporada": "alta",
+  "productos": [
+    { "id": "camaron", "nombre": "Camarón", "precio": 18 },
+    { "id": "calamar", "nombre": "Calamar", "precio": null },
+    { "id": "langosta", "nombre": "Langosta", "temporadas": { "alta": 45, "baja": 35 } },
+    { "id": "pescado", "nombre": "Pescado", "precio": null }
+  ]
+}
