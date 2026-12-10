@@ -772,7 +772,7 @@ async function convertir(db, yo, id, conf, pedido = {}) {
     const v = contenido.viaje, cfg = conf.documentos.voucher;
     const h = v.hotel ? await db.prepare("SELECT * FROM hoteles WHERE nombre = ?").bind(v.hotel).first() : null;
     contenido.voucher = {
-      estatus: cfg.estatus, asesor: doc.asesor, plan: v.regimen,
+      estatus: cfg.estatus, asesor: contenido.asesor || "", plan: v.regimen,
       descripcion: h ? h.descripcion : "", incluye_hotel: h ? h.incluye : "", direccion: h ? h.direccion : "",
       hora_entrada: (h && h.entrada) || cfg.hora_entrada, hora_salida: (h && h.salida) || cfg.hora_salida,
       montos: { mostrar: false, total: doc.total, anticipo: doc.abonado },

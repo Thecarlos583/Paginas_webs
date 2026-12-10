@@ -62,8 +62,7 @@
         "normal": "https://cdn.jsdelivr.net/fontsource/fonts/questrial@5.2.8/latin-400-normal.ttf",
         "bold": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@5.2.8/latin-600-normal.ttf"
       }
-    },
-    "pie": "Documento no fiscal. No sustituye la factura."
+    }
   },
   "moneda": {
     "simbolo": "US$",

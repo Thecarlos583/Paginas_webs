@@ -1,5 +1,5 @@
 // Las dos facturas internas (servicios del proveedor y fee de la agencia), con los campos y el orden del formato
-// de la agencia. Montos en bolívares: precio en dólares por la tasa BCV. No son documentos fiscales.
+// de la agencia. Montos en bolívares: precio en dólares por la tasa BCV.
 import { cent, fechaValida, hoyVE, limpiar, numero } from "./util.js";
 
 export const FACTURAS = ["factura_servicio", "factura_fee"];

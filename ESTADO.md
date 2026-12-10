@@ -31,6 +31,11 @@
 - Build `69-20261209-1148`. Regreso: etiqueta `antes-69-sobrio` (versión 69c). Generador `contexto-claude-code/_generadores/franklin.py` (+ _estilos.css y _sitio.js); fotos de obras en `contexto-claude-code/clientes/franklin-ramirez/material/obras/<id>/` y se vuelve a correr.
 - Pendiente: fotos reales de las dos obras (las 5 del 09-12 eran flyers de Agropecuaria Mi Granja, no se usaron), logo si lo tiene, y que Franklin la vea.
 
+## 09-12-2026: YouTravel panel, 48zd (asesor real y sin aviso fiscal)
+- Hecho: «Asesor» ahora es un campo editable en cada documento (cotización, proforma, comprobante, recibo, voucher y las dos facturas), formato «Apellido, Nombre», sin valor inventado; se recuerda el último usado en el navegador (localStorage). Vacío = la línea no sale. Los documentos viejos conservan su nombre pero sin la nota entre paréntesis («(demostración)»). Quitado «Documento no fiscal. No sustituye la factura.» del pie de todos los PDF (el número y la página quedan a la derecha) y los avisos «no fiscales» de las pantallas de facturas. Publicado, build 48zd-20261209-2123. Etiqueta git antes-48zd.
+- Conservado: la clave `direccion_fiscal` del config (es el domicilio de la agencia que sale en la factura, no un aviso).
+- Falta: revisar a mano en 390 px y en impresión con una sesión iniciada; el área de impresión de la factura (media carta) va en otro prompt cuando Patricia dé la medida.
+
 ## 09-12-2026: YouTravel panel, 48zc fase 8 (Actividades: Título)
 - Hecho: «Nombre» de cada actividad pasa a llamarse «Título (nombre del tour)» (era el mismo dato, no se duplicó; los documentos viejos siguen igual). Obligatorio al guardar si la actividad tiene fecha o descripción (el aviso lleva a la casilla). En negrita sobre la descripción en cotización, proforma, comprobante y voucher (el voucher ahora imprime las actividades). Sin título no sale línea vacía; los textos se ven como texto, sin HTML. Sin migración. Etiqueta `antes-de-48zc-f8`, build `48zc-20261209-1129`.
 - Pendiente: que la Sra. Patricia pruebe la casilla.

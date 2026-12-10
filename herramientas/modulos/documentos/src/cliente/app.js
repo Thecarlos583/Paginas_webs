@@ -367,6 +367,17 @@
   function idPax() { return "p" + Math.random().toString(36).slice(2, 10).padEnd(8, "0"); }
   function nombreDe(doc) { return (doc.datos && doc.datos.titulo_doc) || DOCS[doc.tipo].nombre || DOCS[doc.tipo].titulo; }
 
+  // Asesor: lo escribe quien hace el documento ("Apellido, Nombre"); se recuerda el último en este navegador.
+  var CLAVE_ASESOR = "documentos-ultimo-asesor";
+  function ultimoAsesor() { try { return localStorage.getItem(CLAVE_ASESOR) || ""; } catch (e) { return ""; } }
+  function recordarAsesor(t) { try { t = String(t || "").trim(); if (t) localStorage.setItem(CLAVE_ASESOR, t); } catch (e) { /* sin almacenamiento */ } }
+  function sinNota(t) { return String(t || "").replace(/\s*\([^)]*\)/g, "").trim(); }
+  function campoAsesor(obj, k, id) {
+    var i = el("input", { class: "llenar", id: id, value: obj[k] || "", autocomplete: "off", autocapitalize: "words", placeholder: "Apellido, Nombre" });
+    i.addEventListener("input", function () { obj[k] = i.value; });
+    return i;
+  }
+
   function modeloVacio(tipo) {
     var cfg = DOCS[tipo];
     var m = {
@@ -377,13 +388,13 @@
       renglones: cfg.montos ? [{ descripcion: "Paquete por adulto", cantidad: 2, precio: "", auto: "adultos" }] : [],
       bs: { mostrar: false, tasa: "" },
       validez_dias: cfg.validez_dias || 3,
-      notas: "",
+      notas: "", asesor: ultimoAsesor(),
     };
     if (tipo === "comprobante" || tipo === "recibo") m.pago = { monto: "", fecha: hoy(), metodo: "", referencia: "" };
     if (tipo === "recibo") { m.concepto = ""; m.saldo_pendiente = ""; }
     if (tipo === "voucher") {
       m.voucher = {
-        estatus: cfg.estatus || "", localizador: "", asesor: yo.nombre.replace(/\s*\(.*\)$/, ""), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
+        estatus: cfg.estatus || "", localizador: "", asesor: ultimoAsesor(), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
         hora_entrada: cfg.hora_entrada || "", hora_salida: cfg.hora_salida || "", montos: { mostrar: false, total: "", anticipo: "", limite: "" },
       };
     }
@@ -419,6 +430,7 @@
     if (m.bs.tasa) { m.bs.fecha = d.bs.fecha || doc.emision; m.bs.guardada = m.bs.tasa; }
     m.validez_dias = d.validez_dias != null ? d.validez_dias : m.validez_dias;
     m.notas = d.notas || "";
+    m.asesor = d.asesor != null ? d.asesor : sinNota(doc.asesor);
     if (doc.tipo === "recibo") {
       m.pago = Object.assign({}, d.pago, { monto: coma(d.pago.monto) });
       m.concepto = d.concepto; m.saldo_pendiente = coma(d.saldo_pendiente);
@@ -426,6 +438,7 @@
     if (doc.tipo === "voucher") {
       var w = d.voucher || { plan: d.viaje.regimen };
       m.voucher = Object.assign(m.voucher, w);
+      m.voucher.asesor = d.asesor != null ? d.asesor : sinNota(w.asesor || doc.asesor);
       var mm = w.montos || {};
       m.voucher.montos = { mostrar: !!mm.mostrar, total: coma(mm.total), anticipo: coma(mm.anticipo), limite: mm.limite || "" };
     }
@@ -452,7 +465,7 @@
       cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye, boleto_manual: !!m.incluyeManual,
       renglones: m.renglones.map(function (r) { return { codigo: r.codigo, descripcion: r.descripcion, cantidad: aNum(r.cantidad), precio: aNum(r.precio), cantidad_nino: aNum(r.cantidad_nino) || 0, precio_nino: aNum(r.precio_nino) || 0 }; }),
       bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: !m.bs.guardada ? m.emision : m.bs.tasa === m.bs.guardada ? m.bs.fecha : hoy() },
-      validez_dias: m.validez_dias, notas: m.notas,
+      validez_dias: m.validez_dias, notas: m.notas, asesor: m.voucher ? m.voucher.asesor : m.asesor,
       pago: m.pago ? { monto: aNum(m.pago.monto), fecha: m.pago.fecha, metodo: m.pago.metodo, referencia: m.pago.referencia } : undefined,
     });
   }
@@ -597,6 +610,11 @@
     var meta = el("dl", { class: "hoja-meta" },
       el("div", null, el("dt", { text: tipo === "voucher" ? CONF.etiquetas_voucher.numero : E.numero }), doc ? el("dd", { class: "hoja-num", text: doc.numero }) : el("dd", { class: "hoja-num-nuevo", text: "Se asigna al guardar" })),
       el("div", null, el("dt", null, el("label", { for: "f-emision", text: E.emision })), el("dd", null, emision)));
+    if (tipo !== "voucher") {
+      var inAses = campoAsesor(m, "asesor", "f-asesor");
+      inAses.addEventListener("input", cambio);
+      meta.append(el("div", null, el("dt", null, el("label", { for: "f-asesor", text: E.asesor })), el("dd", null, inAses)));
+    }
     if (tipo === "cotizacion") {
       var dias = el("input", { class: "llenar llenar-dias", type: "number", inputmode: "numeric", min: "0", max: "90", value: String(m.validez_dias), id: "f-validez" });
       dias.addEventListener("input", function () { m.validez_dias = Math.max(0, Math.min(90, Number(dias.value) || 0)); cambio(); });
@@ -1123,7 +1141,7 @@
       enPaso(1, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Datos del voucher" }), el("div", { class: "rejilla" },
         fila(EV.estatus, conOpciones(w, "estatus", L.estatus || []), { ancha: true }),
         fila(EV.localizador, campo(w, "localizador", { attrs: { autocomplete: "off", autocapitalize: "characters" } })),
-        fila(EV.asesor, campo(w, "asesor", { attrs: { autocomplete: "off", autocapitalize: "words" } })))));
+        fila(EV.asesor, campo(w, "asesor", { attrs: { autocomplete: "off", autocapitalize: "words", placeholder: "Apellido, Nombre" } })))));
 
       var hotel = campo(V, "hotel", { attrs: { list: "dl-hoteles", autocomplete: "off", autocapitalize: "characters", placeholder: "Elija una ficha o escriba" },
         alCambiar: function (t) { var h = fichaDe(t); if (h) usar(h); else rotulo(); } });
@@ -1180,7 +1198,7 @@
       vaciar(previa).append(el("p", { class: "cargando", text: "Preparando la vista previa…" }));
       api("previa", { method: "POST", body: { tipo: tipo, contenido: contenidoDe(m) } }).then(function (r) {
         if (tipo === "voucher" && doc && doc.datos.voucher) r.datos.voucher.condiciones = doc.datos.voucher.condiciones;
-        return hacerPDF({ tipo: tipo, numero: doc ? doc.numero : "(sin número)", emision: m.emision, asesor: doc ? doc.asesor : yo.nombre, estado: "activo", datos: r.datos });
+        return hacerPDF({ tipo: tipo, numero: doc ? doc.numero : "(sin número)", emision: m.emision, asesor: "", estado: "activo", datos: r.datos });
       }).then(function (bytes) { if (n === nPrevia) return pintarPaginas(previa, bytes); })
         .catch(function (e) { if (n === nPrevia) vaciar(previa).append(el("p", { class: "nota", text: e.message || "No se pudo preparar la vista previa." })); });
     }
@@ -1237,6 +1255,7 @@
       if (tipo === "comprobante" && !(aNum(m.pago.monto) > 0)) { err.append(error("Escriba el monto del pago recibido.")); return; }
       btn.disabled = true; btn.textContent = "Guardando…";
       var cuerpo = { tipo: tipo, emision: m.emision, contenido: contenidoDe(m) };
+      recordarAsesor(cuerpo.contenido.asesor);
       (doc ? api("documentos/" + doc.id, { method: "PUT", body: cuerpo }) : api("documentos", { method: "POST", body: cuerpo })).then(function (r) {
         clearTimeout(tGuardar);
         localStorage.removeItem(clave);
@@ -1312,7 +1331,7 @@
   // Nueva factura desde el inicio: Factura 1 (servicio del proveedor) o Factura 2 (cargos por fee), cada una con su formato.
   function vNuevaFactura() {
     var v = pantalla("Nueva factura", ["#/", "Inicio"]);
-    v.append(el("p", { class: "linea", text: "Documentos internos, no fiscales. Si la factura es de un viaje ya hecho, ábrala desde ese viaje y salen los datos puestos." }),
+    v.append(el("p", { class: "linea", text: "Si la factura es de un viaje ya hecho, ábrala desde ese viaje y salen los datos puestos." }),
       el("div", { class: "nuevos" },
         el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura/servicio" }, el("span", { class: "nuevo-ico", icono: "mas" }),
           el("span", { class: "nuevo-txt" }, el("strong", { text: "Factura 1" }), el("span", { text: "Servicio del proveedor" }))),
@@ -1340,6 +1359,7 @@
       if (valor) a.c.value = valor;
       campos[k] = a.c; return a.caja;
     }
+    var asesorF = campo("asesor", "Asesor (Apellido, Nombre)", datos.asesor != null ? datos.asesor : (doc ? sinNota(doc.asesor) : ultimoAsesor()), 0, { autocapitalize: "words", placeholder: "Apellido, Nombre" });
     var emision = campo("emision", F.emision, "", 0, { type: "date" });
     campos.emision.value = doc ? doc.emision : hoy();
     var tasa = campo("tasa", "Tasa BCV (Bs. por dólar)", coma(f.tasa), 0, { inputmode: "decimal" });
@@ -1385,11 +1405,13 @@
       btn.disabled = true;
       var val = function (k) { return campos[k] ? campos[k].value : ""; };
       var contenido = {
+        asesor: val("asesor"),
         cliente: { id: datos.cliente.id, nombre: val("nombre"), documento: val("documento"), telefono: val("telefono"), correo: datos.cliente.correo, direccion: val("direccion") },
         viaje: { destino: datos.viaje.destino },
         factura: { tasa: aNum(val("tasa")), tasa_fecha: val("tasa_fecha"), condicion: val("condicion"), forma_pago: val("forma_pago"), renglones: renglones(),
           pasajeros: val("pasajeros"), ruta: val("ruta"), itinerario: val("itinerario"), proveedor: val("proveedor"), proveedor_rif: val("proveedor_rif"), fact_ref: val("fact_ref") },
       };
+      recordarAsesor(contenido.asesor);
       var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } })
         : api("documentos", { method: "POST", body: { tipo: tipo, origen_id: origenId, emision: val("emision"), contenido: contenido } });
       envio.then(function (r) { aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); })
@@ -1397,8 +1419,8 @@
     } });
 
     var bloque = function (titulo, hijos) { return el("section", { class: "bloque bloque-fact" }, el("h2", { class: "sub", text: titulo }), hijos); };
-    v.append(el("p", { class: "linea", text: "Documento interno, no fiscal. Revise lo que trajimos del viaje y complete los montos." }),
-      bloque("Datos del receptor", [emision, campo("nombre", F.nombre, datos.cliente.nombre), campo("documento", F.documento, datos.cliente.documento),
+    v.append(el("p", { class: "linea", text: "Revise lo que trajimos del viaje y complete los montos." }),
+      bloque("Datos del receptor", [emision, asesorF, campo("nombre", F.nombre, datos.cliente.nombre), campo("documento", F.documento, datos.cliente.documento),
         campo("direccion", F.direccion, datos.cliente.direccion, 2), campo("telefono", F.telefono, datos.cliente.telefono),
         campo("condicion", F.condicion, f.condicion), campo("forma_pago", F.forma_pago, f.forma_pago)]),
       bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
@@ -1430,7 +1452,7 @@
       i.addEventListener("input", function () { obj[k] = i.value; resumir(); });
       return el("div", { class: "campo" }, el("label", { for: i.id, text: etq }), i);
     }
-    var tasa = { tasa: coma(r.tasa), tasa_fecha: r.tasa_fecha };
+    var tasa = { tasa: coma(r.tasa), tasa_fecha: r.tasa_fecha, asesor: ultimoAsesor() };
     var fee = r.fee.map(function (x) { return Object.assign({}, x, { precio_usd: "" }); });
     var caja = el("div", { class: "pila" }), resumen = el("p", { class: "fact-total", "aria-live": "polite" }), cuenta = el("p", { class: "ayuda" });
     var titulo = function (b, i) { return b.aerolinea.trim() || "Aerolínea " + (i + 1); };
@@ -1498,9 +1520,9 @@
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Generar facturas", onclick: function () {
       vaciar(err);
       if (!(aNum(tasa.tasa) > 0)) { err.append(error("Escriba la tasa BCV.")); return; }
-      btn.disabled = true;
+      btn.disabled = true; recordarAsesor(tasa.asesor);
       api("documentos/" + id + "/facturas", { method: "POST", body: {
-        tasa: aNum(tasa.tasa), tasa_fecha: tasa.tasa_fecha, emision: hoy(),
+        tasa: aNum(tasa.tasa), tasa_fecha: tasa.tasa_fecha, emision: hoy(), asesor: tasa.asesor || "",
         bloques: bloques.map(function (b) {
           return { aerolinea: b.aerolinea, proveedor_rif: b.proveedor_rif, iva: aNum(b.iva), pax: b.pax.map(function (p) {
             return { id: p.id, nombre: p.nombre, documento: p.documento, ticket: p.ticket, precio_usd: aNum(p.precio_usd) || 0, tasas_usd: aNum(p.tasas_usd) || 0 };
@@ -1520,8 +1542,8 @@
       cajaFee.append(el("p", { class: "ayuda", text: "Precio por pasajero. Se multiplica por todos los pasajeros." }));
       fee.forEach(function (x) { cajaFee.append(campo(x, "precio_usd", x.descripcion + " (" + M.simbolo + ")", { inputmode: "decimal", placeholder: "0,00" })); });
     }
-    v.append(el("p", { class: "linea", text: r.cliente + ". Una factura por aerolínea y una del fee. Documentos internos, no fiscales." }),
-      el("section", { class: "bloque bloque-fact" }, el("div", { class: "fact-dos" }, campo(tasa, "tasa", "Tasa BCV (Bs. por dólar)", { inputmode: "decimal" }), campo(tasa, "tasa_fecha", "Fecha de la tasa", { type: "date" }))),
+    v.append(el("p", { class: "linea", text: r.cliente + ". Una factura por aerolínea y una del fee." }),
+      el("section", { class: "bloque bloque-fact" }, el("div", { class: "fact-dos" }, campo(tasa, "tasa", "Tasa BCV (Bs. por dólar)", { inputmode: "decimal" }), campo(tasa, "tasa_fecha", "Fecha de la tasa", { type: "date" })), campo(tasa, "asesor", "Asesor (Apellido, Nombre)", { placeholder: "Apellido, Nombre", autocapitalize: "words" })),
       caja, cajaFee, el("section", { class: "bloque" }, resumen, cuenta, err, btn));
     dibujar();
   }
@@ -1747,7 +1769,7 @@
     } }));
 
     var info = el("dl", { class: "doc-info" },
-      el("div", null, el("dt", { text: "Asesor" }), el("dd", { text: doc.asesor || "" })),
+      (doc.datos && doc.datos.asesor != null ? doc.datos.asesor : String(doc.asesor || "").replace(/\s*\([^)]*\)/g, "").trim()) ? el("div", null, el("dt", { text: "Asesor" }), el("dd", { text: doc.datos && doc.datos.asesor != null ? doc.datos.asesor : String(doc.asesor || "").replace(/\s*\([^)]*\)/g, "").trim() })) : null,
       el("div", null, el("dt", { text: E.emision }), el("dd", { text: P.fecha(doc.emision) })),
       esFactura(doc.tipo) ? el("div", null, el("dt", { text: "Total" }), el("dd", { text: bs(doc.total) })) : null,
       cfg.montos || doc.tipo === "recibo" ? el("div", null, el("dt", { text: doc.tipo === "recibo" ? "Monto" : E.total }), el("dd", { text: din(doc.total) })) : null,

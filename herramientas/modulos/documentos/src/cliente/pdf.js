@@ -14,6 +14,12 @@
     var d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + (Number(n) || 0));
     return d.toISOString().slice(0, 10);
   }
+  // Asesor que se muestra: el escrito en el documento; en los viejos, el nombre guardado sin la nota entre paréntesis.
+  function asesorDe(doc, d) {
+    var a = d && d.asesor != null ? d.asesor : doc.asesor;
+    return quitaNota(a);
+  }
+  function quitaNota(t) { return String(t || "").replace(/\s*\([^)]*\)/g, "").trim(); }
   function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
   function unir(partes) {
     partes = partes.filter(Boolean);
@@ -176,7 +182,7 @@
     // Título y datos del documento.
     var meta = [[E.numero, doc.numero], [E.emision, fecha(doc.emision)]];
     if (doc.tipo === "cotizacion" && d.validez_dias) meta.push([E.valida_hasta, fecha(sumarDias(doc.emision, d.validez_dias))]);
-    if (doc.asesor) meta.push([E.asesor, doc.asesor]);
+    if (asesorDe(doc, d)) meta.push([E.asesor, asesorDe(doc, d)]);
     contenido.push({
       columns: [
         { width: "*", stack: [{ text: tipo.titulo, style: "titulo", fontSize: tipo.titulo.length > 14 ? 20 : 24 }, v.destino ? { text: v.destino, style: "bajada" } : { text: "" }] },
@@ -343,7 +349,7 @@
 
       var meta = [t("Fecha de emisión: " + fecha(doc.emision), "val", der)];
       if (doc.tipo === "cotizacion" && d.validez_dias) meta.push(t(E.valida_hasta + ": " + fecha(sumarDias(doc.emision, d.validez_dias)), "etq", der));
-      if (doc.asesor) meta.push(t(E.asesor + ": " + doc.asesor, "etq", der));
+      if (asesorDe(doc, d)) meta.push(t(E.asesor + ": " + asesorDe(doc, d), "etq", der));
       contenido.push({ columns: [{ width: "*", stack: [t(nombre.toUpperCase() + " " + doc.numero, "titulo", { fontSize: 15 }), v.destino ? t(v.destino, "bajada") : { text: "" }] }, { width: 170, stack: meta }] });
 
       var datos = [["Nombre o razón social", c.nombre], ["N° de RIF, cédula o pasaporte", c.documento], ["Dirección", c.direccion], ["Teléfono", c.telefono], ["Correo", c.correo],
@@ -522,7 +528,7 @@
             [e(V.titular), x(c.nombre, "valB"), e(V.emision), x(fecha(doc.emision))],
             [e(V.huespedes), x(huespedes(v)), e(V.numero), x(doc.numero, "numero")],
             [e(V.noches), x(estadia(v.noches)), e(V.localizador), x(w.localizador, "valB")],
-            [e(V.hotel), x(v.hotel, "valB"), e(V.asesor), x(w.asesor)],
+            [e(V.hotel), x(v.hotel, "valB")].concat(quitaNota(w.asesor) ? [e(V.asesor), x(quitaNota(w.asesor))] : [{ text: "", colSpan: 2 }, {}]),
           ],
         },
         layout: filetes(),
@@ -575,7 +581,7 @@
 
     function recibo() {
       var p = d.pago;
-      var meta = [[E.numero, doc.numero], [E.emision, fecha(doc.emision)]].concat(doc.asesor ? [[E.asesor, doc.asesor]] : []);
+      var meta = [[E.numero, doc.numero], [E.emision, fecha(doc.emision)]].concat(asesorDe(doc, d) ? [[E.asesor, asesorDe(doc, d)]] : []);
       contenido.push({
         columns: [
           { width: "*", text: tipo.titulo, style: "titulo", fontSize: 24 },
@@ -662,7 +668,7 @@
         return {
           margin: [40, aire(16, 12, 10), 40, 0],
           columns: [
-            { text: conf.pdf.pie, style: "pie" },
+            { text: "", style: "pie" },
             { text: doc.numero + ", página " + pag + " de " + total, style: "pie", alignment: "right", width: 160 },
           ],
         };

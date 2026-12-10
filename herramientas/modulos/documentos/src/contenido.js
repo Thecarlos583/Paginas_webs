@@ -126,6 +126,13 @@ function reciboLimpio(e, cliente) {
 
 /** Devuelve { datos, total, abonado, saldo } o lanza Error con un mensaje para la persona. */
 export function limpiarContenido(tipo, e) {
+  const r = limpiarBase(tipo, e);
+  // Asesor del documento, escrito por quien lo hace ("Apellido, Nombre"). Vacío = no se muestra.
+  r.datos.asesor = limpiar(e && typeof e === "object" ? e.asesor : "", 60);
+  return r;
+}
+
+function limpiarBase(tipo, e) {
   e = e && typeof e === "object" ? e : {};
   const c = e.cliente || {};
   const v = e.viaje || {};

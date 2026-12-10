@@ -71,7 +71,7 @@ export function facturasDeBloques({ base, pedido }, conf) {
   const cfg = conf.documentos.factura_servicio;
   const molde = cfg.renglones[0], tasas = cfg.renglones[1] || { codigo: "TAX", descripcion: "Tasas e impuestos" };
   const comun = (extra) => ({
-    cliente: base.cliente, viaje: { destino: (base.viaje && base.viaje.destino) || "" },
+    asesor: pedido.asesor || "", cliente: base.cliente, viaje: { destino: (base.viaje && base.viaje.destino) || "" },
     factura: {
       tasa: pedido.tasa, tasa_fecha: pedido.tasa_fecha, condicion: pedido.condicion || base.condicion_pago || "Contado",
       forma_pago: pedido.forma_pago || base.forma_pago || "", proveedor: "", proveedor_rif: "", fact_ref: "", ...extra,

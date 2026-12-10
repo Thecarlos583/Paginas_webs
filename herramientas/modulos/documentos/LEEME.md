@@ -2,7 +2,7 @@
 
 Panel privado en `/admin` para que una agencia haga **cotización, proforma, comprobante de pago y voucher** con su mismo formato, los convierta uno en el siguiente con un toque y los mande en PDF por WhatsApp. Primer cliente: YouTravel (prompt 48e, 26-11-2026). Sirve igual para PF Travels y las próximas agencias: solo cambia la configuración.
 
-**No es facturación fiscal.** Cada PDF lleva al pie "Documento no fiscal. No sustituye la factura." La factura sigue en la forma libre o en lo que exija el SENIAT.
+Los PDF no llevan aviso de factura fiscal en el pie (48zd): solo el número y la página. La factura sigue en la forma libre o en lo que exija el SENIAT.
 
 Gratis y sin tarjeta: Cloudflare Workers + D1 (plan Free). Nada de R2.
 
@@ -61,7 +61,7 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 
 ## Facturas internas, pendientes y viajes (48z)
 
-- **Dos facturas** (`factura_servicio`, prefijo `FS`, y `factura_fee`, `FF`): se crean desde cualquier documento del viaje con los datos ya puestos; montos en dólares por la tasa BCV, salen en bolívares. Campos, orden y textos del Excel de la agencia (`etiquetas_factura`); página A4 vertical como su configuración de impresión (`factura_pagina`). IVA 8 % (boletos) y 16 % (fee), editable por renglón; 0 sale como exento. Llevan el pie "no fiscal". Una activa por viaje y tipo: para rehacerla, se anula. Número inicial en Ajustes (Administrador).
+- **Dos facturas** (`factura_servicio`, prefijo `FS`, y `factura_fee`, `FF`): se crean desde cualquier documento del viaje con los datos ya puestos; montos en dólares por la tasa BCV, salen en bolívares. Campos, orden y textos del Excel de la agencia (`etiquetas_factura`); página A4 vertical como su configuración de impresión (`factura_pagina`). IVA 8 % (boletos) y 16 % (fee), editable por renglón; 0 sale como exento. Una activa por viaje y tipo: para rehacerla, se anula. Número inicial en Ajustes (Administrador).
 - **Inicio:** saldos por cobrar, cotizaciones que vencen en 3 días y salidas confirmadas en 15 días.
 - **Estado del viaje** (`src/viaje.js`): cotizado, confirmado, pagado, viajó o anulado. Sale solo de los documentos; se puede fijar a mano (tabla `viajes`).
 - **Asesor:** ve solo sus documentos y los clientes que registró o a los que les hizo documentos.
@@ -168,7 +168,7 @@ Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un
 - `etiquetas`: los **textos fijos** del formato (Cliente, Cédula o RIF, Destino, Incluye…). Cambiarlos aquí cambia el panel y el PDF a la vez.
 - `listas`: lo que sale para marcar con un toque en Incluye y No incluye, y las opciones de régimen, traslados y métodos de pago.
 - `panel`: logo claro, íconos, letras (`fuentes_url`, `f_tit`, `f_txt`) y colores (`c1`, `c2`, `c3` forman el degradado).
-- `pdf`: logo en **PNG** (pdfmake no lee WebP), letras TTF y el texto del pie.
+- `pdf`: logo en **PNG** (pdfmake no lee WebP), letras TTF y los colores del PDF.
 - Cambios de **orden o de diseño** del PDF: `src/cliente/pdf.js` (función `armar`). Si una agencia necesita un orden distinto, agregar una opción a la configuración en vez de copiar el archivo.
 
 Después de cambiar algo: publicar el Worker del cliente.
