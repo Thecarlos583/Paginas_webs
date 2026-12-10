@@ -105,7 +105,7 @@ def pedido(datos, wa, negocio, ns, texto_ejemplo=""):
   <span>Mi pedido<small data-pp-pild-n>0 productos</small></span><span class="pp-pild-ir" data-pp-pild-t>$0,00</span>
 </button>
 <div class="pp-hoja" id="pp-pedido" role="dialog" aria-modal="true" aria-labelledby="pp-t" hidden data-pp-pedido
-     data-pp-json="precios.json" data-pp-wa="{e(wa)}" data-pp-negocio="{e(negocio)}" data-pp-ns="{e(ns)}" data-pp-temporada="{e(datos.get('temporada', 'alta'))}" data-pp-simbolo="{e(datos.get('simbolo', '$'))}">
+     data-pp-json="precios.json" data-pp-wa="{e(wa)}" data-pp-negocio="{e(negocio)}" data-pp-ns="{e(ns)}" data-pp-temporada="{e(datos.get('temporada', 'alta'))}" data-pp-simbolo="{e(datos.get('simbolo', '$'))}" data-pp-datos="{e(json.dumps(datos, ensure_ascii=False))}">
   <div class="pp-fondo" data-pp-cerrar></div>
   <div class="pp-hoja-int">
     <span class="pp-asa" aria-hidden="true"></span>

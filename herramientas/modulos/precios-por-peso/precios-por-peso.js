@@ -102,6 +102,15 @@
 
     /* Datos de las fichas (vienen escritos en el HTML; el JSON los actualiza) */
     function leerDeHtml() {
+      /* Todas las páginas traen los datos escritos en la raíz (data-pp-datos): la lista funciona aunque la página no tenga fichas */
+      var crudo = cfg.getAttribute("data-pp-datos");
+      if (crudo) {
+        try {
+          var d = JSON.parse(crudo);
+          datos = { simbolo: d.simbolo || "$", temporada: d.temporada === "baja" ? "baja" : "alta", actualizado: d.actualizado, productos: d.productos || [] };
+          return;
+        } catch (e) {}
+      }
       var prods = [];
       $$("[data-pp-ficha]").forEach(function (f) {
         var o = { id: f.getAttribute("data-id"), nombre: f.getAttribute("data-nombre") };
@@ -119,6 +128,7 @@
     function cargar() { try { var v = JSON.parse(localStorage.getItem(ns) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
     function guardar() { try { localStorage.setItem(ns, JSON.stringify(pedido)); } catch (e) {} }
     function limpiarHuerfanos() {
+      if (!datos.productos.length) return;
       Object.keys(pedido).forEach(function (id) { if (!productoPorId(datos, id) || !(pedido[id] > 0)) delete pedido[id]; });
     }
 
@@ -148,7 +158,7 @@
         c.lineas.forEach(function (l) {
           var li = doc.createElement("li"); li.className = "pp-linea"; li.setAttribute("data-id", l.id);
           var pr = l.subtotal === null ? "Precio por confirmar" : dinero(l.subtotal, c.simbolo);
-          var det = l.precio === null ? "por kilo" : dinero(l.precio, c.simbolo) + " por kilo" + (l.temporada ? ", " + l.temporada : "");
+          var det = l.precio === null ? "precio por kilo por confirmar" : dinero(l.precio, c.simbolo) + " por kilo" + (l.temporada ? ", " + l.temporada : "");
           li.innerHTML = '<div class="pp-l-nom"><b></b><small></small></div>' +
             '<div class="pp-paso" role="group"><button type="button" data-pp-menos></button><output aria-live="polite"></output><button type="button" data-pp-mas></button></div>' +
             '<p class="pp-l-sub"></p><button type="button" class="pp-quitar" data-pp-quitar>Quitar</button>';
