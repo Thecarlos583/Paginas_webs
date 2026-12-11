@@ -641,16 +641,18 @@
       libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));
       contenido.push({ margin: [0, 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
 
-      var tot = [[e(F.subtotal), der(num(f.subtotal))]];
-      f.iva.forEach(function (i) { tot.push([e(F.iva + " " + coma(i.alicuota) + " %   " + F.base + ": " + num(i.base)), der(num(i.monto))]); });
-      tot.push([e(F.exento + ": " + num(f.exento)), der(num(0))]);
-      tot.push([{ text: F.total, style: "totEtq" }, { text: num(f.total), style: "saldoVal", alignment: "right" }]);
+      // Tres columnas como el Excel de la agencia: etiqueta, «Montos» (base gravada y exento) y «Total» (la que suma).
+      var tot = [[{ text: " ", style: "th" }, th("Montos", "right"), th("Total", "right")]];
+      tot.push([e(F.subtotal), der(" "), der(num(f.subtotal))]);
+      f.iva.forEach(function (i) { tot.push([e(F.iva + " " + coma(i.alicuota) + " %   " + F.base), der(num(i.base)), der(num(i.monto))]); });
+      tot.push([e(F.exento), der(num(f.exento)), der(num(0))]);
+      tot.push([{ text: F.total, style: "totEtq" }, der(" "), { text: num(f.total), style: "saldoVal", alignment: "right" }]);
       var izq = [];
       if (tipo.terceros && f.proveedor) izq.push(e(F.terceros + ":"), x(f.proveedor, "valB"), x(f.proveedor_rif ? F.rif + ": " + f.proveedor_rif : ""));
       if (tipo.nota_legal) izq.push({ text: tipo.nota_legal, style: "cond", margin: [0, 8, 0, 0] });
       contenido.push({ unbreakable: true, margin: [0, 14, 0, 0], columnGap: 18, columns: [
         { width: 170, stack: izq.length ? izq : [{ text: " " }] },
-        { width: "*", table: { widths: ["*", 78], body: tot }, layout: filetes() },
+        { width: "*", table: { headerRows: 1, widths: ["*", 66, 74], body: tot }, layout: filetes() },
       ] });
       var dd = pagina();
       dd.pageSize = HOJA.tamano; dd.pageOrientation = HOJA.orientacion; dd.pageMargins = HOJA.margenes;
