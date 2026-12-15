@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 15-12-2026: YouTravel panel, 48zl (aerolíneas y ciudades con sigla)
+- Hecho: catálogos compartidos de aerolíneas (sigla de 2) y ciudades/aeropuertos (sigla de 3), guardados en la tabla `ajustes` (sin migración). En el vuelo, Aerolínea, Desde y Hasta sugieren por nombre o sigla; si el nombre es nuevo sale una casilla chica de sigla y se guarda para la próxima. La sigla va en campos aparte (`aerolinea_cod`, `origen_cod`, `destino_cod`): los documentos viejos y el nombre no cambian. PDF de cotización, proforma y comprobante: «Caracas (CCS)», «Laser Airlines (QL)» solo si hay sigla; facturas y papel preimpreso sin cambios. Ajustes (Administrador): editar y borrar. Siembra de 33 aerolíneas y 73 ciudades con códigos IATA seguros. 50 pruebas en verde (7 nuevas). Verificado en el panel local a 375 px (sugerencias, sigla nueva, Ajustes) y en un PDF de ejemplo. Build `48zl-20261215-1706`. Regreso: etiqueta `antes-48zl`.
+- Falta: que Patricia lo pruebe con su sesión en el teléfono; confirmar que le sirven los aeropuertos elegidos para ciudades con varios.
+
 ## 15-12-2026: YouTravel, 48zk (Binance USDT en políticas y preguntas)
 - Hecho: «Binance USDT» agregado en politicas.json (Pagos) y preguntas.json, y en las dos copias dentro de cotizar.html (regenerado con agencia.py youtravel). Ya no queda «Zelle o divisas» sin Binance en la carpeta youtravel. Sin datos de wallet. Build `48zk-20261215-1646`. Regreso: etiqueta `antes-48zk`.
 - Nota: 0295-vip-transporte y anubel conservan su frase sin Binance (otros clientes, no tocados).

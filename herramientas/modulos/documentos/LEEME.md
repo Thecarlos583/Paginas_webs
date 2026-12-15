@@ -143,6 +143,18 @@ Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un
 - **Segunda hoja:** si las condiciones no caben, la hoja siguiente repite el membrete.
 - **Falta:** el texto completo de las condiciones generales (hoy solo la línea del cobro por gastos administrativos) y los textos de ciudad y todo incluido.
 
+## Aerolíneas y ciudades con sigla (48zl, 15-12-2026)
+
+- **Pedido de la Sra. Patricia:** que se vayan guardando las aerolíneas y las ciudades con su sigla (Laser Airlines QL, Caracas CCS, Barquisimeto BRM...).
+- **Dónde se guardan:** tabla `ajustes`, claves `catalogo_aerolineas` (nombre + código de 2 caracteres) y `catalogo_ciudades` (nombre + código de 3 letras), como las plantillas del voucher. **Sin migración.** Compartidos por todos los usuarios del panel. Mientras nadie los toque se usa la siembra de `src/catalogos.js`; al primer cambio se guarda la lista completa y manda lo guardado. `demo.ps1` y `pasar-a-real.ps1` no los borran.
+- **API** (`/api/admin/catalogos`): `GET` (cualquier usuario), `POST {tipo, nombre, codigo}` (cualquier usuario agrega; nunca pisa una entrada existente: una sigla o un nombre ya usado da aviso), `PUT {tipo, codigo_anterior, nombre, codigo}` y `DELETE ?tipo=&codigo=` (solo Administrador). `tipo` = `aerolineas` o `ciudades`. Las altas, cambios y borrados quedan en el registro.
+- **En el vuelo** (cotización, proforma, comprobante): Aerolínea, Desde y Hasta sugieren por nombre o por sigla (hasta 6, filas de 52 px). Al elegir se llena el nombre y se guarda la sigla en el vuelo (`aerolinea_cod`, `origen_cod`, `destino_cod`). Si el nombre no está en la lista aparece una casilla chica «Sigla»; al escribirla y salir de la casilla se guarda en la lista compartida para la próxima vez. Dejarla en blanco está permitido (el vuelo sale sin sigla).
+- **Los datos del documento no cambian:** `aerolinea`, `origen` y `destino` siguen siendo el nombre solo (de ahí salen los bloques por aerolínea de las facturas y el regreso de los boletos). La sigla va aparte; cambiar o borrar una entrada del catálogo nunca altera un documento hecho, y un documento viejo sin siglas se abre igual (al editarlo, si el nombre está en la lista, se le pone la sigla).
+- **PDF:** en el itinerario de la cotización, proforma y comprobante sale «Caracas (CCS) - Barquisimeto (BRM)» y «Laser Airlines (QL) 1234», solo si el vuelo tiene sigla. **Las facturas (FS y FF) y la factura en papel preimpreso quedan como estaban**: ahí el itinerario es un texto apretado del Excel de la agencia y cabe justo.
+- **Ajustes** (Administrador): «Aerolíneas y ciudades (siglas)», dos listas plegables con buscador, Agregar, Editar y Borrar.
+- **Siembra:** solo códigos IATA seguros: 33 aerolíneas y 73 ciudades o aeropuertos (Venezuela, Caribe y las Américas, Europa, Turquía, Grecia y Medio Oriente). Donde una ciudad tiene varios aeropuertos se eligió el principal (Nueva York JFK, Londres LHR, París CDG, Roma FCO, Buenos Aires EZE); Barcelona y Valencia llevan el país en el nombre porque hay dos. Todo se edita en Ajustes.
+- **Pruebas:** `node --test pruebas/*.test.mjs` (incluye `pruebas/catalogos.test.mjs`).
+
 ## Seguridad
 
 - Usuario y contraseña. Contraseñas con PBKDF2-SHA256 (100 000 iteraciones, el máximo de Workers) y sal propia. Nunca se guardan en claro.
