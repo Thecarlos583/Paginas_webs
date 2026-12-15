@@ -225,3 +225,10 @@ cd ..\documentos
 ## Límites del plan gratis (para toda la cuenta)
 
 D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 000 peticiones por día. Un documento son unas 5 escrituras: sobra.
+
+## Panel desactualizado en una pestaña abierta (48zh, 15-12-2026)
+- Causa del caso real: el panel es una sola página; una pestaña o la app instalada que quedó abierta desde antes de publicar el 48zg siguió usando el JS viejo (título «paquetes turísticos», localizador en blanco, nombre de archivo sin «Voucher ») mientras el servidor ya numeraba como V-AAMMDD-NNN.
+- Ahora cada respuesta de `/api/admin/*` trae `x-panel-version` (huella de app.js, pdf.js y app.css) y la página lleva `<meta name="panel-version">`. Si no coinciden: se recarga sola (una vez por minuto como máximo); si la persona está escribiendo un documento, sale una barra «Hay una versión nueva del panel» con botón «Actualizar ahora» y no deja generar el PDF hasta actualizar. También se revisa al volver a la pestaña. Los borradores están en el equipo, no se pierden.
+- Un campo con solo espacios cuenta como vacío en el voucher impreso (localizador, estatus y los campos anchos).
+- La marca `build` del HTML se cambia a mano en `src/panel.js` en cada publicación; la huella se calcula sola.
+
