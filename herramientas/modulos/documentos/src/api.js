@@ -4,7 +4,7 @@ import {
   COOKIE, SESION_DIAS, aleatorio, claveCorrecta, claveNueva, cookieSesion, fechaValida, hashClave,
   hoyVE, json, leerCookie, limpiar, norm, numero, sha256,
 } from "./util.js";
-import { SIGUIENTE, TIPOS, idCorto, limpiarContenido } from "./contenido.js";
+import { SIGUIENTE, TIPOS, idCorto, limpiarContenido, parrafos } from "./contenido.js";
 import { FACTURAS, facturaDesdeViaje } from "./factura.js";
 import { bloquesPorAerolinea, facturasDeBloques } from "./boletos.js";
 import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
@@ -71,7 +71,7 @@ export async function api(req, env, ruta, conf) {
       try {
         const r = limpiarContenido(d.tipo, d.contenido);
         if (r.datos.formato === 2) r.datos.condiciones = (await condicionesDe(db, conf, d.tipo)).texto;
-        if (r.datos.voucher) r.datos.voucher.condiciones = r.datos.voucher.condiciones || (await condicionesVoucher(db, conf));
+        if (r.datos.voucher) r.datos.voucher.condiciones = r.datos.voucher.condiciones || (await condicionesNuevas(db, conf));
         return json(r);
       } catch (e) { throw comoAviso(e); }
     }
@@ -91,6 +91,13 @@ export async function api(req, env, ruta, conf) {
     if (ruta === "/api/admin/hoteles") {
       if (metodo === "GET") return await listarHoteles(db);
       if (metodo === "POST") { const r = await guardarHotel(req, db); await anotar(db, yo, "hotel_guardado"); return r; }
+    }
+    // Plantillas de condiciones del voucher (48zg): las ve cualquiera con sesión; las cambia el Administrador.
+    if (ruta === "/api/admin/plantillas") {
+      if (metodo === "GET") return json({ plantillas: await plantillasVoucher(db, conf) });
+      if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia las plantillas.", 403);
+      if (metodo === "PUT") { const r = await guardarPlantilla(req, db, conf); await anotar(db, yo, "plantilla_guardada"); return r; }
+      if (metodo === "DELETE") { const r = await borrarPlantilla(req, db, conf); await anotar(db, yo, "plantilla_borrada"); return r; }
     }
     if (ruta === "/api/admin/condiciones") {
       if (metodo === "GET") return json({ condiciones: await condicionesDe(db, conf, new URL(req.url).searchParams.get("tipo") || "voucher") });
@@ -591,7 +598,7 @@ async function nuevoDoc(req, db, yo) {
     if (d.tipo === "recibo") return await nuevoRecibo(db, yo, d, CONF.get(req));
     if (FACTURAS.includes(d.tipo)) return await nuevaFactura(db, yo, d, CONF.get(req));
     const contenido = sinPagosAjenos(d.tipo, d.contenido);
-    if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, clase: contenido.voucher.clase || "hospedaje", condiciones: await condicionesVoucher(db, CONF.get(req)) };
+    if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, clase: contenido.voucher.clase || "hospedaje", condiciones: contenido.voucher.condiciones || (await condicionesNuevas(db, CONF.get(req))) };
     const hecho = await crearDoc(db, { tipo: d.tipo, contenido, emision: fechaValida(d.emision), yo, usuarioId: yo.id }, CONF.get(req));
     return json({ ok: true, ...hecho });
   } catch (e) { throw comoAviso(e); }
@@ -683,7 +690,74 @@ async function condicionesDe(db, conf, tipo) {
   const v = conf.documentos[tipo] || {};
   return { notas: v.notas_destacadas || [], texto: v.condiciones_agencia || v.condiciones || [] };
 }
-const condicionesVoucher = (db, conf) => condicionesDe(db, conf, "voucher");
+
+/* ---------- plantillas de condiciones del voucher (48zg) ---------- */
+
+const CLAVE_PLANTILLAS = "plantillas_voucher";
+const TITULO_PLANTILLA = "CONDICIONES DEL SERVICIO:";
+
+/** Lo que el Administrador guardó (las de la agencia que cambió y las que creó). */
+async function plantillasGuardadas(db) {
+  const r = await db.prepare("SELECT valor FROM ajustes WHERE clave = ?").bind(CLAVE_PLANTILLAS).first();
+  return r ? JSON.parse(r.valor) : [];
+}
+
+const basesDe = (conf) => {
+  const cfg = conf.documentos.voucher || {};
+  return cfg.plantillas || [{ id: "general", nombre: "General", titulo: cfg.titulo_condiciones, de_condiciones: true }];
+};
+
+/** La primera es la que lleva un voucher nuevo. "de_condiciones" toma el texto largo de la configuración de la agencia. */
+async function plantillasVoucher(db, conf) {
+  const bases = basesDe(conf);
+  const guardadas = await plantillasGuardadas(db);
+  const largas = await condicionesDe(db, conf, "voucher");
+  return bases.map((p) => {
+    const k = guardadas.find((x) => x.id === p.id) || (p.de_condiciones ? largas : p);
+    return { id: p.id, nombre: p.nombre, titulo: p.titulo || TITULO_PLANTILLA, notas: k.notas || [], texto: k.texto || [], base: true };
+  }).concat(guardadas.filter((g) => !bases.some((p) => p.id === g.id)));
+}
+
+async function condicionesNuevas(db, conf) {
+  const p = (await plantillasVoucher(db, conf))[0];
+  return { plantilla: p.id, titulo: p.titulo, notas: p.notas, texto: p.texto };
+}
+
+const guardarPlantillas = (db, lista) =>
+  db.prepare("INSERT INTO ajustes (clave, valor) VALUES (?1, ?2) ON CONFLICT (clave) DO UPDATE SET valor = ?2").bind(CLAVE_PLANTILLAS, JSON.stringify(lista)).run();
+
+/** Guarda una plantilla: la del mismo id o nombre se reemplaza; si no existe, se crea. */
+async function guardarPlantilla(req, db, conf) {
+  const d = await cuerpo(req);
+  const nombre = limpiar(d.nombre, 60);
+  if (!nombre) throw new Aviso("Póngale un nombre a la plantilla.");
+  const todas = await plantillasVoucher(db, conf);
+  const antes = todas.find((p) => p.id === d.id) || todas.find((p) => norm(p.nombre) === norm(nombre));
+  const nueva = {
+    id: antes ? antes.id : "p-" + idCorto(),
+    nombre: antes ? antes.nombre : nombre,
+    titulo: antes ? antes.titulo : TITULO_PLANTILLA,
+    notas: parrafos(d.notas, 6, 600),
+    texto: parrafos(d.texto, 30, 5000),
+  };
+  if (nueva.id === todas[0].id && !nueva.notas.length && !nueva.texto.length) throw new Aviso(`La plantilla ${nueva.nombre} no puede quedar vacía.`);
+  const guardadas = await plantillasGuardadas(db);
+  const i = guardadas.findIndex((p) => p.id === nueva.id);
+  if (i >= 0) guardadas[i] = nueva; else guardadas.push(nueva);
+  if (guardadas.length > 40) throw new Aviso("Ya hay demasiadas plantillas. Borre alguna.");
+  await guardarPlantillas(db, guardadas);
+  return json({ ok: true, id: nueva.id });
+}
+
+/** Solo se borran las creadas aquí; las de la agencia se quedan. */
+async function borrarPlantilla(req, db, conf) {
+  const id = new URL(req.url).searchParams.get("id") || "";
+  if (basesDe(conf).some((p) => p.id === id)) throw new Aviso("Esa plantilla no se puede borrar.");
+  const guardadas = await plantillasGuardadas(db);
+  if (!guardadas.some((p) => p.id === id)) throw new Aviso("Esa plantilla no existe.", 404);
+  await guardarPlantillas(db, guardadas.filter((p) => p.id !== id));
+  return json({ ok: true });
+}
 
 async function guardarCondiciones(req, db, yo) {
   if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia las condiciones.", 403);
@@ -725,7 +799,7 @@ async function editarDoc(req, db, yo, id) {
   if (doc.tipo === "voucher" && contenido.voucher) {
     const antes = doc.datos.voucher && doc.datos.voucher.condiciones;
     const clase = contenido.voucher.clase || (doc.datos.voucher && doc.datos.voucher.clase);
-    contenido.voucher = { ...contenido.voucher, clase, condiciones: antes || (await condicionesVoucher(db, CONF.get(req))) };
+    contenido.voucher = { ...contenido.voucher, clase, condiciones: contenido.voucher.condiciones || antes || (await condicionesNuevas(db, CONF.get(req))) };
   }
   if (doc.tipo === "recibo") {
     contenido.proforma = doc.datos.proforma; contenido.sumo = doc.datos.sumo;
@@ -815,7 +889,7 @@ async function convertir(db, yo, id, conf, pedido = {}) {
       descripcion: h ? h.descripcion : "", incluye_hotel: h ? h.incluye : "", direccion: h ? h.direccion : "",
       hora_entrada: (h && h.entrada) || cfg.hora_entrada, hora_salida: (h && h.salida) || cfg.hora_salida,
       montos: { mostrar: false, total: doc.total, anticipo: doc.abonado },
-      condiciones: await condicionesVoucher(db, conf),
+      condiciones: await condicionesNuevas(db, conf),
     };
     if (hosp) {
       const w = contenido.voucher;

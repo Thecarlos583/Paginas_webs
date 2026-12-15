@@ -239,6 +239,8 @@ textarea.llenar { resize: vertical; min-height: 96px; }
 a.p-num { text-decoration: underline; text-underline-offset: 2px; }
 .p-num.esta { color: var(--tinta); background: var(--campo); }
 .p-num.anulado { color: var(--error); text-decoration: line-through; }
+/* El número del voucher (V-261214-006) no se parte en dos líneas en el teléfono. */
+@media (max-width: 420px) { .parada .p-num { white-space: nowrap; font-size: 11px; letter-spacing: -.02em; padding: 2px 3px; } }
 .p-falta { font-size: 12px; color: #7D8D93; }
 
 .doc-cuerpo { display: grid; gap: 16px; }
@@ -322,9 +324,7 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .hoja-valida.mal { color: #B42323; }
 .rejilla[hidden], .pila[hidden] { display: none; }
 .cond-v { display: grid; gap: 8px; }
-.cond-nota { padding: 10px 12px; border-radius: 10px; background: var(--campo); font: 600 14px/1.4 var(--f-tit); }
-.cond-v summary { min-height: 44px; display: flex; align-items: center; font: 600 15px/1.2 var(--f-tit); color: var(--acento); cursor: pointer; }
-.cond-p { font-size: 14px; color: var(--suave); margin-bottom: 8px; }
+.plantilla-vacia { padding: 10px 12px; border-radius: 10px; background: #FFF4DB; color: #6B4A00; font: 600 14px/1.4 var(--f-tit); }
 .ligados { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--suave); }
 .elegir-pago { display: grid; gap: 8px; }
 .elegir-pago button { display: grid; gap: 2px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--campo); text-align: left; color: var(--tinta); cursor: pointer; }

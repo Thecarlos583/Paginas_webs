@@ -5,6 +5,7 @@
   "use strict";
 
   var NUM = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var ALTO_CABECERA = 110.6;
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
   function num(n) { return NUM.format(Number(n) || 0); }
@@ -164,19 +165,21 @@
 
     if (AGENCIA) return agencia();
 
-    // Cabecera: logo y datos de la agencia.
-    var datosAg = [{ text: A.nombre, style: "agNombre" }];
-    if (A.rif) datosAg.push({ text: "RIF " + A.rif });
-    datosAg.push({ text: A.direccion });
-    datosAg.push({ text: (A.telefonos || []).join("     ") });
-    datosAg.push({ text: [A.correo, A.web].filter(Boolean).join("     ") });
-    contenido.push({
-      columns: [
-        { image: "logo", fit: [170, 46], width: 180 },
-        { width: "*", stack: datosAg, alignment: "right", style: "agDatos" },
-      ],
-    });
-    contenido.push({ canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, 10, 0, 12] });
+    // Cabecera: logo y datos de la agencia. Es función porque pdfmake no deja repetir los mismos objetos.
+    function cabecera() {
+      var datosAg = [{ text: A.nombre, style: "agNombre" }];
+      if (A.rif) datosAg.push({ text: "RIF " + A.rif });
+      datosAg.push({ text: A.direccion });
+      datosAg.push({ text: (A.telefonos || []).join("     ") });
+      datosAg.push({ text: [A.correo, A.web].filter(Boolean).join("     ") });
+      return [{
+        columns: [
+          { image: "logo", fit: [170, 46], width: 180 },
+          { width: "*", stack: datosAg, alignment: "right", style: "agDatos" },
+        ],
+      }, { canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, 10, 0, 12] }];
+    }
+    contenido = cabecera();
 
     if (doc.tipo === "voucher" && d.voucher) return voucher();
     if (doc.tipo === "recibo") return recibo();
@@ -522,6 +525,7 @@
       var V = conf.etiquetas_voucher, w = d.voucher, k = w.condiciones || { notas: tipo.notas_destacadas || [], texto: tipo.condiciones || [] };
       var e = function (t) { return { text: t, style: "etq" }; };
       var x = function (t, estilo) { return { text: String(t || " "), style: estilo || "val" }; };
+      contenido = []; // la cabecera va como encabezado de página, para que se repita si hay segunda hoja
       contenido.push({ text: tituloVoucher(tipo, w).toUpperCase(), style: "titulo", fontSize: 15, alignment: "center", margin: [0, 0, 0, 10] });
       // Cabecera en dos columnas. Lo opcional que esté en blanco no se imprime y lo que sigue sube (48zg).
       var par = function (etq, valor, estilo) { return [e(etq), x(valor, estilo)]; };
@@ -573,14 +577,22 @@
       }
       if (d.notas) contenido.push(seccion(E.notas, { text: d.notas, style: "val" }));
 
+      // Una plantilla vacía no imprime nada, ni el título.
       var notas = (k.notas || []).map(function (n) {
         return { table: { widths: ["*"], body: [[{ text: n, style: "nota", margin: [8, 5, 8, 5] }]] }, layout: sinLineas(), margin: [0, 0, 0, 5] };
       });
       var texto = (k.texto || []).map(function (t) { return { text: t, style: "cond", alignment: "justify", margin: [0, 0, 0, 5] }; });
-      // El título nunca queda solo al final de una hoja: va pegado a las notas y al primer párrafo.
-      contenido.push({ unbreakable: true, margin: [0, 14, 0, 0], stack: [{ text: tipo.titulo_condiciones, style: "secTit" }].concat(notas, texto.slice(0, 1)) });
-      texto.slice(1).forEach(function (t) { contenido.push(t); });
-      return pagina();
+      // El título nunca queda solo al final de una hoja: va pegado a las notas y al primer párrafo (si no es larguísimo).
+      if (notas.length || texto.length) {
+        var pegados = texto.length && texto[0].text.length < 2500 ? 1 : 0;
+        contenido.push({ unbreakable: true, margin: [0, 14, 0, 0], stack: [{ text: k.titulo || tipo.titulo_condiciones, style: "secTit" }].concat(notas, texto.slice(0, pegados)) });
+        texto.slice(pegados).forEach(function (t) { contenido.push(t); });
+      }
+      var dd = pagina();
+      // Margen de arriba del alto de la cabecera: queda igual en la primera hoja y en las que sigan.
+      dd.pageMargins = [40, ALTO_CABECERA, 40, 50];
+      dd.header = function () { return { margin: [40, 34, 40, 0], stack: cabecera() }; };
+      return dd;
     }
 
     function recibo() {

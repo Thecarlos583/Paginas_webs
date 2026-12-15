@@ -90,6 +90,18 @@ export function bloquesLimpios(e) {
   return o;
 }
 
+// Párrafos de las condiciones: se respetan los saltos de línea que escriba la persona.
+export const parrafos = (v, max, largo) => (Array.isArray(v) ? v : []).map((x) => limpiar(x, largo, true)).filter(Boolean).slice(0, max);
+
+/** Las condiciones que quedan copiadas en un voucher (de qué plantilla salieron y su título, si los hay). */
+function condicionesLimpias(k) {
+  const o = { notas: parrafos(k.notas, 6, 600), texto: parrafos(k.texto, 30, 5000) };
+  const plantilla = limpiar(k.plantilla, 40), titulo = limpiar(k.titulo, 120);
+  if (plantilla) o.plantilla = plantilla;
+  if (titulo) o.titulo = titulo;
+  return o;
+}
+
 /** Los campos propios del voucher de hotel. Las noches salen de las fechas. */
 function voucherLimpio(w, viaje) {
   const m = w.montos || {};
@@ -234,9 +246,9 @@ function limpiarBase(tipo, e) {
 
   if (tipo === "voucher" && e.voucher) {
     datos.voucher = voucherLimpio(e.voucher, viaje);
-    // Las condiciones quedan copiadas en el documento (las pone el servidor).
+    // Las condiciones quedan copiadas en el documento: se pueden cambiar solo para este voucher.
     const k = e.voucher.condiciones;
-    if (k) datos.voucher.condiciones = { notas: lista(k.notas, 6, 600), texto: lista(k.texto, 30, 5000) };
+    if (k) datos.voucher.condiciones = condicionesLimpias(k);
   }
 
   const total = cent(renglones.reduce((s, r) => s + importe(r), 0));

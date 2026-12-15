@@ -168,6 +168,13 @@
       "hora_entrada": "15:00",
       "hora_salida": "12:00",
       "titulo_condiciones": "Condiciones y políticas de hoteles",
+      "aviso_plantilla_vacia": "Texto por cargar (lo pondrá Patricia)",
+      "plantillas": [
+        { "id": "general", "nombre": "General", "titulo": "CONDICIONES DEL SERVICIO:", "notas": [], "texto": ["Toda anulación o disminución de servicios garantizados y pagados generará un cobro por gastos administrativos (consultar)."] },
+        { "id": "hotel", "nombre": "Hotel, política completa", "titulo": "Condiciones y políticas de hoteles", "de_condiciones": true },
+        { "id": "ciudad", "nombre": "Hotel de ciudad", "titulo": "CONDICIONES DEL SERVICIO:", "notas": [], "texto": [] },
+        { "id": "todo-incluido", "nombre": "Todo incluido", "titulo": "CONDICIONES DEL SERVICIO:", "notas": [], "texto": [] }
+      ],
       "notas_destacadas": [
         "El Hotel solicitara al momento del Check In Depósito de Garantía Obligatorio por habitación, por concepto de toallas, controles de TV y A/A y otros gastos, reembolsable al momento de su salida.",
         "Toda anulación o disminución de servicios garantizados y pagados NO ES REEMBOLSABLE"

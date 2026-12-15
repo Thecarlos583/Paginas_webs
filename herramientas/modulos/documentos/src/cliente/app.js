@@ -461,7 +461,7 @@
     }
     return Object.assign(extra, {
       concepto: m.concepto, saldo_pendiente: aNum(m.saldo_pendiente),
-      voucher: w ? Object.assign({}, w, { condiciones: undefined, montos: { mostrar: w.montos.mostrar, total: aNum(w.montos.total), anticipo: aNum(w.montos.anticipo), limite: w.montos.limite } }) : undefined,
+      voucher: w ? Object.assign({}, w, { montos: { mostrar: w.montos.mostrar, total: aNum(w.montos.total), anticipo: aNum(w.montos.anticipo), limite: w.montos.limite } }) : undefined,
       cliente: m.cliente, viaje: m.viaje, incluye: m.incluye, no_incluye: m.no_incluye, boleto_manual: !!m.incluyeManual,
       renglones: m.renglones.map(function (r) { return { codigo: r.codigo, descripcion: r.descripcion, cantidad: aNum(r.cantidad), precio: aNum(r.precio), cantidad_nino: aNum(r.cantidad_nino) || 0, precio_nino: aNum(r.precio_nino) || 0 }; }),
       bs: { mostrar: m.bs.mostrar, tasa: aNum(m.bs.tasa), fecha: !m.bs.guardada ? m.emision : m.bs.tasa === m.bs.guardada ? m.bs.fecha : hoy() },
@@ -1101,6 +1101,83 @@
       enPaso(3, s);
     }
 
+    // Condiciones del voucher (48zg): se elige una plantilla, el texto se copia y se cambia solo para este voucher.
+    function bloqueCondiciones(caja) {
+      var w = m.voucher, plantillas = [];
+      var buscar = function (id) { return plantillas.filter(function (p) { return p.id === id; })[0]; };
+      var copia = function (p) { return { plantilla: p.id, titulo: p.titulo, notas: p.notas.slice(), texto: p.texto.slice() }; };
+      var vacia = function (p) { return !p.notas.length && !p.texto.length; };
+      var igual = function (a, b) { return a.notas.join("\n\n") === b.notas.join("\n\n") && a.texto.join("\n\n") === b.texto.join("\n\n"); };
+      var sel = el("select", { class: "llenar", id: "f-plantilla", disabled: true });
+      var sinTexto = el("p", { class: "plantilla-vacia", role: "status", hidden: true, text: cfg.aviso_plantilla_vacia || "Texto por cargar." });
+      var tNotas = el("textarea", { class: "llenar", id: "f-cond-notas", rows: "4", disabled: true, placeholder: "Opcional" });
+      var tTexto = el("textarea", { class: "llenar", id: "f-cond-texto", rows: "9", disabled: true });
+      function marcar() { var p = buscar(sel.value); sinTexto.hidden = !(p && vacia(p)); }
+      function pintar() { tNotas.value = w.condiciones.notas.join("\n\n"); tTexto.value = w.condiciones.texto.join("\n\n"); marcar(); }
+      function escribir() { w.condiciones.notas = partes(tNotas.value); w.condiciones.texto = partes(tTexto.value); cambio(); }
+      function llenarLista() {
+        vaciar(sel);
+        plantillas.forEach(function (p) { sel.append(el("option", { value: p.id, text: p.nombre })); });
+        if (!buscar(w.condiciones.plantilla)) sel.append(el("option", { value: w.condiciones.plantilla, text: "Plantilla borrada" }));
+        sel.value = w.condiciones.plantilla;
+      }
+      function aplicar(p) { w.condiciones = copia(p); sel.value = p.id; pintar(); cambio(); }
+      tNotas.addEventListener("input", escribir);
+      tTexto.addEventListener("input", escribir);
+      sel.addEventListener("change", function () {
+        var p = buscar(sel.value), antes = buscar(w.condiciones.plantilla);
+        if (!p) return;
+        if (!antes || igual(w.condiciones, antes)) { aplicar(p); return; }
+        confirmar("¿Cambiar de plantilla?", "Se pierden los cambios que hizo en las condiciones de este voucher.", "Cambiar").then(function (si) {
+          if (si) aplicar(p); else { sel.value = w.condiciones.plantilla; marcar(); }
+        });
+      });
+      var bVolver = el("button", { type: "button", class: "btn-texto", text: "Volver al texto de la plantilla", disabled: true, onclick: function () {
+        var p = buscar(sel.value);
+        if (p) { aplicar(p); aviso("Quedó el texto de la plantilla " + p.nombre + "."); }
+      } });
+      var bGuardar = yo.rol !== "admin" ? null : el("button", { type: "button", class: "btn-texto", text: "Guardar como plantilla", disabled: true, onclick: function () {
+        var p = buscar(sel.value);
+        var f = areaDlg("p-nombre", "Nombre de la plantilla", p ? p.nombre : "");
+        var err = el("div");
+        var d = dialogo("Guardar como plantilla", el("div", { class: "pila" },
+          el("p", { class: "ayuda", text: "Con el mismo nombre se reemplaza esa plantilla; con otro nombre se crea una nueva. Los vouchers ya hechos no cambian." }), f.caja, err), [
+          el("button", { type: "button", class: "btn btn-marca", text: "Guardar plantilla", onclick: function () {
+            var nombre = f.c.value.trim();
+            vaciar(err);
+            if (!nombre) { err.append(error("Póngale un nombre a la plantilla.")); return; }
+            var ya = plantillas.filter(function (x) { return norm(x.nombre).trim() === norm(nombre).trim(); })[0];
+            d.close();
+            (ya ? confirmar("¿Reemplazar la plantilla?", "La plantilla " + ya.nombre + " pasará a tener este texto.", "Reemplazar") : Promise.resolve(true)).then(function (si) {
+              if (!si) return;
+              api("plantillas", { method: "PUT", body: { nombre: nombre, notas: w.condiciones.notas, texto: w.condiciones.texto } }).then(function (r) {
+                return api("plantillas").then(function (l) {
+                  plantillas = l.plantillas;
+                  w.condiciones = copia(buscar(r.id));
+                  llenarLista(); pintar(); cambio();
+                  aviso("Plantilla guardada. Vale para los vouchers nuevos.");
+                });
+              }).catch(function (e) { aviso(e.message); });
+            });
+          } })]);
+      } });
+      poner(caja, [el("div", { class: "rejilla" },
+        fila("Plantilla", sel, { ancha: true }),
+        el("div", { class: "fila ancha" }, sinTexto),
+        fila("Recuadros destacados (deje una línea en blanco entre uno y otro)", tNotas, { ancha: true }),
+        fila("Texto de las condiciones (deje una línea en blanco entre párrafos)", tTexto, { ancha: true })),
+        el("p", { class: "ayuda", text: "Lo que cambie aquí vale solo para este voucher. Si queda vacío, no se imprime." }),
+        el("div", { class: "u-acc" }, bVolver, bGuardar)]);
+      api("plantillas").then(function (r) {
+        plantillas = r.plantillas;
+        // Voucher nuevo: la primera plantilla (General). Guardado antes del 48zg: tenía la política completa de hotel.
+        if (!w.condiciones) w.condiciones = copia(plantillas[0]);
+        if (!w.condiciones.plantilla) w.condiciones.plantilla = (buscar("hotel") || plantillas[0]).id;
+        llenarLista(); pintar();
+        [sel, tNotas, tTexto, bVolver, bGuardar].forEach(function (n) { if (n) n.disabled = false; });
+      }).catch(function (e) { caja.append(error(e.message)); });
+    }
+
     function seccionesVoucher() {
       var EV = CONF.etiquetas_voucher, w = m.voucher, campos = {};
       function campo(obj, k, props) { return (campos[k] = entrada(obj, k, props)); }
@@ -1188,14 +1265,8 @@
     enPaso(4, el("section", { class: "hoja-sec" }, fila(E.notas, entrada(m, "notas", { multi: true, attrs: { rows: "3", placeholder: "Opcional" } }), { ancha: true })));
     if (tipo === "voucher") {
       var cond = el("div", { class: "cond-v" });
-      enPaso(4, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: cfg.titulo_condiciones }), cond));
-      var pintarCond = function (k) {
-        vaciar(cond);
-        k.notas.forEach(function (n) { cond.append(el("p", { class: "cond-nota", text: n })); });
-        cond.append(el("details", null, el("summary", { text: "Ver las condiciones completas" }), k.texto.map(function (t) { return el("p", { class: "cond-p", text: t }); })));
-      };
-      if (doc && doc.datos.voucher && doc.datos.voucher.condiciones) pintarCond(doc.datos.voucher.condiciones);
-      else api("condiciones").then(function (r) { pintarCond(r.condiciones); }).catch(function () { /* igual salen en el PDF */ });
+      enPaso(4, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Condiciones del servicio" }), cond));
+      bloqueCondiciones(cond);
     } else if (!ag && cfg.condiciones && cfg.condiciones.length) {
       enPaso(4, el("section", { class: "hoja-sec hoja-cond" }, el("h2", { class: "sec-tit", text: E.condiciones }),
         el("ol", null, cfg.condiciones.map(function (c) { return el("li", { text: c }); }))));
@@ -1209,7 +1280,6 @@
       var n = ++nPrevia;
       vaciar(previa).append(el("p", { class: "cargando", text: "Preparando la vista previa…" }));
       api("previa", { method: "POST", body: { tipo: tipo, contenido: contenidoDe(m) } }).then(function (r) {
-        if (tipo === "voucher" && doc && doc.datos.voucher) r.datos.voucher.condiciones = doc.datos.voucher.condiciones;
         return hacerPDF({ tipo: tipo, numero: doc ? doc.numero : tipo === "voucher" ? "Se asigna al guardar" : "(sin número)", emision: m.emision, asesor: "", estado: "activo", datos: r.datos });
       }).then(function (bytes) { if (n === nPrevia) return pintarPaginas(previa, bytes); })
         .catch(function (e) { if (n === nPrevia) vaciar(previa).append(el("p", { class: "nota", text: e.message || "No se pudo preparar la vista previa." })); });
@@ -1589,13 +1659,28 @@
     var d = dialogo(h.id ? "Editar ficha de hotel" : "Nueva ficha de hotel", el("div", { class: "pila" }, Object.keys(f).map(function (k) { return f[k].caja; }), err), [btn]);
   }
 
+  // Párrafos de una caja de texto: se separan con una línea en blanco.
+  function partes(s) { return s.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  function dlgPlantilla(p, despues) {
+    var n = areaDlg("p-notas", "Recuadros destacados (una línea en blanco entre uno y otro)", p.notas.join("\n\n"), 5);
+    var t = areaDlg("p-texto", "Texto de las condiciones (una línea en blanco entre párrafos)", p.texto.join("\n\n"), 14);
+    var err = el("div");
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar plantilla", onclick: function () {
+      vaciar(err); btn.disabled = true;
+      api("plantillas", { method: "PUT", body: { id: p.id, nombre: p.nombre, notas: partes(n.c.value), texto: partes(t.c.value) } })
+        .then(function () { d.close(); aviso("Plantilla guardada. Vale para los vouchers nuevos."); despues(); })
+        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+    var d = dialogo(p.nombre, el("div", { class: "pila" }, n.caja, t.caja, err), [btn]);
+  }
+
   function dlgCondiciones(tipo) {
     api("condiciones?tipo=" + tipo).then(function (r) {
       var v = tipo === "voucher";
       var n = v ? areaDlg("k-notas", "Notas destacadas (una por párrafo)", r.condiciones.notas.join("\n\n"), 5) : null;
       var t = areaDlg("k-texto", v ? "Condiciones completas (deje una línea en blanco entre párrafos)" : "Condiciones, forma de pago y datos bancarios (una línea en blanco entre párrafos)", r.condiciones.texto.join("\n\n"), 14);
       var err = el("div");
-      var partes = function (s) { return s.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
       var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar condiciones", onclick: function () {
         vaciar(err); btn.disabled = true;
         api("condiciones", { method: "PUT", body: { tipo: tipo, notas: n ? partes(n.c.value) : [], texto: partes(t.c.value) } }).then(function () { d.close(); aviso("Condiciones guardadas. Valen para los documentos nuevos."); })
@@ -2285,7 +2370,31 @@
     if (yo.rol === "admin") {
       v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Condiciones de los documentos" }),
         el("p", { class: "ayuda", text: "Se cambian solo aquí. Los documentos ya hechos conservan las que tenían." }),
-        el("div", { class: "pila" }, CADENA.map(function (t) { return el("button", { type: "button", class: "btn btn-borde", text: CORTO[t], onclick: function () { dlgCondiciones(t); } }); }))));
+        el("div", { class: "pila" }, CADENA.filter(function (t) { return t !== "voucher"; }).map(function (t) { return el("button", { type: "button", class: "btn btn-borde", text: CORTO[t], onclick: function () { dlgCondiciones(t); } }); }))));
+
+      // Catálogo de plantillas de condiciones del voucher.
+      var lp = el("div", { class: "usuarios" });
+      var cargarPlantillas = function () {
+        vaciar(lp); cargando(lp);
+        api("plantillas").then(function (d) {
+          vaciar(lp);
+          d.plantillas.forEach(function (p) {
+            var vacia = !p.notas.length && !p.texto.length;
+            var texto = vacia ? DOCS.voucher.aviso_plantilla_vacia || "Texto por cargar." : (p.texto[0] || p.notas[0]).slice(0, 90) + "…";
+            lp.append(el("div", { class: "u" }, el("div", { class: "u-txt" }, el("strong", { text: p.nombre }), el("span", { class: vacia ? "plantilla-vacia" : null, text: texto })),
+              el("div", { class: "u-acc" },
+                el("button", { type: "button", class: "btn-texto", text: "Editar", onclick: function () { dlgPlantilla(p, cargarPlantillas); } }),
+                p.base ? null : el("button", { type: "button", class: "btn-texto btn-rojo", text: "Borrar", onclick: function () {
+                  confirmar("¿Borrar la plantilla " + p.nombre + "?", "Los vouchers ya hechos conservan su texto.", "Borrar", true).then(function (si) {
+                    if (si) api("plantillas?id=" + encodeURIComponent(p.id), { method: "DELETE" }).then(cargarPlantillas).catch(function (e) { aviso(e.message); });
+                  });
+                } }))));
+          });
+        }).catch(function (e) { vaciar(lp).append(error(e.message)); });
+      };
+      v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Plantillas de condiciones del voucher" }),
+        el("p", { class: "ayuda", text: "La primera es la que sale en un voucher nuevo. Los vouchers ya hechos conservan su texto." }), lp));
+      cargarPlantillas();
     }
 
     var inst = el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Tenerlo en la pantalla de inicio" }));

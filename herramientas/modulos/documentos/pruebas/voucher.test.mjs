@@ -97,3 +97,46 @@ test("cambiar el número pide confirmación, no repite y no reutiliza", async ()
   await llamar("PUT", `/api/admin/documentos/${a.datos.id}`, VOUCHER());
   assert.equal((await cambiar(b.datos.id, a.datos.numero)).estado, 400);
 });
+
+const LINEA = "Toda anulación o disminución de servicios garantizados y pagados generará un cobro por gastos administrativos (consultar).";
+
+test("un voucher nuevo lleva la plantilla General y se puede cambiar solo para él", async () => {
+  const a = await llamar("POST", "/api/admin/documentos", VOUCHER());
+  const c = (await ver(a.datos.id)).datos.voucher.condiciones;
+  assert.deepEqual(c, { notas: [], texto: [LINEA], plantilla: "general", titulo: "CONDICIONES DEL SERVICIO:" });
+  const r = await llamar("PUT", `/api/admin/documentos/${a.datos.id}`, VOUCHER({ condiciones: { ...c, texto: ["Primera línea\nSegunda línea", "Otro párrafo"] } }));
+  assert.equal(r.estado, 200);
+  assert.deepEqual((await ver(a.datos.id)).datos.voucher.condiciones.texto, ["Primera línea\nSegunda línea", "Otro párrafo"]);
+  // La plantilla no se tocó.
+  const l = (await llamar("GET", "/api/admin/plantillas")).datos.plantillas;
+  assert.deepEqual(l[0].texto, [LINEA]);
+  // Sin mandar condiciones al editar, conserva las suyas.
+  await llamar("PUT", `/api/admin/documentos/${a.datos.id}`, VOUCHER());
+  assert.equal((await ver(a.datos.id)).datos.voucher.condiciones.texto.length, 2);
+});
+
+test("las plantillas: la de hotel es la política completa sin cambios, ciudad y todo incluido vacías", async () => {
+  const l = (await llamar("GET", "/api/admin/plantillas", undefined, "asesor1")).datos.plantillas;
+  assert.deepEqual(l.map((p) => p.id), ["general", "hotel", "ciudad", "todo-incluido"]);
+  assert.deepEqual(l[1].notas, CONF.documentos.voucher.notas_destacadas);
+  assert.deepEqual(l[1].texto, CONF.documentos.voucher.condiciones);
+  for (const p of l.slice(2)) assert.ok(!p.notas.length && !p.texto.length, p.id);
+  assert.ok(!l[0].texto.join(" ").includes("NO ES REEMBOLSABLE"), "el recuadro de hotel no se duplica en la General");
+});
+
+test("guardar como plantilla: solo el Administrador; se reemplaza o se crea, y las de la agencia no se borran", async () => {
+  const cuerpo = { nombre: "Hotel de ciudad", notas: [], texto: ["Texto de ciudad (ejemplo)"] };
+  assert.equal((await llamar("PUT", "/api/admin/plantillas", cuerpo, "asesor1")).estado, 403);
+  assert.equal((await llamar("PUT", "/api/admin/plantillas", cuerpo)).datos.id, "ciudad");
+  const nueva = await llamar("PUT", "/api/admin/plantillas", { nombre: "Crucero (ejemplo)", texto: ["Texto"] });
+  assert.equal(nueva.estado, 200);
+  let l = (await llamar("GET", "/api/admin/plantillas")).datos.plantillas;
+  assert.equal(l.length, 5);
+  assert.deepEqual(l.find((p) => p.id === "ciudad").texto, ["Texto de ciudad (ejemplo)"]);
+  assert.equal((await llamar("PUT", "/api/admin/plantillas", { id: "general", nombre: "General", texto: [] })).estado, 400);
+  assert.equal((await llamar("DELETE", "/api/admin/plantillas?id=general")).estado, 400);
+  assert.equal((await llamar("DELETE", `/api/admin/plantillas?id=${nueva.datos.id}`, undefined, "asesor1")).estado, 403);
+  assert.equal((await llamar("DELETE", `/api/admin/plantillas?id=${nueva.datos.id}`)).estado, 200);
+  l = (await llamar("GET", "/api/admin/plantillas")).datos.plantillas;
+  assert.equal(l.length, 4);
+});
