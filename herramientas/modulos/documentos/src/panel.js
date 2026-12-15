@@ -11,7 +11,7 @@ function huella(s) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(36);
 }
-const VERSION = huella(APP_JS + APP_CSS + PDF_JS);
+export const VERSION = huella(APP_JS + APP_CSS + PDF_JS);
 
 const CDN = "https://cdn.jsdelivr.net https://cdn.sheetjs.com";
 const CSP = [
@@ -58,7 +58,7 @@ export function manifiesto(conf) {
 
 // Service worker mínimo: no guarda nada (el panel siempre trabaja con la red), solo permite instalarlo.
 export function sw() {
-  const js = 'self.addEventListener("install",function(){self.skipWaiting()});self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});self.addEventListener("fetch",function(){});';
+  const js = "// panel " + VERSION + "\n" + 'self.addEventListener("install",function(){self.skipWaiting()});self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});self.addEventListener("fetch",function(){});';
   return new Response(js, {
     headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache", "service-worker-allowed": "/admin", "x-robots-tag": "noindex, nofollow" },
   });
@@ -82,7 +82,8 @@ export function panel(conf, cabeceras) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.nombre || "Panel de documentos")}</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="build" content="48zg-20261214-2337">
+<meta name="build" content="48zh-20261215-1251">
+<meta name="panel-version" content="${VERSION}">
 <meta name="theme-color" content="${esc(col.tema || "#000")}">
 <meta name="color-scheme" content="only light">
 <link rel="manifest" href="/admin/manifest.webmanifest">

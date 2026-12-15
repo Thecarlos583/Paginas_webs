@@ -102,6 +102,7 @@
     var init = { method: opc.method || "GET", credentials: "same-origin", headers: { "x-panel": "1" } };
     if (opc.body !== undefined) { init.headers["content-type"] = "application/json"; init.body = JSON.stringify(opc.body); }
     return fetch("/api/admin/" + ruta, init).then(function (r) {
+      versionNueva(r);
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.status === 401 && d.sesion === false) { yo = null; ir("#/entrar"); throw new Error(d.error || "Su sesión venció."); }
         if (!r.ok) { var e = new Error(d.error || "Algo falló. Intente de nuevo."); e.datos = d; e.estado = r.status; throw e; }
@@ -109,6 +110,30 @@
       });
     }, function () { throw new Error("No hay conexión. Revise el internet e intente de nuevo."); });
   }
+
+  /* ---------- versión del panel (48zh) ----------
+     Una pestaña o la app instalada puede quedar abierta días con el JS de antes de una actualización.
+     Cada respuesta del servidor trae la versión vigente: si no es la de esta página, se recarga sola
+     (los borradores están guardados en el equipo) o, si la persona está escribiendo, avisa con un botón. */
+  var MIA = (document.querySelector('meta[name="panel-version"]') || {}).content || "";
+  var desactualizada = false;
+  function recargar() { try { sessionStorage.setItem("panel-recarga", String(Date.now())); } catch (e) { /* nada */ } location.reload(); }
+  function versionNueva(r) {
+    var v = r && r.headers && r.headers.get("x-panel-version");
+    if (!MIA || !v || v === MIA || desactualizada) return;
+    desactualizada = true;
+    var h = location.hash || "#/", escribiendo = /^#\/(nuevo|doc\/\d+\/editar|nueva-factura)/.test(h);
+    var ultima = 0; try { ultima = Number(sessionStorage.getItem("panel-recarga")) || 0; } catch (e) { /* nada */ }
+    if (!escribiendo && Date.now() - ultima > 60000) { recargar(); return; }
+    var b = document.getElementById("version-nueva");
+    if (b) return;
+    b = el("div", { id: "version-nueva", class: "version-nueva", role: "alert" },
+      el("span", { text: "Hay una versión nueva del panel. Actualice para usar los cambios." }),
+      el("button", { type: "button", class: "btn btn-marca", text: "Actualizar ahora", onclick: recargar }));
+    document.body.prepend(b);
+  }
+  // Al volver a la pestaña o abrir la app del fondo, se pregunta por la versión.
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && yo) api("yo").catch(function () { /* nada */ }); });
 
   var scripts = {};
   // Huellas SRI: si el archivo del CDN cambia o lo alteran, el navegador no lo ejecuta.
@@ -1729,6 +1754,8 @@
   // Presupuesto, proforma y comprobante: si se pasan de una hoja, se prueba más compacto
   // y queda la versión de menos hojas (a igualdad, la menos apretada).
   function hacerPDF(doc) {
+    // Con el panel desactualizado el PDF saldría con el diseño anterior (48zh).
+    if (desactualizada) return Promise.reject(new Error("Hay una versión nueva del panel. Toque «Actualizar ahora» (arriba) y vuelva a generar el PDF."));
     return cargarPdfmake().then(function (pm) {
       function intento(nivel) {
         return new Promise(function (ok, mal) {
@@ -2506,7 +2533,7 @@
 
   window.addEventListener("hashchange", pintar);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin" }).catch(function () { /* sin instalar */ });
-  fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { versionNueva(r); return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo; }
     pintar();
   }, function () {

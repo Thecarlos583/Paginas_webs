@@ -2,7 +2,7 @@
 // conDocumentos(config, siguiente) envuelve otro Worker (por ejemplo el de Novedades) sin cambiarlo:
 // lo que no es /admin ni /api/admin/ pasa tal cual al siguiente (o a los archivos de la web si no hay otro).
 import { api } from "./api.js";
-import { archivo, manifiesto, panel, sw } from "./panel.js";
+import { archivo, manifiesto, panel, sw, VERSION } from "./panel.js";
 import { json } from "./util.js";
 
 const NOINDEX = { "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()" };
@@ -16,7 +16,12 @@ export function conDocumentos(conf, siguiente) {
       if (!esApi && !esPanel) return siguiente ? siguiente.fetch(req, env, ctx) : env.ASSETS.fetch(req);
 
       try {
-        if (esApi) return await api(req, env, ruta, conf);
+        if (esApi) {
+          // La versión del panel viaja en cada respuesta: si el navegador tiene una más vieja abierta, se actualiza solo (48zh).
+          const r = await api(req, env, ruta, conf);
+          const h = new Headers(r.headers); h.set("x-panel-version", VERSION);
+          return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+        }
         if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405, headers: NOINDEX });
         if (ruta === "/admin/") return Response.redirect(new URL("/admin", req.url).toString(), 301);
         if (ruta === "/admin") return panel(conf, NOINDEX);
