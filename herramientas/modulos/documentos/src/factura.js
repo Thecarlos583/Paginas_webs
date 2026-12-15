@@ -83,7 +83,7 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
   const c = base.datos.cliente;
   const pasajeros = (base.datos.pasajeros || []).map((p) => lineaPasajero({ ...p, ticket: ticketsDe(base.datos.vuelos, p) }));
   const vuelos = (base.datos.vuelos || []).map(lineaVuelo);
-  return {
+  const sal = {
     cliente: { ...c, direccion: c.direccion || (cliente && cliente.direccion) || "", telefono: c.telefono || (cliente && cliente.telefono) || "" },
     viaje: { destino: v.destino || "" },
     factura: {
@@ -96,4 +96,15 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
       fact_ref: tipo === "factura_fee" ? docs.filter((d) => d.tipo === "factura_servicio").map((d) => d.numero).join(", ") : "",
     },
   };
+  // 48zi: la segunda factura (la de cargos o la del proveedor, la que se haga después) hereda de la primera el receptor completo,
+  // la condición y la forma de pago, y los pasajeros tal cual (mismo orden y cantidad), más ruta e itinerario. Siguen siendo editables.
+  const esFact = (d) => FACTURAS.includes(d.tipo) && d.datos && d.datos.factura;
+  const otra = esFact(origen) && origen.tipo !== tipo ? origen : [...docs].reverse().find((d) => esFact(d) && d.tipo !== tipo);
+  if (otra) {
+    const o = otra.datos, of = o.factura, oc = o.cliente || {};
+    sal.cliente = { ...sal.cliente, ...Object.fromEntries(["nombre", "documento", "direccion", "telefono"].filter((k) => String(oc[k] || "").trim()).map((k) => [k, oc[k]])) };
+    for (const k of ["condicion", "forma_pago", "pasajeros", "ruta", "itinerario"]) if (String(of[k] || "").trim()) sal.factura[k] = of[k];
+    if (!sal.factura.tasa && of.tasa) sal.factura.tasa = of.tasa;
+  }
+  return sal;
 }
