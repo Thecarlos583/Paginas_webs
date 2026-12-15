@@ -20,6 +20,8 @@
     var a = d && d.asesor != null ? d.asesor : doc.asesor;
     return quitaNota(a);
   }
+  // Un campo con solo espacios cuenta como vacío (48zh).
+  function hay(t) { return String(t == null ? "" : t).trim() !== ""; }
   function quitaNota(t) { return String(t || "").replace(/\s*\([^)]*\)/g, "").trim(); }
   function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
   function unir(partes) {
@@ -531,17 +533,17 @@
       var par = function (etq, valor, estilo) { return [e(etq), x(valor, estilo)]; };
       var colIzq = [par(V.titular, c.nombre, "valB"), par(V.huespedes, huespedes(v)), par(V.noches, estadia(v.noches)), par(V.hotel, v.hotel, "valB")];
       var colDer = [par(V.emision, fecha(doc.emision)), par(V.numero, doc.numero, "numero")];
-      if (w.localizador) colDer.push(par(V.localizador, w.localizador, "valB"));
+      if (hay(w.localizador)) colDer.push(par(V.localizador, String(w.localizador).trim(), "valB"));
       if (quitaNota(w.asesor)) colDer.push(par(V.asesor, quitaNota(w.asesor)));
       // El estatus va solo en la primera línea, arriba de la fecha.
-      if (w.estatus) { colIzq.unshift(null); colDer.unshift(par(V.estatus, w.estatus, "valB")); }
+      if (hay(w.estatus)) { colIzq.unshift(null); colDer.unshift(par(V.estatus, String(w.estatus).trim(), "valB")); }
       var cabV = [];
       for (var f = 0; f < Math.max(colIzq.length, colDer.length); f++) {
         cabV.push((colIzq[f] || [{ text: "", colSpan: 2 }, {}]).concat(colDer[f] || [{ text: "", colSpan: 2 }, {}]));
       }
       contenido.push({ table: { widths: [92, "*", 82, 104], dontBreakRows: true, body: cabV }, layout: filetes() });
       var filas = [];
-      var ancha = function (etq, valor) { if (valor) filas.push([e(etq), { text: valor, style: "val", colSpan: 3 }, {}, {}]); };
+      var ancha = function (etq, valor) { if (hay(valor)) filas.push([e(etq), { text: valor, style: "val", colSpan: 3 }, {}, {}]); };
       ancha(V.descripcion, w.descripcion);
       var conHora = function (etqF, dia, etqH, h) { filas.push([e(etqF), x(fecha(dia), "valB")].concat(h ? [e(etqH), x(hora12(h))] : [{ text: "", colSpan: 2 }, {}])); };
       conHora(V.entrada, v.ida, V.hora_entrada, w.hora_entrada);
