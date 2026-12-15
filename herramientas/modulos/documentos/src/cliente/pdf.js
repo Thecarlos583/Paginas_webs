@@ -118,13 +118,28 @@
   }
 
   // Actividad: fecha y título (el nombre del tour) en negrita arriba de la descripción. Sin título ni fecha no sale línea vacía.
-  function actividadPdf(a) {
+  // 48zi: el título va siempre pegado al primer párrafo; una actividad corta no se parte entre hojas y una larga solo se corta entre párrafos.
+  function actividadPartes(a) {
     var cab = [fecha(a.fecha), a.nombre].filter(Boolean).join("  ");
-    var pila = [];
-    if (cab) pila.push({ text: cab, style: "subTit", margin: [0, 4, 0, 2] });
-    if (a.descripcion) pila.push({ text: a.descripcion, style: "val" });
-    return { stack: pila.length ? pila : [{ text: "" }] };
+    var parrafos = String(a.descripcion || "").split(/\n\s*\n/).map(function (t) { return t.replace(/^\n+|\n+$/g, ""); }).filter(Boolean);
+    var largo = String(a.descripcion || "").length > 700 && parrafos.length > 1;
+    var cabeza = [];
+    if (cab) cabeza.push({ text: cab, style: "subTit", margin: [0, 4, 0, 2] });
+    if (!largo) {
+      if (a.descripcion) cabeza.push({ text: a.descripcion, style: "val" });
+      return { cabeza: { stack: cabeza.length ? cabeza : [{ text: "" }], unbreakable: true }, cola: [] };
+    }
+    cabeza.push({ text: parrafos[0], style: "val" });
+    return {
+      cabeza: { stack: cabeza, unbreakable: true },
+      cola: parrafos.slice(1).map(function (t) { return { text: t, style: "val", margin: [0, 8, 0, 0] }; }),
+    };
   }
+  function actividadPdf(a) {
+    var p = actividadPartes(a);
+    return p.cola.length ? { stack: p.cabeza.stack.concat(p.cola) } : p.cabeza;
+  }
+
   function armar(doc, conf, nivel) {
     nivel = nivel || 0;
     var tipo = conf.documentos[doc.tipo];
@@ -398,7 +413,7 @@
 
       // Detalle de cada código.
       var detalle = {};
-      var ficha = function (pares) { return { table: { widths: [86, "*"], body: pares.filter(function (p) { return p[1]; }).map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }; };
+      var ficha = function (pares) { return { table: { widths: [86, "*"], dontBreakRows: true, body: pares.filter(function (p) { return p[1]; }).map(function (p) { return [t(p[0], "etq"), t(p[1])]; }) }, layout: filetes() }; };
       var filasVuelo = 0;
       if ((d.vuelos || []).length) {
         var fv = [[th("Itinerario"), th("Ruta"), th("Fecha"), th("Salida"), th("Llegada")]];
@@ -417,19 +432,22 @@
         filasVuelo = fv.length;
         detalle.NAC = [{ stack: [tabla([44, "*", 60, 56, 56], fv, true), t("Horario referencial.", "etq", { margin: [6, 2, 0, 0] })] }];
       }
+      // Cada detalle se parte en cabeza (lo que viaja pegado al título del código y no se corta) y cola (lo que puede seguir en la otra hoja).
       detalle.HTL = (d.hospedajes || []).map(function (h) {
-        return { stack: [t(h.hotel, "subTit", { margin: [0, 4, 0, 2] }), ficha([["Categoría o plan", h.plan], ["Check-in", [fecha(h.entrada), hora12(h.hora_entrada)].filter(Boolean).join(", ")],
-          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Tipo de habitación", h.habitacion], ["Acomodación", h.acomodacion],
-          ["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]])] };
+        var arriba = ficha([["Categoría o plan", h.plan], ["Check-in", [fecha(h.entrada), hora12(h.hora_entrada)].filter(Boolean).join(", ")],
+          ["Check-out", [fecha(h.salida), hora12(h.hora_salida)].filter(Boolean).join(", ")], ["Estadía", estadia(h.noches)], ["Tipo de habitación", h.habitacion], ["Acomodación", h.acomodacion]]);
+        var abajo = ficha([["Descripción", h.descripcion], ["Incluye", h.incluye], ["No incluye", h.no_incluye], ["Dirección", h.direccion]]);
+        var hayAbajo = abajo.table.body.length > 0;
+        return { cabeza: { unbreakable: true, stack: [t(h.hotel, "subTit", { margin: [0, 4, 0, 2] }), arriba] }, cola: hayAbajo ? [abajo] : [] };
       });
-      detalle.ACT = (d.actividades || []).map(function (a) { return actividadPdf(a); });
+      detalle.ACT = (d.actividades || []).map(function (a) { return actividadPartes(a); });
       detalle.TRS = (d.traslados || []).map(function (x) {
-        return { margin: [0, 3, 0, 0], stack: [ficha([["Ruta", x.ruta], ["Vehículo", x.vehiculo], ["Fecha y hora", [fecha(x.fecha), hora12(x.hora)].filter(Boolean).join(", ")], ["Detalle", x.detalle]])] };
+        return { margin: [0, 3, 0, 0], unbreakable: true, stack: [ficha([["Ruta", x.ruta], ["Vehículo", x.vehiculo], ["Fecha y hora", [fecha(x.fecha), hora12(x.hora)].filter(Boolean).join(", ")], ["Detalle", x.detalle]])] };
       });
 
       var verClave = tipo.mostrarTicket !== false;
-      detalle.SEG = (d.seguros || []).map(function (x) { return { margin: [0, 3, 0, 0], stack: [ficha(paresSeguro(x, pax, verClave))] }; });
-      detalle.SIM = (d.esims || []).map(function (x) { return { margin: [0, 3, 0, 0], stack: [ficha(paresEsim(x, pax, verClave))] }; });
+      detalle.SEG = (d.seguros || []).map(function (x) { return { margin: [0, 3, 0, 0], unbreakable: true, stack: [ficha(paresSeguro(x, pax, verClave))] }; });
+      detalle.SIM = (d.esims || []).map(function (x) { return { margin: [0, 3, 0, 0], unbreakable: true, stack: [ficha(paresEsim(x, pax, verClave))] }; });
 
       var R = d.renglones || [];
       var hayNino = R.some(function (r) { return r.cantidad_nino || r.precio_nino; });
@@ -447,7 +465,11 @@
         var barra = { table: { widths: [34, "*"], body: [[t(k || " ", "numero", { fontSize: 9 }), t(K[k] || "Servicios", "subTit", { margin: [0, 0, 0, 0] })]] }, layout: franja(), margin: [0, primero ? aire(12, 8, 6) : aire(10, 7, 5), 0, 2] };
         if (primero) contenido.push(t("Concepto o descripción de los servicios turísticos", "secTit", { margin: [0, aire(12, 7, 5), 0, -aire(8, 4, 3)] }));
         primero = false;
-        var bloques = det.slice();
+        // Piezas del código en orden: cada detalle en su cabeza y su cola, y al final la tabla de montos.
+        var bloques = [];
+        det.forEach(function (x) {
+          if (x && x.cabeza) { bloques.push(x.cabeza); x.cola.forEach(function (y) { bloques.push(y); }); } else bloques.push(x);
+        });
         if (filas.length) {
           var cab = hayNino ? [th("Concepto"), th("Pax", der), th("Adulto", der), th("Pax", der), th("Niño", der), th("Total", der)] : [th("Concepto"), th("Cant.", der), th("Unitario", der), th("Total", der)];
           var cuerpo = filas.map(function (r) {
@@ -459,9 +481,12 @@
           bloques.push({ unbreakable: filas.length < 20, margin: [0, 4, 0, 0], stack: [tabla(hayNino ? ["*", 28, 66, 28, 62, 74] : ["*", 40, 82, 88], [cab].concat(cuerpo), true),
             t("Sub-total " + (K[k] || "servicios").toLowerCase() + ": " + din(filas.reduce(function (s, r) { return s + imp(r); }, 0)), "valB", { alignment: "right", margin: [0, 3, 4, 0] })] });
         }
-        // La franja del código nunca queda sola al final de una hoja (salvo un itinerario más largo que la hoja).
+        // La franja del código nunca queda sola al final de una hoja: va pegada a la primera pieza (cabeza del detalle, no el detalle entero).
+        // Un itinerario más largo que la hoja es la excepción: ahí la tabla sigue en la otra hoja con su encabezado repetido.
         if (det.length && (k === "NAC" || k === "INT") && filasVuelo > 14) { contenido.push(barra); bloques.forEach(function (b) { contenido.push(b); }); return; }
-        contenido.push({ unbreakable: true, stack: [barra].concat(bloques.slice(0, 1)) });
+        // (Sin unbreakable anidado: pdfmake mide mal un bloque que no se parte dentro de otro.)
+        var primera = bloques.slice(0, 1).map(function (b) { var c = {}; for (var q in b) if (q !== "unbreakable") c[q] = b[q]; return c; });
+        contenido.push({ unbreakable: true, stack: [barra].concat(primera) });
         bloques.slice(1).forEach(function (b) { contenido.push(b); });
       });
 
@@ -488,7 +513,6 @@
         var lc = lineasCuotas(total, q.inicial, q.dias, bsT, din, function (n) { return "Bs. " + num(n); });
         cierre.push(t("Plan de cuotas", "subTit", { margin: [0, 8, 0, 2] }), t(lc[0], "val"), t(lc[1], "val"));
       }
-      // Los totales y lo que sigue viajan juntos: las condiciones nunca quedan solas en otra hoja.
       var final = [{ margin: [0, aire(10, 6, 4), 0, 0], stack: cierre }];
 
       if (doc.tipo === "comprobante" ? pagos.length > 1 : pagos.length) {
@@ -503,8 +527,13 @@
       var cond = d.condiciones || tipo.condiciones_agencia || [];
       var largo = cond.join("").length + String(d.notas || "").length;
       if (cond.length) final.push(seccion(tipo.titulo_condiciones_agencia, cond.length > 1 ? { ul: cond, style: "cond" } : { text: cond[0], style: "cond" }));
-      if (largo < 1500 && pagos.length <= 8) contenido.push({ unbreakable: true, stack: final });
-      else {
+      // 48zi: los totales (con pagos e incluye) van enteros; las notas, el aviso y las condiciones van aparte, cada uno entero.
+      // Así, lo que no cabe ya no arrastra todo el cierre a la hoja siguiente y deja un hueco grande.
+      var tail = final.length - (cond.length ? 1 : 0) - (tipo.aviso ? 1 : 0) - (d.notas ? 1 : 0);
+      if (largo < 1500 && pagos.length <= 8) {
+        contenido.push({ unbreakable: true, stack: final.slice(0, tail) });
+        final.slice(tail).forEach(function (b) { b.unbreakable = true; contenido.push(b); });
+      } else {
         // Condiciones largas (con datos bancarios): pueden seguir en otra hoja, pero los totales van enteros.
         final[0].unbreakable = true;
         contenido = contenido.concat(final);
@@ -565,7 +594,12 @@
       });
 
       var acts = (d.actividades || []).map(actividadPdf).filter(function (a) { return a.stack[0].text !== ""; });
-      if (acts.length) contenido.push({ margin: [0, 10, 0, 0], stack: [{ text: "Actividades por día", style: "secTit" }].concat(acts) });
+      // El título va pegado a la primera actividad; cada actividad corta no se parte entre hojas (48zi).
+      if (acts.length) {
+        var primeraAct = {}; for (var qa in acts[0]) if (qa !== "unbreakable") primeraAct[qa] = acts[0][qa];
+        contenido.push({ margin: [0, 10, 0, 0], unbreakable: true, stack: [{ text: "Actividades por día", style: "secTit" }, primeraAct] });
+        acts.slice(1).forEach(function (a) { contenido.push(a); });
+      }
 
       var m = w.montos || {};
       if (m.mostrar) {

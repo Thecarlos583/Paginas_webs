@@ -1767,7 +1767,7 @@
         });
       }
       return intento(0).then(function (normal) {
-        if (normal.hojas === 1 || doc.datos.formato !== 2 || ["cotizacion", "proforma", "comprobante"].indexOf(doc.tipo) < 0) return normal.bytes;
+        if (normal.hojas === 1 || !(doc.tipo === "voucher" || (doc.datos.formato === 2 && ["cotizacion", "proforma", "comprobante"].indexOf(doc.tipo) >= 0))) return normal.bytes;
         return intento(1).then(function (a) {
           var mejor = a.hojas < normal.hojas ? a : normal;
           if (mejor.hojas === 1) return mejor.bytes;
