@@ -5,8 +5,19 @@
   "use strict";
 
   var NUM = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  var ALTO_CABECERA = 110.6;
+  var ALTO_CABECERA = 134;
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  var PT = 72 / 2.54; // puntos por centímetro
+  // Hoja preimpresa de la factura (48zi): media carta vertical 15 x 20 cm; el área de impresión es el espacio en blanco entre el encabezado y el pie del talonario.
+  // Los valores salen de config.factura_pagina.preimpresa y se pueden ajustar por equipo (doc._pre trae lo guardado en el navegador).
+  function medidasPre(conf, aj) {
+    var c = (conf.factura_pagina && conf.factura_pagina.preimpresa) || {}, a = aj || {};
+    var n = function (x, def) { x = Number(x); return isFinite(x) && x > 0 ? x : def; };
+    var m = { ancho: n(c.ancho_cm, 15), alto: n(c.alto_cm, 20), arriba: n(a.arriba, n(c.arriba_cm, 4)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)) };
+    m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
+    return m;
+  }
 
   function num(n) { return NUM.format(Number(n) || 0); }
   function fecha(s) { if (!s) return ""; var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
@@ -87,7 +98,7 @@
   function nombreArchivo(doc) {
     var c = String((doc.datos && doc.datos.cliente && doc.datos.cliente.nombre) || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9 ]+/g, "").trim().replace(/\s+/g, " ").slice(0, 40);
-    return (doc.tipo === "voucher" && /^(\d|V-)/.test(doc.numero) ? "Voucher " : "") + doc.numero + (c ? " " + c : "") + ".pdf";
+    return (doc.tipo === "voucher" && /^(\d|V-)/.test(doc.numero) ? "Voucher " : "") + doc.numero + (c ? " " + c : "") + (doc._pre ? " (papel preimpreso)" : "") + ".pdf";
   }
 
   // Título del voucher según su tipo. Los guardados antes no lo tienen y conservan el de paquetes.
@@ -148,6 +159,9 @@
     var din = function (n) { return M.simbolo + " " + num(n); };
     var CARTA = doc.tipo === "voucher" && tipo.pagina === "LETTER";
     var ANCHO = CARTA ? 532 : 515;
+    // Factura en papel preimpreso: sin encabezado, sin título ni número, empieza en la fecha de emisión y cabe en el área del talonario (48zi).
+    var PRE = !!doc._pre && !!d.factura;
+    var MP = PRE ? medidasPre(conf, doc._pre) : null;
 
     var lineas = {
       hLineWidth: function (i, node) { return i === 0 || i === node.table.body.length ? 0 : 0.6; },
@@ -182,19 +196,18 @@
 
     if (AGENCIA) return agencia();
 
-    // Cabecera: logo y datos de la agencia. Es función porque pdfmake no deja repetir los mismos objetos.
+    // Encabezado único de la agencia (48zi): el mismo en todos los documentos, menos la factura en papel preimpreso.
+    // Es función porque pdfmake no deja repetir los mismos objetos.
     function cabecera() {
-      var datosAg = [{ text: A.nombre, style: "agNombre" }];
-      if (A.rif) datosAg.push({ text: "RIF " + A.rif });
-      datosAg.push({ text: A.direccion });
-      datosAg.push({ text: (A.telefonos || []).join("     ") });
-      datosAg.push({ text: [A.correo, A.web].filter(Boolean).join("     ") });
+      var t = function (x, estilo) { return { text: x, style: estilo }; };
       return [{
         columns: [
-          { image: "logo", fit: [170, 46], width: 180 },
-          { width: "*", stack: datosAg, alignment: "right", style: "agDatos" },
+          { image: "logo", fit: [170, 48], width: 180 },
+          { width: "*", alignment: "right", style: "agDatos", stack: [t(A.razon_social || A.nombre, "agNombre"), A.registros || (A.rif ? "RIF " + A.rif : ""), A.direccion_fiscal || A.direccion,
+            "Teléfonos: " + (A.telefonos_texto || (A.telefonos || []).join(" - ")), "E-mail: " + A.correo].filter(function (x) { return x && x !== "Teléfonos: " && x !== "E-mail: "; }) },
         ],
-      }, { canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, 10, 0, 12] }];
+        columnGap: 14,
+      }, { canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, aire(8, 6, 4), 0, aire(10, 7, 5)] }];
     }
     contenido = cabecera();
 
@@ -360,15 +373,7 @@
       var sinBorde = function () { return 0; };
       var franja = function () { return { hLineWidth: sinBorde, vLineWidth: sinBorde, fillColor: function () { return col.campo; } }; };
 
-      contenido.push({
-        columns: [
-          { image: "logo", fit: [170, 48], width: 180 },
-          { width: "*", alignment: "right", style: "agDatos", stack: [t(A.razon_social || A.nombre, "agNombre"), A.registros || "", A.direccion_fiscal || A.direccion,
-            "Teléfonos: " + (A.telefonos_texto || (A.telefonos || []).join(" - ")), "E-mail: " + A.correo] },
-        ],
-        columnGap: 14,
-      });
-      contenido.push({ canvas: [{ type: "rect", x: 0, y: 0, w: ANCHO, h: 3, linearGradient: [col.c1, col.c2, col.c3] }], margin: [0, aire(8, 6, 4), 0, aire(10, 7, 5)] });
+      contenido = cabecera();
 
       var meta = [t("Fecha de emisión: " + fecha(doc.emision), "val", der)];
       if (doc.tipo === "cotizacion" && d.validez_dias) meta.push(t(E.valida_hasta + ": " + fecha(sumarDias(doc.emision, d.validez_dias)), "etq", der));
@@ -544,7 +549,7 @@
     function filetes() {
       return {
         hLineWidth: function () { return 0.6; }, vLineWidth: function () { return 0; }, hLineColor: function () { return col.linea; },
-        paddingLeft: function () { return 0; }, paddingRight: function () { return 6; }, paddingTop: function () { return aire(4, 2.4, 1.4); }, paddingBottom: function () { return aire(4, 2.4, 1.4); },
+        paddingLeft: function () { return 0; }, paddingRight: function () { return 6; }, paddingTop: function () { return PRE ? 1.5 : aire(4, 2.4, 1.4); }, paddingBottom: function () { return PRE ? 1.5 : aire(4, 2.4, 1.4); },
       };
     }
     function sinLineas() {
@@ -662,15 +667,16 @@
     // Factura interna: mismos campos, orden y textos que el formato de la agencia.
     function factura() {
       var F = conf.etiquetas_factura, f = d.factura, HOJA = conf.factura_pagina;
-      contenido[1].canvas[0].w = 523;
+      if (PRE) contenido = []; else contenido[1].canvas[0].w = 523;
       var e = function (t) { return { text: t, style: "etq" }; };
       var x = function (t, estilo) { return { text: String(t || " "), style: estilo || "val" }; };
       var der = function (t) { return { text: t, style: "val", alignment: "right" }; };
       var coma = function (n) { return String(n).replace(".", ","); };
-      contenido.push({ columns: [{ width: "*", text: tipo.titulo, style: "titulo", fontSize: 15 },
+      if (PRE) contenido.push({ text: [{ text: F.emision + ": ", style: "etq" }, { text: fecha(doc.emision), style: "val" }], alignment: "right" });
+      else contenido.push({ columns: [{ width: "*", text: tipo.titulo, style: "titulo", fontSize: 15 },
         { width: 200, alignment: "right", stack: [{ text: [{ text: E.numero + " ", style: "etq" }, { text: doc.numero, style: "numero" }] }, { text: [{ text: F.emision + ": ", style: "etq" }, { text: fecha(doc.emision), style: "val" }] }] }] });
-      contenido.push({ text: F.receptor, style: "secTit", alignment: "center", margin: [0, 12, 0, 4] });
-      contenido.push({ table: { widths: [88, "*", 82, 112], body: [
+      contenido.push({ text: F.receptor, style: "secTit", alignment: "center", margin: [0, PRE ? 5 : 12, 0, PRE ? 2 : 4] });
+      contenido.push({ table: { widths: PRE ? [46, "*", 54, 78] : [88, "*", 82, 112], body: [
         [e(F.nombre), x(c.nombre, "valB"), e(F.documento), x(c.documento)],
         [e(F.direccion), x(c.direccion), e(F.condicion), x(f.condicion)],
         [e(F.telefono), x(c.telefono), e(F.forma_pago), x(f.forma_pago)],
@@ -691,7 +697,7 @@
         libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
       }
       libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));
-      contenido.push({ margin: [0, 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
+      contenido.push({ margin: [0, PRE ? 5 : 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: PRE ? [34, "*", 32, 36, 48, 54] : [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
 
       // Tres columnas como el Excel de la agencia: etiqueta, «Montos» (base gravada y exento) y «Total» (la que suma).
       var tot = [[{ text: " ", style: "th" }, th("Montos", "right"), th("Total", "right")]];
@@ -702,12 +708,22 @@
       var izq = [];
       if (tipo.terceros && f.proveedor) izq.push(e(F.terceros + ":"), x(f.proveedor, "valB"), x(f.proveedor_rif ? F.rif + ": " + f.proveedor_rif : ""));
       if (tipo.nota_legal) izq.push({ text: tipo.nota_legal, style: "cond", margin: [0, 8, 0, 0] });
-      contenido.push({ unbreakable: true, margin: [0, 14, 0, 0], columnGap: 18, columns: [
-        { width: 170, stack: izq.length ? izq : [{ text: " " }] },
-        { width: "*", table: { headerRows: 1, widths: ["*", 66, 74], body: tot }, layout: filetes() },
+      contenido.push({ unbreakable: true, margin: [0, PRE ? 6 : 14, 0, 0], columnGap: PRE ? 10 : 18, columns: [
+        { width: PRE ? 112 : 170, stack: izq.length ? izq : [{ text: " " }] },
+        { width: "*", table: { headerRows: 1, widths: PRE ? ["*", 52, 58] : ["*", 66, 74], body: tot }, layout: filetes() },
       ] });
       var dd = pagina();
-      dd.pageSize = HOJA.tamano; dd.pageOrientation = HOJA.orientacion; dd.pageMargins = HOJA.margenes;
+      if (PRE) {
+        // 15 x 20 cm, sin pie de página (el pie ya viene impreso en el talonario) y sin salirse del área de 14 x 14 cm.
+        dd.pageSize = { width: MP.ancho * PT, height: MP.alto * PT };
+        dd.pageOrientation = "portrait";
+        dd.pageMargins = [MP.lados * PT, MP.arriba * PT, MP.lados * PT, MP.abajo * PT];
+        dd.footer = function () { return { text: "" }; };
+        var st = dd.styles;
+        dd.defaultStyle.fontSize = 7.6; dd.defaultStyle.lineHeight = 1.1;
+        st.etq.fontSize = 6.8; st.val.fontSize = 7.6; st.valB.fontSize = 7.6; st.th.fontSize = 6.8; st.secTit.fontSize = 7.8; st.secTit.margin = [0, 0, 0, 2];
+        st.numero.fontSize = 7.6; st.totEtq.fontSize = 7.8; st.totVal.fontSize = 7.8; st.saldoVal.fontSize = 9; st.cond.fontSize = 6.6; st.cond.lineHeight = 1.15;
+      } else { dd.pageSize = HOJA.tamano; dd.pageOrientation = HOJA.orientacion; dd.pageMargins = HOJA.margenes; }
       return dd;
     }
 
@@ -756,5 +772,5 @@
     }
   }
 
-  window.DocPDF = { armar: armar, cuotas: cuotas, lineasCuotas: lineasCuotas, fuentes: fuentes, nombreArchivo: nombreArchivo, tituloVoucher: tituloVoucher, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
+  window.DocPDF = { armar: armar, medidasPre: medidasPre, cuotas: cuotas, lineasCuotas: lineasCuotas, fuentes: fuentes, nombreArchivo: nombreArchivo, tituloVoucher: tituloVoucher, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
 })();

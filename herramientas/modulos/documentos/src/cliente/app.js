@@ -1753,6 +1753,7 @@
 
   // Presupuesto, proforma y comprobante: si se pasan de una hoja, se prueba más compacto
   // y queda la versión de menos hojas (a igualdad, la menos apretada).
+  var ultimasHojas = 1;
   function hacerPDF(doc) {
     // Con el panel desactualizado el PDF saldría con el diseño anterior (48zh).
     if (desactualizada) return Promise.reject(new Error("Hay una versión nueva del panel. Toque «Actualizar ahora» (arriba) y vuelva a generar el PDF."));
@@ -1762,7 +1763,7 @@
           try {
             var dd = P.armar(doc, CONF, nivel), hojas = 1, pie = dd.footer;
             dd.footer = function (p, total) { hojas = total; return pie(p, total); };
-            pm.createPdf(dd).getBuffer(function (b) { ok({ bytes: new Uint8Array(b), hojas: hojas }); });
+            pm.createPdf(dd).getBuffer(function (b) { ultimasHojas = hojas; ok({ bytes: new Uint8Array(b), hojas: hojas }); });
           } catch (e) { mal(e); }
         });
       }
@@ -1898,6 +1899,15 @@
       }))));
     }
 
+    // De una factura sale la otra con el receptor y los pasajeros ya puestos (48zi).
+    if (activo && puede && esFactura(doc.tipo) && FACTURAS.length > 1) {
+      var otroT = FACTURAS.filter(function (t) { return t !== doc.tipo; })[0];
+      var yaO = cadena.filter(function (x) { return x.tipo === otroT && x.estado === "activo"; })[0];
+      sig.append(el("div", { class: "fact-botones" }, el("span", { class: "etq", text: "Facturas internas" }),
+        el("a", { class: "btn btn-borde", href: yaO ? "#/doc/" + yaO.id : "#/factura/" + otroT.slice(8) + "/de/" + doc.id,
+          text: yaO ? "Ver " + yaO.numero : "Hacer: " + DOCS[otroT].nombre + ", con estos datos" })));
+    }
+
     var estadoPdf = { bytes: null, url: null, archivo: null };
     var bDesc = el("button", { type: "button", class: "btn btn-borde", icono: "bajar", disabled: true, onclick: descargar }, el("span", { text: "Descargar PDF" }));
     var bWa = el("button", { type: "button", class: "btn btn-wa", icono: "wa", disabled: true, onclick: compartir }, el("span", { text: "Compartir por WhatsApp" }));
@@ -1935,21 +1945,100 @@
         }))));
     }
 
-    hacerPDF(doc).then(function (bytes) {
-      estadoPdf.bytes = bytes;
-      var blob = new Blob([bytes], { type: "application/pdf" });
-      estadoPdf.url = URL.createObjectURL(blob);
-      estadoPdf.archivo = new File([blob], P.nombreArchivo(doc), { type: "application/pdf" });
-      alSalir(function () { URL.revokeObjectURL(estadoPdf.url); });
-      bDesc.disabled = bWa.disabled = bImp.disabled = false;
-      return pintarPaginas(paginas, bytes).catch(function (e) {
+    // Papel preimpreso (48zi): solo para las facturas. La elección y los ajustes quedan en este equipo.
+    var esFact = esFactura(doc.tipo);
+    var modo = esFact && leerPre().modo === "pre" ? "pre" : "completo";
+    var avisos = el("div", { class: "avisos-imp" });
+    var generacion = 0;
+    function generar() {
+      var mia = ++generacion;
+      bDesc.disabled = bWa.disabled = bImp.disabled = true;
+      if (estadoPdf.url) URL.revokeObjectURL(estadoPdf.url);
+      vaciar(paginas).append(el("p", { class: "cargando", text: "Preparando el PDF…" }));
+      var d2 = modo === "pre" ? Object.assign({}, doc, { _pre: ajustesPre() }) : doc;
+      var paso = hacerPDF(d2).then(function (bytes) {
+        if (mia !== generacion) return;
+        estadoPdf.bytes = bytes;
+        var blob = new Blob([bytes], { type: "application/pdf" });
+        estadoPdf.url = URL.createObjectURL(blob);
+        estadoPdf.archivo = new File([blob], P.nombreArchivo(d2), { type: "application/pdf" });
+        bDesc.disabled = bWa.disabled = bImp.disabled = false;
+        estadoPdf.hojas = ultimasHojas;
+        return avisarImpresion(d2).then(function () {
+          return pintarPaginas(paginas, bytes).catch(function (e) {
+            console.error(e);
+            vaciar(paginas).append(el("p", { class: "nota", text: "La vista previa no se pudo mostrar en este navegador, pero el PDF está listo: use Descargar o Compartir." }));
+          });
+        });
+      }).catch(function (e) {
         console.error(e);
-        vaciar(paginas).append(el("p", { class: "nota", text: "La vista previa no se pudo mostrar en este navegador, pero el PDF está listo: use Descargar o Compartir." }));
+        vaciar(paginas).append(error("No se pudo preparar el PDF. Revise el internet y vuelva a abrir el documento."));
       });
-    }).catch(function (e) {
-      console.error(e);
-      vaciar(paginas).append(error("No se pudo preparar el PDF. Revise el internet y vuelva a abrir el documento."));
-    });
+      return paso;
+    }
+    alSalir(function () { if (estadoPdf.url) URL.revokeObjectURL(estadoPdf.url); });
+
+    // Avisos antes de imprimir: en papel preimpreso, si no cabe en el área; en facturas, si los pasajeros ya no coinciden con la otra factura del viaje.
+    function paxDe(x) { return ((x.datos.factura || {}).pasajeros || "").split("\n").map(function (t) { return t.trim(); }).filter(Boolean); }
+    function avisosPax() {
+      if (!esFact || !activo) return Promise.resolve("");
+      var otras = cadena.filter(function (x) { return esFactura(x.tipo) && x.tipo !== doc.tipo && x.estado === "activo"; });
+      if (otras.length !== 1 || otras[0].id > doc.id) return Promise.resolve("");
+      var o = otras[0];
+      return api("documentos/" + o.id).then(function (r) {
+        var mia = paxDe(doc), suya = paxDe(r.documento);
+        if (mia.join("|") === suya.join("|")) return "";
+        return "Los pasajeros de esta factura no coinciden con los de la " + o.numero + " (" + mia.length + " aquí y " + suya.length + " allá, o con otro orden o datos). Revíselos antes de imprimir.";
+      }).catch(function () { return ""; });
+    }
+    var textoAvisos = [];
+    function avisarImpresion(d2) {
+      vaciar(avisos); textoAvisos = [];
+      return avisosPax().then(function (px) {
+        if (px) textoAvisos.push(px);
+        if (d2._pre && estadoPdf.hojas > 1) return cuantosCaben(d2).then(function (t) { textoAvisos.push(t); });
+      }).then(function () {
+        textoAvisos.forEach(function (t) { avisos.append(el("p", { class: "aviso-imp", role: "alert", text: t })); });
+      });
+    }
+    // Cuántos renglones (pasajeros y cargos) caben en el área si no entra todo: se quitan de a uno, primero pasajeros, hasta que quepa en una hoja.
+    function cuantosCaben(d2) {
+      var f = d2.datos.factura, pax = String(f.pasajeros || "").split("\n").filter(Boolean), ren = f.renglones.slice();
+      var total = pax.length + ren.length, m = P.medidasPre(CONF, d2._pre);
+      function probar(np, nr) {
+        var c = JSON.parse(JSON.stringify(d2));
+        c.datos.factura.pasajeros = pax.slice(0, np).join("\n"); c.datos.factura.renglones = ren.slice(0, nr);
+        return hacerPDF(c).then(function () { return ultimasHojas === 1; });
+      }
+      var np = pax.length, nr = ren.length;
+      function paso() {
+        if (np + nr <= 1) return Promise.resolve(0);
+        if (np > 0) np--; else nr--;
+        return probar(np, nr).then(function (cabe) { return cabe ? np + nr : paso(); });
+      }
+      return paso().then(function (caben) {
+        ultimasHojas = 2;
+        return "No cabe en el área de " + String(Math.round(m.area * 10) / 10).replace(".", ",") + " × " + String(Math.round((m.ancho - 2 * m.lados) * 10) / 10).replace(".", ",") + " cm: caben " + caben + " renglones de " + total + " (pasajeros y cargos juntos). Quite pasajeros o cargos, o imprima en una hoja normal con el PDF completo.";
+      });
+    }
+
+    if (esFact) {
+      var bCompleto = el("button", { type: "button", class: "seg-b", text: "PDF completo", "aria-pressed": String(modo === "completo") });
+      var bPre = el("button", { type: "button", class: "seg-b", text: "Papel preimpreso", "aria-pressed": String(modo === "pre") });
+      var bAjustes = el("button", { type: "button", class: "btn btn-suave", text: "Ajustes de impresión", hidden: modo !== "pre", onclick: function () { dlgAjustesPre(function () { generar(); }); } });
+      var poner = function (m) {
+        if (m === modo) return;
+        modo = m; guardarPre({ modo: m });
+        bCompleto.setAttribute("aria-pressed", String(m === "completo")); bPre.setAttribute("aria-pressed", String(m === "pre"));
+        bAjustes.hidden = m !== "pre";
+        generar();
+      };
+      bCompleto.onclick = function () { poner("completo"); }; bPre.onclick = function () { poner("pre"); };
+      acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes,
+        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo desde la fecha de emisión, sin encabezado, título ni número, para el talonario de 15 × 20 cm." })));
+    }
+    hojaPdf.before(avisos);
+    generar();
 
     function bajarArchivo() {
       var a = el("a", { href: estadoPdf.url, download: estadoPdf.archivo.name });
@@ -2003,14 +2092,103 @@
         err), [bEste, bOtro]);
     }
     function imprimir() {
-      if (esTelefono()) { window.open(estadoPdf.url, "_blank"); return; }
-      var fr = el("iframe", { class: "imprimir-marco", src: estadoPdf.url, title: "Imprimir" });
-      fr.onload = function () {
-        try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(estadoPdf.url, "_blank"); }
-      };
-      document.body.append(fr);
-      alSalir(function () { fr.remove(); });
+      if (textoAvisos.length) {
+        confirmar("Antes de imprimir", textoAvisos.join(" "), "Imprimir de todos modos").then(function (si) { if (si) abrirImpresion(estadoPdf.url, alSalir); });
+        return;
+      }
+      abrirImpresion(estadoPdf.url, alSalir);
     }
+  }
+
+  function abrirImpresion(url, alSalir) {
+    if (esTelefono()) { window.open(url, "_blank"); return; }
+    var fr = el("iframe", { class: "imprimir-marco", src: url, title: "Imprimir" });
+    fr.onload = function () {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(url, "_blank"); }
+    };
+    document.body.append(fr);
+    alSalir(function () { fr.remove(); });
+  }
+
+  /* ---------- papel preimpreso: ajustes y hoja de calibración (48zi) ---------- */
+
+  var CLAVE_PRE = "yt_preimpresa";
+  function leerPre() { try { return JSON.parse(localStorage.getItem(CLAVE_PRE) || "{}") || {}; } catch (e) { return {}; } }
+  function guardarPre(cambios) {
+    try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados }; }
+  var cm = function (n) { return String(Math.round(n * 100) / 100).replace(".", ","); };
+
+  function dlgAjustesPre(despues) {
+    var m = P.medidasPre(CONF, ajustesPre()), base = P.medidasPre(CONF, {}), conf = (CONF.factura_pagina || {}).preimpresa || {};
+    var f = {
+      arriba: areaDlg("pi-arriba", "Margen superior (cm desde el borde de arriba)", cm(m.arriba)),
+      alto: areaDlg("pi-alto", "Alto disponible (cm)", cm(m.area)),
+      lados: areaDlg("pi-lados", "Márgenes laterales (cm)", cm(m.lados)),
+    };
+    Object.keys(f).forEach(function (k) { f[k].c.setAttribute("inputmode", "decimal"); });
+    var err = el("div");
+    var leer = function () {
+      var o = { arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value) };
+      if (!(o.arriba >= 0 && o.arriba < 10) || !(o.alto >= 5 && o.alto <= 18) || !(o.lados >= 0 && o.lados < 3)) return null;
+      if (o.arriba + o.alto > m.alto - 0.2) return null;
+      return o;
+    };
+    var dlg = dialogo("Ajustes de impresión", el("div", { class: "pila" },
+      el("p", { class: "linea", text: "Hoja preimpresa de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El área de impresión es el espacio en blanco entre el encabezado y el pie del talonario." }),
+      conf.arriba_por_confirmar && leerPre().arriba == null ? el("p", { class: "ayuda", text: "El margen superior de " + cm(base.arriba) + " cm es un valor inicial por confirmar: imprima la hoja de calibración sobre una hoja preimpresa y ajústelo." }) : null,
+      f.arriba.caja, f.alto.caja, f.lados.caja, err,
+      el("button", { type: "button", class: "btn btn-borde", text: "Imprimir hoja de calibración", onclick: function () {
+        var o = leer(); vaciar(err);
+        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja.")); return; }
+        hojaCalibracion(o);
+      } }),
+      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 %, márgenes ninguno, sin encabezados y pies de página, tamaño de papel 15 × 20 cm (o el más parecido) y orientación vertical." })), [
+      el("button", { class: "btn btn-marca", type: "button", text: "Guardar", onclick: function () {
+        var o = leer(); vaciar(err);
+        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja (arriba + alto menos que " + cm(m.alto) + " cm).")); return; }
+        guardarPre(o); dlg.close(); aviso("Ajustes guardados en este equipo."); despues();
+      } }),
+      el("button", { class: "btn btn-suave", type: "button", text: "Volver a los valores de la hoja", onclick: function () {
+        guardarPre({ arriba: null, alto: null, lados: null }); dlg.close(); aviso("Quedaron los valores de la hoja."); despues();
+      } }),
+    ]);
+  }
+
+  // Hoja de 15 x 20 cm con el marco del área de impresión: se pone contra la luz sobre una hoja preimpresa.
+  function hojaCalibracion(aj) {
+    cargarPdfmake().then(function (pm) {
+      var m = P.medidasPre(CONF, aj), K = 72 / 2.54, W = m.ancho * K, H = m.alto * K;
+      var x0 = m.lados * K, y0 = m.arriba * K, w = (m.ancho - 2 * m.lados) * K, h = m.area * K;
+      var cv = [{ type: "rect", x: x0, y: y0, w: w, h: h, lineWidth: 1, lineColor: "#000000" },
+        { type: "line", x1: x0 + w / 2, y1: y0, x2: x0 + w / 2, y2: y0 + h, lineWidth: 0.4, lineColor: "#999999", dash: { length: 3 } },
+        { type: "line", x1: x0, y1: y0 + h / 2, x2: x0 + w, y2: y0 + h / 2, lineWidth: 0.4, lineColor: "#999999", dash: { length: 3 } },
+        { type: "rect", x: 0.3, y: 0.3, w: W - 0.6, h: H - 0.6, lineWidth: 0.4, lineColor: "#999999" }];
+      var marcas = [];
+      for (var i = 1; i < m.ancho; i++) { cv.push({ type: "line", x1: i * K, y1: 0, x2: i * K, y2: 6, lineWidth: 0.6, lineColor: "#000000" }); marcas.push({ text: String(i), fontSize: 5.5, absolutePosition: { x: i * K + 2, y: 6 } }); }
+      for (var j = 1; j < m.alto; j++) { cv.push({ type: "line", x1: 0, y1: j * K, x2: 6, y2: j * K, lineWidth: 0.6, lineColor: "#000000" }); marcas.push({ text: String(j), fontSize: 5.5, absolutePosition: { x: 8, y: j * K - 3 } }); }
+      var txt = function (t, y, extra) { var o = { text: t, fontSize: 7.5, color: "#000000", width: w - 16 }; if (extra) for (var k in extra) o[k] = extra[k]; return { columns: [o], absolutePosition: { x: x0 + 8, y: y } }; };
+      var dd = {
+        pageSize: { width: W, height: H }, pageMargins: [0, 0, 0, 0],
+        defaultStyle: { font: "Txt", fontSize: 7.5 },
+        content: [{ canvas: cv, absolutePosition: { x: 0, y: 0 } }].concat(marcas, [
+          txt("HOJA DE CALIBRACIÓN", y0 + 8, { bold: true, fontSize: 9 }),
+          txt("Hoja de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El marco es el área de impresión: " + cm(m.ancho - 2 * m.lados) + " × " + cm(m.area) + " cm.", y0 + 24),
+          txt("Ponga esta hoja contra la luz sobre una hoja preimpresa del talonario. El marco debe quedar justo en el espacio en blanco, entre el encabezado y el pie.", y0 + 46),
+          txt("Si queda muy arriba o muy abajo, cambie el margen superior en Ajustes de impresión y vuelva a imprimir esta hoja.", y0 + 76),
+          txt("Margen superior: " + cm(m.arriba) + " cm", y0 + 104, { bold: true }),
+          txt("Alto disponible: " + cm(m.area) + " cm", y0 + 116, { bold: true }),
+          txt("Márgenes laterales: " + cm(m.lados) + " cm", y0 + 128, { bold: true }),
+          txt("Al imprimir: escala 100 %, márgenes ninguno, sin encabezados y pies de página. Las marcas de los bordes están cada 1 cm.", y0 + 152),
+          { text: "arriba " + cm(m.arriba) + " cm", fontSize: 6, absolutePosition: { x: x0 + 2, y: Math.max(8, y0 - 9) } },
+        ]),
+      };
+      pm.createPdf(dd).getBuffer(function (b) {
+        var url = URL.createObjectURL(new Blob([new Uint8Array(b)], { type: "application/pdf" }));
+        abrirImpresion(url, function (fn) { setTimeout(fn, 600000); });
+      });
+    }).catch(function (e) { console.error(e); aviso("No se pudo preparar la hoja de calibración. Revise el internet."); });
   }
 
   function dlgTasa(doc) {

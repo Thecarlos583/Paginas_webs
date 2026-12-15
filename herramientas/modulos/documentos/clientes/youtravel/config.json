@@ -405,7 +405,15 @@
       40,
       36,
       71
-    ]
+    ],
+    "preimpresa": {
+      "ancho_cm": 15,
+      "alto_cm": 20,
+      "area_alto_cm": 14,
+      "lados_cm": 0.5,
+      "arriba_cm": 4,
+      "arriba_por_confirmar": true
+    }
   },
   "etiquetas_factura": {
     "emision": "Fecha de Emisión",
