@@ -48,7 +48,7 @@ export async function api(req, env, ruta, conf) {
       if (metodo === "GET") return await listarDocs(req, db, yo);
       if (metodo === "POST") return await nuevoDoc(req, db, yo);
     }
-    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|facturas|viaje|tasa))?$/);
+    let m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/(convertir|pago|anular|factura|facturas|viaje|tasa|numero))?$/);
     if (m) {
       const id = Number(m[1]);
       if (!m[2] && metodo === "GET") return await verDoc(db, yo, id);
@@ -59,6 +59,7 @@ export async function api(req, env, ruta, conf) {
       if (m[2] === "factura" && metodo === "GET") return await prepararFactura(req, db, yo, id, conf);
       if (m[2] === "viaje" && metodo === "PUT") return await marcarViaje(req, db, yo, id);
       if (m[2] === "tasa" && metodo === "POST") return await actualizarTasa(req, db, yo, id);
+      if (m[2] === "numero" && metodo === "POST") return await cambiarNumero(req, db, yo, id, conf);
       if (m[2] === "facturas" && metodo === "GET") return await prepararBloques(db, yo, id, conf);
       if (m[2] === "facturas" && metodo === "POST") return await generarFacturas(req, db, yo, id, conf);
     }
@@ -464,6 +465,41 @@ async function guardarNumeracion(req, db) {
   return json({ ok: true });
 }
 
+/**
+ * Cambiar a mano el número de un voucher, solo con confirmación. Ningún número se repite ni se reutiliza:
+ * el anterior queda guardado en el documento y no se puede poner en otro.
+ */
+async function cambiarNumero(req, db, yo, id, conf) {
+  const doc = await docVisible(db, yo, id);
+  if (!puedeEditar(yo, doc)) throw new Aviso("No puede editar este documento.", 403);
+  if (doc.tipo !== "voucher") throw new Aviso("Solo el número del voucher se cambia a mano.");
+  if (doc.estado === "anulado") throw new Aviso("Este documento está anulado. No se puede editar.");
+  const d = await cuerpo(req);
+  if (d.confirmado !== true) throw new Aviso("Falta confirmar el cambio de número.");
+  const numero = limpiar(d.numero, 30).toUpperCase().replace(/\s+/g, "");
+  if (!/^[A-Z0-9][A-Z0-9-]{0,29}$/.test(numero)) throw new Aviso("Use solo letras, números y guiones.");
+  if (numero === doc.numero) return json({ ok: true, id, numero });
+  const cfg = conf.documentos.voucher || {};
+  // Los formatos de los otros documentos quedan reservados: si no, el sistema chocaría al llegar a ese número.
+  const otros = Object.entries(conf.documentos).filter(([t, c]) => t !== "voucher" && c.prefijo).map(([, c]) => c.prefijo.toUpperCase());
+  if (/^\d{6,8}-\d+$/.test(numero) || otros.some((p) => numero.startsWith(p + "-"))) throw new Aviso("Ese formato es de otro tipo de documento. Use el del voucher.");
+  if (cfg.numero_fecha) {
+    const auto = numero.match(new RegExp(`^${cfg.numero_letra ? cfg.numero_letra + "-" : ""}\\d{6,8}-(\\d+)$`));
+    const c = await db.prepare("SELECT n FROM contadores WHERE tipo = 'voucher'").first();
+    if (auto && Number(auto[1]) > (c ? c.n : 0)) throw new Aviso("Ese número todavía no ha salido: lo asigna el sistema solo.");
+  }
+  const usado = await db.prepare(
+    `SELECT id FROM documentos WHERE id <> ?2 AND (upper(numero) = ?1
+       OR EXISTS (SELECT 1 FROM json_each(documentos.datos, '$.numeros_anteriores') WHERE upper(value) = ?1)) LIMIT 1`,
+  ).bind(numero, id).first();
+  if (usado) throw new Aviso("Ese número ya se usó. Escriba otro.");
+  const datos = { ...doc.datos, numeros_anteriores: [...(doc.datos.numeros_anteriores || []), doc.numero].slice(-20) };
+  await db.prepare("UPDATE documentos SET numero = ?2, datos = ?3, busqueda = ?4 || ' ' || lower(replace(?2, '-', ' ')), actualizado = ?5 WHERE id = ?1")
+    .bind(id, numero, JSON.stringify(datos), textoBusqueda(datos), Date.now()).run();
+  await anotar(db, yo, "numero_cambiado", `${doc.numero} -> ${numero}`);
+  return json({ ok: true, id, numero });
+}
+
 function puedeEditar(yo, doc) {
   return yo.rol === "admin" || doc.usuario_id === yo.id;
 }
@@ -523,8 +559,9 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   const cfg = conf.documentos[tipo] || {};
   // Los documentos con el formato de la agencia se numeran como los suyos: fecha y correlativo (261205-007).
   const dia = emision || hoyVE();
-  const porFecha = datos.formato === 2 && cfg.numero_fecha;
-  const prefijo = porFecha ? (porFecha === "AAAAMMDD" ? dia : dia.slice(2)).replace(/-/g, "") : cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
+  const porFecha = (datos.formato === 2 || datos.voucher) && cfg.numero_fecha;
+  // numero_letra: distingue los números por fecha que usan el mismo formato (la columna "numero" es única).
+  const prefijo = porFecha ? (cfg.numero_letra ? cfg.numero_letra + "-" : "") + (porFecha === "AAAAMMDD" ? dia : dia.slice(2)).replace(/-/g, "") : cfg.prefijo ?? tipo.slice(0, 3).toUpperCase();
   const cifras = porFecha ? Math.min(6, Math.max(2, Number(cfg.numero_cifras) || 3)) : 4;
   if (datos.formato === 2) datos.condiciones = (await condicionesDe(db, conf, tipo)).texto;
   const inicial = await inicioDe(db, tipo, conf);
@@ -554,7 +591,7 @@ async function nuevoDoc(req, db, yo) {
     if (d.tipo === "recibo") return await nuevoRecibo(db, yo, d, CONF.get(req));
     if (FACTURAS.includes(d.tipo)) return await nuevaFactura(db, yo, d, CONF.get(req));
     const contenido = sinPagosAjenos(d.tipo, d.contenido);
-    if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, condiciones: await condicionesVoucher(db, CONF.get(req)) };
+    if (d.tipo === "voucher" && contenido.voucher) contenido.voucher = { ...contenido.voucher, clase: contenido.voucher.clase || "hospedaje", condiciones: await condicionesVoucher(db, CONF.get(req)) };
     const hecho = await crearDoc(db, { tipo: d.tipo, contenido, emision: fechaValida(d.emision), yo, usuarioId: yo.id }, CONF.get(req));
     return json({ ok: true, ...hecho });
   } catch (e) { throw comoAviso(e); }
@@ -687,7 +724,8 @@ async function editarDoc(req, db, yo, id) {
   }
   if (doc.tipo === "voucher" && contenido.voucher) {
     const antes = doc.datos.voucher && doc.datos.voucher.condiciones;
-    contenido.voucher = { ...contenido.voucher, condiciones: antes || (await condicionesVoucher(db, CONF.get(req))) };
+    const clase = contenido.voucher.clase || (doc.datos.voucher && doc.datos.voucher.clase);
+    contenido.voucher = { ...contenido.voucher, clase, condiciones: antes || (await condicionesVoucher(db, CONF.get(req))) };
   }
   if (doc.tipo === "recibo") {
     contenido.proforma = doc.datos.proforma; contenido.sumo = doc.datos.sumo;
@@ -704,6 +742,7 @@ async function editarDoc(req, db, yo, id) {
   try { lim = limpiarContenido(doc.tipo, contenido); } catch (e) { throw comoAviso(e); }
   const { datos, total, abonado, saldo } = lim;
   if (doc.datos.condiciones) datos.condiciones = doc.datos.condiciones;
+  if (doc.datos.numeros_anteriores) datos.numeros_anteriores = doc.datos.numeros_anteriores;
   datos.cliente.id = await guardarCliente(db, datos.cliente, yo);
   datos.cliente.documento = limpiarDocumento(datos.cliente.documento);
   const emision = fechaValida(d.emision) || doc.emision;
@@ -772,7 +811,7 @@ async function convertir(db, yo, id, conf, pedido = {}) {
     const v = contenido.viaje, cfg = conf.documentos.voucher;
     const h = v.hotel ? await db.prepare("SELECT * FROM hoteles WHERE nombre = ?").bind(v.hotel).first() : null;
     contenido.voucher = {
-      estatus: cfg.estatus, asesor: contenido.asesor || "", plan: v.regimen,
+      clase: "hospedaje", estatus: cfg.estatus, asesor: contenido.asesor || "", plan: v.regimen,
       descripcion: h ? h.descripcion : "", incluye_hotel: h ? h.incluye : "", direccion: h ? h.direccion : "",
       hora_entrada: (h && h.entrada) || cfg.hora_entrada, hora_salida: (h && h.salida) || cfg.hora_salida,
       montos: { mostrar: false, total: doc.total, anticipo: doc.abonado },

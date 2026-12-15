@@ -147,7 +147,11 @@
     "voucher": {
       "mostrarTicket": true,
       "titulo": "Voucher de servicio paquetes turísticos",
+      "titulo_hospedaje": "Voucher de servicio hospedaje",
       "prefijo": "",
+      "numero_letra": "V",
+      "numero_fecha": "AAMMDD",
+      "numero_cifras": 3,
       "montos": false,
       "pagos": false,
       "condiciones": [

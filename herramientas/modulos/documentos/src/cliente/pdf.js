@@ -84,8 +84,11 @@
   function nombreArchivo(doc) {
     var c = String((doc.datos && doc.datos.cliente && doc.datos.cliente.nombre) || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9 ]+/g, "").trim().replace(/\s+/g, " ").slice(0, 40);
-    return (doc.tipo === "voucher" && /^\d/.test(doc.numero) ? "Voucher " : "") + doc.numero + (c ? " " + c : "") + ".pdf";
+    return (doc.tipo === "voucher" && /^(\d|V-)/.test(doc.numero) ? "Voucher " : "") + doc.numero + (c ? " " + c : "") + ".pdf";
   }
+
+  // Título del voucher según su tipo. Los guardados antes no lo tienen y conservan el de paquetes.
+  function tituloVoucher(cfg, w) { return w && w.clase === "hospedaje" && cfg.titulo_hospedaje ? cfg.titulo_hospedaje : cfg.titulo; }
 
   function fuentes(conf) {
     var f = conf.pdf.fuentes;
@@ -519,7 +522,7 @@
       var V = conf.etiquetas_voucher, w = d.voucher, k = w.condiciones || { notas: tipo.notas_destacadas || [], texto: tipo.condiciones || [] };
       var e = function (t) { return { text: t, style: "etq" }; };
       var x = function (t, estilo) { return { text: String(t || " "), style: estilo || "val" }; };
-      contenido.push({ text: tipo.titulo.toUpperCase(), style: "titulo", fontSize: 15, alignment: "center", margin: [0, 0, 0, 10] });
+      contenido.push({ text: tituloVoucher(tipo, w).toUpperCase(), style: "titulo", fontSize: 15, alignment: "center", margin: [0, 0, 0, 10] });
       contenido.push({
         table: {
           widths: [92, "*", 82, 104], dontBreakRows: true,
@@ -663,7 +666,7 @@
     var dd = {
       pageSize: CARTA ? "LETTER" : "A4",
       pageMargins: [40, aire(34, 26, 20), 40, aire(50, 40, 34)],
-      info: { title: (d.titulo_doc || tipo.nombre || tipo.titulo) + " " + doc.numero, author: A.nombre, subject: tipo.titulo + (v.destino ? ", " + v.destino : ""), creator: A.nombre, producer: A.nombre },
+      info: { title: (d.titulo_doc || tipo.nombre || tipo.titulo) + " " + doc.numero, author: A.nombre, subject: (doc.tipo === "voucher" ? tituloVoucher(tipo, d.voucher) : tipo.titulo) + (v.destino ? ", " + v.destino : ""), creator: A.nombre, producer: A.nombre },
       content: contenido,
       images: { logo: location.origin + conf.pdf.logo },
       footer: function (pag, total) {
@@ -704,5 +707,5 @@
     }
   }
 
-  window.DocPDF = { armar: armar, cuotas: cuotas, lineasCuotas: lineasCuotas, fuentes: fuentes, nombreArchivo: nombreArchivo, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
+  window.DocPDF = { armar: armar, cuotas: cuotas, lineasCuotas: lineasCuotas, fuentes: fuentes, nombreArchivo: nombreArchivo, tituloVoucher: tituloVoucher, fecha: fecha, fechaLarga: fechaLarga, sumarDias: sumarDias, pasajeros: pasajeros, num: num, estadia: estadia };
 })();

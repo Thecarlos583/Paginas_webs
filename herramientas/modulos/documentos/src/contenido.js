@@ -100,6 +100,8 @@ function voucherLimpio(w, viaje) {
     hora_entrada: hora(w.hora_entrada), hora_salida: hora(w.hora_salida),
     montos: { mostrar: !!m.mostrar, total: cent(numero(m.total, 0, 10000000) ?? 0), anticipo: cent(numero(m.anticipo, 0, 10000000) ?? 0), limite: fechaValida(m.limite) },
   };
+  // Tipo de voucher (48zg): cambia el título. Los de antes no lo tienen y conservan "paquetes turísticos".
+  if (w.clase === "hospedaje" || w.clase === "paquete") o.clase = w.clase;
   if (!viaje.hotel) throw new Error("Falta el hotel.");
   if (!viaje.ida || !viaje.vuelta) throw new Error("Faltan las fechas de entrada y de salida.");
   if (viaje.vuelta <= viaje.ida) throw new Error("La fecha de salida debe ser posterior a la de entrada.");

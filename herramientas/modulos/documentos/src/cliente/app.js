@@ -394,7 +394,7 @@
     if (tipo === "recibo") { m.concepto = ""; m.saldo_pendiente = ""; }
     if (tipo === "voucher") {
       m.voucher = {
-        estatus: cfg.estatus || "", localizador: "", asesor: ultimoAsesor(), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
+        clase: "hospedaje", estatus: cfg.estatus || "", localizador: "", asesor: ultimoAsesor(), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
         hora_entrada: cfg.hora_entrada || "", hora_salida: cfg.hora_salida || "", montos: { mostrar: false, total: "", anticipo: "", limite: "" },
       };
     }
@@ -437,7 +437,7 @@
     }
     if (doc.tipo === "voucher") {
       var w = d.voucher || { plan: d.viaje.regimen };
-      m.voucher = Object.assign(m.voucher, w);
+      m.voucher = Object.assign(m.voucher, { clase: "paquete" }, w);
       m.voucher.asesor = d.asesor != null ? d.asesor : sinNota(w.asesor || doc.asesor);
       var mm = w.montos || {};
       m.voucher.montos = { mostrar: !!mm.mostrar, total: coma(mm.total), anticipo: coma(mm.anticipo), limite: mm.limite || "" };
@@ -513,6 +513,8 @@
       var b = JSON.parse(localStorage.getItem(clave) || "null");
       if (b && b.m && (!doc || b.actualizado === doc.actualizado)) { m = b.m; recuperado = true; }
     } catch (e) { /* borrador dañado: se ignora */ }
+    // Un borrador de antes del 48zg no trae el tipo de voucher.
+    if (m.voucher && !m.voucher.clase) m.voucher.clase = doc ? (doc.datos.voucher && doc.datos.voucher.clase) || "paquete" : "hospedaje";
 
     var tGuardar;
     function guardarBorrador() {
@@ -599,7 +601,7 @@
     }
 
     var ag = m.formato === 2 && esAgencia(tipo);
-    var hoja = el("article", { class: "hoja hoja-" + tipo });
+    var hoja = el("article", { class: "hoja hoja-" + tipo }), h1Hoja;
     // Cada sección va en un paso del formulario.
     var NOMBRES_PASO = ["Cliente", "Viaje", "Servicios", "Montos", "Revisar"], paso = 0, pasos = [];
     function enPaso(n, sec) { sec.setAttribute("data-paso", n); hoja.append(sec); return sec; }
@@ -626,7 +628,7 @@
       el("div", { class: "hoja-ag" },
         el("img", { class: "hoja-logo", src: CONF.pdf.logo, alt: AG.nombre_corto, width: CONF.pdf.logo_ancho, height: CONF.pdf.logo_alto }),
         el("p", { class: "hoja-ag-txt" }, el("span", { text: AG.direccion }), el("span", { text: (AG.telefonos || []).join("   ") }))),
-      el("div", { class: "hoja-tit" }, el("h1", { text: ag ? cfg.nombre || cfg.titulo : cfg.titulo }), meta)));
+      el("div", { class: "hoja-tit" }, h1Hoja = el("h1", { text: ag ? cfg.nombre || cfg.titulo : tipo === "voucher" ? P.tituloVoucher(cfg, m.voucher) : cfg.titulo }), meta)));
 
     if (recuperado) {
       var nota = el("div", { class: "nota" }, el("p", { text: "Recuperamos lo que dejó a medio llenar en este equipo." }),
@@ -1138,7 +1140,17 @@
         return el("div", null, campo(obj, k, { attrs: { list: id, autocomplete: "off", placeholder: "Elija o escriba" } }), el("datalist", { id: id }, ops.map(function (o) { return el("option", { value: o }); })));
       }
 
+      var clase = el("div", { class: "segmento", role: "radiogroup", "aria-label": "Tipo de voucher" });
+      [["hospedaje", "Hospedaje"], ["paquete", "Paquete"]].forEach(function (o) {
+        clase.append(el("button", { type: "button", role: "radio", "aria-checked": String(w.clase === o[0]), text: o[1], onclick: function (e) {
+          w.clase = o[0];
+          clase.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", String(b === e.currentTarget)); });
+          h1Hoja.textContent = P.tituloVoucher(cfg, w); cambio();
+        } }));
+      });
+
       enPaso(1, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Datos del voucher" }), el("div", { class: "rejilla" },
+        fila("Tipo de voucher", clase, { ancha: true }),
         fila(EV.estatus, conOpciones(w, "estatus", L.estatus || []), { ancha: true }),
         fila(EV.localizador, campo(w, "localizador", { attrs: { autocomplete: "off", autocapitalize: "characters" } })),
         fila(EV.asesor, campo(w, "asesor", { attrs: { autocomplete: "off", autocapitalize: "words", placeholder: "Apellido, Nombre" } })))));
@@ -1198,7 +1210,7 @@
       vaciar(previa).append(el("p", { class: "cargando", text: "Preparando la vista previa…" }));
       api("previa", { method: "POST", body: { tipo: tipo, contenido: contenidoDe(m) } }).then(function (r) {
         if (tipo === "voucher" && doc && doc.datos.voucher) r.datos.voucher.condiciones = doc.datos.voucher.condiciones;
-        return hacerPDF({ tipo: tipo, numero: doc ? doc.numero : "(sin número)", emision: m.emision, asesor: "", estado: "activo", datos: r.datos });
+        return hacerPDF({ tipo: tipo, numero: doc ? doc.numero : tipo === "voucher" ? "Se asigna al guardar" : "(sin número)", emision: m.emision, asesor: "", estado: "activo", datos: r.datos });
       }).then(function (bytes) { if (n === nPrevia) return pintarPaginas(previa, bytes); })
         .catch(function (e) { if (n === nPrevia) vaciar(previa).append(el("p", { class: "nota", text: e.message || "No se pudo preparar la vista previa." })); });
     }
@@ -1592,6 +1604,27 @@
     }).catch(function (e) { aviso(e.message); });
   }
 
+  // El número del voucher sale solo. Cambiarlo a mano pide confirmación.
+  function dlgNumero(doc) {
+    var f = areaDlg("v-numero", CONF.etiquetas_voucher.numero, doc.numero);
+    f.c.autocapitalize = "characters";
+    var err = el("div");
+    var d = dialogo("Cambiar el número", el("div", { class: "pila" },
+      el("p", { class: "ayuda", text: "El número sale solo. Cámbielo únicamente si tiene que coincidir con otro registro." }), f.caja, err), [
+      el("button", { type: "button", class: "btn btn-marca", text: "Continuar", onclick: function () {
+        var nuevo = f.c.value.trim().toUpperCase();
+        vaciar(err);
+        if (!nuevo || nuevo === doc.numero) { err.append(error("Escriba un número distinto.")); return; }
+        d.close();
+        confirmar("¿Cambiar el número?", "El voucher " + doc.numero + " pasará a ser " + nuevo + ". El número anterior no se vuelve a usar.", "Sí, cambiarlo").then(function (si) {
+          if (!si) return;
+          api("documentos/" + doc.id + "/numero", { method: "POST", body: { numero: nuevo, confirmado: true } })
+            .then(function (r) { aviso("Ahora es el voucher " + r.numero + "."); vDoc(doc.id); })
+            .catch(function (e) { aviso(e.message); });
+        });
+      } })]);
+  }
+
   /* ---------- ver documento ---------- */
 
   var pdfmakeListo = null;
@@ -1695,7 +1728,9 @@
     var cab = el("div", { class: "doc-cab" },
       activo ? null : el("div", { class: "doc-cab-arriba" }, el("span", { class: "fd-anulado", text: "Anulado" })),
       el("h1", { class: "tit" }, nombreDe(doc) + " ", el("span", { class: "tit-num", text: doc.numero })),
-      el("p", { class: "doc-linea" }, el("a", { href: "#/cliente/" + doc.cliente_id, text: d.cliente.nombre }), d.viaje.destino ? ", " + d.viaje.destino : ""));
+      doc.tipo === "voucher" && d.voucher ? el("p", { class: "doc-linea doc-titulo-v", text: P.tituloVoucher(cfg, d.voucher).toUpperCase() }) : null,
+      el("p", { class: "doc-linea" }, el("a", { href: "#/cliente/" + doc.cliente_id, text: d.cliente.nombre }), d.viaje.destino ? ", " + d.viaje.destino : ""),
+      doc.tipo === "voucher" && activo && puede ? el("button", { type: "button", class: "btn-texto", text: "Cambiar el número", onclick: function () { dlgNumero(doc); } }) : null);
     var suelto = doc.tipo === "recibo" || esFactura(doc.tipo);
     var otros = cadena.filter(function (x) { return x.id !== doc.id && (suelto || x.tipo === "recibo" || esFactura(x.tipo)); });
     v.append(cab);
