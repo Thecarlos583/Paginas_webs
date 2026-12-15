@@ -8,6 +8,7 @@ import { SIGUIENTE, TIPOS, idCorto, limpiarContenido, parrafos } from "./conteni
 import { FACTURAS, facturaDesdeViaje } from "./factura.js";
 import { bloquesPorAerolinea, facturasDeBloques } from "./boletos.js";
 import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
+import { AvisoCatalogo, agregarEntrada, borrarEntrada, editarEntrada, leerCatalogos } from "./catalogos.js";
 
 const INTENTOS = 5;
 const ESPERA_MS = 15 * 60 * 1000;
@@ -98,6 +99,31 @@ export async function api(req, env, ruta, conf) {
       if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia las plantillas.", 403);
       if (metodo === "PUT") { const r = await guardarPlantilla(req, db, conf); await anotar(db, yo, "plantilla_guardada"); return r; }
       if (metodo === "DELETE") { const r = await borrarPlantilla(req, db, conf); await anotar(db, yo, "plantilla_borrada"); return r; }
+    }
+    // Catálogos de aerolíneas y ciudades (48zl): los ve y los amplía cualquiera con sesión; editar o borrar es del Administrador.
+    if (ruta === "/api/admin/catalogos") {
+      try {
+        if (metodo === "GET") return json(await leerCatalogos(db));
+        if (metodo === "POST") {
+          const d = await cuerpo(req);
+          const r = await agregarEntrada(db, String(d.tipo || ""), d.nombre, d.codigo);
+          if (r.nueva) await anotar(db, yo, "catalogo_agregado", `${d.tipo}: ${r.nombre} (${r.codigo})`);
+          return json({ ok: true, entrada: { nombre: r.nombre, codigo: r.codigo }, nueva: r.nueva });
+        }
+        if (yo.rol !== "admin") throw new Aviso("Solo el Administrador edita o borra estas listas.", 403);
+        if (metodo === "PUT") {
+          const d = await cuerpo(req);
+          const r = await editarEntrada(db, String(d.tipo || ""), d.codigo_anterior, d.nombre, d.codigo);
+          await anotar(db, yo, "catalogo_editado", `${d.tipo}: ${r.nombre} (${r.codigo})`);
+          return json({ ok: true, entrada: r });
+        }
+        if (metodo === "DELETE") {
+          const q = new URL(req.url).searchParams;
+          await borrarEntrada(db, q.get("tipo") || "", q.get("codigo") || "");
+          await anotar(db, yo, "catalogo_borrado", `${q.get("tipo")}: ${q.get("codigo")}`);
+          return json({ ok: true });
+        }
+      } catch (e) { if (e instanceof AvisoCatalogo) throw new Aviso(e.message, e.estado); throw e; }
     }
     if (ruta === "/api/admin/condiciones") {
       if (metodo === "GET") return json({ condiciones: await condicionesDe(db, conf, new URL(req.url).searchParams.get("tipo") || "voucher") });

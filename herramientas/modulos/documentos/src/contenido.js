@@ -39,7 +39,7 @@ export const importe = (r) => cent(cent((r.cantidad || 0) * (r.precio || 0)) + c
 // Cada bloque: [campo, largo, "f" fecha | "h" hora | "m" varias líneas]
 const BLOQUES = {
   pasajeros: [30, [["nombre", 120], ["documento", 30], ["ticket", 60]]],
-  vuelos: [30, [["aerolinea", 60], ["numero", 20], ["origen", 60], ["destino", 60], ["fecha", 0, "f"], ["salida", 0, "h"], ["llegada", 0, "h"], ["clase", 40], ["equipaje", 160]]],
+  vuelos: [30, [["aerolinea", 60], ["aerolinea_cod", 2, "k"], ["numero", 20], ["origen", 60], ["origen_cod", 3, "k"], ["destino", 60], ["destino_cod", 3, "k"], ["fecha", 0, "f"], ["salida", 0, "h"], ["llegada", 0, "h"], ["clase", 40], ["equipaje", 160]]],
   hospedajes: [6, [["hotel", 120], ["plan", 80], ["habitacion", 80], ["acomodacion", 40], ["entrada", 0, "f"], ["salida", 0, "f"], ["hora_entrada", 0, "h"], ["hora_salida", 0, "h"],
     ["descripcion", 900, "m"], ["incluye", 1500, "m"], ["no_incluye", 800, "m"], ["direccion", 250]]],
   traslados: [10, [["ruta", 160], ["vehiculo", 100], ["fecha", 0, "f"], ["hora", 0, "h"], ["detalle", 800, "m"]]],
@@ -57,6 +57,7 @@ export function bloquesLimpios(e) {
       for (const [c, largo, t] of campos) {
         const v = x && x[c];
         r[c] = t === "f" ? fechaValida(v) || "" : t === "h" ? hora(v) : t === "n" ? (entero(v, 0, 365, 0) || "")
+          : t === "k" ? String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, largo)
           : t === "$" ? (numero(v, 0.01, 10000000) === null ? "" : cent(numero(v, 0.01, 10000000))) : limpiar(v, largo, t === "m");
       }
       return [r, x || {}];
