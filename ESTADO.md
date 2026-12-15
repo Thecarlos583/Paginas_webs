@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 15-12-2026: YouTravel, 48zk (Binance USDT en políticas y preguntas)
+- Hecho: «Binance USDT» agregado en politicas.json (Pagos) y preguntas.json, y en las dos copias dentro de cotizar.html (regenerado con agencia.py youtravel). Ya no queda «Zelle o divisas» sin Binance en la carpeta youtravel. Sin datos de wallet. Build `48zk-20261215-1646`. Regreso: etiqueta `antes-48zk`.
+- Nota: 0295-vip-transporte y anubel conservan su frase sin Binance (otros clientes, no tocados).
+
 ## 15-12-2026: YouTravel, 48zj (Binance USDT en los métodos de pago)
 - Hecho: «Binance USDT» agregado a los métodos de pago del panel (Forma de pago de facturas, cotización, proforma, pagos; lista `metodos_pago` de su config) y a las listas de la web pública (config `pagos` y «Formas de pago de ejemplo» de Cotizar). Sin datos de wallet ni red. Regenerada la web (cambia la versión de caché). 42 pruebas en verde. Build `48zj-20261215-1644`. Regreso: etiqueta `antes-48zj`.
 - Falta por decidir (prosa que sigue sin Binance): politicas.json «Pago móvil, Zelle o divisas en efectivo.»; preguntas.json «Con pago móvil, Zelle o divisas en efectivo...»; y las mismas dos frases ya repetidas dentro de cotizar.html.
