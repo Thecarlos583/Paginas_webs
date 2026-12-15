@@ -1252,7 +1252,8 @@
       var falta = !ligado && !m.cliente.nombre.trim() ? [cNombre, "Falta el nombre del cliente."]
         : !propio && !V.destino.trim() ? [destinoInp, "Falta el destino."]
         : tipo === "voucher" && !V.hotel.trim() ? [destinoInp, "Falta el hotel."]
-        : tipo === "voucher" && !(V.ida && V.vuelta && V.vuelta > V.ida) ? [destinoInp, "La fecha de salida debe ser posterior a la de entrada."] : null;
+        : tipo === "voucher" && !(V.ida && V.vuelta) ? [destinoInp, "Faltan las fechas de entrada y de salida."]
+        : tipo === "voucher" && !(V.vuelta > V.ida) ? [destinoInp, "La fecha de salida debe ser posterior a la de entrada."] : null;
       if (!falta && tipo === "recibo" && !(aNum(m.pago.monto) > 0)) falta = [null, "Escriba el monto recibido."];
       if (!falta && tipo === "recibo" && !m.concepto.trim()) falta = [null, "Escriba el concepto del pago."];
       if (!falta) (m.actividades || []).some(function (a, i) {

@@ -523,24 +523,25 @@
       var e = function (t) { return { text: t, style: "etq" }; };
       var x = function (t, estilo) { return { text: String(t || " "), style: estilo || "val" }; };
       contenido.push({ text: tituloVoucher(tipo, w).toUpperCase(), style: "titulo", fontSize: 15, alignment: "center", margin: [0, 0, 0, 10] });
-      contenido.push({
-        table: {
-          widths: [92, "*", 82, 104], dontBreakRows: true,
-          body: [
-            [{ text: "", colSpan: 2 }, {}, e(V.estatus), x(w.estatus, "valB")],
-            [e(V.titular), x(c.nombre, "valB"), e(V.emision), x(fecha(doc.emision))],
-            [e(V.huespedes), x(huespedes(v)), e(V.numero), x(doc.numero, "numero")],
-            [e(V.noches), x(estadia(v.noches)), e(V.localizador), x(w.localizador, "valB")],
-            [e(V.hotel), x(v.hotel, "valB")].concat(quitaNota(w.asesor) ? [e(V.asesor), x(quitaNota(w.asesor))] : [{ text: "", colSpan: 2 }, {}]),
-          ],
-        },
-        layout: filetes(),
-      });
+      // Cabecera en dos columnas. Lo opcional que esté en blanco no se imprime y lo que sigue sube (48zg).
+      var par = function (etq, valor, estilo) { return [e(etq), x(valor, estilo)]; };
+      var colIzq = [par(V.titular, c.nombre, "valB"), par(V.huespedes, huespedes(v)), par(V.noches, estadia(v.noches)), par(V.hotel, v.hotel, "valB")];
+      var colDer = [par(V.emision, fecha(doc.emision)), par(V.numero, doc.numero, "numero")];
+      if (w.localizador) colDer.push(par(V.localizador, w.localizador, "valB"));
+      if (quitaNota(w.asesor)) colDer.push(par(V.asesor, quitaNota(w.asesor)));
+      // El estatus va solo en la primera línea, arriba de la fecha.
+      if (w.estatus) { colIzq.unshift(null); colDer.unshift(par(V.estatus, w.estatus, "valB")); }
+      var cabV = [];
+      for (var f = 0; f < Math.max(colIzq.length, colDer.length); f++) {
+        cabV.push((colIzq[f] || [{ text: "", colSpan: 2 }, {}]).concat(colDer[f] || [{ text: "", colSpan: 2 }, {}]));
+      }
+      contenido.push({ table: { widths: [92, "*", 82, 104], dontBreakRows: true, body: cabV }, layout: filetes() });
       var filas = [];
       var ancha = function (etq, valor) { if (valor) filas.push([e(etq), { text: valor, style: "val", colSpan: 3 }, {}, {}]); };
       ancha(V.descripcion, w.descripcion);
-      filas.push([e(V.entrada), x(fecha(v.ida), "valB"), e(V.hora_entrada), x(hora12(w.hora_entrada))]);
-      filas.push([e(V.salida), x(fecha(v.vuelta), "valB"), e(V.hora_salida), x(hora12(w.hora_salida))]);
+      var conHora = function (etqF, dia, etqH, h) { filas.push([e(etqF), x(fecha(dia), "valB")].concat(h ? [e(etqH), x(hora12(h))] : [{ text: "", colSpan: 2 }, {}])); };
+      conHora(V.entrada, v.ida, V.hora_entrada, w.hora_entrada);
+      conHora(V.salida, v.vuelta, V.hora_salida, w.hora_salida);
       ancha(V.habitacion, w.habitacion);
       ancha("Acomodación", w.acomodacion);
       ancha(V.plan, w.plan);
