@@ -79,7 +79,7 @@
   "servicios": {"etiqueta": "Atención personalizada", "titulo": "Todo en un solo lugar", "linea": "Boletos, hoteles, seguros de viaje, traslados y documentación."},
   "como": {"etiqueta": "", "titulo": "Cómo funciona", "linea": "Un buscador te da mil precios; nosotros te damos la mejor ruta y respaldo real."}
  },
- "pagos": ["Pago móvil", "Zelle", "Divisas en efectivo"],
+ "pagos": ["Pago móvil", "Zelle", "Binance USDT", "Divisas en efectivo"],
  "corporativo": {
   "etiqueta": "Empresas",
   "titulo": "Viajes corporativos y convenciones",
