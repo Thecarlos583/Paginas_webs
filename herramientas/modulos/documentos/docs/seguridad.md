@@ -55,5 +55,5 @@ Lección para los demás módulos: si un cambio de código depende de una tabla 
 
 ## Decisiones que quedan como están (y por qué)
 
-- Las fichas de hotel y las condiciones son compartidas: cualquier usuario con sesión puede guardar un hotel (los vouchers lo usan); las condiciones solo las cambia el administrador. Ahora queda anotado en el registro quién lo hizo.
+- Las fichas de hotel y las condiciones son compartidas: cualquier usuario con sesión puede guardar un hotel (los vouchers lo usan); las condiciones y las plantillas solo las cambia el administrador (cada usuario puede ajustar el texto de sus propios vouchers). Ahora queda anotado en el registro quién lo hizo.
 - La sesión dura 30 días; la cookie es `HttpOnly`, `Secure`, `SameSite=Strict` y en la base solo se guarda su huella.

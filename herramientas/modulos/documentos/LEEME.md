@@ -17,7 +17,7 @@ navegador ──> dominio del cliente ──> Worker del cliente
 
 - **Se monta encima del Worker que ya tiene la web.** `clientes/<cliente>/worker.js` hace `conDocumentos(config, novedades)`: lo que no es `/admin` ni `/api/admin/` lo atiende el Worker de Novedades sin ningún cambio. Si la agencia no tiene Novedades, se pasa `null` y lo demás va a los archivos de la web (`env.ASSETS`).
 - **Datos en D1** (`esquema.sql`): `usuarios`, `sesiones`, `intentos`, `clientes`, `documentos` (el contenido completo va en JSON en `datos`), `contadores` (numeración) y `ajustes` (modo demostración).
-- **Numeración:** `COT-0001`, `PRO-0001`, `CP-0001`, `VOU-0001` (prefijos en la configuración). El número sale del contador en la misma transacción que el INSERT y la columna es UNIQUE: aunque dos personas guarden a la vez, nunca se repite (probado con 10 guardados simultáneos). Un documento anulado conserva su número.
+- **Numeración:** `COT-0001`, `PRO-0001`, `CP-0001`, `VOU-0001` (prefijos en la configuración; los formatos de la agencia usan fecha y correlativo, y el voucher de YouTravel `V-AAMMDD-NNN`). El número sale del contador en la misma transacción que el INSERT y la columna es UNIQUE: aunque dos personas guarden a la vez, nunca se repite (probado con 10 guardados simultáneos). Un documento anulado conserva su número.
 - **La cadena:** cotización → "Convertir en proforma" → "Registrar pago" (sale el comprobante y el pago queda en la proforma) → "Emitir voucher". Cada documento guarda `origen_id` y `cadena_id`. Dos toques seguidos no crean dos documentos. Si se anula un comprobante, su pago sale de la proforma.
 - **Lo que debe un cliente** = saldo de sus proformas activas.
 - **El PDF se arma en el teléfono o la computadora** con pdfmake (texto real, se puede copiar, pesa ~80 KB). Letras TTF de Fontsource por jsDelivr. La vista previa la pinta pdf.js. Las librerías se cargan solo al abrir un documento; la primera vez tarda un poco más y después quedan en caché.
@@ -55,7 +55,7 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 - **Voucher** con `documentos.voucher.formato: "hotel"`: formato de la agencia (títulos en `etiquetas_voucher`, `estatus`, horas, `pagina: "LETTER"`, `prefijo: ""` y `numero_inicial`). Sin `voucher` en los datos (documentos viejos) se pinta con el formato genérico. Noches calculadas, salida posterior a la entrada, montos ocultos salvo el interruptor.
 - **Recibo de pago** (`REC-`): desde cero o desde proforma o comprobante. Un abono ya registrado no se vuelve a descontar ni tiene dos recibos; un pago nuevo se suma a la proforma.
 - **Fichas de hotel** (tabla `hoteles`): las crean y editan todos desde el panel. Iniciales en `clientes/<cliente>/semilla.sql`.
-- **Condiciones del voucher:** el Administrador las edita en Ajustes (iniciales en la configuración). Cada voucher guarda las suyas al crearse.
+- **Condiciones del voucher:** plantillas (ver 48zg). Cada voucher guarda su propio texto.
 - `demo.ps1` y `pasar-a-real.ps1` no borran fichas ni condiciones.
 - **Base creada antes del 48x:** `instalar.ps1` y después, una vez, `migraciones/001-recibo.sql` (con copia previa: `wrangler d1 export`).
 
@@ -132,6 +132,16 @@ Debajo (filas 107 a 151), fuera del área de impresión, hay un comprobante y un
 - **En el PDF** sale en negrita encima de la descripción, junto a la fecha, en cotización, proforma, comprobante y voucher de hotel (el voucher ahora también imprime las actividades, en una sección «Actividades por día»). Si una actividad vieja no tiene título, sale solo la fecha, sin línea vacía.
 - Los textos no se interpretan como HTML: un título con `<script>` se ve como texto.
 - Base de datos: sin cambios ni migración.
+
+## Voucher de hospedaje o de paquete (48zg, 14-12-2026)
+
+- **Tipo de voucher** (selector en «Datos del voucher»): `voucher.clase` = `hospedaje` o `paquete`. Cambia el título («Voucher de servicio hospedaje» o «Voucher de servicio paquetes turísticos»). Un voucher nuevo, también el que sale de una cotización, empieza en Hospedaje. Los guardados antes no tienen `clase` y se siguen viendo como paquete.
+- **Número:** automático al guardar, `V-AAMMDD-NNN`, sobre el contador `voucher` de siempre. La `V` evita chocar con el número de la cotización (`AAMMDD-NNN`), porque la columna `numero` es única para todos los documentos. Configuración: `numero_letra`, `numero_fecha`, `numero_cifras`.
+- **Cambiarlo a mano:** botón «Cambiar el número» en la vista del voucher guardado, con confirmación (`POST /api/admin/documentos/<id>/numero`). No acepta un número usado, uno que ya fue reemplazado, uno automático que aún no ha salido ni el formato de otro documento.
+- **Campos en blanco:** en el PDF no salen (localizador, asesor, estatus, horas y demás opcionales) y lo de abajo sube. Huésped, hotel y fechas son obligatorios: el panel avisa antes de guardar.
+- **Plantillas de condiciones:** General (la de entrada), «Hotel, política completa» (usa `voucher.condiciones` y `notas_destacadas`), «Hotel de ciudad» y «Todo incluido» (vacías hasta que la agencia mande el texto; vacías no imprimen nada). El texto se copia al voucher y se puede cambiar solo para él; «Volver al texto de la plantilla» lo repone. Crear, guardar y borrar plantillas es solo del Administrador (Ajustes); las cuatro de base no se borran. Se guardan en `ajustes`, clave `plantillas_voucher`: sin migración.
+- **Segunda hoja:** si las condiciones no caben, la hoja siguiente repite el membrete.
+- **Falta:** el texto completo de las condiciones generales (hoy solo la línea del cobro por gastos administrativos) y los textos de ciudad y todo incluido.
 
 ## Seguridad
 
