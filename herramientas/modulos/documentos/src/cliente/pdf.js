@@ -34,6 +34,8 @@
   // Un campo con solo espacios cuenta como vacío (48zh).
   function hay(t) { return String(t == null ? "" : t).trim() !== ""; }
   function quitaNota(t) { return String(t || "").replace(/\s*\([^)]*\)/g, "").trim(); }
+  // Nombre con su sigla del catálogo (48zl): "Caracas (CCS)". Los documentos sin sigla salen igual que antes.
+  function conSigla(nombre, cod) { return hay(nombre) && hay(cod) ? String(nombre).trim() + " (" + String(cod).trim() + ")" : nombre || ""; }
   function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
   function unir(partes) {
     partes = partes.filter(Boolean);
@@ -423,10 +425,10 @@
       if ((d.vuelos || []).length) {
         var fv = [[th("Itinerario"), th("Ruta"), th("Fecha"), th("Salida"), th("Llegada")]];
         var poner = function (x, i) {
-          var linea = [x.aerolinea, x.numero].filter(Boolean).join(" ");
+          var linea = [conSigla(x.aerolinea, x.aerolinea_cod), x.numero].filter(Boolean).join(" ");
           var abajo = [x.clase, x.equipaje ? "Equipaje: " + x.equipaje : ""].filter(Boolean).join(". ");
           var resto = nivel ? [[linea, abajo].filter(Boolean).join(". ")] : [linea, abajo];
-          fv.push([t(i + 1), { stack: [t([x.origen, x.destino].filter(Boolean).join(" - "), "valB")].concat(resto.filter(Boolean).map(function (r) { return t(r, "etq"); })) },
+          fv.push([t(i + 1), { stack: [t([conSigla(x.origen, x.origen_cod), conSigla(x.destino, x.destino_cod)].filter(Boolean).join(" - "), "valB")].concat(resto.filter(Boolean).map(function (r) { return t(r, "etq"); })) },
             t(fecha(x.fecha)), t(hora12(x.salida)), t(hora12(x.llegada))]);
         };
         var grupos = porPasajero(d.vuelos, pax);
