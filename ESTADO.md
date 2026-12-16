@@ -1,5 +1,13 @@
 # ESTADO de Paginas_webs
 
+## 16-12-2026: D'Galance, panel de seguimiento de contactos (prompt 85)
+- Hecho: vista previa de un panel para el teléfono (no es un bot) en `dgalance-panel/`, para Salón de Fiestas D'Galance (Propatria, Caracas). Cinco pantallas: Hoy, Contactos, Llamadas, Resumen del mes y Mensajes rápidos. Todo de ejemplo salvo el nombre y la zona; aviso «Vista previa con datos de ejemplo» en Hoy, en el pie y en el menú lateral. WhatsApp al número de ejemplo. noindex. Cambios en localStorage (con try/catch), nada en servidores.
+- Colores, letras y tono tomados de dgalanceweb.netlify.app (abierta en Chrome): negro, dorado #D4AF37 / #A67C27, Playfair Display; texto en Figtree.
+- Escena firma E29 «La mesa del día» (un puesto por persona; Hecho sirve el plato). Novedad N-05 «Cronómetro de carga» (agregar contacto con meta de 15 s). Pedido de Carlos durante la obra: nada de «caliente», «tibio» ni «frío»; se quitó el termómetro y quedó «Último contacto: hace N días». Botón «Nuevo mensaje» con 22 px de aire hacia la lista.
+- Módulo reutilizable: `herramientas/modulos/seguimiento/` (base + `configs/dgalance.json` + `armar.py dgalance`). Para otro negocio: copiar el JSON y volver a armar. LEEME dentro.
+- Verificado: verificador en 0 errores (1 aviso: los botones de WhatsApp los arma el JS); 375, 390 y 1440 sin desbordes ni errores de consola; Hecho, Posponer, agregar contacto, ficha, filtros, llamadas, resumen por mes y mensajes probados. Publicado y comprobado con curl: index, panel.css, panel.js y config.js responden 200 con la marca `85-20261216-1213`. Capturas a 390 en `contexto-claude-code/clientes/dgalance/capturas-85/`.
+- Falta: que la dueña lo vea. Si le gusta: sus mensajes rápidos y precios reales, sus tipos de evento, y guardar en la nube para usarlo de verdad (no hecho).
+
 ## 16-12-2026: BM Travel v2 rehecha (82b)
 - Por qué: Carlos rechazó la v1 (simple, sosa, sin fotos ni referencias reales, transición fea). Se rehizo desde cero en la misma carpeta `bm-travel/` (16 páginas: Inicio, Destinos, Paquetes, 8 fichas, Servicios, Nosotros, Preguntas, Contacto, Créditos de fotos).
 - Referencias vistas con capturas: Black Tomato, Intrepid, Journey Latin America y Much Better Adventures.
