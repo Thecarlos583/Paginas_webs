@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D&#39;Galance · Panel de seguimiento (vista previa)</title>
+<meta name="description" content="Vista previa del panel de seguimiento de contactos de Salón de Fiestas D&#39;Galance, Propatria, Caracas. Todos los contactos, montos y llamadas son de ejemplo.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="build" content="85-20261216-1213">
+<meta name="theme-color" content="#0C0B09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0B09'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23D4AF37' stroke-width='2'/%3E%3Ctext x='32' y='40' font-family='Georgia,serif' font-size='21' font-weight='700' fill='%23D4AF37' text-anchor='middle'%3EDG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="panel.css?v=85-20261216-1213">
+<style>:root{--fondo:#0C0B09;--superficie:#16140F;--elevada:#201D16;--acento:#D4AF37;--acento-2:#A67C27;--texto:#F3EBD8;--texto-2:#B7AE99;--tenue:#5E584D;--letra-titulos:"Playfair Display";--letra-texto:"Figtree"}</style>
+</head>
+<body>
+<!-- build 85-20261216-1213 -->
+<a class="saltar" href="#principal">Ir al contenido</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v2M12 20.2v2M1.8 12h2M20.2 12h2"/></symbol>
+  <symbol id="i-contactos" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.6-3.4 3.1-5.5 6.2-5.5s5.6 2.1 6.2 5.5"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M17.6 14.8c2 .7 3.3 2.5 3.6 5.2"/></symbol>
+  <symbol id="i-llamadas" viewBox="0 0 24 24"><path d="M5.2 3.5h3.3l1.6 4.4-2.2 1.4a11.5 11.5 0 0 0 6.8 6.8l1.4-2.2 4.4 1.6v3.3a1.7 1.7 0 0 1-1.8 1.7C10.9 20 4 13.1 3.5 5.3a1.7 1.7 0 0 1 1.7-1.8z"/></symbol>
+  <symbol id="i-resumen" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M6.5 17V11M11 17V6.5M15.5 17v-4.5M20 17V9"/></symbol>
+  <symbol id="i-mensajes" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10.5L6 19.8V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-4A8.2 8.2 0 1 1 8.4 19z"/><path d="M9.1 8.3c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c.6 1.2 1.6 2.1 2.8 2.7l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .4-.2.7-.6.9-.6.3-1.4.4-2.4 0-2.1-.8-3.8-2.5-4.6-4.5-.4-1.1-.3-2.2-.3-2.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-hecho" viewBox="0 0 24 24"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="2"/><path d="M15.5 8V5.5a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5H8"/></symbol>
+  <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-entra" viewBox="0 0 24 24"><path d="M18 6L6.5 17.5M6 9v9h9"/></symbol>
+  <symbol id="i-sale" viewBox="0 0 24 24"><path d="M6 18L17.5 6.5M9 6h9v9"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="cabecera">
+    <div class="marca">
+      <span class="marca-sello" aria-hidden="true">DG</span>
+      <span class="marca-texto"><strong>D&#39;Galance</strong><small>Panel de seguimiento</small></span>
+    </div>
+    <button class="chip-vista" type="button" data-abrir="hoja-info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Vista previa</button>
+  </header>
+
+  <nav class="nav" aria-label="Pantallas del panel">
+    <span class="nav-marcador" aria-hidden="true"></span>
+    <a href="#hoy" data-ir="hoy"><svg class="ico" aria-hidden="true"><use href="#i-hoy"/></svg><span>Hoy</span><b class="nav-cuenta" data-cuenta="hoy"></b></a>
+    <a href="#contactos" data-ir="contactos"><svg class="ico" aria-hidden="true"><use href="#i-contactos"/></svg><span>Contactos</span></a>
+    <a href="#llamadas" data-ir="llamadas"><svg class="ico" aria-hidden="true"><use href="#i-llamadas"/></svg><span>Llamadas</span></a>
+    <a href="#resumen" data-ir="resumen"><svg class="ico" aria-hidden="true"><use href="#i-resumen"/></svg><span>Resumen</span></a>
+    <a href="#mensajes" data-ir="mensajes"><svg class="ico" aria-hidden="true"><use href="#i-mensajes"/></svg><span>Mensajes</span></a>
+    <p class="nav-aviso">Vista previa con datos de ejemplo. Nada se guarda en servidores.</p>
+  </nav>
+
+  <main id="principal" class="principal" tabindex="-1">
+    <noscript><p class="sin-js">Esta vista previa necesita JavaScript activo para mostrar los contactos de ejemplo.</p></noscript>
+
+    <section class="pantalla" id="p-hoy" data-pantalla="hoy" aria-labelledby="t-hoy">
+      <div class="encabezado">
+        <p class="sobretitulo" data-fecha-hoy>Hoy</p>
+        <h1 id="t-hoy">Hoy le toca</h1>
+        <p class="aviso-ejemplo"><span aria-hidden="true"></span>Vista previa con datos de ejemplo</p>
+      </div>
+      <div class="hoy-rejilla">
+        <div class="mesa-tarjeta" id="mesa"></div>
+        <div class="hoy-lista">
+          <h2 class="subtitulo">Por escribir o llamar</h2>
+          <div id="lista-hoy" class="lista"></div>
+          <details class="hechos" id="hechos-hoy"><summary>Hechos hoy <b data-cuenta="hechos">0</b></summary><div class="lista" id="lista-hechos"></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="pantalla" id="p-contactos" data-pantalla="contactos" aria-labelledby="t-contactos" hidden>
+      <div class="encabezado">
+        <p class="sobretitulo">Todas las personas que escriben o llaman</p>
+        <h1 id="t-contactos">Contactos</h1>
+      </div>
+      <div class="buscador">
+        <svg class="ico" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <label class="oculto" for="buscar">Buscar contacto</label>
+        <input id="buscar" type="search" placeholder="Buscar por nombre, teléfono o nota" autocomplete="off">
+      </div>
+      <div class="filtros" role="group" aria-label="Filtrar por estado" id="filtro-estado"></div>
+      <div class="filtros" role="group" aria-label="Filtrar por tipo de evento" id="filtro-tipo"></div>
+      <div class="lista-cabeza">
+        <p id="conteo-contactos" aria-live="polite"></p>
+        <label class="orden"><span class="oculto">Ordenar</span>
+          <select id="orden">
+            <option value="recientes">Más recientes</option>
+            <option value="antiguos">Más tiempo sin hablar</option>
+            <option value="nombre">Por nombre</option>
+          </select>
+        </label>
+      </div>
+      <div id="lista-contactos" class="lista lista-doble"></div>
+      <button class="boton boton-suave ver-mas" type="button" id="ver-mas" hidden>Ver más contactos</button>
+      <div class="idea">
+        <p class="idea-etiqueta">Idea opcional</p>
+        <h3>Contacto desde su página</h3>
+        <p>Más adelante, el formulario de su página web podría crear el contacto aquí solo. En esta vista previa no está conectado: los contactos se agregan a mano en segundos.</p>
+      </div>
+    </section>
+
+    <section class="pantalla" id="p-llamadas" data-pantalla="llamadas" aria-labelledby="t-llamadas" hidden>
+      <div class="encabezado">
+        <p class="sobretitulo">Recibidas y hechas</p>
+        <h1 id="t-llamadas">Llamadas</h1>
+        <p class="nota-honesta">Cada llamada se anota aquí a mano, en segundos. El teléfono no las pasa solo.</p>
+      </div>
+      <button class="boton boton-principal ancho" type="button" data-abrir-llamada><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg>Anotar una llamada</button>
+      <div class="segmentos" role="group" aria-label="Mostrar llamadas" id="filtro-llamadas">
+        <button type="button" data-tipo="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-tipo="recibida" aria-pressed="false">Recibidas</button>
+        <button type="button" data-tipo="hecha" aria-pressed="false">Hechas</button>
+      </div>
+      <p class="semana" id="semana-llamadas"></p>
+      <div id="lista-llamadas"></div>
+      <button class="boton boton-suave ver-mas" type="button" id="ver-mas-llamadas" hidden>Ver días anteriores</button>
+    </section>
+
+    <section class="pantalla" id="p-resumen" data-pantalla="resumen" aria-labelledby="t-resumen" hidden>
+      <div class="encabezado">
+        <p class="sobretitulo">Cuántas personas y por qué evento</p>
+        <h1 id="t-resumen">Resumen del mes</h1>
+      </div>
+      <div class="mes-elegir">
+        <button type="button" class="flecha" id="mes-antes" aria-label="Mes anterior"><svg class="ico" aria-hidden="true"><use href="#i-izq"/></svg></button>
+        <p><strong id="mes-nombre">Mes</strong><small id="mes-nota"></small></p>
+        <button type="button" class="flecha" id="mes-despues" aria-label="Mes siguiente"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button>
+      </div>
+      <div id="resumen" class="resumen-rejilla"></div>
+    </section>
+
+    <section class="pantalla" id="p-mensajes" data-pantalla="mensajes" aria-labelledby="t-mensajes" hidden>
+      <div class="encabezado">
+        <p class="sobretitulo">Respuestas guardadas para copiar o enviar</p>
+        <h1 id="t-mensajes">Mensajes rápidos</h1>
+      </div>
+      <button class="boton boton-principal ancho" type="button" id="nuevo-mensaje"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg>Nuevo mensaje</button>
+      <div id="lista-mensajes" class="lista lista-doble"></div>
+    </section>
+
+    <footer class="pie">
+      <p class="pie-aviso">Vista previa con datos de ejemplo</p>
+      <p>Salón de Fiestas D&#39;Galance · Propatria, Caracas. Los contactos, teléfonos, paquetes y montos son de ejemplo; los cambios que haga quedan solo en este teléfono.</p>
+      <p class="pie-acciones"><button type="button" class="enlace" id="restaurar">Volver a los datos de ejemplo</button><span class="build">Versión 85-20261216-1213</span></p>
+    </footer>
+  </main>
+
+  <button class="fab" type="button" id="fab" data-abrir-contacto><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar contacto</span></button>
+</div>
+
+<!-- Hojas -->
+<dialog class="hoja" id="hoja-contacto" aria-labelledby="hc-titulo">
+  <form method="dialog" class="hoja-cuerpo" id="form-contacto" novalidate>
+    <div class="hoja-cabeza"><h2 id="hc-titulo">Nuevo contacto</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+    <div class="crono" id="hc-crono" hidden aria-hidden="true"><span class="crono-esfera"><b id="hc-crono-s">0</b><small>s</small></span><span class="crono-texto">Cronómetro de carga: la meta es guardarlo en menos de 15 segundos.</span></div>
+    <p class="hoja-nota" id="hc-nota">Nombre, teléfono y tipo de evento. Lo demás es opcional.</p>
+    <label class="campo"><span>Nombre</span><input name="nombre" autocomplete="off" required placeholder="Ej.: María Pérez"></label>
+    <label class="campo"><span>Teléfono</span><input name="telefono" type="tel" inputmode="tel" autocomplete="off" required placeholder="0000-000-0000"></label>
+    <fieldset class="campo"><legend>Tipo de evento</legend><div class="opciones" data-grupo="tipo"></div></fieldset>
+    <fieldset class="campo"><legend>Llegó por</legend><div class="opciones" data-grupo="origen"></div></fieldset>
+    <label class="campo"><span>Fecha tentativa del evento <em>(texto, opcional)</em></span><input name="fechaEvento" autocomplete="off" placeholder="Ej.: finales de marzo"></label>
+    <fieldset class="campo" data-solo-nuevo><legend>Próximo seguimiento</legend><div class="opciones" data-grupo="proximo"></div></fieldset>
+    <label class="campo"><span>Nota <em>(opcional)</em></span><textarea name="nota" rows="2" placeholder="Ej.: quiere decoración en dorado"></textarea></label>
+    <p class="error-form" id="hc-error" role="alert"></p>
+    <button class="boton boton-principal ancho" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-hecho"/></svg><span id="hc-guardar">Guardar contacto</span></button>
+  </form>
+</dialog>
+
+<dialog class="hoja" id="hoja-ficha" aria-labelledby="hf-nombre">
+  <div class="hoja-cuerpo" id="ficha"></div>
+</dialog>
+
+<dialog class="hoja" id="hoja-llamada" aria-labelledby="hl-titulo">
+  <form method="dialog" class="hoja-cuerpo" id="form-llamada" novalidate>
+    <div class="hoja-cabeza"><h2 id="hl-titulo">Anotar llamada</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+    <label class="campo"><span>¿Con quién habló?</span><input name="quien" list="lista-nombres" autocomplete="off" required placeholder="Escriba el nombre"></label>
+    <datalist id="lista-nombres"></datalist>
+    <p class="hoja-nota" id="hl-nuevo" hidden>No está en sus contactos: se agrega como contacto nuevo que llegó por llamada.</p>
+    <fieldset class="campo"><legend>La llamada fue</legend><div class="opciones" data-grupo="direccion"></div></fieldset>
+    <fieldset class="campo"><legend>Resultado</legend><div class="opciones" data-grupo="resultado"></div></fieldset>
+    <label class="campo"><span>Nota <em>(opcional)</em></span><input name="nota" autocomplete="off" placeholder="Ej.: llamar de nuevo el viernes"></label>
+    <p class="error-form" id="hl-error" role="alert"></p>
+    <button class="boton boton-principal ancho" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-hecho"/></svg>Guardar llamada</button>
+  </form>
+</dialog>
+
+<dialog class="hoja" id="hoja-mensaje" aria-labelledby="hm-titulo">
+  <form method="dialog" class="hoja-cuerpo" id="form-mensaje" novalidate>
+    <div class="hoja-cabeza"><h2 id="hm-titulo">Editar mensaje</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+    <label class="campo"><span>Título</span><input name="titulo" autocomplete="off" required></label>
+    <label class="campo"><span>Mensaje</span><textarea name="texto" rows="7" required></textarea></label>
+    <p class="error-form" id="hm-error" role="alert"></p>
+    <div class="fila-botones">
+      <button class="boton boton-suave" type="button" id="hm-borrar">Borrar</button>
+      <button class="boton boton-principal" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-hecho"/></svg>Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="hoja hoja-corta" id="hoja-posponer" aria-labelledby="hp-titulo">
+  <div class="hoja-cuerpo">
+    <div class="hoja-cabeza"><h2 id="hp-titulo">Posponer</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+    <p class="hoja-nota" id="hp-quien"></p>
+    <div class="lista-opciones">
+      <button type="button" class="opcion-grande" data-dias="1">Mañana<small data-cuando="1"></small></button>
+      <button type="button" class="opcion-grande" data-dias="3">En 3 días<small data-cuando="3"></small></button>
+      <button type="button" class="opcion-grande" data-dias="7">En una semana<small data-cuando="7"></small></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="hoja" id="hoja-info" aria-labelledby="hi-titulo">
+  <div class="hoja-cuerpo">
+    <div class="hoja-cabeza"><h2 id="hi-titulo">Sobre esta vista previa</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+    <ul class="info-lista">
+      <li><strong>Datos de ejemplo.</strong> Solo el nombre Salón de Fiestas D&#39;Galance y Propatria, Caracas son reales. Contactos, teléfonos, paquetes, montos y llamadas son inventados para mostrar cómo funciona.</li>
+      <li><strong>Pruébelo con confianza.</strong> Puede agregar contactos, marcar seguimientos como hechos o editar mensajes. Los cambios quedan solo en este teléfono y no se envían a ningún servidor.</li>
+      <li><strong>WhatsApp.</strong> Los botones abren WhatsApp con el mensaje ya escrito. En la vista previa van a un número de ejemplo; con sus contactos reales, abren el chat de cada persona.</li>
+      <li><strong>Lo que no hace.</strong> No lee sus mensajes de WhatsApp ni sus llamadas por sí solo, y no maneja fechas libres ni reservas: es para no perder a nadie de vista.</li>
+    </ul>
+    <button class="boton boton-principal ancho" type="button" data-cerrar>Entendido</button>
+  </div>
+</dialog>
+
+<div class="aviso-flotante" id="aviso" role="status" aria-live="polite"><span id="aviso-texto"></span><button type="button" id="aviso-deshacer" hidden>Deshacer</button></div>
+
+<script src="config.js?v=85-20261216-1213"></script>
+<script src="panel.js?v=85-20261216-1213"></script>
+</body>
+</html>
