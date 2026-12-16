@@ -1,5 +1,15 @@
 # ESTADO de Paginas_webs
 
+## 16-12-2026: BM Travel v2 rehecha (82b)
+- Por qué: Carlos rechazó la v1 (simple, sosa, sin fotos ni referencias reales, transición fea). Se rehizo desde cero en la misma carpeta `bm-travel/` (16 páginas: Inicio, Destinos, Paquetes, 8 fichas, Servicios, Nosotros, Preguntas, Contacto, Créditos de fotos).
+- Referencias vistas con capturas: Black Tomato, Intrepid, Journey Latin America y Much Better Adventures.
+- Fotos reales de los destinos por enlace desde Wikimedia Commons (37, con licencias libres y créditos en `creditos.html`), sin descargar nada. Todas probadas con curl y en el navegador recorriendo la página: 0 rotas. Solo tamaños estándar 960/1920 para no pegar con el límite de Wikimedia.
+- Escena firma nueva E28 «La ventanilla del avión» (cortina que baja y sube con el paisaje del destino, tablero de salidas, nombre en letras de tablero). Novedad N-04 «Reloj de dos ciudades» (hora en Mérida y en el destino, en vivo). Letras Big Shoulders Display / Literata; noche, ultramar y amarillo de pista.
+- Transición: se quitó la de la v1. Ahora no hay animación entre páginas; se adelanta la carga con speculationrules para que el cambio sea instantáneo y sin parpadeo.
+- Generador nuevo: `contexto-claude-code/_generadores/agencia_ventanilla.py` (+ `_estilos.css`, `_sitio.js`); configuración única en `agencia_ventanilla_datos/bm-travel.json` (nombre, ciudad, WhatsApp, colores, fotos y en qué parte va cada una). El viejo `agencia_pasaporte.py` queda de respaldo.
+- Verificado: verificador con cruces en 0 errores (37 avisos, todos enlaces de créditos); 360, 390, 430 y 1440 sin desbordes; ventanilla, buscador y formulario probados. Publicado: las 16 páginas responden 200 en GitHub Pages con la marca `82b-20261216-0509`.
+- Falta: que Beatriz la vea; si le gusta, sus paquetes, precios, dirección, horario, logo y fotos propias.
+
 ## 15-12-2026: BM Travel, vista previa (prompt 82)
 - Hecho: web completa de 15 páginas en `bm-travel/` (Inicio, Destinos, Paquetes, 8 fichas de paquete, Servicios, Nosotros, Preguntas, Contacto). Solo «BM Travel» y «Mérida» son reales; todo lo demás va marcado «Vista previa con datos de ejemplo». WhatsApp de Beatriz (+58 414-7464971) en un solo lugar de configuración. Sin fotos descargadas: afiches de destino, Sierra Nevada y pasaporte hechos en código (SVG y CSS), por pedido del prompt. noindex.
 - Escena firma E27: el pasaporte que se sella (la página se voltea y cae el sello «Salida MRD»). Novedad N-03: el punto de salida (Mérida, El Vigía, Caracas, Cúcuta) redibuja las rutas de la carta, recalcula las distancias reales y cambia el mensaje de WhatsApp.
