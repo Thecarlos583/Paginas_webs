@@ -1,5 +1,13 @@
 # ESTADO de Paginas_webs
 
+## 16-12-2026: Travels HG, vista previa de agencia de viajes (prompt 84)
+- Hecho: web completa de 18 páginas en `travels-hg/` (Inicio, Destinos, Paquetes, 10 fichas de paquete, Servicios, Nosotros, Preguntas frecuentes, Contacto, Créditos de fotos). Solo «Travels HG» y «Barquisimeto» son reales; lo demás va marcado «Vista previa con datos de ejemplo» (pie y cada ficha). WhatsApp de Travels HG (+58 412-3175042) en un solo lugar de configuración. Sin reservas ni pagos en línea: cada paquete abre WhatsApp con su nombre. noindex.
+- Escena firma: E11 «Rosa de rumbos», los destinos en su rumbo y distancia reales desde Barquisimeto, se gira con el dedo o con flechas, filtro Venezuela/Exterior. Novedad N-06 «Crepúsculo de hoy»: salida y puesta del sol reales de la ciudad, calculadas en el navegador, con el arco del día. Planificador montado en la portada: lo que se elige (mes, personas) se suma a todos los botones de WhatsApp.
+- Fotos: de Wikimedia Commons por enlace (nada descargado), créditos en `creditos.html`. El prompt pedía imágenes propias en SVG, pero la v1 de BM Travel hecha así se rechazó por «sin fotos»; por eso se usaron fotos reales por enlace y lo gráfico (rosa, arco del sol, cotización) en código.
+- Generador reutilizable para la próxima agencia: `contexto-claude-code/_generadores/agencia_rumbos.py` + `_estilos.css` + `_sitio.js`; configuración única en `agencia_rumbos_datos/travels-hg.json` (nombre, ciudad, origen con coordenadas, número, colores, fotos, destinos y paquetes). Uso: `python agencia_rumbos.py travels-hg`. DESIGN en `contexto-claude-code/clientes/travels-hg/DESIGN.md`.
+- Verificado: verificador en 0 errores; 360, 390 y 1440 sin desbordes; rosa (toque, arrastre, flechas, filtro), pestañas, filtros de paquetes y destinos, visor, índice y formulario probados. Publicado: las 18 páginas responden 200 en GitHub Pages con la marca `84-20261216-1606`.
+- Falta: respuesta de Travels HG; con su material, logo, dirección exacta, horario, paquetes, precios y fotos reales.
+
 ## 16-12-2026: D'Galance, panel de seguimiento de contactos (prompt 85)
 - Hecho: vista previa de un panel para el teléfono (no es un bot) en `dgalance-panel/`, para Salón de Fiestas D'Galance (Propatria, Caracas). Cinco pantallas: Hoy, Contactos, Llamadas, Resumen del mes y Mensajes rápidos. Todo de ejemplo salvo el nombre y la zona; aviso «Vista previa con datos de ejemplo» en Hoy, en el pie y en el menú lateral. WhatsApp al número de ejemplo. noindex. Cambios en localStorage (con try/catch), nada en servidores.
 - Colores, letras y tono tomados de dgalanceweb.netlify.app (abierta en Chrome): negro, dorado #D4AF37 / #A67C27, Playfair Display; texto en Figtree.
