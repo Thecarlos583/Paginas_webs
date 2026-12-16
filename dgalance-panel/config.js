@@ -1,4 +1,4 @@
-/* Configuración del panel: Salón de Fiestas D'Galance (build 85-20261216-1213) */
+/* Configuración del panel: Salón de Fiestas D'Galance (build 85-20261216-1610) */
 window.SEGUIMIENTO_CONFIG = {
  "id": "dgalance",
  "negocio": "Salón de Fiestas D'Galance",
@@ -29,59 +29,79 @@ window.SEGUIMIENTO_CONFIG = {
    "id": "quince",
    "nombre": "15 años",
    "enMensaje": "fiesta de 15 años",
-   "peso": 34
+   "peso": 40,
+   "plural": "los 15 años",
+   "confirmaEjemplo": 0.55
   },
   {
    "id": "matrimonio",
    "nombre": "Matrimonio",
    "enMensaje": "matrimonio",
-   "peso": 26
+   "peso": 25,
+   "plural": "los matrimonios",
+   "confirmaEjemplo": 2.8
   },
   {
    "id": "cumple",
    "nombre": "Cumpleaños",
    "enMensaje": "cumpleaños",
-   "peso": 17
+   "peso": 15,
+   "plural": "los cumpleaños",
+   "confirmaEjemplo": 0.9
   },
   {
    "id": "bautizo",
    "nombre": "Bautizo",
    "enMensaje": "bautizo",
-   "peso": 9
+   "peso": 8,
+   "plural": "los bautizos",
+   "confirmaEjemplo": 1.1
   },
   {
    "id": "corporativo",
    "nombre": "Corporativo",
    "enMensaje": "evento corporativo",
-   "peso": 8
+   "peso": 7,
+   "plural": "los eventos corporativos",
+   "confirmaEjemplo": 1.0
   },
   {
    "id": "otro",
    "nombre": "Otro",
    "enMensaje": "evento",
-   "peso": 6
+   "peso": 5,
+   "plural": "los otros eventos",
+   "confirmaEjemplo": 0.7
   }
  ],
  "origenes": [
   {
    "id": "whatsapp",
    "nombre": "WhatsApp",
-   "peso": 52
+   "peso": 49,
+   "por": "por WhatsApp",
+   "confirmaEjemplo": 1.0
   },
   {
    "id": "llamada",
    "nombre": "Llamada",
-   "peso": 18
+   "peso": 18,
+   "por": "por llamada",
+   "confirmaEjemplo": 1.15
   },
   {
    "id": "instagram",
    "nombre": "Instagram",
-   "peso": 21
+   "peso": 21,
+   "por": "por Instagram",
+   "confirmaEjemplo": 0.6
   },
   {
    "id": "referido",
    "nombre": "Referido",
-   "peso": 9
+   "peso": 12,
+   "por": "por referido",
+   "confirmaEjemplo": 2.1
   }
  ],
  "estados": [
@@ -180,7 +200,8 @@ window.SEGUIMIENTO_CONFIG = {
   "mesesAnteriores": [
    108,
    117,
-   101
+   101,
+   112
   ],
   "nombres": [
    "María",
@@ -287,7 +308,8 @@ window.SEGUIMIENTO_CONFIG = {
    "Quiere pasar a ver el salón el sábado.",
    "Le enviamos los paquetes por WhatsApp.",
    "Estaba manejando, que la llamen en la tarde."
-  ]
+  ],
+  "nota": "confirmaEjemplo solo mueve los datos de ejemplo; con contactos reales no se usa."
  },
- "build": "85-20261216-1213"
+ "build": "85-20261216-1610"
 };

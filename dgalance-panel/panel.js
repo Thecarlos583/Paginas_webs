@@ -58,7 +58,7 @@
   function azar(seed) { var a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function elegir(r, lista) { return lista[Math.floor(r() * lista.length)]; }
   function pesado(r, lista) { var tot = 0, i; for (i = 0; i < lista.length; i++) tot += lista[i].peso || 1; var x = r() * tot; for (i = 0; i < lista.length; i++) { x -= lista[i].peso || 1; if (x <= 0) return lista[i]; } return lista[lista.length - 1]; }
-  function repartir(r, tabla) { var x = r() * 100; for (var k in tabla) { x -= tabla[k]; if (x <= 0) return k; } return Object.keys(tabla).pop(); }
+  function repartir(r, tabla) { var tot = 0, k0; for (k0 in tabla) tot += tabla[k0]; var x = r() * tot; for (var k in tabla) { x -= tabla[k]; if (x <= 0) return k; } return Object.keys(tabla).pop(); }
 
   function fechaEventoTexto(r, desde) {
     if (r() < .14) return 'Por definir';
@@ -88,10 +88,18 @@
         var edad = dias(iso(f), HOY);
         var tablaEstado = edad <= 2 ? { nuevo: 55, contestado: 35, cotizado: 10 }
           : edad <= 10 ? { nuevo: 8, contestado: 30, cotizado: 30, seguimiento: 22, confirmado: 4, nosiguio: 6 }
-          : edad <= 30 ? { contestado: 10, cotizado: 18, seguimiento: 22, confirmado: 12, nosiguio: 38 }
-          : { cotizado: 6, seguimiento: 8, confirmado: 14, nosiguio: 72 };
-        var est = repartir(r, tablaEstado);
+          : edad <= 30 ? { nuevo: 3, contestado: 10, cotizado: 18, seguimiento: 22, confirmado: 12, nosiguio: 38 }
+          : { nuevo: 2, cotizado: 6, seguimiento: 8, confirmado: 14, nosiguio: 72 };
         var t = pesado(r, C.tiposEvento), o = pesado(r, C.origenes);
+        // en los datos de ejemplo cada tipo y cada origen confirma distinto, para que la analítica tenga qué mostrar
+        if (tablaEstado.confirmado && edad > 10) tablaEstado.confirmado *= (t.confirmaEjemplo || 1) * (o.confirmaEjemplo || 1);
+        var est = repartir(r, tablaEstado);
+        var etapa = { nuevo: 0, contestado: 1, cotizado: 2, seguimiento: 3, confirmado: 4 }[est];
+        if (est === 'nosiguio') etapa = repartir(r, { 0: 12, 1: 36, 2: 37, 3: 15 }) * 1;
+        var lento = 1 + 0.14 * k, u = r(), resp;
+        if (o.id === 'llamada') resp = 0;
+        else if (etapa === 0) resp = null;
+        else resp = Math.round((u < .6 ? 3 + r() * 47 : u < .86 ? 60 + r() * 240 : u < .96 ? 360 + r() * 840 : 1440 + r() * 600) * lento);
         var ult = est === 'nuevo' ? f : sumar(f, Math.min(edad, Math.floor(r() * Math.min(edad + 1, 15))));
         if (ult > hoy) ult = hoy;
         var nota = r() < .78 ? elegir(r, E.notas[t.id] || E.notas.otro) : '';
@@ -101,8 +109,7 @@
           id: 'c' + n,
           nombre: elegir(r, E.nombres) + ' ' + elegir(r, E.apellidos),
           telefono: '0000-000-' + ('000' + n).slice(-4),
-          tipo: t.id, origen: o.id, estado: est,
-          cotizo: est === 'cotizado' || est === 'seguimiento' || est === 'confirmado' || (est === 'nosiguio' && r() < .45),
+          tipo: t.id, origen: o.id, estado: est, etapa: etapa, respuestaMin: resp, cotizo: etapa >= 2,
           fechaEvento: fechaEventoTexto(r, f),
           creado: iso(f), ultimo: iso(ult), proximo: null, nota: nota
         });
@@ -142,13 +149,13 @@
       }
     }
     return {
-      fecha: HOY, version: 1, contactos: contactos, llamadas: llamadas, hechos: [],
+      fecha: HOY, version: 2, contactos: contactos, llamadas: llamadas, hechos: [],
       mensajes: C.mensajesRapidos.map(function (m, i) { return { id: 'm' + (i + 1), titulo: m.titulo, texto: m.texto, ejemplo: !!m.ejemplo }; })
     };
   }
 
   var guardado = leer();
-  var S = guardado && guardado.fecha === HOY && guardado.version === 1 ? guardado : generar();
+  var S = guardado && guardado.fecha === HOY && guardado.version === 2 ? guardado : generar();
 
   /* ---------- WhatsApp ---------- */
   function saludo() { var h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
@@ -317,6 +324,7 @@
     var antes = copiaDe(S);
     var tarjeta = $('#lista-hoy [data-id="' + id + '"]');
     var aplicar = function () {
+      if (c.estado === 'nuevo') tocarEtapa(c, 'contestado');
       var prox = abierto(c) ? iso(sumar(hoyD(), C.diasEntreSeguimientos || 3)) : null;
       S.hechos.push({ id: id, previo: c.proximo, previoUltimo: c.ultimo, proximo: prox });
       c.ultimo = HOY; c.proximo = prox;
@@ -324,6 +332,13 @@
       avisar(prox ? 'Hecho. Le toca de nuevo el ' + fechaLarga(deIso(prox)) + '.' : 'Hecho.', function () { S = antes; guardar(); pintarTodo(); avisar('Listo, se deshizo.'); });
     };
     if (tarjeta && !REDUCIDO) { tarjeta.classList.add('sale'); setTimeout(aplicar, 280); } else aplicar();
+  }
+  // al pasar de etapa se anota hasta dónde llegó y, si era la primera respuesta, cuánto tardó
+  function tocarEtapa(c, est) {
+    var idx = { nuevo: 0, contestado: 1, cotizado: 2, seguimiento: 3, confirmado: 4 }[est];
+    if (idx != null && (c.etapa == null || idx > c.etapa)) c.etapa = idx;
+    if (est !== 'nuevo' && c.respuestaMin == null) c.respuestaMin = c.origen === 'llamada' ? 0 : Math.max(1, Math.round((Date.now() - deIso(c.creado).getTime()) / 60000));
+    if (c.etapa >= 2) c.cotizo = true;
   }
   function deshacerHecho(id) {
     var i = S.hechos.map(function (h) { return h.id; }).indexOf(id); if (i < 0) return;
@@ -349,7 +364,7 @@
   }
 
   /* ---------- CONTACTOS ---------- */
-  var filtro = { estado: 'todos', tipo: 'todos', q: '', orden: 'recientes', mes: null, sin: false, ver: 24 };
+  var filtro = { estado: 'todos', tipo: 'todos', q: '', orden: 'recientes', mes: null, sin: false, sinResp: false, ver: 24 };
   function sinSeguimiento(c) { return abierto(c) && (!c.proximo || dias(c.proximo, HOY) > 3); }
   function filtrados() {
     var q = normal(filtro.q);
@@ -358,6 +373,7 @@
       if (filtro.tipo !== 'todos' && c.tipo !== filtro.tipo) return false;
       if (filtro.mes && mesClave(c.creado) !== filtro.mes) return false;
       if (filtro.sin && !sinSeguimiento(c)) return false;
+      if (filtro.sinResp && !sinRespuesta(c)) return false;
       if (q && normal(c.nombre + ' ' + c.telefono + ' ' + c.nota + ' ' + c.fechaEvento).indexOf(q) < 0) return false;
       return true;
     });
@@ -369,7 +385,7 @@
     return l;
   }
   function pintarFiltros() {
-    var base = S.contactos.filter(function (c) { return (!filtro.mes || mesClave(c.creado) === filtro.mes) && (!filtro.sin || sinSeguimiento(c)); });
+    var base = S.contactos.filter(function (c) { return (!filtro.mes || mesClave(c.creado) === filtro.mes) && (!filtro.sin || sinSeguimiento(c)) && (!filtro.sinResp || sinRespuesta(c)); });
     var cuenta = function (campo, v) { return base.filter(function (c) { return c[campo] === v; }).length; };
     $('#filtro-estado').innerHTML = '<button type="button" class="filtro" data-f-estado="todos" aria-pressed="' + (filtro.estado === 'todos') + '">Todos <small>' + base.length + '</small></button>' +
       C.estados.map(function (e) { return '<button type="button" class="filtro" data-f-estado="' + e.id + '" aria-pressed="' + (filtro.estado === e.id) + '">' + esc(e.nombre) + ' <small>' + cuenta('estado', e.id) + '</small></button>'; }).join('');
@@ -388,6 +404,7 @@
     var extra = [];
     if (filtro.mes) extra.push('de ' + nombreMes(filtro.mes).toLowerCase());
     if (filtro.sin) extra.push('sin seguimiento');
+    if (filtro.sinResp) extra.push('sin respuesta');
     $('#conteo-contactos').innerHTML = '<b>' + l.length + '</b> ' + (l.length === 1 ? 'contacto' : 'contactos') + (extra.length ? ' ' + esc(extra.join(', ')) + ' · <button type="button" class="enlace" data-quitar-extra>Quitar</button>' : '');
     $('#lista-contactos').innerHTML = l.length ? l.slice(0, filtro.ver).map(filaContacto).join('')
       : '<div class="vacio"><strong>Sin resultados</strong>Pruebe con otro nombre o quite algún filtro.</div>';
@@ -481,7 +498,7 @@
       return;
     }
     var prox = +(valorGrupo(f, 'proximo') || 1);
-    var nuevo = Object.assign({ id: 'n' + Date.now().toString(36), estado: 'nuevo', cotizo: false, creado: HOY, ultimo: HOY, proximo: iso(sumar(hoyD(), prox)) }, datos);
+    var nuevo = Object.assign({ id: 'n' + Date.now().toString(36), estado: 'nuevo', etapa: 0, respuestaMin: null, cotizo: false, creado: HOY, ultimo: HOY, proximo: iso(sumar(hoyD(), prox)) }, datos);
     var seg = cronoParar();
     cerrar('hoja-contacto');
     conDeshacer(primerNombre(nombre) + ' ya está en sus contactos. Lo guardó en ' + seg + (seg === 1 ? ' segundo.' : ' segundos.') + (prox === 0 ? ' También está en la mesa de hoy.' : ''), function () { S.contactos.unshift(nuevo); });
@@ -532,53 +549,168 @@
     var res = valorGrupo(f, 'resultado') || C.resultadosLlamada[0];
     cerrar('hoja-llamada');
     conDeshacer('Llamada anotada' + (c ? '.' : ' y contacto nuevo creado.'), function () {
-      if (!c) { c = { id: 'n' + Date.now().toString(36), nombre: quien, telefono: 'Por anotar', tipo: C.tiposEvento[C.tiposEvento.length - 1].id, origen: 'llamada', estado: 'nuevo', cotizo: false, fechaEvento: 'Por definir', creado: HOY, ultimo: HOY, proximo: iso(sumar(hoyD(), 1)), nota: '' }; S.contactos.unshift(c); }
+      if (!c) { c = { id: 'n' + Date.now().toString(36), nombre: quien, telefono: 'Por anotar', tipo: C.tiposEvento[C.tiposEvento.length - 1].id, origen: 'llamada', estado: 'nuevo', etapa: 1, respuestaMin: 0, cotizo: false, fechaEvento: 'Por definir', creado: HOY, ultimo: HOY, proximo: iso(sumar(hoyD(), 1)), nota: '' }; S.contactos.unshift(c); }
       if (res !== 'No contestó') c.ultimo = HOY;
-      if (res === 'Confirmó su evento') { c.estado = 'confirmado'; c.cotizo = true; }
+      if (res === 'Confirmó su evento') { c.estado = 'confirmado'; c.cotizo = true; c.etapa = 4; }
       S.llamadas.push({ id: 'l' + Date.now().toString(36), contacto: c.id, fecha: HOY, hora: pad(ahora.getHours()) + ':' + pad(ahora.getMinutes()), direccion: valorGrupo(f, 'direccion') || 'recibida', resultado: res, nota: f.nota.value.trim() });
     });
     filtroLlamadas = 'todas';
   }
 
-  /* ---------- RESUMEN ---------- */
-  var mesVista = HOY.slice(0, 7);
+  /* ---------- ANALÍTICA DE CONTACTOS ---------- */
+  var mesVista = null;
   function mesesDisponibles() { var m = {}; S.contactos.forEach(function (c) { m[mesClave(c.creado)] = 1; }); return Object.keys(m).sort(); }
+  function delMes(clave) { return S.contactos.filter(function (c) { return mesClave(c.creado) === clave; }); }
+  function fmtMin(m) {
+    if (m == null || isNaN(m)) return 'Sin datos';
+    m = Math.round(m);
+    if (m < 60) return m + ' min';
+    if (m < 1440) { var h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); }
+    var d = Math.round(m / 1440); return d + (d === 1 ? ' día' : ' días');
+  }
+  function sinRespuesta(c) { return c.respuestaMin == null && c.estado === 'nuevo' && dias(c.creado, HOY) > 3; }
+  function respuestas(lista) { return lista.filter(function (c) { return c.origen !== 'llamada' && c.respuestaMin != null; }).map(function (c) { return c.respuestaMin; }); }
+  function promedio(a) { if (!a.length) return null; var s = 0; a.forEach(function (x) { s += x; }); return s / a.length; }
+  function porc(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+  function grupos(lista, campo, catalogo) {
+    return catalogo.map(function (g) {
+      var del = lista.filter(function (c) { return c[campo] === g.id; });
+      var conf = del.filter(function (c) { return c.estado === 'confirmado'; }).length;
+      return { g: g, n: del.length, conf: conf, tasa: del.length ? conf / del.length : 0, pocos: del.length < 10 };
+    });
+  }
+  function masContactos(gs) { var o = gs.slice().sort(function (a, b) { return b.n - a.n; }); return o[0] && o[0].n ? o[0] : null; }
+  function confirmaMas(gs) { var o = gs.filter(function (x) { return !x.pocos && x.conf > 0; }).sort(function (a, b) { return b.tasa - a.tasa || b.n - a.n; }); return o[0] || null; }
+  function lista(nombres) { return nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : nombres[0]; }
+
+  /* La lectura sale de reglas fijas: nunca de IA ni de predicciones */
+  function lectura(total, tipos, origenes) {
+    if (total < 10) return ['Este mes hay menos de 10 contactos: con tan pocos todavía no se saca ninguna conclusión.'];
+    var f = [], pct = function (x) { return Math.round(x * 100); };
+    var confTotal = 0; tipos.forEach(function (x) { confTotal += x.conf; });
+    var comparar = confTotal >= 5;
+    var topT = masContactos(tipos), mejT = comparar ? confirmaMas(tipos) : null;
+    if (topT && !topT.pocos) {
+      var s = cap(topT.g.plural) + ' son el ' + porc(topT.n, total) + ' % de sus contactos';
+      if (mejT && mejT.g.id !== topT.g.id && mejT.tasa - topT.tasa >= .05) s += ', pero ' + mejT.g.plural + ' confirman más (' + pct(mejT.tasa) + ' % contra ' + pct(topT.tasa) + ' %).';
+      else if (mejT && mejT.g.id !== topT.g.id) s += ', y confirman parecido a ' + mejT.g.plural + ' (' + pct(topT.tasa) + ' % y ' + pct(mejT.tasa) + ' %).';
+      else if (comparar && topT.conf > 0) s += ' y también son los que más confirman (' + pct(topT.tasa) + ' %).';
+      else s += '.';
+      f.push(s);
+    }
+    var topO = masContactos(origenes), mejO = comparar ? confirmaMas(origenes) : null;
+    if (topO && !topO.pocos) {
+      var o = 'Le llegan más personas ' + topO.g.por + ' (' + porc(topO.n, total) + ' %)';
+      if (mejO && mejO.g.id !== topO.g.id && mejO.tasa - topO.tasa >= .05) o += ', pero las que llegan ' + mejO.g.por + ' confirman más (' + pct(mejO.tasa) + ' % contra ' + pct(topO.tasa) + ' %).';
+      else if (mejO && mejO.g.id !== topO.g.id) o += ', y confirman parecido a las que llegan ' + mejO.g.por + ' (' + pct(topO.tasa) + ' % y ' + pct(mejO.tasa) + ' %).';
+      else if (comparar && topO.conf > 0) o += ', y ese origen también es el que más confirma (' + pct(topO.tasa) + ' %).';
+      else o += '.';
+      f.push(o);
+    }
+    if (!comparar) f.push('Hay ' + (confTotal === 1 ? 'una sola confirmación' : confTotal + ' confirmaciones') + ' en este mes: todavía son pocas para decir qué tipo de evento u origen confirma más.');
+    var chicos = tipos.filter(function (x) { return x.pocos; }).map(function (x) { return x.g.plural; })
+      .concat(origenes.filter(function (x) { return x.pocos; }).map(function (x) { return 'los que llegaron ' + x.g.por; }));
+    if (chicos.length) f.push('Con menos de 10 contactos no se saca conclusión de ' + lista(chicos) + '.');
+    return f;
+  }
+
+  function filasGrupo(gs, total) {
+    var confTot = 0; gs.forEach(function (x) { confTot += x.conf; });
+    var top = masContactos(gs), mej = confTot >= 5 ? confirmaMas(gs) : null;
+    var max = Math.max.apply(null, gs.map(function (x) { return x.n; }).concat([1]));
+    return '<ul class="grupos">' + gs.slice().sort(function (a, b) { return b.n - a.n; }).map(function (x, k) {
+      var marcas = '';
+      if (top && x.g.id === top.g.id) marcas += '<em class="marca-g">Más contactos</em>';
+      if (mej && x.g.id === mej.g.id) marcas += '<em class="marca-g oro">Confirma más</em>';
+      if (x.pocos) marcas += '<em class="marca-g tenue">Menos de 10</em>';
+      return '<li class="grupo' + (x.pocos ? ' pocos' : '') + '">' +
+        '<div class="grupo-cabeza"><span class="grupo-nombre">' + esc(x.g.nombre) + '</span>' + marcas + '</div>' +
+        '<div class="grupo-datos"><span class="barra" aria-hidden="true"><i style="--v:' + (x.n * 100 / max).toFixed(1) + '%;--d:' + (k * 0.05) + 's"></i></span>' +
+        '<b>' + x.n + '<small>' + porc(x.n, total) + ' %</small></b></div>' +
+        '<p class="grupo-conf">' + (x.pocos ? 'Confirmaron ' + x.conf + ' · pocos datos para comparar' : 'Confirmaron <strong>' + x.conf + '</strong> de ' + x.n + ' · <strong>' + Math.round(x.tasa * 100) + ' %</strong>') + '</p></li>';
+    }).join('') + '</ul>';
+  }
+
   function pintarResumen() {
-    var meses = mesesDisponibles(), i = meses.indexOf(mesVista);
-    if (i < 0) { mesVista = meses[meses.length - 1]; i = meses.length - 1; }
+    var meses = mesesDisponibles();
+    if (!mesVista || meses.indexOf(mesVista) < 0) mesVista = meses.length > 1 ? meses[meses.length - 2] : meses[meses.length - 1];
+    var i = meses.indexOf(mesVista);
     $('#mes-antes').disabled = i <= 0; $('#mes-despues').disabled = i >= meses.length - 1;
     $('#mes-nombre').textContent = nombreMes(mesVista);
     var esActual = mesVista === HOY.slice(0, 7);
-    $('#mes-nota').textContent = esActual ? 'Hasta hoy, ' + fechaCorta(HOY) : 'Mes completo';
-    var del = S.contactos.filter(function (c) { return mesClave(c.creado) === mesVista; });
-    var total = del.length;
-    var anterior = i > 0 ? S.contactos.filter(function (c) { return mesClave(c.creado) === meses[i - 1]; }).length : null;
-    var cot = del.filter(function (c) { return c.cotizo; }).length;
-    var conf = del.filter(function (c) { return c.estado === 'confirmado'; }).length;
-    var sin = del.filter(sinSeguimiento).length;
-    var pct = function (a) { return total ? Math.round(a * 100 / total) : 0; };
-    var porTipo = C.tiposEvento.map(function (t) { return { t: t, n: del.filter(function (c) { return c.tipo === t.id; }).length }; }).sort(function (a, b) { return b.n - a.n; });
-    var max = Math.max.apply(null, porTipo.map(function (x) { return x.n; }).concat([1]));
+    $('#mes-nota').textContent = esActual ? 'En curso, hasta hoy ' + fechaCorta(HOY) : 'Mes completo';
+    var del = delMes(mesVista), total = del.length;
+    var antClave = i > 0 ? meses[i - 1] : null, ant = antClave ? delMes(antClave) : null;
+    var antNombre = antClave ? MESES[+antClave.slice(5) - 1] : '';
+    var cuenta = function (l, fn) { return l.filter(fn).length; };
+    var paso = [
+      { t: 'Contactaron', n: total },
+      { t: 'Contestadas', n: cuenta(del, function (c) { return c.etapa >= 1; }) },
+      { t: 'Cotizadas', n: cuenta(del, function (c) { return c.etapa >= 2; }) },
+      { t: 'En seguimiento', n: cuenta(del, function (c) { return c.etapa >= 3; }) },
+      { t: 'Confirmadas', n: cuenta(del, function (c) { return c.estado === 'confirmado'; }) }
+    ];
+    var noSig = cuenta(del, function (c) { return c.estado === 'nosiguio'; });
+    var conf = paso[4].n, confAnt = ant ? cuenta(ant, function (c) { return c.estado === 'confirmado'; }) : null;
+    var tipos = grupos(del, 'tipo', C.tiposEvento), origenes = grupos(del, 'origen', C.origenes);
+    var resp = respuestas(del), prom = promedio(resp), promAnt = ant ? promedio(respuestas(ant)) : null;
+    var tramos = [
+      { t: 'Menos de 1 hora', n: resp.filter(function (m) { return m < 60; }).length },
+      { t: '1 a 6 horas', n: resp.filter(function (m) { return m >= 60 && m < 360; }).length },
+      { t: '6 a 24 horas', n: resp.filter(function (m) { return m >= 360 && m < 1440; }).length },
+      { t: 'Más de un día', n: resp.filter(function (m) { return m >= 1440; }).length }
+    ];
+    var sinResp = cuenta(del, sinRespuesta), sinSeg = cuenta(del, sinSeguimiento);
     var llam = S.llamadas.filter(function (l) { return mesClave(l.fecha) === mesVista; });
     var rec = llam.filter(function (l) { return l.direccion === 'recibida'; }).length;
+
+    // historia corta para la cifra principal (meses con datos, sin proyectar nada)
+    var hist = meses.slice(Math.max(0, meses.length - 6));
+    var hmax = Math.max.apply(null, hist.map(function (m) { return delMes(m).length; }).concat([1]));
+    var historia = '<div class="historia" aria-hidden="true">' + hist.map(function (m) {
+      var n = delMes(m).length;
+      return '<span class="' + (m === mesVista ? 'actual' : '') + (m === HOY.slice(0, 7) ? ' curso' : '') + '"><i style="--h:' + (n * 100 / hmax).toFixed(1) + '%"></i><small>' + MESES[+m.slice(5) - 1].slice(0, 3) + '</small></span>';
+    }).join('') + '</div>';
+    var dif = ant ? total - ant.length : null;
+    var comparar = ant ? (esActual ? 'En ' + antNombre + ' fueron <b>' + ant.length + '</b> en el mes completo.' :
+      dif === 0 ? 'Igual que en ' + antNombre + '.' : '<b>' + Math.abs(dif) + (dif > 0 ? ' más' : ' menos') + '</b> que en ' + antNombre + ' (' + ant.length + ').') : 'Es el primer mes con datos.';
+
+    var maxPaso = Math.max(total, 1);
+    var frases = lectura(total, tipos, origenes);
+
     $('#resumen').innerHTML =
-      '<section class="caja"><h2>Personas que escribieron o llamaron</h2><div class="cifra"><strong>' + total + '</strong><span>' + (esActual ? 'en lo que va de mes' : 'en todo el mes') + '</span></div>' +
-      (anterior !== null ? '<p class="comparar">En ' + nombreMes(meses[i - 1]).split(' ')[0].toLowerCase() + ' fueron <b>' + anterior + '</b>.</p>' : '') + '</section>' +
-      '<section class="caja caja-doble"><h2>Por tipo de evento</h2><ul class="barras">' + porTipo.map(function (x, k) {
-        return '<li class="barra-fila"><span>' + esc(x.t.nombre) + '</span><b>' + x.n + '<small>' + pct(x.n) + ' %</small></b><span class="barra" aria-hidden="true"><i style="--v:' + (x.n * 100 / max).toFixed(1) + '%;--d:' + (k * 0.06) + 's"></i></span></li>';
-      }).join('') + '</ul></section>' +
-      '<section class="caja caja-doble"><h2>Cómo avanzaron</h2><div class="embudo">' +
-      '<div class="escalon" style="--v:100%;--a:100%"><span>Contactaron</span><b>' + total + '</b><span class="pista" aria-hidden="true"><i></i></span></div>' +
-      '<div class="escalon" style="--v:' + pct(cot) + '%;--a:70%;--d:.08s"><span>Pasaron a cotizado</span><b>' + cot + '<small>' + pct(cot) + ' %</small></b><span class="pista" aria-hidden="true"><i></i></span></div>' +
-      '<div class="escalon" style="--v:' + pct(conf) + '%;--a:45%;--d:.16s"><span>Confirmaron</span><b>' + conf + '<small>' + pct(conf) + ' %</small></b><span class="pista" aria-hidden="true"><i></i></span></div>' +
-      '</div><p class="caja-nota">Cotizado cuenta a quienes recibieron cotización, aunque después no siguieran.</p></section>' +
-      '<section class="caja"><h2>Se quedaron sin seguimiento</h2><div class="sin-seguir"><strong>' + sin + '</strong>' +
-      (sin ? '<button class="boton boton-suave" type="button" data-ver-sin="' + mesVista + '">Ver quiénes</button>' : '') + '</div>' +
-      '<p class="caja-nota">Personas de este mes que siguen abiertas y no tienen próximo seguimiento, o lo tienen vencido hace más de 3 días.</p></section>' +
-      '<section class="caja"><h2>De dónde llegaron</h2><div class="origenes">' + C.origenes.map(function (o) {
-        var n = del.filter(function (c) { return c.origen === o.id; }).length;
-        return '<div class="origen"><span>' + esc(o.nombre) + '</span><b>' + n + '<small>' + pct(n) + ' %</small></b></div>';
-      }).join('') + '</div></section>' +
+      '<section class="caja caja-ancha lectura"><p class="lectura-etiqueta">Lectura del mes</p>' +
+      frases.map(function (x, k) { return '<p class="' + (k < 2 && x.indexOf('menos de 10') < 0 && x.indexOf('todavía son pocas') < 0 ? 'lectura-frase' : 'lectura-nota') + '">' + esc(x) + '</p>'; }).join('') +
+      '<p class="lectura-pie">Sale de reglas fijas sobre sus propios contactos, no de una adivinanza. Con datos de ejemplo.</p></section>' +
+
+      '<section class="caja"><h2>Personas que contactaron</h2><div class="cifra"><strong>' + total + '</strong><span>' + (esActual ? 'en lo que va de mes' : 'en todo el mes') + '</span></div>' +
+      '<p class="comparar">' + comparar + '</p>' + historia + '</section>' +
+
+      '<section class="caja caja-doble"><h2>Embudo</h2><ol class="embudo">' + paso.map(function (p, k) {
+        var dePaso = k === 0 ? '' : porc(p.n, paso[k - 1].n) + ' % del paso anterior';
+        return '<li class="escalon"><span>' + p.t + '</span><b>' + p.n + (k ? '<small>' + porc(p.n, total) + ' %</small>' : '') + '</b>' +
+          '<span class="pista" aria-hidden="true"><i style="--v:' + (p.n * 100 / maxPaso).toFixed(1) + '%;--a:' + (100 - k * 14) + '%;--d:' + (k * 0.06) + 's"></i></span>' +
+          (dePaso ? '<small class="paso">' + dePaso + '</small>' : '') + '</li>';
+      }).join('') +
+      '<li class="escalon salida"><span>No siguieron</span><b>' + noSig + '<small>' + porc(noSig, total) + ' %</small></b>' +
+      '<span class="pista" aria-hidden="true"><i style="--v:' + (noSig * 100 / maxPaso).toFixed(1) + '%;--d:.36s"></i></span><small class="paso">del total que contactó</small></li></ol>' +
+      '<p class="caja-nota">' + (confAnt !== null ? 'Confirmaron el ' + porc(conf, total) + ' % (en ' + antNombre + ', el ' + porc(confAnt, ant.length) + ' %). ' : '') +
+      (esActual ? 'El mes en curso todavía tiene conversaciones abiertas.' : 'Cada paso cuenta a quienes llegaron hasta ahí, aunque después no siguieran.') + '</p></section>' +
+
+      '<section class="caja"><h2>Por tipo de evento</h2><p class="caja-sub">Para cuál le escriben más y de cuál se confirman más.</p>' + filasGrupo(tipos, total) + '</section>' +
+      '<section class="caja"><h2>Por origen</h2><p class="caja-sub">De dónde llegan más y cuál termina en más confirmados.</p>' + filasGrupo(origenes, total) + '</section>' +
+
+      '<section class="caja"><h2>Tiempo de respuesta</h2><div class="cifra cifra-media"><strong>' + fmtMin(prom) + '</strong><span>en promedio para contestar el primer mensaje</span></div>' +
+      (promAnt != null ? '<p class="comparar">En ' + antNombre + ': <b>' + fmtMin(promAnt) + '</b>.</p>' : '') +
+      '<div class="tramos" aria-hidden="true">' + tramos.map(function (t, k) { return '<i class="t' + k + '" style="--v:' + porc(t.n, resp.length || 1) + '"></i>'; }).join('') + '</div>' +
+      '<ul class="tramos-leyenda">' + tramos.map(function (t, k) { return '<li><i class="t' + k + '"></i>' + t.t + '<b>' + t.n + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="caja-nota">Sin contar a quienes llegaron por llamada, que se atienden en el momento.</p></section>' +
+
+      '<section class="caja"><h2>Más de 3 días sin atender</h2><div class="dos-cifras">' +
+      '<div><strong>' + sinResp + '</strong><span>sin respuesta al primer mensaje</span>' + (sinResp ? '<button class="boton boton-suave" type="button" data-ver-sinresp="' + mesVista + '">Ver quiénes</button>' : '') + '</div>' +
+      '<div><strong>' + sinSeg + '</strong><span>abiertas y sin seguimiento</span>' + (sinSeg ? '<button class="boton boton-suave" type="button" data-ver-sin="' + mesVista + '">Ver quiénes</button>' : '') + '</div>' +
+      '</div><p class="caja-nota">Personas de este mes que siguen abiertas y no tienen próximo seguimiento, o lo tienen vencido hace más de 3 días.</p></section>' +
+
       '<section class="caja"><h2>Llamadas del mes</h2><div class="llamadas-mes"><div><b>' + rec + '</b><span>recibidas</span></div><div><b>' + (llam.length - rec) + '</b><span>hechas</span></div></div>' +
       '<p class="caja-nota">Solo las que se anotaron en el panel.</p></section>';
   }
@@ -652,6 +784,7 @@
       if (r.params.tipo) filtro.tipo = r.params.tipo;
       if (r.params.mes) filtro.mes = r.params.mes;
       if (r.params.sin) filtro.sin = r.params.sin === '1';
+      if (r.params.sinresp) filtro.sinResp = r.params.sinresp === '1';
     }
     var cambio = actual !== r.p;
     actual = r.p;
@@ -687,6 +820,7 @@
     if (filtro.tipo !== 'todos') p.push('tipo=' + filtro.tipo);
     if (filtro.mes) p.push('mes=' + filtro.mes);
     if (filtro.sin) p.push('sin=1');
+    if (filtro.sinResp) p.push('sinresp=1');
     var h = '#contactos' + (p.length ? '/' + p.join('&') : '');
     if (location.hash !== h) history.replaceState(null, '', h);
   }
@@ -721,11 +855,12 @@
     if ((a = t.getAttribute('data-llamada-de'))) { abrirFormLlamada(a); return; }
     if ((a = t.getAttribute('data-f-estado'))) { filtro.estado = a; filtro.ver = 24; rutaContactos(); pintarContactos(); return; }
     if ((a = t.getAttribute('data-f-tipo'))) { filtro.tipo = a; filtro.ver = 24; rutaContactos(); pintarContactos(); return; }
-    if (t.hasAttribute('data-quitar-extra')) { filtro.mes = null; filtro.sin = false; rutaContactos(); pintarContactos(); return; }
-    if ((a = t.getAttribute('data-ver-sin'))) { filtro.estado = 'todos'; filtro.tipo = 'todos'; filtro.q = ''; $('#buscar').value = ''; filtro.mes = a; filtro.sin = true; location.hash = '#contactos/mes=' + a + '&sin=1'; return; }
+    if (t.hasAttribute('data-quitar-extra')) { filtro.mes = null; filtro.sin = false; filtro.sinResp = false; rutaContactos(); pintarContactos(); return; }
+    if ((a = t.getAttribute('data-ver-sinresp'))) { filtro.estado = 'todos'; filtro.tipo = 'todos'; filtro.q = ''; $('#buscar').value = ''; filtro.mes = a; filtro.sin = false; filtro.sinResp = true; location.hash = '#contactos/mes=' + a + '&sinresp=1'; return; }
+    if ((a = t.getAttribute('data-ver-sin'))) { filtro.sinResp = false; filtro.estado = 'todos'; filtro.tipo = 'todos'; filtro.q = ''; $('#buscar').value = ''; filtro.mes = a; filtro.sin = true; location.hash = '#contactos/mes=' + a + '&sin=1'; return; }
     if ((a = t.getAttribute('data-f-cambiar-estado'))) {
       var c = porId(S.contactos, fichaId); if (!c) return;
-      c.estado = a; if (a === 'cotizado' || a === 'seguimiento' || a === 'confirmado') c.cotizo = true;
+      c.estado = a; if (a === 'cotizado' || a === 'seguimiento' || a === 'confirmado') c.cotizo = true; tocarEtapa(c, a);
       if (!estado(a).abierto && a !== 'confirmado') c.proximo = null;
       guardar(); pintarTodo(); marcaGuardado(); return;
     }

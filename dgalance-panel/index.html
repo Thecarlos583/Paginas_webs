@@ -6,17 +6,17 @@
 <title>D&#39;Galance · Panel de seguimiento (vista previa)</title>
 <meta name="description" content="Vista previa del panel de seguimiento de contactos de Salón de Fiestas D&#39;Galance, Propatria, Caracas. Todos los contactos, montos y llamadas son de ejemplo.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="build" content="85-20261216-1213">
+<meta name="build" content="85-20261216-1610">
 <meta name="theme-color" content="#0C0B09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0B09'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23D4AF37' stroke-width='2'/%3E%3Ctext x='32' y='40' font-family='Georgia,serif' font-size='21' font-weight='700' fill='%23D4AF37' text-anchor='middle'%3EDG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="panel.css?v=85-20261216-1213">
+<link rel="stylesheet" href="panel.css?v=85-20261216-1610">
 <style>:root{--fondo:#0C0B09;--superficie:#16140F;--elevada:#201D16;--acento:#D4AF37;--acento-2:#A67C27;--texto:#F3EBD8;--texto-2:#B7AE99;--tenue:#5E584D;--letra-titulos:"Playfair Display";--letra-texto:"Figtree"}</style>
 </head>
 <body>
-<!-- build 85-20261216-1213 -->
+<!-- build 85-20261216-1610 -->
 <a class="saltar" href="#principal">Ir al contenido</a>
 
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -54,7 +54,7 @@
     <a href="#hoy" data-ir="hoy"><svg class="ico" aria-hidden="true"><use href="#i-hoy"/></svg><span>Hoy</span><b class="nav-cuenta" data-cuenta="hoy"></b></a>
     <a href="#contactos" data-ir="contactos"><svg class="ico" aria-hidden="true"><use href="#i-contactos"/></svg><span>Contactos</span></a>
     <a href="#llamadas" data-ir="llamadas"><svg class="ico" aria-hidden="true"><use href="#i-llamadas"/></svg><span>Llamadas</span></a>
-    <a href="#resumen" data-ir="resumen"><svg class="ico" aria-hidden="true"><use href="#i-resumen"/></svg><span>Resumen</span></a>
+    <a href="#resumen" data-ir="resumen"><svg class="ico" aria-hidden="true"><use href="#i-resumen"/></svg><span>Analítica</span></a>
     <a href="#mensajes" data-ir="mensajes"><svg class="ico" aria-hidden="true"><use href="#i-mensajes"/></svg><span>Mensajes</span></a>
     <p class="nav-aviso">Vista previa con datos de ejemplo. Nada se guarda en servidores.</p>
   </nav>
@@ -128,8 +128,9 @@
 
     <section class="pantalla" id="p-resumen" data-pantalla="resumen" aria-labelledby="t-resumen" hidden>
       <div class="encabezado">
-        <p class="sobretitulo">Cuántas personas y por qué evento</p>
-        <h1 id="t-resumen">Resumen del mes</h1>
+        <p class="sobretitulo">Qué le funciona y qué no, mes a mes</p>
+        <h1 id="t-resumen">Analítica de contactos</h1>
+        <p class="aviso-ejemplo"><span aria-hidden="true"></span>Calculada con los contactos de ejemplo del panel</p>
       </div>
       <div class="mes-elegir">
         <button type="button" class="flecha" id="mes-antes" aria-label="Mes anterior"><svg class="ico" aria-hidden="true"><use href="#i-izq"/></svg></button>
@@ -151,7 +152,7 @@
     <footer class="pie">
       <p class="pie-aviso">Vista previa con datos de ejemplo</p>
       <p>Salón de Fiestas D&#39;Galance · Propatria, Caracas. Los contactos, teléfonos, paquetes y montos son de ejemplo; los cambios que haga quedan solo en este teléfono.</p>
-      <p class="pie-acciones"><button type="button" class="enlace" id="restaurar">Volver a los datos de ejemplo</button><span class="build">Versión 85-20261216-1213</span></p>
+      <p class="pie-acciones"><button type="button" class="enlace" id="restaurar">Volver a los datos de ejemplo</button><span class="build">Versión 85-20261216-1610</span></p>
     </footer>
   </main>
 
@@ -234,7 +235,7 @@
 
 <div class="aviso-flotante" id="aviso" role="status" aria-live="polite"><span id="aviso-texto"></span><button type="button" id="aviso-deshacer" hidden>Deshacer</button></div>
 
-<script src="config.js?v=85-20261216-1213"></script>
-<script src="panel.js?v=85-20261216-1213"></script>
+<script src="config.js?v=85-20261216-1610"></script>
+<script src="panel.js?v=85-20261216-1610"></script>
 </body>
 </html>
