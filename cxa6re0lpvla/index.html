@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-VE" data-build="73-20261209-2129">
+<html lang="es-VE" data-build="73-20261215">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,8 +12,8 @@
 <link rel="preload" href="assets/fuentes/imbue.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fuentes/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/clips/neblina.webp" as="image">
-<link rel="stylesheet" href="assets/estilo.css?v=73-20261209-2129">
-<script src="assets/sitio.js?v=73-20261209-2129" defer></script>
+<link rel="stylesheet" href="assets/estilo.css?v=73-20261215">
+<script src="assets/sitio.js?v=73-20261215" defer></script>
 </head>
 <body>
 <header class="cabeza">
@@ -30,28 +30,167 @@
     <h1 class="nombre" id="t-nombre">Stefany</h1>
     <p class="portada__frase">Una página hecha solo para ti, por tu cumpleaños.</p>
     <div class="botones">
-      <a class="boton boton--luz" href="carta.html">Leer la carta</a>
-      <a class="boton boton--borde" href="fotos.html">Ver las fotos</a>
+      <a class="boton boton--luz" href="#video">Ver tu video</a>
+      <a class="boton boton--borde" href="carta.html">Leer la carta</a>
     </div>
   </div>
 </section>
 
-<section class="escena" data-escena aria-label="Desde 2021">
-  <div class="escena__capas">
-    <figure class="capa capa--fondo" data-prof="0.35"><img src="assets/fotos/mirador-a-480.webp" srcset="assets/fotos/mirador-a-480.webp 480w, assets/fotos/mirador-a-720.webp 720w" sizes="(min-width:900px) 34vw, 62vw" width="480" height="853" alt="Stefany en un mirador, con neblina detrás" loading="lazy" decoding="async"></figure>
-    <figure class="capa capa--medio" data-prof="0.75"><img src="assets/fotos/ventana-480.webp" srcset="assets/fotos/ventana-480.webp 480w, assets/fotos/ventana-960.webp 960w" sizes="(min-width:900px) 24vw, 46vw" width="480" height="640" alt="Stefany mirando hacia arriba, sentada en un carro" loading="lazy" decoding="async"></figure>
-    <figure class="capa capa--frente" data-prof="1.15"><img src="assets/fotos/nala-cerca-360.webp" srcset="assets/fotos/nala-cerca-360.webp 360w, assets/fotos/nala-cerca-500.webp 500w" sizes="(min-width:900px) 17vw, 40vw" width="360" height="360" alt="Nala de cerca" loading="lazy" decoding="async"></figure>
+<!-- ============ 1. EL VIDEO ============ -->
+<section class="peli" id="video" aria-labelledby="t-peli">
+  <div class="peli__texto">
+    <p class="rotulo"><span class="rotulo__n">1</span> Primero lo primero</p>
+    <h2 class="titulo-sec" id="t-peli">Tu video</h2>
+    <p class="peli__d">Dura menos de dos minutos. Salen tus fotos, sale Nala, salen tus siestas (perdón) y al final una carta cortica.</p>
+    <ul class="peli__datos" aria-label="Del video">
+      <li><b>1:47</b> min</li>
+      <li><b>22</b> fotos</li>
+      <li><b>1</b> perrita</li>
+    </ul>
   </div>
-  <p class="escena__frase">Desde 2021 he visto lo linda persona que eres.</p>
-  <p class="escena__pie">Todo está en <strong>morado</strong>, que es tu color. Y Nala también salió en las fotos.</p>
+  <div class="peli__marco">
+    <div class="peli__pantalla">
+      <video id="video-regalo" controls playsinline preload="none" poster="assets/video/regalo-poster.webp" width="540" height="960">
+        <source src="assets/video/regalo.mp4" type="video/mp4">
+        <a href="assets/video/regalo.mp4">Abrir el video</a>
+      </video>
+      <button class="peli__play" type="button" data-video="video-regalo" hidden>
+        <span class="peli__play-i" aria-hidden="true"></span>
+        <span>Dale play</span>
+      </button>
+    </div>
+  </div>
 </section>
 
-<section class="puente" aria-label="Lo que hay en esta página">
-  <ul class="puente__lista">
-    <li><a href="carta.html"><span class="puente__t">La carta</span><span class="puente__d">Unas palabras para ti</span></a></li>
-    <li><a href="fotos.html"><span class="puente__t">Las fotos</span><span class="puente__d">Tú y Nala</span></a></li>
-    <li><a href="final.html"><span class="puente__t">El final</span><span class="puente__d">Lo que te quiero decir hoy</span></a></li>
-  </ul>
+<!-- ============ 2. LAS HISTORIAS ============ -->
+<section class="historias" aria-labelledby="t-hist">
+  <div class="historias__texto">
+    <p class="rotulo"><span class="rotulo__n">2</span> Tus historias</p>
+    <h2 class="titulo-sec titulo-sec--frase" id="t-hist">Desde 2021 he visto lo linda persona que eres.</h2>
+    <p class="historias__d">Por eso todo aquí está en morado, que es tu color.</p>
+  </div>
+  <div class="cuento" data-cuento>
+    <div class="cuento__barras" aria-hidden="true"></div>
+    <div class="cuento__cabeza" aria-hidden="true">
+      <img src="assets/fotos/nala-cerca-360.webp" width="360" height="360" alt="" loading="lazy" decoding="async">
+      <b>para.stefany</b><span>hoy</span>
+    </div>
+    <ol class="cuento__lista" aria-label="Fotos con mensajes">
+      <li class="cuento__hoja"><img src="assets/fotos/mirador-b-480.webp" srcset="assets/fotos/mirador-b-480.webp 480w, assets/fotos/mirador-b-720.webp 720w" sizes="(min-width:900px) 380px, 86vw" width="480" height="853" alt="Stefany sonriendo en un mirador con neblina" loading="lazy" decoding="async"><p class="cuento__msj">Feliz cumpleaños</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/picnic-480.webp" srcset="assets/fotos/picnic-480.webp 480w, assets/fotos/picnic-960.webp 960w" sizes="(min-width:900px) 380px, 86vw" width="480" height="640" alt="Stefany sonriendo, sentada en la grama" loading="lazy" decoding="async" style="object-position:30% 50%"><p class="cuento__msj">Esa sonrisa de siempre</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/nala-lengua-480.webp" srcset="assets/fotos/nala-lengua-480.webp 480w, assets/fotos/nala-lengua-720.webp 720w" sizes="(min-width:900px) 380px, 86vw" width="480" height="853" alt="Stefany con Nala, las dos sacando la lengua" loading="lazy" decoding="async"><p class="cuento__msj">Dos expertas en sacar la lengua</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/cocinando-480.webp" srcset="assets/fotos/cocinando-480.webp 480w, assets/fotos/cocinando-608.webp 608w" sizes="(min-width:900px) 380px, 86vw" width="480" height="853" alt="Stefany cocinando" loading="lazy" decoding="async"><p class="cuento__msj">Chef en acción</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/cobija-480.webp" srcset="assets/fotos/cobija-480.webp 480w, assets/fotos/cobija-592.webp 592w" sizes="(min-width:900px) 380px, 86vw" width="480" height="769" alt="Stefany asomándose debajo de una cobija" loading="lazy" decoding="async"><p class="cuento__msj">Modo cobija: activado</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/nala-sonrisa-480.webp" srcset="assets/fotos/nala-sonrisa-480.webp 480w, assets/fotos/nala-sonrisa-720.webp 720w" sizes="(min-width:900px) 380px, 86vw" width="480" height="853" alt="Stefany sonriendo con Nala" loading="lazy" decoding="async"><p class="cuento__msj">Tú eres su persona favorita</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/dormida-6-480.webp" srcset="assets/fotos/dormida-6-480.webp 480w, assets/fotos/dormida-6-960.webp 960w" sizes="(min-width:900px) 380px, 86vw" width="480" height="640" alt="Stefany dormida en una cama con cojines amarillos" loading="lazy" decoding="async" style="object-position:40% 50%"><p class="cuento__msj">Shhh, está en una siesta</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/ventana-480.webp" srcset="assets/fotos/ventana-480.webp 480w, assets/fotos/ventana-960.webp 960w" sizes="(min-width:900px) 380px, 86vw" width="480" height="640" alt="Stefany mirando hacia arriba, sentada en un carro" loading="lazy" decoding="async" style="object-position:40% 50%"><p class="cuento__msj">Cuando te estreses, respira</p></li>
+      <li class="cuento__hoja"><img src="assets/fotos/mirador-c-480.webp" srcset="assets/fotos/mirador-c-480.webp 480w, assets/fotos/mirador-c-810.webp 810w" sizes="(min-width:900px) 380px, 86vw" width="480" height="640" alt="Stefany en un mirador, de cuerpo entero" loading="lazy" decoding="async" style="object-position:45% 50%"><p class="cuento__msj">Que este año te trate bonito</p></li>
+    </ol>
+    <button class="cuento__zona cuento__zona--ant" type="button" aria-label="Foto anterior" hidden></button>
+    <button class="cuento__zona cuento__zona--sig" type="button" aria-label="Foto siguiente" hidden></button>
+    <button class="cuento__pausa" type="button" aria-pressed="false" aria-label="Pausar las historias" hidden><span class="pausa__i" aria-hidden="true"></span></button>
+  </div>
+</section>
+
+<!-- ============ 3. CÓMO SE USA ============ -->
+<section class="manual" aria-labelledby="t-manual">
+  <div class="manual__cabeza">
+    <p class="rotulo"><span class="rotulo__n">3</span> Instrucciones</p>
+    <h2 class="titulo-sec" id="t-manual">Cómo se usa este regalo</h2>
+  </div>
+  <ol class="pasos">
+    <li class="paso">
+      <a href="#video">
+        <span class="paso__n" aria-hidden="true">01</span>
+        <img class="paso__foto" src="assets/fotos/picnic-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async">
+        <span class="paso__t">El video</span>
+        <span class="paso__d">Ya está arriba. Si no lo has visto, aquí te espero.</span>
+      </a>
+    </li>
+    <li class="paso">
+      <a href="carta.html">
+        <span class="paso__n" aria-hidden="true">02</span>
+        <img class="paso__foto" src="assets/fotos/peinandose-480.webp" width="480" height="320" alt="" loading="lazy" decoding="async">
+        <span class="paso__t">La carta</span>
+        <span class="paso__d">Léela con calma, sin apuro.</span>
+      </a>
+    </li>
+    <li class="paso">
+      <a href="fotos.html">
+        <span class="paso__n" aria-hidden="true">03</span>
+        <img class="paso__foto paso__foto--morada" src="assets/fotos/helado-480.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
+        <span class="paso__t">Las fotos</span>
+        <span class="paso__d">Salen en morado. Toca una y le vuelve el color.</span>
+      </a>
+    </li>
+    <li class="paso">
+      <a href="carta.html#respira">
+        <span class="paso__n" aria-hidden="true">04</span>
+        <span class="paso__aro" aria-hidden="true"><i></i></span>
+        <span class="paso__t">Respira</span>
+        <span class="paso__d">Un circulito para los días de estrés. Está en la carta.</span>
+      </a>
+    </li>
+    <li class="paso">
+      <a href="final.html">
+        <span class="paso__n" aria-hidden="true">05</span>
+        <img class="paso__foto" src="assets/fotos/cargando-nala-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async">
+        <span class="paso__t">El final</span>
+        <span class="paso__d">Un abrazo, y ya.</span>
+      </a>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 4. DATOS OFICIALES ============ -->
+<section class="oficial" aria-labelledby="t-oficial">
+  <div class="oficial__cabeza">
+    <p class="rotulo"><span class="rotulo__n">4</span> Datos oficiales</p>
+    <h2 class="titulo-sec" id="t-oficial">Dos cosas que hay que saber</h2>
+  </div>
+  <div class="oficial__fichas">
+    <article class="carnet" aria-labelledby="t-carnet">
+      <header class="carnet__tope">
+        <span>Carnet</span><span>N.º 001</span>
+      </header>
+      <div class="carnet__cuerpo">
+        <img class="carnet__foto" src="assets/fotos/nala-cerca-360.webp" width="360" height="360" alt="Nala de cerca" loading="lazy" decoding="async">
+        <div>
+          <h3 class="carnet__nombre" id="t-carnet">Nala</h3>
+          <p class="carnet__apodo">alias «la gorda»</p>
+        </div>
+      </div>
+      <dl class="carnet__datos">
+        <div><dt>Especialidad</dt><dd>Sacar la lengua en las fotos</dd></div>
+        <div><dt>Sitio favorito</dt><dd>El sofá, contigo</dd></div>
+        <div><dt>Persona favorita</dt><dd>Tú</dd></div>
+      </dl>
+      <div class="medidor">
+        <p class="medidor__t">Cuánto te quiere</p>
+        <div class="medidor__barra" aria-hidden="true"><i></i></div>
+        <p class="medidor__nota">No cabe en la barra.</p>
+      </div>
+    </article>
+
+    <article class="registro" aria-labelledby="t-registro">
+      <header class="registro__tope"><span>Registro de siestas</span><span class="registro__z" aria-hidden="true">z z z</span></header>
+      <div class="registro__num">
+        <b id="t-registro">6</b>
+        <span>siestas documentadas</span>
+      </div>
+      <div class="registro__copias" aria-hidden="true">
+        <img src="assets/fotos/dormida-4-480.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
+        <img src="assets/fotos/dormida-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async">
+        <img src="assets/fotos/dormida-3-432.webp" width="432" height="984" alt="" loading="lazy" decoding="async">
+      </div>
+      <dl class="registro__datos">
+        <div><dt>Dónde</dt><dd>La cama, debajo de la cobija y donde la agarre el sueño</dd></div>
+        <div><dt>Testigo</dt><dd>Lotso, el oso</dd></div>
+        <div><dt>Nivel de paz</dt><dd>Total</dd></div>
+      </dl>
+      <a class="boton boton--borde registro__boton" href="fotos.html#g-siestas">Ver las pruebas</a>
+    </article>
+  </div>
 </section>
 </main>
 <footer class="pie">

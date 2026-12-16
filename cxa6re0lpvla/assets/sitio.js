@@ -49,67 +49,109 @@
     });
   }
 
-  /* ---------- escena: capas con profundidad y frase que se arma con el scroll ---------- */
-  function escena() {
-    var sec = document.querySelector("[data-escena]");
-    if (!sec || quieto) return;
-    var frase = sec.querySelector(".escena__frase");
-    var capas = sec.querySelectorAll("[data-prof]");
-    // partir la frase en palabras (el texto sigue completo en el HTML)
-    var palabras = [];
-    var texto = frase.textContent.trim().split(/\s+/);
-    frase.setAttribute("aria-label", texto.join(" "));
-    frase.textContent = "";
-    texto.forEach(function (t, i) {
-      var s = document.createElement("span");
-      s.className = "p"; s.textContent = t; s.setAttribute("aria-hidden", "true");
-      frase.appendChild(s);
-      var a = Math.sin((i + 1) * 12.9898) * 43758.5453; a = a - Math.floor(a);
-      palabras.push({ el: s, dx: 0, dy: 0, r: (a - .5) * 6 });
-      if (i < texto.length - 1) frase.appendChild(document.createTextNode(" "));
+  /* ---------- historias: fotos que se turnan solas, con su mensaje ---------- */
+  function historias() {
+    var c = document.querySelector("[data-cuento]");
+    if (!c) return;
+    var hojas = c.querySelectorAll(".cuento__hoja");
+    var barras = c.querySelector(".cuento__barras");
+    var n = hojas.length, i = 0, pausado = quieto, visible = false, pausaPersona = false;
+    var spans = [];
+    for (var k = 0; k < n; k++) {
+      var sp = document.createElement("span"); sp.appendChild(document.createElement("i"));
+      barras.appendChild(sp); spans.push(sp);
+      // tiempo de lectura: (palabras / 3) + 1 s, mínimo 3,5 s
+      var msj = hojas[k].querySelector(".cuento__msj");
+      var pal = msj ? msj.textContent.trim().split(/\s+/).length : 0;
+      hojas[k].setAttribute("data-t", Math.max(3.5, pal / 3 + 1.6).toFixed(1));
+    }
+    var ant = c.querySelector(".cuento__zona--ant"), sig = c.querySelector(".cuento__zona--sig"), bp = c.querySelector(".cuento__pausa");
+    ant.hidden = false; sig.hidden = false; bp.hidden = false;
+    function cargar(j) { var im = hojas[j] && hojas[j].querySelector("img"); if (im) im.loading = "eager"; }
+    function ir(j) {
+      i = (j + n) % n;
+      for (var k = 0; k < n; k++) {
+        var activa = k === i;
+        hojas[k].classList.toggle("activa", activa);
+        hojas[k].setAttribute("aria-hidden", activa ? "false" : "true");
+        spans[k].classList.remove("ahora");
+        spans[k].classList.toggle("hecha", k < i || (quieto && k === i));
+        var b = spans[k].querySelector("i"); b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+      }
+      if (!quieto) { spans[i].style.setProperty("--t", hojas[i].getAttribute("data-t") + "s"); spans[i].classList.add("ahora"); }
+      cargar(i + 1);
+      estado();
+    }
+    function estado() { c.classList.toggle("pausado", pausado || pausaPersona || !visible || document.hidden); }
+    barras.addEventListener("animationend", function (e) { if (e.target.parentNode === spans[i]) ir(i + 1); });
+    ant.addEventListener("click", function () { ir(i - 1); });
+    sig.addEventListener("click", function () { ir(i + 1); });
+    bp.addEventListener("click", function () {
+      pausaPersona = !pausaPersona;
+      bp.setAttribute("aria-pressed", pausaPersona ? "true" : "false");
+      bp.setAttribute("aria-label", pausaPersona ? "Seguir con las historias" : "Pausar las historias");
+      estado();
     });
-    // cada palabra empieza separada del centro de la frase y un poco más abajo; al avanzar se juntan
-    function medir() {
-      var ancho = frase.clientWidth, tops = [];
-      palabras.forEach(function (q) { if (tops.indexOf(q.el.offsetTop) < 0) tops.push(q.el.offsetTop); });
-      palabras.forEach(function (q) {
-        var c = q.el.offsetLeft + q.el.offsetWidth / 2;
-        var linea = tops.indexOf(q.el.offsetTop);
-        q.dx = (c - ancho / 2) * 0.3;
-        q.dy = 16 + linea * 8;
-      });
-    }
-    medir();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { medir(); pedir(); });
-    window.addEventListener("resize", function () { medir(); });
-    var activa = false, pedido = false;
-    function lim(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-    function suave(x) { return 1 - Math.pow(1 - x, 3); }
-    function pintar() {
-      pedido = false;
-      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
-      var p = lim((vh - r.top) / (vh + r.height)); // 0 entrando, 1 saliendo
-      for (var i = 0; i < capas.length; i++) {
-        var d = parseFloat(capas[i].getAttribute("data-prof"));
-        var y = (0.5 - p) * d * 340, esc = 1 + (p - 0.5) * d * 0.12;
-        capas[i].style.transform = "translate3d(0," + y.toFixed(1) + "px,0) scale(" + esc.toFixed(4) + ")";
-      }
-      var arma = lim((p - 0.12) / 0.36); // armada cuando la sección va por la mitad
-      var n = palabras.length;
-      for (var j = 0; j < n; j++) {
-        var w = suave(lim(arma * 1.6 - (j / n) * 0.6));
-        var q = palabras[j], k = 1 - w;
-        q.el.style.transform = "translate3d(" + (q.dx * k).toFixed(1) + "px," + (q.dy * k).toFixed(1) + "px,0) rotate(" + (q.r * k).toFixed(2) + "deg)";
-        q.el.style.opacity = (0.28 + 0.72 * w).toFixed(3);
-      }
-    }
-    function pedir() { if (activa && !pedido) { pedido = true; requestAnimationFrame(pintar); } }
+    // dejar el dedo encima pausa, como en las historias de verdad
+    var t0 = 0, sosten = null;
+    c.addEventListener("pointerdown", function (e) { if (e.target === bp) return; t0 = Date.now(); sosten = setTimeout(function () { pausado = true; estado(); }, 220); });
+    function soltar() { clearTimeout(sosten); if (pausado && !quieto) { pausado = false; estado(); } }
+    c.addEventListener("pointerup", soltar); c.addEventListener("pointercancel", soltar); c.addEventListener("pointerleave", soltar);
+    c.addEventListener("click", function (e) { if (Date.now() - t0 > 260 && e.target.closest(".cuento__zona")) { e.stopPropagation(); e.preventDefault(); } }, true);
+    c.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") ir(i + 1); if (e.key === "ArrowLeft") ir(i - 1); });
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (e) { activa = e[0].isIntersecting; pedir(); }, { rootMargin: "100px 0px" }).observe(sec);
-    } else { activa = true; }
-    window.addEventListener("scroll", pedir, { passive: true });
-    window.addEventListener("resize", pedir);
-    activa = true; pintar();
+      new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) cargar(i); estado(); }, { threshold: 0.35 }).observe(c);
+    } else { visible = true; }
+    document.addEventListener("visibilitychange", estado);
+    ir(0);
+  }
+
+  /* ---------- el video: botón grande y luego los controles normales ---------- */
+  function peli() {
+    var b = document.querySelector(".peli__play");
+    if (!b) return;
+    var v = document.getElementById(b.getAttribute("data-video"));
+    if (!v) return;
+    v.removeAttribute("controls"); b.hidden = false;
+    function quitar() { b.hidden = true; v.setAttribute("controls", ""); }
+    b.addEventListener("click", function () {
+      quitar();
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+    v.addEventListener("play", quitar);
+  }
+
+  /* ---------- respira: tres respiraciones guiadas ---------- */
+  function respira() {
+    var r = document.querySelector("[data-respira]");
+    if (!r) return;
+    var boton = r.querySelector(".respira .boton");
+    var fase = r.querySelector(".respira__fase"), cuenta = r.querySelector(".respira__cuenta");
+    var aro = r.querySelector(".respira__aro i");
+    var pasos = [["inhala", "Inhala", 4], ["aguanta", "Aguanta", 2], ["suelta", "Suéltalo despacio", 6]];
+    var veces = 3, tiempo = null, corriendo = false;
+    function poner(f, texto, seg) {
+      aro.style.setProperty("--dur", seg + "s");
+      r.setAttribute("data-fase", f); fase.textContent = texto;
+    }
+    function parar(final) {
+      clearTimeout(tiempo); corriendo = false;
+      r.setAttribute("data-fase", "");
+      fase.textContent = final ? "Listo." : "";
+      cuenta.textContent = final ? "Vuelve aquí cuando lo necesites." : "";
+      boton.textContent = final ? "Otra vez" : "Empezar";
+    }
+    function ciclo(v, p) {
+      if (v > veces) { parar(true); return; }
+      var paso = pasos[p];
+      cuenta.textContent = "Respiración " + v + " de " + veces;
+      poner(paso[0], paso[1], paso[2]);
+      tiempo = setTimeout(function () { p + 1 < pasos.length ? ciclo(v, p + 1) : ciclo(v + 1, 0); }, paso[2] * 1000);
+    }
+    boton.addEventListener("click", function () {
+      if (corriendo) { parar(false); return; }
+      corriendo = true; boton.textContent = "Parar"; ciclo(1, 0);
+    });
   }
 
   /* ---------- carta: cada frase se enciende al llegar ---------- */
@@ -206,6 +248,6 @@
   }
 
   function seguro(fn) { try { fn(); } catch (e) {} }
-  function iniciar() { seguro(clips); seguro(escena); seguro(carta); seguro(luz); seguro(visor); }
+  function iniciar() { seguro(clips); seguro(historias); seguro(peli); seguro(respira); seguro(carta); seguro(luz); seguro(visor); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
