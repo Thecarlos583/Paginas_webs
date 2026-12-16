@@ -16,6 +16,9 @@
 - Generador reutilizable para la próxima agencia: `contexto-claude-code/_generadores/agencia_pasaporte.py` + `_estilos.css` + `_sitio.js`; configuración única (nombre, ciudad, número, colores y datos) en `agencia_pasaporte_datos/bm-travel.json`. Uso: `python agencia_pasaporte.py bm-travel`. DESIGN en `contexto-claude-code/clientes/bm-travel/DESIGN.md`.
 - Verificado: verificador en 0 errores en 360, 390, 430 y 1440 sin desbordes; pasaporte, rutas, filtros, buscador y formulario probados sin errores de consola. Publicado y comprobado con curl: las 15 páginas responden 200 con la marca `82-20261215-2213`.
 - Falta: que Beatriz la vea; si le gusta, sus paquetes, precios, dirección, horario, logo y fotos reales (con fotos reales se cambian los afiches por fotos).
+## 16-12-2026: YouTravel, 48zn (tarjeta de Patricia)
+- Hecho: a Patricia Almeida se le quitó la línea «Puerto Ordaz» y se le agregó el botón de WhatsApp (+58 424 9572232, mismo mensaje y estilo que los demás); conserva el correo. Regreso: etiqueta `antes-48zn`.
+
 ## 16-12-2026: YouTravel, 48zm (asesores y siglas en la factura)
 - Hecho: en Asesores queda Arturo Altuve, Patricia Almeida (Asesor de viajes, Puerto Ordaz, youtravelagenciadeviajes@gmail.com, en el lugar que tenía Luis) y Julio Viloria; Luis Duque quitado de asesores.json, asesores.html e index.html. Sin foto (iniciales PA) y sin WhatsApp: el generador ahora acepta un asesor sin WhatsApp y no muestra el botón. Panel: las facturas (ruta e itinerario que se llenan solas) llevan «Laser Airlines (QL)» y «Caracas (CCS)» cuando hay sigla guardada; sin sigla, igual que antes. 52 pruebas en verde. Regreso: etiqueta `antes-48zm`.
 - Falta: WhatsApp y foto de Patricia como asesora; que ella confirme que las siglas en la factura eran eso.
