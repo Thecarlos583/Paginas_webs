@@ -8,6 +8,12 @@
 - Verificado: verificador en 0 errores; 360, 390 y 1440 sin desbordes; rosa (toque, arrastre, flechas, filtro), pestañas, filtros de paquetes y destinos, visor, índice y formulario probados. Publicado: las 18 páginas responden 200 en GitHub Pages con la marca `84-20261216-1606`.
 - Falta: respuesta de Travels HG; con su material, logo, dirección exacta, horario, paquetes, precios y fotos reales.
 
+## 16-12-2026: D'Galance, Analítica de contactos (prompt 85, versión «(1)»)
+- Hecho: «Resumen del mes» pasa a «Analítica de contactos» (menú «Analítica»). Abre en el último mes completo, con flechas y comparación con el mes anterior. Trae: lectura del mes por reglas fijas (no IA; no compara si hay menos de 5 confirmaciones ni con diferencias menores de 5 puntos; avisa de los grupos con menos de 10 contactos), personas que contactaron con barras de los meses con datos, embudo (contactaron, contestadas, cotizadas, en seguimiento, confirmadas y no siguieron, con % del total y del paso anterior), tipo de evento y origen con confirmados y tasa, tiempo de respuesta promedio al primer mensaje en 4 tramos, y cuántos llevan más de 3 días sin respuesta o sin seguimiento con «Ver quiénes».
+- Datos de ejemplo: 5 meses (108, 117, 101 y 112 contactos en los completos), con etapa alcanzada, tiempo de respuesta y confirmación distinta por tipo y origen (solo en el ejemplo, `confirmaEjemplo` en la configuración).
+- Lo demás sin cambios (agregar, no reescribir). Módulo y LEEME actualizados: la analítica queda en la base reutilizable.
+- Verificado: verificador en 0 errores; 375, 390 y 1440 sin desbordes ni errores de consola; flechas, lectura en 3 meses y «Ver quiénes» probados. Publicado y comprobado con curl: index, panel.css, panel.js y config.js responden 200 con la marca `85-20261216-1610`. Capturas nuevas en `contexto-claude-code/clientes/dgalance/capturas-85/390-analitica*.png`.
+
 ## 16-12-2026: D'Galance, panel de seguimiento de contactos (prompt 85)
 - Hecho: vista previa de un panel para el teléfono (no es un bot) en `dgalance-panel/`, para Salón de Fiestas D'Galance (Propatria, Caracas). Cinco pantallas: Hoy, Contactos, Llamadas, Resumen del mes y Mensajes rápidos. Todo de ejemplo salvo el nombre y la zona; aviso «Vista previa con datos de ejemplo» en Hoy, en el pie y en el menú lateral. WhatsApp al número de ejemplo. noindex. Cambios en localStorage (con try/catch), nada en servidores.
 - Colores, letras y tono tomados de dgalanceweb.netlify.app (abierta en Chrome): negro, dorado #D4AF37 / #A67C27, Playfair Display; texto en Figtree.
