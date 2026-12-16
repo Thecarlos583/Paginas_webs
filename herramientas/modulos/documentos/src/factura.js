@@ -50,11 +50,14 @@ export function ticketsDe(vuelos, p, aerolinea) {
   return [...new Set(dellos)].join(", ") || p.ticket || "";
 }
 export const lineaPasajero = (p) => [p.nombre, p.documento, p.ticket ? "Boleto " + p.ticket : ""].filter(Boolean).join("  ");
+// 48zm: aerolínea y ciudades con su sigla ("Caracas (CCS)"); sin sigla guardada sale el nombre solo, como antes.
+const conSigla = (nombre, cod) => (nombre && cod ? `${String(nombre).trim()} (${String(cod).trim()})` : nombre || "");
+const tramoDe = (x) => [conSigla(x.origen, x.origen_cod), conSigla(x.destino, x.destino_cod)].filter(Boolean).join(" - ");
 export const lineaVuelo = (x) => [
-  [x.aerolinea, x.numero].filter(Boolean).join(" "), [x.origen, x.destino].filter(Boolean).join(" - "),
+  [conSigla(x.aerolinea, x.aerolinea_cod), x.numero].filter(Boolean).join(" "), tramoDe(x),
   x.fecha ? x.fecha.split("-").reverse().join("/") : "", x.salida ? "Salida " + x.salida : "", x.llegada ? "Llegada " + x.llegada : "",
 ].filter(Boolean).join("  ");
-export const rutaDe = (vuelos) => [...new Set(vuelos.map((x) => [x.origen, x.destino].filter(Boolean).join(" - ")).filter(Boolean))].join(", ");
+export const rutaDe = (vuelos) => [...new Set(vuelos.map(tramoDe).filter(Boolean))].join(", ");
 
 /** La factura ya llena con lo que se sabe del viaje. `docs` son los documentos activos de la cadena. */
 export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
