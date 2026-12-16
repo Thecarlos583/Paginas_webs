@@ -413,7 +413,13 @@
       "area_alto_cm": 14,
       "lados_cm": 0.5,
       "arriba_cm": 4,
-      "arriba_por_confirmar": true
+      "arriba_por_confirmar": false,
+      "pie_arriba_cm": 18.55,
+      "pie_abajo_cm": 19.4,
+      "numeros": {
+        "control": { "x_cm": 12.8, "y_cm": 3.05 },
+        "factura": { "x_cm": 12.35, "y_cm": 3.67 }
+      }
     }
   },
   "etiquetas_factura": {

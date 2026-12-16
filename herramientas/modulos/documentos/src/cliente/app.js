@@ -2069,7 +2069,7 @@
       bDesc.disabled = bWa.disabled = bImp.disabled = true;
       if (estadoPdf.url) URL.revokeObjectURL(estadoPdf.url);
       vaciar(paginas).append(el("p", { class: "cargando", text: "Preparando el PDF…" }));
-      var d2 = modo === "pre" ? Object.assign({}, doc, { _pre: ajustesPre() }) : doc;
+      var d2 = modo === "pre" ? Object.assign({}, doc, { _pre: Object.assign(ajustesPre(), numerosPre(doc)) }) : doc;
       var paso = hacerPDF(d2).then(function (bytes) {
         if (mia !== generacion) return;
         estadoPdf.bytes = bytes;
@@ -2144,12 +2144,18 @@
         if (m === modo) return;
         modo = m; guardarPre({ modo: m });
         bCompleto.setAttribute("aria-pressed", String(m === "completo")); bPre.setAttribute("aria-pressed", String(m === "pre"));
-        bAjustes.hidden = m !== "pre";
+        bAjustes.hidden = m !== "pre"; cajaNums.hidden = m !== "pre";
         generar();
       };
+      // Números que van junto a «FACTURA N°» y «Control N° 00-» de la hoja: se escriben aquí, se recuerdan por factura y, vacíos, no se imprime nada.
+      var nums = numerosPre(doc);
+      var iFact = areaDlg("pre-num-f", "N° de factura", nums.num_factura), iCtrl = areaDlg("pre-num-c", "N° de control (lo que va después de «00-»)", nums.num_control);
+      var guardaNums = function () { guardarNumerosPre(doc, { num_factura: iFact.c.value.trim(), num_control: iCtrl.c.value.trim() }); generar(); };
+      [iFact.c, iCtrl.c].forEach(function (c) { c.setAttribute("inputmode", "numeric"); c.setAttribute("maxlength", "14"); c.addEventListener("change", guardaNums); });
+      var cajaNums = el("div", { class: "num-pre", hidden: modo !== "pre" }, iFact.caja, iCtrl.caja);
       bCompleto.onclick = function () { poner("completo"); }; bPre.onclick = function () { poner("pre"); };
-      acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes,
-        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo desde la fecha de emisión, sin encabezado, título ni número, para el talonario de 15 × 20 cm." })));
+      acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes, cajaNums,
+        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo los datos de la factura, sin membrete, logo ni pie (ya vienen impresos en la hoja de 15 × 20 cm). Si deja vacíos los números, no se imprimen. Si la impresora corre la hoja, use «Ajustes de impresión»." })));
     }
     hojaPdf.before(avisos);
     generar();
@@ -2231,12 +2237,20 @@
   function guardarPre(cambios) {
     try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
   }
-  function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados }; }
+  function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados, dx: a.dx, dy: a.dy }; }
+  // Números de factura y de control de cada documento (solo en este equipo).
+  function numerosPre(doc) {
+    try { var o = JSON.parse(localStorage.getItem("yt_pre_num_" + doc.id) || "{}") || {}; return { num_factura: o.num_factura || "", num_control: o.num_control || "" }; } catch (e) { return { num_factura: "", num_control: "" }; }
+  }
+  function guardarNumerosPre(doc, o) { try { localStorage.setItem("yt_pre_num_" + doc.id, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ } }
   var cm = function (n) { return String(Math.round(n * 100) / 100).replace(".", ","); };
 
   function dlgAjustesPre(despues) {
-    var m = P.medidasPre(CONF, ajustesPre()), base = P.medidasPre(CONF, {}), conf = (CONF.factura_pagina || {}).preimpresa || {};
+    var m = P.medidasPre(CONF, ajustesPre()), base = P.medidasPre(CONF, {});
+    var mmTxt = function (n) { return n ? String(n).replace(".", ",") : "0"; };
     var f = {
+      dx: areaDlg("pi-dx", "Desplazamiento horizontal (mm): + a la derecha, − a la izquierda", mmTxt(m.dx)),
+      dy: areaDlg("pi-dy", "Desplazamiento vertical (mm): + hacia abajo, − hacia arriba", mmTxt(m.dy)),
       arriba: areaDlg("pi-arriba", "Margen superior (cm desde el borde de arriba)", cm(m.arriba)),
       alto: areaDlg("pi-alto", "Alto disponible (cm)", cm(m.area)),
       lados: areaDlg("pi-lados", "Márgenes laterales (cm)", cm(m.lados)),
@@ -2244,59 +2258,89 @@
     Object.keys(f).forEach(function (k) { f[k].c.setAttribute("inputmode", "decimal"); });
     var err = el("div");
     var leer = function () {
-      var o = { arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value) };
+      var o = { arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value), dx: aNum(f.dx.c.value) || 0, dy: aNum(f.dy.c.value) || 0 };
       if (!(o.arriba >= 0 && o.arriba < 10) || !(o.alto >= 5 && o.alto <= 18) || !(o.lados >= 0 && o.lados < 3)) return null;
+      if (Math.abs(o.dx) > 15 || Math.abs(o.dy) > 15) return null;
       if (o.arriba + o.alto > m.alto - 0.2) return null;
       return o;
     };
     var dlg = dialogo("Ajustes de impresión", el("div", { class: "pila" },
-      el("p", { class: "linea", text: "Hoja preimpresa de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El área de impresión es el espacio en blanco entre el encabezado y el pie del talonario." }),
-      conf.arriba_por_confirmar && leerPre().arriba == null ? el("p", { class: "ayuda", text: "El margen superior de " + cm(base.arriba) + " cm es un valor inicial por confirmar: imprima la hoja de calibración sobre una hoja preimpresa y ajústelo." }) : null,
-      f.arriba.caja, f.alto.caja, f.lados.caja, err,
+      el("p", { class: "linea", text: "Hoja preimpresa de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El área de impresión es el espacio en blanco entre el membrete (arriba) y el recuadro de la imprenta (abajo). Cada impresora corre un poco: imprima la hoja de calibración en papel normal, póngala contra la luz sobre una hoja preimpresa y corrija con los dos desplazamientos." })
+      , f.dx.caja, f.dy.caja,
+      el("details", { class: "ajuste-fino" }, el("summary", { text: "Medidas de la hoja (casi nunca se tocan)" }), el("div", { class: "pila" }, f.arriba.caja, f.alto.caja, f.lados.caja)),
+      err,
       el("button", { type: "button", class: "btn btn-borde", text: "Imprimir hoja de calibración", onclick: function () {
         var o = leer(); vaciar(err);
-        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja.")); return; }
+        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja y el desplazamiento no pasar de 15 mm.")); return; }
         hojaCalibracion(o);
       } }),
-      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 %, márgenes ninguno, sin encabezados y pies de página, tamaño de papel 15 × 20 cm (o el más parecido) y orientación vertical." })), [
+      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 % (nunca «ajustar a la página»), márgenes ninguno, sin encabezados y pies de página, tamaño de papel 15 × 20 cm (o el más parecido) y orientación vertical." })), [
       el("button", { class: "btn btn-marca", type: "button", text: "Guardar", onclick: function () {
         var o = leer(); vaciar(err);
-        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja (arriba + alto menos que " + cm(m.alto) + " cm).")); return; }
+        if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja (arriba + alto menos que " + cm(m.alto) + " cm) y el desplazamiento no pasar de 15 mm.")); return; }
         guardarPre(o); dlg.close(); aviso("Ajustes guardados en este equipo."); despues();
       } }),
       el("button", { class: "btn btn-suave", type: "button", text: "Volver a los valores de la hoja", onclick: function () {
-        guardarPre({ arriba: null, alto: null, lados: null }); dlg.close(); aviso("Quedaron los valores de la hoja."); despues();
+        guardarPre({ arriba: null, alto: null, lados: null, dx: null, dy: null }); dlg.close(); aviso("Quedaron los valores de la hoja."); despues();
       } }),
     ]);
   }
 
-  // Hoja de 15 x 20 cm con el marco del área de impresión: se pone contra la luz sobre una hoja preimpresa.
+  // Hoja de calibración (15 x 20 cm): rejilla en milímetros, reglas en cm, las zonas de la hoja preimpresa y dónde caerá lo que se imprime.
+  // Azul = lo que ya viene impreso en la hoja (no se mueve). Negro y rojo = lo que imprime el panel, con el desplazamiento puesto.
+  // Se imprime en papel normal y se superpone, contra la luz, a una hoja preimpresa.
   function hojaCalibracion(aj) {
     cargarPdfmake().then(function (pm) {
-      var m = P.medidasPre(CONF, aj), K = 72 / 2.54, W = m.ancho * K, H = m.alto * K;
-      var x0 = m.lados * K, y0 = m.arriba * K, w = (m.ancho - 2 * m.lados) * K, h = m.area * K;
-      var cv = [{ type: "rect", x: x0, y: y0, w: w, h: h, lineWidth: 1, lineColor: "#000000" },
-        { type: "line", x1: x0 + w / 2, y1: y0, x2: x0 + w / 2, y2: y0 + h, lineWidth: 0.4, lineColor: "#999999", dash: { length: 3 } },
-        { type: "line", x1: x0, y1: y0 + h / 2, x2: x0 + w, y2: y0 + h / 2, lineWidth: 0.4, lineColor: "#999999", dash: { length: 3 } },
-        { type: "rect", x: 0.3, y: 0.3, w: W - 0.6, h: H - 0.6, lineWidth: 0.4, lineColor: "#999999" }];
-      var marcas = [];
-      for (var i = 1; i < m.ancho; i++) { cv.push({ type: "line", x1: i * K, y1: 0, x2: i * K, y2: 6, lineWidth: 0.6, lineColor: "#000000" }); marcas.push({ text: String(i), fontSize: 5.5, absolutePosition: { x: i * K + 2, y: 6 } }); }
-      for (var j = 1; j < m.alto; j++) { cv.push({ type: "line", x1: 0, y1: j * K, x2: 6, y2: j * K, lineWidth: 0.6, lineColor: "#000000" }); marcas.push({ text: String(j), fontSize: 5.5, absolutePosition: { x: 8, y: j * K - 3 } }); }
-      var txt = function (t, y, extra) { var o = { text: t, fontSize: 7.5, color: "#000000", width: w - 16 }; if (extra) for (var k in extra) o[k] = extra[k]; return { columns: [o], absolutePosition: { x: x0 + 8, y: y } }; };
+      var m = P.medidasPre(CONF, aj), K = 72 / 2.54, W = m.ancho * K, H = m.alto * K, mm = K / 10;
+      var AZ = "#1f4fbf", RJ = "#d02020", cv = [], marcas = [];
+      var linea = function (x1, y1, x2, y2, w, c, dash) { var o = { type: "line", x1: x1, y1: y1, x2: x2, y2: y2, lineWidth: w, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
+      var caja = function (x, y, w, h, lw, c, dash) { var o = { type: "rect", x: x, y: y, w: w, h: h, lineWidth: lw, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
+      var rotulo = function (t, x, y, o) { var r = { text: t, fontSize: 5.5, absolutePosition: { x: x, y: y } }; if (o) for (var k in o) r[k] = o[k]; marcas.push(r); };
+      // Rejilla: cada milímetro muy suave, cada 5 mm suave, cada centímetro marcada con su número.
+      var nx = Math.round(m.ancho * 10), ny = Math.round(m.alto * 10);
+      for (var i = 0; i <= nx; i++) { var cx = i * mm; linea(cx, 0, cx, H, i % 10 === 0 ? 0.55 : i % 5 === 0 ? 0.3 : 0.1, i % 10 === 0 ? "#808080" : i % 5 === 0 ? "#a8a8a8" : "#d6d6d6"); }
+      for (var j = 0; j <= ny; j++) { var cy = j * mm; linea(0, cy, W, cy, j % 10 === 0 ? 0.55 : j % 5 === 0 ? 0.3 : 0.1, j % 10 === 0 ? "#808080" : j % 5 === 0 ? "#a8a8a8" : "#d6d6d6"); }
+      for (var a = 1; a < m.ancho; a++) { rotulo(String(a), a * K + 1.5, 2, { bold: true }); rotulo(String(a), a * K + 1.5, H - 8, { bold: true }); }
+      for (var b = 1; b < m.alto; b++) { rotulo(String(b), 2, b * K + 1, { bold: true }); rotulo(String(b), W - 8, b * K + 1, { bold: true }); }
+      caja(0.3, 0.3, W - 0.6, H - 0.6, 0.8, "#000000");
+
+      // Lo que ya viene impreso en la hoja (azul, sin desplazamiento): el membrete llega hasta arriba, el recuadro de la imprenta ocupa su franja.
+      var yMemb = m.arriba * K;
+      caja(m.lados * K, 0, (m.ancho - 2 * m.lados) * K, yMemb, 0.6, AZ, 3);
+      rotulo("MEMBRETE Y LOGO (ya impresos)", m.lados * K + 4, yMemb - 8, { color: AZ, fontSize: 5 });
+      var yPie = m.pieArriba * K, hPie = (m.pieAbajo - m.pieArriba) * K;
+      caja(m.lados * K, yPie, (m.ancho - 2 * m.lados) * K, hPie, 0.6, AZ, 3);
+      rotulo("RECUADRO DE LA IMPRENTA (ya impreso)", m.lados * K + 4, yPie - 7, { color: AZ, fontSize: 5 });
+
+      // Lo que imprime el panel, con el desplazamiento: el área del cuerpo y los dos números.
+      var ox = m.dx * mm, oy = m.dy * mm;
+      var x0 = m.lados * K + ox, y0 = m.arriba * K + oy, w = (m.ancho - 2 * m.lados) * K, h = m.area * K;
+      caja(x0, y0, w, h, 1, "#000000");
+      linea(x0 + w / 2, y0, x0 + w / 2, y0 + h, 0.4, "#808080", 3); linea(x0, y0 + h / 2, x0 + w, y0 + h / 2, 0.4, "#808080", 3);
+      var num = function (pos, texto, etq) {
+        var nx0 = pos.x * K + ox, ny0 = pos.y * K + oy;
+        linea(nx0 - 8, ny0, nx0 + 8, ny0, 0.6, RJ); linea(nx0, ny0 - 8, nx0, ny0 + 8, 0.6, RJ);
+        caja(nx0, ny0 - 7.5, (m.ancho - 0.4) * K - nx0 + ox, 15, 0.6, RJ, 2);
+        marcas.push({ text: texto, font: "Txt", bold: true, fontSize: 11, color: RJ, absolutePosition: { x: nx0 + 2, y: ny0 - 6.2 } });
+        rotulo(etq, nx0 + 1, ny0 + 8.5, { color: RJ, fontSize: 5 });
+      };
+      num(m.numControl, "002351", "control");
+      num(m.numFactura, "2201", "factura");
+      var txt = function (t, y, extra) { var o = { text: t, fontSize: 7, color: "#000000" }; if (extra) for (var k in extra) o[k] = extra[k]; return { columns: [Object.assign({ width: w - 14 }, o)], absolutePosition: { x: x0 + 7, y: y } }; };
+      var cuerpo = [
+        txt("HOJA DE CALIBRACIÓN", y0 + 8, { bold: true, fontSize: 9 }),
+        txt("Se imprime en papel normal (escala 100 %, sin márgenes) y se pone contra la luz sobre una hoja preimpresa.", y0 + 24),
+        txt("1) El recuadro negro debe quedar dentro del espacio en blanco, sin tocar lo azul.", y0 + 46),
+        txt("2) «002351» y «2201» (rojo) deben caer sobre los espacios de «Control N° 00-» y «FACTURA N°».", y0 + 58),
+        txt("3) Si todo está corrido, mida cuántos milímetros con la rejilla y póngalos en «Ajustes de impresión»: horizontal + a la derecha, vertical + hacia abajo.", y0 + 70, { width: w - 14 }),
+        txt("Desplazamiento puesto ahora: horizontal " + String(m.dx).replace(".", ",") + " mm, vertical " + String(m.dy).replace(".", ",") + " mm.", y0 + 98, { bold: true }),
+        txt("Área: " + cm(m.ancho - 2 * m.lados) + " × " + cm(m.area) + " cm, a " + cm(m.arriba) + " cm del borde de arriba. Rejilla: 1 mm, 5 mm y 1 cm (números en cm).", y0 + 110),
+        txt("Texto de prueba, igual al de la factura (7,6 pt): Nombre o Razón Social — CLIENTE DE EJEMPLO, Nº de Rif ó Cédula ó Pasaporte V-00000000.", y0 + 134, { fontSize: 7.6 }),
+      ];
       var dd = {
         pageSize: { width: W, height: H }, pageMargins: [0, 0, 0, 0],
         defaultStyle: { font: "Txt", fontSize: 7.5 },
-        content: [{ canvas: cv, absolutePosition: { x: 0, y: 0 } }].concat(marcas, [
-          txt("HOJA DE CALIBRACIÓN", y0 + 8, { bold: true, fontSize: 9 }),
-          txt("Hoja de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El marco es el área de impresión: " + cm(m.ancho - 2 * m.lados) + " × " + cm(m.area) + " cm.", y0 + 24),
-          txt("Ponga esta hoja contra la luz sobre una hoja preimpresa del talonario. El marco debe quedar justo en el espacio en blanco, entre el encabezado y el pie.", y0 + 46),
-          txt("Si queda muy arriba o muy abajo, cambie el margen superior en Ajustes de impresión y vuelva a imprimir esta hoja.", y0 + 76),
-          txt("Margen superior: " + cm(m.arriba) + " cm", y0 + 104, { bold: true }),
-          txt("Alto disponible: " + cm(m.area) + " cm", y0 + 116, { bold: true }),
-          txt("Márgenes laterales: " + cm(m.lados) + " cm", y0 + 128, { bold: true }),
-          txt("Al imprimir: escala 100 %, márgenes ninguno, sin encabezados y pies de página. Las marcas de los bordes están cada 1 cm.", y0 + 152),
-          { text: "arriba " + cm(m.arriba) + " cm", fontSize: 6, absolutePosition: { x: x0 + 2, y: Math.max(8, y0 - 9) } },
-        ]),
+        content: [{ canvas: cv, absolutePosition: { x: 0, y: 0 } }].concat(marcas, cuerpo),
       };
       pm.createPdf(dd).getBuffer(function (b) {
         var url = URL.createObjectURL(new Blob([new Uint8Array(b)], { type: "application/pdf" }));

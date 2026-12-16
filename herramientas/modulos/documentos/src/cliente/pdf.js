@@ -11,11 +11,22 @@
   var PT = 72 / 2.54; // puntos por centímetro
   // Hoja preimpresa de la factura (48zi): media carta vertical 15 x 20 cm; el área de impresión es el espacio en blanco entre el encabezado y el pie del talonario.
   // Los valores salen de config.factura_pagina.preimpresa y se pueden ajustar por equipo (doc._pre trae lo guardado en el navegador).
+  // dx y dy son el desplazamiento de la impresora en milímetros (positivo: a la derecha y hacia abajo); mueven todo lo que se imprime.
   function medidasPre(conf, aj) {
     var c = (conf.factura_pagina && conf.factura_pagina.preimpresa) || {}, a = aj || {};
     var n = function (x, def) { x = Number(x); return isFinite(x) && x > 0 ? x : def; };
-    var m = { ancho: n(c.ancho_cm, 15), alto: n(c.alto_cm, 20), arriba: n(a.arriba, n(c.arriba_cm, 4)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)) };
+    var mm = function (x) { x = Number(x); return isFinite(x) ? Math.max(-15, Math.min(15, x)) : 0; };
+    var m = { ancho: n(c.ancho_cm, 15), alto: n(c.alto_cm, 20), arriba: n(a.arriba, n(c.arriba_cm, 4)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
     m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
+    // Márgenes ya con el desplazamiento: el área conserva su tamaño y solo se corre.
+    m.izq = Math.max(0, m.lados + m.dx / 10);
+    m.der = Math.max(0.2, m.ancho - m.izq - (m.ancho - 2 * m.lados));
+    m.sup = Math.max(0, m.arriba + m.dy / 10);
+    m.inf = Math.max(0.2, m.abajo - m.dy / 10);
+    // Zonas de la hoja que ya vienen impresas y los lugares de los números (para la hoja de calibración y para imprimirlos).
+    m.pieArriba = n(c.pie_arriba_cm, 18.55); m.pieAbajo = n(c.pie_abajo_cm, 19.4);
+    var nu = c.numeros || {}, pos = function (o, x, y) { o = o || {}; return { x: n(o.x_cm, x), y: n(o.y_cm, y) }; };
+    m.numControl = pos(nu.control, 12.8, 3.05); m.numFactura = pos(nu.factura, 12.35, 3.67);
     return m;
   }
 
@@ -719,8 +730,14 @@
         // 15 x 20 cm, sin pie de página (el pie ya viene impreso en el talonario) y sin salirse del área de 14 x 14 cm.
         dd.pageSize = { width: MP.ancho * PT, height: MP.alto * PT };
         dd.pageOrientation = "portrait";
-        dd.pageMargins = [MP.lados * PT, MP.arriba * PT, MP.lados * PT, MP.abajo * PT];
+        dd.pageMargins = [MP.izq * PT, MP.sup * PT, MP.der * PT, MP.inf * PT];
         dd.footer = function () { return { text: "" }; };
+        // Número de factura y de control en los espacios ya impresos de la hoja (a la derecha de «FACTURA N°» y de «Control N° 00-»). Si no se escribieron, no se imprime nada.
+        var numPre = function (t, pos) {
+          t = String(t == null ? "" : t).trim();
+          if (t) dd.content.unshift({ text: t, font: "Txt", bold: true, fontSize: 11, color: "#000000", absolutePosition: { x: (pos.x + MP.dx / 10) * PT, y: (pos.y + MP.dy / 10) * PT - 6.2 } });
+        };
+        numPre(doc._pre.num_factura, MP.numFactura); numPre(doc._pre.num_control, MP.numControl);
         var st = dd.styles;
         dd.defaultStyle.fontSize = 7.6; dd.defaultStyle.lineHeight = 1.1;
         st.etq.fontSize = 6.8; st.val.fontSize = 7.6; st.valB.fontSize = 7.6; st.th.fontSize = 6.8; st.secTit.fontSize = 7.8; st.secTit.margin = [0, 0, 0, 2];

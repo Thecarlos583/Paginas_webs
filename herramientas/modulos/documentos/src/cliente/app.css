@@ -518,3 +518,10 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .u-cat .u-txt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
 .u-cat .sug-cod { flex: none; }
 .u-cat .u-acc { flex: none; flex-wrap: nowrap; gap: 4px 14px; }
+
+/* Papel preimpreso (48zo): números de factura y de control, y medidas de la hoja plegadas */
+.num-pre { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.num-pre[hidden] { display: none; }
+@media (max-width: 420px) { .num-pre { grid-template-columns: 1fr; } }
+.ajuste-fino > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--suave); font-size: 15px; }
+.ajuste-fino[open] > summary { margin-bottom: 8px; }
