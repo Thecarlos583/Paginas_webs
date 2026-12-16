@@ -321,3 +321,6 @@ Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo
 ## 16-12-2026: YouTravel, asesores con teléfono visible (sin correos)
 - Hecho: página Asesores sin correos; cada asesor lleva número escrito y visible (enlace tel:) más el botón de WhatsApp al mismo número. Son 4: Arturo Altuve 0414-8962822, Patricia Almeida 0424-9572232, Julio Viloria 0416-0963792 y Marielvis Altuve 0412-9779575 (nueva, sin foto: sale con iniciales). Cuatro columnas en PC, una en teléfono. Generador: nuevo `ase_tel` y opción `sin_etiqueta` por persona en `contexto-claude-code/herramientas/agencias/agencia.py`; el correo de la agencia en el pie y Contacto no se tocó. Etiqueta `antes-asesores-tel`.
 - Pendiente: cargos (hoy nadie tiene cargo en los datos; las tres tarjetas viejas muestran la etiqueta de grupo «Asesor de viajes», Marielvis sin ella para no inventarle); fotos de los asesores.
+
+## 16-12-2026: YouTravel, cargo de los 4 asesores
+- Hecho: los 4 asesores (Arturo Altuve, Patricia Almeida, Julio Viloria y Marielvis Altuve) llevan el cargo "Asesor de viajes" (se quitó `sin_etiqueta` de Marielvis en `youtravel/datos/asesores.json`). Regenerado y publicado con wrangler; verificado en asesores.html (la etiqueta sale 4 veces).

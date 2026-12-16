@@ -38,7 +38,7 @@
       "nombre": "Marielvis",
       "apellidos": "Altuve",
       "cargo": "",
-      "sin_etiqueta": true,
+      "sin_etiqueta": false,
       "whatsapp": "+58 412 9779575",
       "foto": ""
     }
