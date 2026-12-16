@@ -408,17 +408,17 @@
       71
     ],
     "preimpresa": {
-      "ancho_cm": 15,
-      "alto_cm": 20,
+      "ancho_cm": 13.97,
+      "alto_cm": 21.59,
       "area_alto_cm": 14,
       "lados_cm": 0.5,
-      "arriba_cm": 4,
+      "arriba_cm": 4.2,
       "arriba_por_confirmar": false,
-      "pie_arriba_cm": 18.55,
-      "pie_abajo_cm": 19.4,
+      "pie_arriba_cm": 19,
+      "pie_abajo_cm": 19.85,
       "numeros": {
-        "control": { "x_cm": 12.8, "y_cm": 3.05 },
-        "factura": { "x_cm": 12.35, "y_cm": 3.67 }
+        "control": { "x_cm": 12.1, "y_cm": 3.05 },
+        "factura": { "x_cm": 11.6, "y_cm": 3.76 }
       }
     }
   },

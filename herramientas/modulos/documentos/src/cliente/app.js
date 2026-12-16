@@ -2155,7 +2155,7 @@
       var cajaNums = el("div", { class: "num-pre", hidden: modo !== "pre" }, iFact.caja, iCtrl.caja);
       bCompleto.onclick = function () { poner("completo"); }; bPre.onclick = function () { poner("pre"); };
       acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes, cajaNums,
-        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo los datos de la factura, sin membrete, logo ni pie (ya vienen impresos en la hoja de 15 × 20 cm). Si deja vacíos los números, no se imprimen. Si la impresora corre la hoja, use «Ajustes de impresión»." })));
+        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo los datos de la factura, sin membrete, logo ni pie (ya vienen impresos en la hoja de media carta (139,7 × 215,9 mm)). Si deja vacíos los números, no se imprimen. Si la impresora corre la hoja, use «Ajustes de impresión»." })));
     }
     hojaPdf.before(avisos);
     generar();
@@ -2274,7 +2274,7 @@
         if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja y el desplazamiento no pasar de 15 mm.")); return; }
         hojaCalibracion(o);
       } }),
-      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 % (nunca «ajustar a la página»), márgenes ninguno, sin encabezados y pies de página, tamaño de papel 15 × 20 cm (o el más parecido) y orientación vertical." })), [
+      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 % (nunca «ajustar a la página»), márgenes ninguno, sin encabezados y pies de página, tamaño de papel media carta 139,7 × 215,9 mm (o el más parecido) y orientación vertical." })), [
       el("button", { class: "btn btn-marca", type: "button", text: "Guardar", onclick: function () {
         var o = leer(); vaciar(err);
         if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja (arriba + alto menos que " + cm(m.alto) + " cm) y el desplazamiento no pasar de 15 mm.")); return; }
@@ -2286,7 +2286,7 @@
     ]);
   }
 
-  // Hoja de calibración (15 x 20 cm): rejilla en milímetros, reglas en cm, las zonas de la hoja preimpresa y dónde caerá lo que se imprime.
+  // Hoja de calibración (media carta): rejilla en milímetros, reglas en cm, las zonas de la hoja preimpresa y dónde caerá lo que se imprime.
   // Azul = lo que ya viene impreso en la hoja (no se mueve). Negro y rojo = lo que imprime el panel, con el desplazamiento puesto.
   // Se imprime en papel normal y se superpone, contra la luz, a una hoja preimpresa.
   function hojaCalibracion(aj) {

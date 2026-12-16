@@ -9,14 +9,14 @@
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
   var PT = 72 / 2.54; // puntos por centímetro
-  // Hoja preimpresa de la factura (48zi): media carta vertical 15 x 20 cm; el área de impresión es el espacio en blanco entre el encabezado y el pie del talonario.
+  // Hoja preimpresa de la factura (48zi): media carta vertical 139,7 x 215,9 mm; el área de impresión es el espacio en blanco entre el encabezado y el pie del talonario.
   // Los valores salen de config.factura_pagina.preimpresa y se pueden ajustar por equipo (doc._pre trae lo guardado en el navegador).
   // dx y dy son el desplazamiento de la impresora en milímetros (positivo: a la derecha y hacia abajo); mueven todo lo que se imprime.
   function medidasPre(conf, aj) {
     var c = (conf.factura_pagina && conf.factura_pagina.preimpresa) || {}, a = aj || {};
     var n = function (x, def) { x = Number(x); return isFinite(x) && x > 0 ? x : def; };
     var mm = function (x) { x = Number(x); return isFinite(x) ? Math.max(-15, Math.min(15, x)) : 0; };
-    var m = { ancho: n(c.ancho_cm, 15), alto: n(c.alto_cm, 20), arriba: n(a.arriba, n(c.arriba_cm, 4)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
+    var m = { ancho: n(c.ancho_cm, 13.97), alto: n(c.alto_cm, 21.59), arriba: n(a.arriba, n(c.arriba_cm, 4.2)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
     m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
     // Márgenes ya con el desplazamiento: el área conserva su tamaño y solo se corre.
     m.izq = Math.max(0, m.lados + m.dx / 10);
@@ -24,9 +24,9 @@
     m.sup = Math.max(0, m.arriba + m.dy / 10);
     m.inf = Math.max(0.2, m.abajo - m.dy / 10);
     // Zonas de la hoja que ya vienen impresas y los lugares de los números (para la hoja de calibración y para imprimirlos).
-    m.pieArriba = n(c.pie_arriba_cm, 18.55); m.pieAbajo = n(c.pie_abajo_cm, 19.4);
+    m.pieArriba = n(c.pie_arriba_cm, 19); m.pieAbajo = n(c.pie_abajo_cm, 19.85);
     var nu = c.numeros || {}, pos = function (o, x, y) { o = o || {}; return { x: n(o.x_cm, x), y: n(o.y_cm, y) }; };
-    m.numControl = pos(nu.control, 12.8, 3.05); m.numFactura = pos(nu.factura, 12.35, 3.67);
+    m.numControl = pos(nu.control, 12.1, 3.05); m.numFactura = pos(nu.factura, 11.6, 3.76);
     return m;
   }
 
