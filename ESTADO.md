@@ -333,4 +333,8 @@ Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo
 ## YouTravel 48zp (17-12): papel preimpreso corrido a la derecha
 - La factura en papel preimpreso salía cortada a la izquierda y con sobra a la derecha. Se agregó en `herramientas/modulos/documentos/clientes/youtravel/config.json` (`factura_pagina.preimpresa`) `extra_izq_cm: 2` y `extra_der_cm: 0`; margen izquierdo 0,5 → 2,5 cm, derecho 0,5 → 0,5 cm (ancho útil 12,97 → 10,97 cm). Arriba y abajo no se tocaron. `pdf.js` (`medidasPre`) lee esos dos valores. Publicado en el Worker (build 48zp).
 - Afinar sin código: «Ajustes de impresión» (desplazamiento en mm) o cambiar `extra_izq_cm` / `extra_der_cm` y publicar.
+
+## YouTravel 48zq (17-12): margen izquierdo del preimpreso a 4 cm
+- `extra_izq_cm` pasó de 2 a 4 en `herramientas/modulos/documentos/clientes/youtravel/config.json` (`factura_pagina.preimpresa`); `extra_der_cm` sigue en 0. Margen izquierdo 2,5 → 4,5 cm; derecho sin cambio (0,5 cm). Ancho útil 10,97 → 8,97 cm (justo debajo de 9 cm: si la impresión sale apretada, bajar a 3,5).
+- Publicado en el Worker con `herramientas\modulos\novedades\publicar.ps1 youtravel` (build 48zq). Pendiente: Carlos imprime y dice si cuadró.
 - Pendiente: que Julio imprima de nuevo en el papel preimpreso y diga si falta o sobra margen. Los números de factura y control no se corrieron (posiciones absolutas): confirmar si salen bien.
