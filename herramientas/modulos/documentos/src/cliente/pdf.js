@@ -19,8 +19,10 @@
     var m = { ancho: n(c.ancho_cm, 13.97), alto: n(c.alto_cm, 21.59), arriba: n(a.arriba, n(c.arriba_cm, 4.2)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
     m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
     // Márgenes ya con el desplazamiento: el área conserva su tamaño y solo se corre.
-    m.izq = Math.max(0, m.lados + m.dx / 10);
-    m.der = Math.max(0.2, m.ancho - m.izq - (m.ancho - 2 * m.lados));
+    // Margen extra a la izquierda y a la derecha (config.factura_pagina.preimpresa.extra_izq_cm / extra_der_cm): corre el contenido a la derecha y lo angosta.
+    m.extraIzq = Math.max(0, Number(c.extra_izq_cm) || 0); m.extraDer = Math.max(0, Number(c.extra_der_cm) || 0);
+    m.izq = Math.max(0, m.lados + m.extraIzq + m.dx / 10);
+    m.der = Math.max(0.2, m.lados + m.extraDer - m.dx / 10);
     m.sup = Math.max(0, m.arriba + m.dy / 10);
     m.inf = Math.max(0.2, m.abajo - m.dy / 10);
     // Zonas de la hoja que ya vienen impresas y los lugares de los números (para la hoja de calibración y para imprimirlos).

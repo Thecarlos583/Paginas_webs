@@ -329,3 +329,8 @@ Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo
 
 ## 16-12-2026: YouTravel, cargo de los 4 asesores
 - Hecho: los 4 asesores (Arturo Altuve, Patricia Almeida, Julio Viloria y Marielvis Altuve) llevan el cargo "Asesor de viajes" (se quitó `sin_etiqueta` de Marielvis en `youtravel/datos/asesores.json`). Regenerado y publicado con wrangler; verificado en asesores.html (la etiqueta sale 4 veces).
+
+## YouTravel 48zp (17-12): papel preimpreso corrido a la derecha
+- La factura en papel preimpreso salía cortada a la izquierda y con sobra a la derecha. Se agregó en `herramientas/modulos/documentos/clientes/youtravel/config.json` (`factura_pagina.preimpresa`) `extra_izq_cm: 2` y `extra_der_cm: 0`; margen izquierdo 0,5 → 2,5 cm, derecho 0,5 → 0,5 cm (ancho útil 12,97 → 10,97 cm). Arriba y abajo no se tocaron. `pdf.js` (`medidasPre`) lee esos dos valores. Publicado en el Worker (build 48zp).
+- Afinar sin código: «Ajustes de impresión» (desplazamiento en mm) o cambiar `extra_izq_cm` / `extra_der_cm` y publicar.
+- Pendiente: que Julio imprima de nuevo en el papel preimpreso y diga si falta o sobra margen. Los números de factura y control no se corrieron (posiciones absolutas): confirmar si salen bien.
