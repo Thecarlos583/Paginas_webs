@@ -20,7 +20,9 @@
     m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
     // Márgenes ya con el desplazamiento: el área conserva su tamaño y solo se corre.
     // Margen extra a la izquierda y a la derecha (config.factura_pagina.preimpresa.extra_izq_cm / extra_der_cm): corre el contenido a la derecha y lo angosta.
-    m.extraIzq = Math.max(0, Number(c.extra_izq_cm) || 0); m.extraDer = Math.max(0, Number(c.extra_der_cm) || 0);
+    // a.vista (vista previa en pantalla): sin corrimiento de impresión; el hueco izquierdo y el desplazamiento solo van en el PDF que se imprime.
+    if (a.vista) { m.dx = 0; m.dy = 0; }
+    m.extraIzq = a.vista ? 0 : Math.max(0, Number(c.extra_izq_cm) || 0); m.extraDer = a.vista ? 0 : Math.max(0, Number(c.extra_der_cm) || 0);
     m.izq = Math.max(0, m.lados + m.extraIzq + m.dx / 10);
     m.der = Math.max(0.2, m.lados + m.extraDer - m.dx / 10);
     m.sup = Math.max(0, m.arriba + m.dy / 10);

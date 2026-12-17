@@ -338,3 +338,8 @@ Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo
 - `extra_izq_cm` pasó de 2 a 4 en `herramientas/modulos/documentos/clientes/youtravel/config.json` (`factura_pagina.preimpresa`); `extra_der_cm` sigue en 0. Margen izquierdo 2,5 → 4,5 cm; derecho sin cambio (0,5 cm). Ancho útil 10,97 → 8,97 cm (justo debajo de 9 cm: si la impresión sale apretada, bajar a 3,5).
 - Publicado en el Worker con `herramientas\modulos\novedades\publicar.ps1 youtravel` (build 48zq). Pendiente: Carlos imprime y dice si cuadró.
 - Pendiente: que Julio imprima de nuevo en el papel preimpreso y diga si falta o sobra margen. Los números de factura y control no se corrieron (posiciones absolutas): confirmar si salen bien.
+
+## YouTravel 48zr (17-12): vista previa del preimpreso centrada
+- La vista previa en pantalla del papel preimpreso se veía corrida porque usaba el mismo PDF que se imprime (con `extra_izq_cm` 4 y el desplazamiento). Ahora `generar()` arma dos PDF: la vista (`_pre.vista`, sin extras ni desplazamiento, ancho útil 12,97 cm, centrada) y el de imprimir/descargar/WhatsApp (con el corrimiento). Cambios en `pdf.js` (`medidasPre`) y `app.js` (`generar`). Arriba/abajo y modo normal sin tocar. Build `48zr-20261217-1500`, etiqueta `antes-48zr`.
+- La pérdida del margen izquierdo en el papel NO está en el PDF (la vista del 48zq lo mostraba bien con 4,5 cm de margen): ocurre después, en el diálogo de impresión o la impresora. Sin resolver; con margen de 4,5 cm el ancho útil impreso es 8,97 cm (no 12,97).
+- Pendiente: Julio imprime (recargar la pestaña) y se mira en el diálogo de impresión: escala 100 %, márgenes ninguno, papel media carta; ver la vista previa del propio diálogo.

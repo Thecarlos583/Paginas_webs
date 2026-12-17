@@ -2070,7 +2070,12 @@
       if (estadoPdf.url) URL.revokeObjectURL(estadoPdf.url);
       vaciar(paginas).append(el("p", { class: "cargando", text: "Preparando el PDF…" }));
       var d2 = modo === "pre" ? Object.assign({}, doc, { _pre: Object.assign(ajustesPre(), numerosPre(doc)) }) : doc;
-      var paso = hacerPDF(d2).then(function (bytes) {
+      // La vista en pantalla se arma aparte y sin el corrimiento de impresión: se ve centrada, como la hoja original.
+      var dVista = modo === "pre" ? Object.assign({}, doc, { _pre: Object.assign(ajustesPre(), numerosPre(doc), { vista: true }) }) : null;
+      var paso = (dVista ? hacerPDF(dVista) : Promise.resolve(null)).then(function (bytesVista) {
+        return hacerPDF(d2).then(function (bytes) { return { bytes: bytes, vista: bytesVista }; });
+      }).then(function (r) {
+        var bytes = r.bytes;
         if (mia !== generacion) return;
         estadoPdf.bytes = bytes;
         var blob = new Blob([bytes], { type: "application/pdf" });
@@ -2079,7 +2084,7 @@
         bDesc.disabled = bWa.disabled = bImp.disabled = false;
         estadoPdf.hojas = ultimasHojas;
         return avisarImpresion(d2).then(function () {
-          return pintarPaginas(paginas, bytes).catch(function (e) {
+          return pintarPaginas(paginas, r.vista || bytes).catch(function (e) {
             console.error(e);
             vaciar(paginas).append(el("p", { class: "nota", text: "La vista previa no se pudo mostrar en este navegador, pero el PDF está listo: use Descargar o Compartir." }));
           });
