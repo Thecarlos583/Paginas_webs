@@ -1022,8 +1022,8 @@ body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state
     if (f) f.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var err = errorFechas(); if (err) { actualizar(); return; }
-      var w = window.open(wa(msgForm()), "_blank", "noopener");
-      if (!w) location.href = wa(msgForm());
+      var w = window.open(wa(msgForm()), "_blank");
+      if (w) w.opener = null; else location.href = wa(msgForm());
     });
     actualizar();
   }
