@@ -6,6 +6,10 @@
 - Falta / por preguntar a Patricia: equipaje por aerolínea (dónde va); qué datos de clientes quiere exportar (hoy ya hay «Descargar respaldo» en Ajustes); tamaño carta: hoy solo el voucher sale en carta, cotización, proforma, comprobante y la factura PDF salen en A4 (no se cambió); si quiere la franja de Cashea con algo que titile, y el logo oficial o condiciones de Cashea si los tiene; los textos nuevos están de usted y el resto de la web de tú.
 - OJO: el panel sigue en modo demostración (usuarios `demo` y `maria.demo`) y ya tiene datos que parecen reales: NO correr `pasar-a-real.ps1` ni `demo.ps1` sin respaldar, borran todo.
 
+## 21-12-2026: Posada El Manantial, nombres de las habitaciones
+- Hecho: por pedido de Carlos las habitaciones se llaman Riachuelo, Cascada y Rocío (la descripción de las camas queda debajo), también en el formulario, los mensajes de WhatsApp y los textos alternativos. Paquete `sitio/` y zip regenerados. Verificado igual que antes. Regreso: etiqueta `antes-93-nombres`.
+- Falta: que la clienta apruebe los nombres.
+
 ## 21-12-2026: Posada El Manantial, web definitiva y paquete para Netlify (prompt 93)
 - Hecho: la vista previa pasa a web definitiva en `vista-previa/el-manantial-dnvz/` (mismo enlace): sin franja ni datos de ejemplo, de usted, solo lo confirmado, Aviso legal, Privacidad y Términos de reserva, botones «Cómo llegar» y «Abrir en Google Maps», imagen para compartir nueva. Corregidos dos fallos de la vista previa: el formulario también sacaba la página hacia WhatsApp y la línea de la ruta no se dibujaba. La copia del repo conserva `noindex`.
 - Paquete: `python herramientas/el-manantial/armar.py` deja `Descargas/el-manantial-entrega/` con `sitio/` y el zip; la dirección pública vive en `herramientas/el-manantial/config.json` (`urlBase`, provisional `https://posada-el-manantial.netlify.app`).
