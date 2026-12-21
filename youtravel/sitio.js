@@ -794,12 +794,58 @@
     }).catch(function () {});
   }
   /* [/avisos] */
-  
+  /* [boletin] */
+  /* Ventana de suscripción: sale sola una sola vez por visitante y nunca encima de otra cosa; el botón del pie la abre cuando se quiera. */
+  function initBoletin() {
+    var dlg = $("[data-boletin]"); if (!dlg || typeof dlg.showModal !== "function") { $$("[data-boletin-abrir]").forEach(function (b) { b.hidden = true; }); return; }
+    var CLAVE = "boletin-visto", form = $("form", dlg), listo = $(".bol-listo", dlg), err = $(".bol-error", dlg), tocado = false;
+    function visto() { try { return localStorage.getItem(CLAVE) === "1"; } catch (e) { return true; } }
+    function marcar() { try { localStorage.setItem(CLAVE, "1"); } catch (e) {} }
+    function abrir() { if (dlg.open) return; marcar(); dlg.showModal(); document.documentElement.classList.add("hoja-abierta"); }
+    dlg.addEventListener("close", function () { document.documentElement.classList.remove("hoja-abierta"); });
+    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
+    $$("[data-bol-cerrar]", dlg).forEach(function (b) { b.addEventListener("click", function () { dlg.close(); }); });
+    $$("[data-boletin-abrir]").forEach(function (b) { b.addEventListener("click", abrir); });
+    // quien ya está llenando algo (la reserva, el buscador, la maleta) no se interrumpe
+    document.addEventListener("input", function (ev) { if (!dlg.contains(ev.target)) tocado = true; }, true);
+    document.addEventListener("change", function (ev) { if (!dlg.contains(ev.target)) tocado = true; }, true);
+
+    function fallo(t) { err.textContent = t; err.hidden = false; }
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var f = form.elements, b = $(".bol-enviar", form);
+      var d = { nombre: f.nombre.value.trim(), correo: f.correo.value.trim(), telefono: f.telefono.value.trim(), acepta: f.acepta.checked, empresa_web: f.empresa_web.value };
+      err.hidden = true;
+      if (d.nombre.length < 2) { f.nombre.focus(); return fallo("Escriba su nombre."); }
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.correo)) { f.correo.focus(); return fallo("Revise el correo: debe verse como nombre@correo.com."); }
+      if (!d.acepta) { f.acepta.focus(); return fallo("Para suscribirse, marque la casilla de uso de sus datos."); }
+      b.disabled = true;
+      fetch(RAIZ + "api/suscribir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ""); }); })
+        .then(function () { marcar(); form.reset(); form.hidden = true; listo.hidden = false; $("button", listo).focus(); })
+        .catch(function (e) { fallo(e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : "No pudimos guardar sus datos. Revise su conexión e intente de nuevo."); })
+        .then(function () { b.disabled = false; });
+    });
+
+    if (visto() || document.body.classList.contains("p-cotizar")) return;
+    var espera = (Number(dlg.getAttribute("data-espera")) || 12) * 1000;
+    setTimeout(function intentar() {
+      if (visto() || tocado) return;
+      var a = document.activeElement;
+      var ocupado = document.hidden || document.documentElement.classList.contains("hoja-abierta") || $("dialog[open]") || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));
+      if (ocupado) setTimeout(intentar, 4000); else abrir();
+    }, espera);
+  }
+  /* [/boletin] */
+
   safe(initMeses, "meses");
   /* [avisos] */
   safe(initAvisos, "avisos");
   /* [/avisos] */
-    safe(initMenu, "menu");
+  /* [boletin] */
+  safe(initBoletin, "boletin");
+  /* [/boletin] */
+  safe(initMenu, "menu");
   safe(initCotizadores, "cotizadores");
   safe(initHoja, "hoja");
   safe(initCotizarURL, "cotizar-url");

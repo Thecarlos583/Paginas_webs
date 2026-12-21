@@ -1,0 +1,10 @@
+{
+ "_nota": "Ventana de suscripción. activo:false la quita junto con el botón del pie. Después: python agencia.py youtravel",
+ "activo": true,
+ "espera_segundos": 12,
+ "titulo": "Suscríbase a nuestra newsletter",
+ "texto": "Manténgase al día de sorteos, promociones y lo último en viajes.",
+ "aceptacion": "Acepto que YouTravel guarde mis datos para enviarme noticias y promociones.",
+ "privacidad": "Sus datos solo los ve YouTravel. Puede pedir que los borremos escribiéndonos por WhatsApp.",
+ "listo": "Listo, quedó suscrito. Gracias por dejarnos sus datos."
+}

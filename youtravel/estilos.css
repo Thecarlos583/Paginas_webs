@@ -1289,6 +1289,33 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
   .avisos-lista { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 }
 /* [/avisos] */
+/* [boletin] */
+.bol-abrir { display: flex; width: fit-content; margin-top: 14px; }
+html:not(.js) .bol-abrir { display: none; }
+.bol { position: fixed; inset: 0; margin: auto; width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: var(--radio); background: var(--fondo); color: var(--tinta); box-shadow: var(--sombra-flota); overflow: hidden; }
+.bol[open] { display: flex; flex-direction: column; animation: bol-entra .3s var(--suave); }
+.bol::backdrop { background: rgba(12, 16, 30, .55); }
+.bol::before { content: ""; flex: none; height: 5px; background: var(--marca-grad); }
+.bol-in { overflow: auto; overscroll-behavior: contain; padding: 20px 20px 22px; }
+.bol-in:focus { outline: none; }
+.bol-x { position: absolute; top: 10px; right: 8px; }
+.bol-tit { font-size: 25px; line-height: 1.1; padding-right: 40px; margin-bottom: 8px; }
+.bol-linea { color: var(--tinta-suave); margin-bottom: 16px; }
+.bol-form { display: grid; gap: 10px; }
+.bol-form[hidden], .bol-listo[hidden], .bol-error[hidden] { display: none; }
+.bol-senuelo { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.bol-acepto { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; min-height: 44px; padding-top: 4px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.bol-acepto input { width: 22px; height: 22px; margin: 0; accent-color: var(--marca-1-txt); }
+.bol-error { color: var(--error); font-weight: 600; font-size: 15px; }
+.bol-enviar { width: 100%; }
+.bol-enviar[disabled] { opacity: .6; cursor: progress; }
+.bol-luego { min-height: 44px; border: 0; background: none; color: var(--tinta-suave); font: 600 15px/1 var(--f-ui); cursor: pointer; }
+.bol-privacidad { font-size: 13px; line-height: 1.4; color: var(--tinta-suave); }
+.bol-listo { display: grid; gap: 16px; }
+.bol-listo p { font-size: 18px; }
+@keyframes bol-entra { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .bol[open] { animation: none; } }
+/* [/boletin] */
 
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
