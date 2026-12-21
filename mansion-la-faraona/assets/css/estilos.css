@@ -291,16 +291,7 @@ input[type="date"] { min-width: 0; display: block; -webkit-appearance: none; app
 .espacio-t h3 { font-size: 1.12rem; margin-bottom: 2px; }
 .espacio-t p { font-size: .9rem; color: var(--suave); margin: 0; }
 .cap { display: inline-block; font-size: .78rem; font-weight: 600; background: var(--hoja); color: var(--tinta); padding: 3px 8px; border-radius: var(--r); margin-bottom: 6px; }
-.franja-nav { display: none; }
 @media (min-width: 700px) { .franja > * { flex-basis: 44%; } }
-@media (min-width: 1080px) {
-  .franja > * { flex-basis: 360px; }
-  .franja-nav { display: flex; gap: 8px; }
-  .franja-nav button { width: 46px; height: 46px; border: 1px solid var(--linea); background: var(--papel); border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
-  .franja-nav button svg { width: 18px; height: 18px; }
-  .franja-sec.fijada .franja { overflow: visible; scroll-snap-type: none; margin: 0; padding: 4px 0 12px; }
-  .franja-sec.fijada .franja-nav { display: none; }
-}
 .fila-cab { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
 
 /* Promos */
@@ -779,7 +770,6 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
 @media (min-width: 1080px) { .habs { grid-template-columns: 1fr 1fr; gap: 22px; } .habs .plan-t .foto { aspect-ratio: 3 / 2; } }
 .franja > * { flex-basis: 86%; }
 @media (min-width: 700px) { .franja > * { flex-basis: 46%; } }
-@media (min-width: 1080px) { .franja > * { flex-basis: 400px; } }
 
 /* Las pocas fotos tomadas con poca luz: un toque de brillo y contraste */
 img[src*="evento-toldo-1"], img[src*="aerea-piscinas"], img[src*="aerea-pequena"], img[src*="piscina-pequena"] { filter: brightness(1.09) contrast(1.03); }
@@ -832,4 +822,36 @@ img[src*="evento-toldo-1"], img[src*="aerea-piscinas"], img[src*="aerea-pequena"
 @media (min-width: 1440px) {
   .cab .c { width: min(1400px, 100% - 32px); }
   .marca { flex: none; }
+}
+
+/* 92: fotos más grandes y a la vista; nada cambia al bajar */
+/* Instalaciones destacadas: en el teléfono se desliza con el dedo; en computadora, cuadrícula completa */
+.franja { scroll-padding-inline: 20px; }
+.franja > * { flex-basis: 90%; }
+.espacio-t .foto { aspect-ratio: 1; }
+@media (min-width: 700px) { .franja > * { flex-basis: 46%; } .espacio-t .foto { aspect-ratio: 4 / 3; } }
+@media (min-width: 900px) {
+  .franja { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; overflow: visible; margin: 0; padding: 0; }
+}
+/* Quiénes somos: video del recorrido */
+.somos-video { display: grid; gap: 12px; min-width: 0; }
+.somos-foto.media-v { aspect-ratio: 16 / 9; background: var(--verde-noche); box-shadow: 0 30px 56px -34px rgba(8, 50, 31, .65); }
+.somos-ver { color: var(--verde); border-color: var(--verde); justify-self: start; }
+.somos-ver svg { width: 16px; height: 16px; }
+@media (max-width: 899px) { .somos-foto.media-v { margin-inline: -20px; border-radius: 0; } .somos-ver { justify-self: stretch; } }
+@media (min-width: 900px) { .somos { grid-template-columns: 1.45fr 1fr; gap: 48px; } .somos .datos { grid-template-columns: 1fr 1fr; } }
+/* Accesos en computadora: foto entera y el texto debajo, sin velo encima */
+@media (min-width: 900px) {
+  .accesos { grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto; gap: 20px; }
+  .accesos .acceso:nth-child(n) { grid-column: auto; grid-row: auto; min-height: 0; justify-content: flex-start; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); }
+  .accesos .acceso img { position: static; height: auto; aspect-ratio: 4 / 3; z-index: auto; }
+  .accesos .acceso::before { display: none; }
+  .accesos .acceso div { padding: 16px 18px 20px; text-shadow: none; }
+  .accesos .acceso h3 { font-size: 1.3rem; color: var(--verde); }
+  .accesos .acceso p { color: var(--suave); }
+}
+/* Instalaciones: la foto manda sobre el texto */
+@media (min-width: 900px) {
+  .esp { grid-template-columns: 1.7fr 1fr; }
+  .esp:nth-of-type(even) { grid-template-columns: 1fr 1.7fr; }
 }

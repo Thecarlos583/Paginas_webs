@@ -372,24 +372,6 @@
     addEventListener("resize", function () { medir(); pedir(); });
   });
 
-  /* Franja de instalaciones */
-  seguro(function () {
-    var s = $("[data-franja]"); if (!s) return;
-    var p = $("[data-franja-pista]", s);
-    var paso = function () { var t = p.firstElementChild; return t ? t.getBoundingClientRect().width + 14 : 300; };
-    var a = $("[data-franja-ant]", s), b = $("[data-franja-sig]", s);
-    if (a) a.addEventListener("click", function () { p.scrollBy({ left: -paso(), behavior: "smooth" }); });
-    if (b) b.addEventListener("click", function () { p.scrollBy({ left: paso(), behavior: "smooth" }); });
-    function fijar() {
-      if (!window.gsap || !window.ScrollTrigger || QUIETO || !PC()) return;
-      gsap.registerPlugin(ScrollTrigger);
-      s.classList.add("fijada");
-      var dist = function () { return Math.max(0, p.scrollWidth - p.clientWidth + 40); };
-      gsap.to(p, { x: function () { return -dist(); }, ease: "none", scrollTrigger: { trigger: s, start: "top top+=" + (parseInt(getComputedStyle(H).getPropertyValue("--cab"), 10) || 76), end: function () { return "+=" + dist(); }, pin: true, scrub: .6, invalidateOnRefresh: true } });
-    }
-    if (d.readyState === "complete") fijar(); else addEventListener("load", fijar);
-  });
-
   /* Mapa aéreo */
   seguro(function () {
     var m = $("[data-mapa]"); if (!m) return;
