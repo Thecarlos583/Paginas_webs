@@ -255,3 +255,10 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - Verificación (48zo): PDF de la factura y de la hoja de calibración superpuestos al escaneo en `docs/preimpresa-48zo/` (1, 3 y 8 pasajeros caben en una hoja; nada toca el membrete ni el recuadro).
 - **Si no cabe:** en preimpreso, si la factura no entra en una hoja, sale un aviso con cuántos renglones (pasajeros y cargos) caben y al imprimir pide confirmación; la factura nunca se encoge más de lo legible.
 - **Segunda factura (48zi):** desde una factura, el botón «Hacer: Factura de fee/servicio, con estos datos» abre la otra con el receptor completo, condición y forma de pago, pasajeros (mismo orden y cantidad), ruta e itinerario ya puestos (`facturaDesdeViaje` en `src/factura.js`). Si luego se cambian los pasajeros de la primera, la segunda ya guardada no cambia sola: muestra un aviso antes de imprimir. Pruebas: `node --test pruebas/facturas-48zi.test.mjs`.
+
+## Noticias de la web y suscriptores (prompt 90)
+
+- Se encienden por agencia en `config.json > secciones`: `noticias` y `boletin`. Solo el Administrador las ve y las cambia (`src/sitio.js`).
+- Público y sin sesión: `GET /api/noticias` (las activas, máximo 3) y `POST /api/suscribir` (mismo origen, solo JSON, campo señuelo, 10 intentos por hora y por conexión, 200 por hora en total; un correo repetido no pisa al guardado).
+- La web pone `/api/*` en `run_worker_first` y el generador trae la franja, la ventana y el botón (`avisos_portada`, `datos/boletin.json`).
+- Base ya creada: correr una vez `migraciones/005-noticias-boletin.sql` antes de publicar.
