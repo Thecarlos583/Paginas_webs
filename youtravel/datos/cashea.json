@@ -1,6 +1,7 @@
 {
  "_nota": "Franja de Cashea del Inicio. No agregar condiciones, porcentajes ni montos que la agencia no haya dado. activo:false la quita. Después: python agencia.py youtravel",
  "activo": true,
+ "logo": "img/cashea-logo.svg",
  "etiqueta": "Formas de pago",
  "titulo": "Ya contamos con Cashea",
  "texto": "Puede pagar con Cashea. Escríbanos por WhatsApp y le explicamos cómo solicitarlo.",

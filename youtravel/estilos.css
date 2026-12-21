@@ -1260,18 +1260,20 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .pos-aviso { margin-top: 12px; font-weight: 600; }
 
 /* [cashea] */
+/* Logo oficial (kit de marca de Cashea, versión para fondo oscuro): sin efectos ni cambios, con aire alrededor. */
 .cashea { padding-block: 28px 4px; }
-.cashea-caja { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 20px; border-radius: var(--radio); border: 2px solid transparent; background: linear-gradient(var(--tarjeta), var(--tarjeta)) padding-box, var(--marca-grad) border-box; }
-.cashea-aro { position: absolute; right: -62px; top: -66px; width: 168px; height: 168px; opacity: .2; pointer-events: none; }
-.cashea-txt { position: relative; display: grid; gap: 8px; }
-.cashea-tit { font-size: clamp(28px, 7.6vw, 40px); line-height: 1.05; text-wrap: balance; }
-.cashea-txt p:last-child { color: var(--tinta-suave); max-width: 52ch; }
-.cashea .btn { position: relative; width: 100%; height: auto; padding: 8px 14px; white-space: normal; text-align: center; line-height: 1.25; }
-@media (min-width: 800px) {
+.cashea-caja { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 30px; padding: 34px 24px 26px; border-radius: var(--radio); background: #0C0D0D; color: #F1F3F3; border-bottom: 6px solid #FDFA3D; }
+.cashea-logo { width: min(232px, 82%); height: auto; }
+.cashea-txt { display: grid; gap: 8px; }
+.cashea-txt .sec-etq { color: #FDFA3D; }
+.cashea-tit { font-size: clamp(26px, 7vw, 36px); line-height: 1.08; text-wrap: balance; color: #fff; }
+.cashea-txt p:last-child { color: #C9CDCD; max-width: 52ch; }
+.cashea .btn { width: 100%; height: auto; min-height: var(--btn-alto); padding: 8px 14px; white-space: normal; text-align: center; line-height: 1.25; }
+@media (min-width: 900px) {
   .cashea { padding-block: 48px 8px; }
-  .cashea-caja { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 32px 40px; }
+  .cashea-caja { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 56px; padding: 48px 56px; }
+  .cashea-logo { width: 248px; }
   .cashea .btn { width: auto; padding-inline: 26px; }
-  .cashea-aro { right: 250px; top: -84px; width: 210px; height: 210px; }
 }
 /* [/cashea] */
 /* [avisos] */
