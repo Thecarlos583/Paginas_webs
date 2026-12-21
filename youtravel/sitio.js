@@ -769,8 +769,9 @@
     document.addEventListener("visibilitychange", function () { document.body.classList.toggle("pausado", document.hidden); });
   }
 
+    
   safe(initMeses, "meses");
-  safe(initMenu, "menu");
+      safe(initMenu, "menu");
   safe(initCotizadores, "cotizadores");
   safe(initHoja, "hoja");
   safe(initCotizarURL, "cotizar-url");

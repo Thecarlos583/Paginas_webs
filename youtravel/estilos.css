@@ -1259,6 +1259,22 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .pos-op small { font-size: .74rem; font-weight: 500; line-height: 1.25; opacity: .85; }
 .pos-aviso { margin-top: 12px; font-weight: 600; }
 
+/* [cashea] */
+.cashea { padding-block: 28px 4px; }
+.cashea-caja { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 20px; border-radius: var(--radio); border: 2px solid transparent; background: linear-gradient(var(--tarjeta), var(--tarjeta)) padding-box, var(--marca-grad) border-box; }
+.cashea-aro { position: absolute; right: -62px; top: -66px; width: 168px; height: 168px; opacity: .2; pointer-events: none; }
+.cashea-txt { position: relative; display: grid; gap: 8px; }
+.cashea-tit { font-size: clamp(28px, 7.6vw, 40px); line-height: 1.05; text-wrap: balance; }
+.cashea-txt p:last-child { color: var(--tinta-suave); max-width: 52ch; }
+.cashea .btn { position: relative; width: 100%; height: auto; padding: 8px 14px; white-space: normal; text-align: center; line-height: 1.25; }
+@media (min-width: 800px) {
+  .cashea { padding-block: 48px 8px; }
+  .cashea-caja { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 32px 40px; }
+  .cashea .btn { width: auto; padding-inline: 26px; }
+  .cashea-aro { right: 250px; top: -84px; width: 210px; height: 210px; }
+}
+/* [/cashea] */
+
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta
    del aro solo en detalles (botón principal, aro, una línea fina por pantalla, número grande).
