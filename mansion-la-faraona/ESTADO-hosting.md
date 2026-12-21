@@ -15,3 +15,10 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Comprobado: 35 paginas en v=8, 118 archivos de faraona-assets sin 404, portada y paginas internas en 375 px y computadora.
 - Quedan en la carpeta home del hosting: parte-21-12-1/2/3.zip y el respaldo.
 - Falta: respuesta del Sr. Richard.
+
+## 21-12, noche: cambio 92 (video, instalaciones sin efecto al bajar, fotos resaltadas)
+- El Sr. Richard usa Windows 7: todo debe funcionar en Chrome 109.
+- En GitHub Pages: publicado. En mansionlafaraona.com: PENDIENTE, la sesión de cPanel estaba cerrada.
+- Para subirlo (con la sesión de cPanel ya iniciada): respaldar public_html, subir `parte-92-1.zip` y `parte-92-2.zip` (Descargas\faraona-hosting) a la carpeta home, extraer sobre public_html sin borrar nada y comprobar sin 404.
+- Las fotos llevan ?v=9 porque el hosting las guarda 7 días.
+- Regresar: etiqueta antes-de-92.
