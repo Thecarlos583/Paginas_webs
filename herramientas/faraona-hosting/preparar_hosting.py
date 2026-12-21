@@ -13,7 +13,8 @@ for f in SRC.rglob("*"):
     if f.is_dir(): continue
     rel = f.relative_to(SRC).as_posix()
     if rel in EXCLUIR or rel.startswith("."): continue
-    d = SITIO / rel; d.parent.mkdir(parents=True, exist_ok=True)
+    # en el hosting la carpeta se llama faraona-assets (/assets ya esta ocupada alli)
+    d = SITIO / re.sub(r"^assets/", "faraona-assets/", rel); d.parent.mkdir(parents=True, exist_ok=True)
     if f.suffix in (".html", ".js", ".json", ".css", ".md", ".txt"):
         t = f.read_text(encoding="utf-8")
         t = t.replace("https://thecarlos583.github.io/Paginas_webs/mansion-la-faraona", BASE)
@@ -22,6 +23,7 @@ for f in SRC.rglob("*"):
             t = re.sub(r'<p class="vp">Vista previa[^<]*</p>', '', t)
             if "afiliados.html" in t:
                 print("AVISO enlace a afiliados en", rel)
+        t = re.sub(r"(?<![\w-])assets/", "faraona-assets/", t)
         d.write_text(t, encoding="utf-8", newline="")
     else:
         shutil.copy2(f, d)

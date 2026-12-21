@@ -7,4 +7,4 @@
 
 ## Prompt 91 (21-12-2026): punto medio de claridad
 Hecho: fotos sin velo claro (portada del teléfono con la foto limpia arriba; en computadora degradado verde solo detrás del texto), encabezados, pie y algunas bandas en verde profundo, fotos más grandes en habitaciones, accesos e instalaciones, y arreglo del menú que se montaba sobre el nombre desde 1440 px. Sin cambios de textos ni de orden; afiliados.html sin tocar. Zip regenerado.
-Falta: que el Sr. Richard diga si le gusta; subir el zip al hosting. Regresar: etiqueta antes-de-91.
+Falta: que el Sr. Richard diga si le gusta; subir el zip al hosting (mansionlafaraona.com ya muestra la version anterior, con la carpeta faraona-assets; el script ahora arma el zip con ese nombre). Regresar: etiqueta antes-de-91.
