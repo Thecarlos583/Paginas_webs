@@ -1,0 +1,32 @@
+/* Páginas de texto (legales y 404): misma paleta y letras que la portada */
+@font-face{font-family:"Cinzel";src:url("fuentes/cinzel.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Mulish";src:url("fuentes/mulish.woff2") format("woff2");font-weight:300 800;font-display:swap}
+:root{color-scheme:only light;--verde:#0A341F;--dorado:#B28538;--crema:#E4D9C4;--fondo:#F7F4ED;--blanco:#FBF9F4;--texto:#2B4D38;--suave:#405D48;--linea:#D3C9B2;--oro-boton:#BA914C;--oro-osc:#6B5022;
+  --serif:"Cinzel",Georgia,"Times New Roman",serif;--sans:"Mulish","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--verde)}
+body{margin:0;background:var(--fondo);color:var(--texto);font:400 1.0625rem/1.65 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--oro-osc);outline-offset:3px;border-radius:4px}
+.ancho{width:100%;max-width:760px;margin:0 auto;padding:0 clamp(16px,5vw,40px)}
+header{background:var(--blanco);border-bottom:1px solid var(--linea);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+header .ancho{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{display:block;height:54px;width:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:999px;font:700 .95rem/1.2 var(--sans);text-decoration:none;background:var(--oro-boton);color:var(--verde)}
+main{flex:1;padding:48px 0 64px}
+h1,h2{font-family:var(--serif);color:var(--verde);font-weight:500;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,7vw,2.8rem)}
+h2{font-size:clamp(1.2rem,4.6vw,1.5rem);margin-top:36px;padding-top:24px;border-top:1px solid var(--linea)}
+p{margin:14px 0 0}
+ul{margin:14px 0 0;padding-left:20px}
+li{margin-top:8px}
+li::marker{color:var(--dorado)}
+main a:not(.btn){color:var(--oro-osc);font-weight:700;text-underline-offset:4px}
+dl{margin:14px 0 0}
+dt{font:700 .72rem/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--oro-osc);margin-top:16px}
+dd{margin:4px 0 0}
+.fecha{margin-top:32px;font-size:.88rem;color:var(--suave)}
+footer{background:var(--verde);color:var(--crema);text-align:center;padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:.9rem}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
+footer a{display:inline-block;padding:10px 2px;text-underline-offset:4px}
+footer p{margin-top:6px;font-size:.8rem}
