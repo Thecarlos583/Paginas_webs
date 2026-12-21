@@ -3,6 +3,7 @@
 // lo que no es /admin ni /api/admin/ pasa tal cual al siguiente (o a los archivos de la web si no hay otro).
 import { api } from "./api.js";
 import { archivo, manifiesto, panel, sw, VERSION } from "./panel.js";
+import { publico } from "./sitio.js";
 import { json } from "./util.js";
 
 const NOINDEX = { "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()" };
@@ -13,6 +14,11 @@ export function conDocumentos(conf, siguiente) {
       const ruta = new URL(req.url).pathname;
       const esApi = ruta.startsWith("/api/admin/");
       const esPanel = ruta === "/admin" || ruta.startsWith("/admin/");
+      // Noticias de la web y suscripción al boletín (lo único público del módulo).
+      if (ruta === "/api/noticias" || ruta === "/api/suscribir") {
+        const r = await publico(req, env, ruta, conf);
+        if (r) return r;
+      }
       if (!esApi && !esPanel) return siguiente ? siguiente.fetch(req, env, ctx) : env.ASSETS.fetch(req);
 
       try {

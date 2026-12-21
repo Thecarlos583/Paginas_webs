@@ -769,9 +769,37 @@
     document.addEventListener("visibilitychange", function () { document.body.classList.toggle("pausado", document.hidden); });
   }
 
-    
+  /* [avisos] */
+  /* Noticias que la agencia publica en su panel. Sin noticias (o sin servidor) la sección sigue escondida. */
+  function initAvisos() {
+    var sec = $("[data-avisos]"); if (!sec || !window.fetch) return;
+    fetch(RAIZ + "api/noticias", { headers: { accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.noticias || !d.noticias.length) return;
+      var ul = $("ul", sec);
+      d.noticias.slice(0, 3).forEach(function (n) {
+        var li = document.createElement("li"), h = document.createElement("h3"), p = document.createElement("p");
+        li.className = "aviso-item"; h.textContent = n.titulo; p.textContent = n.texto;
+        li.appendChild(h); li.appendChild(p);
+        if (n.enlace && !/^\s*(javascript|data|vbscript):/i.test(n.enlace)) {
+          var a = document.createElement("a"); a.href = n.enlace;
+          var wa = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(n.enlace);
+          a.textContent = wa ? "Escribir por WhatsApp" : "Ver más";
+          a.setAttribute("aria-label", a.textContent + ": " + n.titulo);
+          if (/^https:/i.test(n.enlace)) { a.target = "_blank"; a.rel = "noopener"; }
+          li.appendChild(a);
+        }
+        ul.appendChild(li);
+      });
+      sec.hidden = false;
+    }).catch(function () {});
+  }
+  /* [/avisos] */
+  
   safe(initMeses, "meses");
-      safe(initMenu, "menu");
+  /* [avisos] */
+  safe(initAvisos, "avisos");
+  /* [/avisos] */
+    safe(initMenu, "menu");
   safe(initCotizadores, "cotizadores");
   safe(initHoja, "hoja");
   safe(initCotizarURL, "cotizar-url");

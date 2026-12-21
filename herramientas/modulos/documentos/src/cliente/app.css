@@ -525,3 +525,9 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 @media (max-width: 420px) { .num-pre { grid-template-columns: 1fr; } }
 .ajuste-fino > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--suave); font-size: 15px; }
 .ajuste-fino[open] > summary { margin-bottom: 8px; }
+
+/* 90: noticias y suscriptores */
+.u.u-web { background: var(--papel); box-shadow: inset 0 0 0 1px var(--linea); }
+.u-web .u-txt { min-width: 0; overflow-wrap: anywhere; }
+.u-web .rol { justify-self: start; margin-top: 4px; white-space: normal; }
+.vista > .lista, .vista div > .sub + .lista { margin-top: 8px; }

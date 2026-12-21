@@ -261,7 +261,7 @@
     if ((m = h.match(/^#\/nueva-factura\/(servicio|fee)$/)) && FACTURAS.length) { pintarNav("#/documentos"); return vFacturaSola("factura_" + m[1]); }
     if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
     var base = (h.match(/^#\/[a-z]*/) || ["#/"])[0];
-    pintarNav(base === "#/doc" || base === "#/nuevo" ? "#/documentos" : base === "#/cliente" ? "#/clientes" : base);
+    pintarNav(base === "#/doc" || base === "#/nuevo" ? "#/documentos" : base === "#/cliente" ? "#/clientes" : base === "#/noticias" || base === "#/suscriptores" ? "#/" : base);
     if (h === "#/entrar") return vEntrar();
     if (h === "#/" || h === "#") return vInicio();
     if (h === "#/documentos") return vDocumentos();
@@ -271,6 +271,9 @@
     if (h === "#/clientes") return vClientes();
     if ((m = h.match(/^#\/cliente\/(\d+)$/))) return vCliente(Number(m[1]));
     if (h === "#/ajustes") return vAjustes();
+    var web = CONF.secciones || {};
+    if (h === "#/noticias" && yo.rol === "admin" && web.noticias) return vNoticias();
+    if (h === "#/suscriptores" && yo.rol === "admin" && web.boletin) return vSuscriptores();
     location.replace("#/");
   }
 
@@ -350,6 +353,12 @@
         return el("a", { class: "nuevo nuevo-" + t, href: "#/nuevo/" + t }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: NUEVO[t] }));
       }),
       FACTURAS.length ? el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura" }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: "Nueva factura" })) : null));
+    var sec = CONF.secciones || {};
+    if (yo.rol === "admin" && (sec.noticias || sec.boletin)) {
+      v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Su página web" }),
+        sec.noticias ? el("a", { class: "btn btn-borde", href: "#/noticias", text: "Noticias" }) : null,
+        sec.boletin ? el("a", { class: "btn btn-borde", href: "#/suscriptores", text: "Suscriptores" }) : null));
+    }
     var pend = el("div", { class: "pendientes" });
     v.append(pend);
     api("pendientes").then(function (p) {
@@ -2664,6 +2673,112 @@
 
   var instalar = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalar = e; });
+
+  /* ---------- noticias de la web (solo Administrador) ---------- */
+
+  function estadoNoticia(n, hoy) {
+    if (!n.visible) return "Oculta";
+    if (n.hasta && n.hasta < hoy) return "Terminó el " + P.fecha(n.hasta);
+    if (n.desde && n.desde > hoy) return "Sale el " + P.fecha(n.desde);
+    return "En la página" + (n.hasta ? " hasta el " + P.fecha(n.hasta) : "");
+  }
+
+  function vNoticias() {
+    var v = pantalla("Noticias", ["#/", "Inicio"]);
+    var res = el("div");
+    v.append(el("p", { class: "linea", text: "Avisos cortos que salen en la portada de su página. Se muestran los 3 más recientes que estén activos. Si no hay ninguno, el espacio no aparece." }),
+      el("button", { type: "button", class: "btn btn-marca", icono: "mas", onclick: function () { dlgNoticia(null, cargar); } }, el("span", { text: "Nueva noticia" })), res);
+    function cargar() {
+      vaciar(res); cargando(res);
+      api("noticias").then(function (d) {
+        vaciar(res);
+        if (!d.noticias.length) { res.append(el("p", { class: "vacio", text: "Todavía no hay noticias. La portada se ve igual que siempre." })); return; }
+        var activas = 0;
+        res.append(el("div", { class: "lista" }, d.noticias.map(function (n) {
+          var estado = estadoNoticia(n, d.hoy);
+          if (estado.indexOf("En la página") === 0 && ++activas > 3) estado = "Activa, pero no sale: ya hay 3 más recientes";
+          return el("div", { class: "u u-web" + (n.visible ? "" : " inactivo") },
+            el("div", { class: "u-txt" }, el("strong", { text: n.titulo }), el("span", { text: n.texto }), el("span", { class: "rol", text: estado })),
+            el("div", { class: "u-acc" },
+              el("button", { type: "button", class: "btn-texto", text: "Editar", onclick: function () { dlgNoticia(n, cargar); } }),
+              el("button", { type: "button", class: "btn-texto", text: n.visible ? "Ocultar" : "Mostrar", onclick: function () {
+                var copia = Object.assign({}, n, { visible: !n.visible });
+                api("noticias/" + n.id, { method: "PUT", body: copia }).then(function () { aviso(n.visible ? "Noticia oculta." : "Noticia visible."); cargar(); }).catch(function (e) { aviso(e.message); });
+              } }),
+              el("button", { type: "button", class: "btn-texto btn-rojo", text: "Borrar", onclick: function () {
+                confirmar("¿Borrar la noticia?", "«" + n.titulo + "» se borra para siempre.", "Borrar", true).then(function (si) {
+                  if (si) api("noticias/" + n.id, { method: "DELETE" }).then(function () { aviso("Noticia borrada."); cargar(); }).catch(function (e) { aviso(e.message); });
+                });
+              } })));
+        })));
+      }).catch(function (e) { vaciar(res).append(error(e.message)); });
+    }
+    cargar();
+  }
+
+  function dlgNoticia(n, despues) {
+    n = n || { titulo: "", texto: "", enlace: "", desde: "", hasta: "", visible: 1 };
+    var titulo = el("input", { class: "llenar", id: "nt-titulo", maxlength: "80", autocomplete: "off", value: n.titulo });
+    var texto = el("textarea", { class: "llenar", id: "nt-texto", maxlength: "240", rows: "3", value: n.texto });
+    var enlace = el("input", { class: "llenar", id: "nt-enlace", maxlength: "400", autocomplete: "off", autocapitalize: "off", spellcheck: "false", value: n.enlace });
+    var desde = el("input", { class: "llenar", id: "nt-desde", type: "date", value: n.desde });
+    var hasta = el("input", { class: "llenar", id: "nt-hasta", type: "date", value: n.hasta });
+    var err = el("div");
+    var campo = function (etq, c, ayuda) { return el("div", { class: "campo" }, el("label", { for: c.id, text: etq }), c, ayuda ? el("p", { class: "ayuda", text: ayuda }) : null); };
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar noticia", onclick: function () {
+      vaciar(err); btn.disabled = true;
+      var body = { titulo: titulo.value, texto: texto.value, enlace: enlace.value, desde: desde.value, hasta: hasta.value, visible: !!n.visible };
+      api(n.id ? "noticias/" + n.id : "noticias", { method: n.id ? "PUT" : "POST", body: body }).then(function () {
+        d.close(); aviso("Noticia guardada."); despues();
+      }).catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+    var d = dialogo(n.id ? "Editar noticia" : "Nueva noticia", el("div", { class: "pila" },
+      campo("Título", titulo), campo("Texto corto", texto),
+      campo("Enlace (opcional)", enlace, "Una dirección https://, una página como paquetes.html o un número de WhatsApp."),
+      campo("Sale desde (opcional)", desde), campo("Se quita después del (opcional)", hasta), err), [btn]);
+  }
+
+  /* ---------- suscriptores del boletín (solo Administrador) ---------- */
+
+  function descargarSuscriptores(b) {
+    b.disabled = true;
+    fetch("/api/admin/suscriptores.csv", { credentials: "same-origin" }).then(function (r) {
+      if (!r.ok) throw new Error("No se pudo exportar. Entre de nuevo e intente otra vez.");
+      var nombre = (/filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "") || [])[1] || "suscriptores.csv";
+      return r.blob().then(function (blob) {
+        var u = URL.createObjectURL(blob), a = el("a", { href: u, download: nombre });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      });
+    }).catch(function (e) { aviso(e.message); }).then(function () { b.disabled = false; });
+  }
+
+  function vSuscriptores() {
+    var v = pantalla("Suscriptores", ["#/", "Inicio"]);
+    var res = el("div");
+    var exportar = el("button", { type: "button", class: "btn btn-marca", icono: "bajar", disabled: true, onclick: function () { descargarSuscriptores(exportar); } }, el("span", { text: "Exportar a Excel (CSV)" }));
+    v.append(el("p", { class: "linea", text: "Las personas que dejaron sus datos en la ventana de suscripción de la página. Desde aquí no se envían correos ni mensajes." }), exportar, res);
+    function cargar() {
+      vaciar(res); cargando(res);
+      api("suscriptores").then(function (d) {
+        vaciar(res);
+        exportar.disabled = !d.total;
+        if (!d.total) { res.append(el("p", { class: "vacio", text: "Todavía no hay suscriptores." })); return; }
+        res.append(el("h2", { class: "sub", text: d.total === 1 ? "1 suscriptor" : d.total + " suscriptores" }),
+          el("div", { class: "lista" }, d.suscriptores.map(function (s) {
+            return el("div", { class: "u u-web" },
+              el("div", { class: "u-txt" }, el("strong", { text: s.nombre }), el("span", { text: s.correo }), s.telefono ? el("span", { text: s.telefono }) : null,
+                el("span", { text: "Desde el " + P.fecha(new Date(s.creado - 4 * 3600 * 1000).toISOString().slice(0, 10)) })),
+              el("div", { class: "u-acc" }, el("button", { type: "button", class: "btn-texto btn-rojo", text: "Borrar", onclick: function () {
+                confirmar("¿Borrar a " + s.nombre + "?", "Sus datos se borran para siempre.", "Borrar", true).then(function (si) {
+                  if (si) api("suscriptores/" + s.id, { method: "DELETE" }).then(function () { aviso("Borrado."); cargar(); }).catch(function (e) { aviso(e.message); });
+                });
+              } })));
+          })));
+      }).catch(function (e) { vaciar(res).append(error(e.message)); });
+    }
+    cargar();
+  }
 
   function vAjustes() {
     var v = pantalla("Ajustes");

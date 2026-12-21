@@ -1274,6 +1274,21 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
   .cashea-aro { right: 250px; top: -84px; width: 210px; height: 210px; }
 }
 /* [/cashea] */
+/* [avisos] */
+.avisos { padding-block: 28px 4px; }
+.avisos[hidden] { display: none; }
+.avisos-tit { font-size: 20px; margin-bottom: 12px; }
+.avisos-lista { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.aviso-item { position: relative; display: grid; gap: 4px; align-content: start; padding: 14px 16px 14px 20px; border-radius: 16px; background: var(--fondo-2); overflow: hidden; overflow-wrap: anywhere; }
+.aviso-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--marca-grad); }
+.aviso-item h3 { font-size: 18px; line-height: 1.2; }
+.aviso-item p { color: var(--tinta-suave); white-space: pre-line; }
+.aviso-item a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; font: 700 15px/1 var(--f-ui); color: var(--marca-1-txt); }
+@media (min-width: 800px) {
+  .avisos { padding-block: 48px 8px; }
+  .avisos-lista { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+}
+/* [/avisos] */
 
 /* ===== tema ===== */
 /* YouTravel: blanco luminoso, la tinta del logo (#0B1C23) y el degradado turquesa a violeta

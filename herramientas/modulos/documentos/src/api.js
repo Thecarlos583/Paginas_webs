@@ -8,6 +8,9 @@ import { SIGUIENTE, TIPOS, idCorto, limpiarContenido, parrafos } from "./conteni
 import { FACTURAS, facturaDesdeViaje } from "./factura.js";
 import { bloquesPorAerolinea, facturasDeBloques } from "./boletos.js";
 import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
+import {
+  AvisoSitio, borrarNoticia, borrarSuscriptor, crearNoticia, editarNoticia, exportarSuscriptores, listarNoticias, listarSuscriptores,
+} from "./sitio.js";
 import { AvisoCatalogo, agregarEntrada, borrarEntrada, editarEntrada, leerCatalogos } from "./catalogos.js";
 
 const INTENTOS = 5;
@@ -124,6 +127,25 @@ export async function api(req, env, ruta, conf) {
           return json({ ok: true });
         }
       } catch (e) { if (e instanceof AvisoCatalogo) throw new Aviso(e.message, e.estado); throw e; }
+    }
+    // Noticias de la web y suscriptores del boletín (prompt 90): todo es solo del Administrador.
+    if (/^\/api\/admin\/(noticias|suscriptores)(\/|\.|$)/.test(ruta)) {
+      if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
+      const s = conf.secciones || {};
+      try {
+        if (s.noticias && ruta === "/api/admin/noticias" && metodo === "GET") return await listarNoticias(db);
+        if (s.noticias && ruta === "/api/admin/noticias" && metodo === "POST") {
+          const r = await crearNoticia(db, await cuerpo(req)); await anotar(db, yo, "noticia_creada"); return r;
+        }
+        m = ruta.match(/^\/api\/admin\/noticias\/(\d{1,9})$/);
+        if (s.noticias && m && metodo === "PUT") { const r = await editarNoticia(db, Number(m[1]), await cuerpo(req)); await anotar(db, yo, "noticia_cambiada"); return r; }
+        if (s.noticias && m && metodo === "DELETE") { const r = await borrarNoticia(db, Number(m[1])); await anotar(db, yo, "noticia_borrada"); return r; }
+        if (s.boletin && ruta === "/api/admin/suscriptores" && metodo === "GET") return await listarSuscriptores(db);
+        if (s.boletin && ruta === "/api/admin/suscriptores.csv" && metodo === "GET") { await anotar(db, yo, "suscriptores_exportados"); return await exportarSuscriptores(db); }
+        m = ruta.match(/^\/api\/admin\/suscriptores\/(\d{1,9})$/);
+        if (s.boletin && m && metodo === "DELETE") { const r = await borrarSuscriptor(db, Number(m[1])); await anotar(db, yo, "suscriptor_borrado"); return r; }
+      } catch (e) { if (e instanceof AvisoSitio) throw new Aviso(e.message, e.estado); throw e; }
+      return json({ error: "No encontrado." }, 404);
     }
     if (ruta === "/api/admin/condiciones") {
       if (metodo === "GET") return json({ condiciones: await condicionesDe(db, conf, new URL(req.url).searchParams.get("tipo") || "voucher") });

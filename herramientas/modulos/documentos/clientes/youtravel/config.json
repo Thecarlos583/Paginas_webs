@@ -396,7 +396,8 @@
   },
   "secciones": {
     "seguro": true,
-    "esim": true
+    "esim": true,
+    "noticias": true
   },
   "factura_pagina": {
     "tamano": "A4",
