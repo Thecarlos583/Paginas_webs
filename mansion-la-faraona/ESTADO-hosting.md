@@ -4,3 +4,7 @@
 - Subida a mansionlafaraona.com PENDIENTE: subir a mano con el LEEME-subir.md.
 - Antes de reemplazar: revisar si /login y /miembros dependen de archivos en public_html.
 - Revertir repo: git tag antes-de-88.
+
+## Prompt 91 (21-12-2026): punto medio de claridad
+Hecho: fotos sin velo claro (portada del teléfono con la foto limpia arriba; en computadora degradado verde solo detrás del texto), encabezados, pie y algunas bandas en verde profundo, fotos más grandes en habitaciones, accesos e instalaciones, y arreglo del menú que se montaba sobre el nombre desde 1440 px. Sin cambios de textos ni de orden; afiliados.html sin tocar. Zip regenerado.
+Falta: que el Sr. Richard diga si le gusta; subir el zip al hosting. Regresar: etiqueta antes-de-91.

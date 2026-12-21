@@ -698,7 +698,7 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
 }
 @media print { .barra, .cab, .hoja, .visor { display: none !important; } }
 
-/* ===== 40c · Más luz (pedido del Sr. Richard): cabecera, barra, pie y secciones en claro; fotos sin capa oscura ===== */
+/* ===== 40c · Más luz (pedido del Sr. Richard): cabecera y barra en claro ===== */
 .cab { background: var(--papel); color: var(--tinta); border-bottom: 1px solid var(--linea); box-shadow: 0 8px 22px -18px rgba(8, 50, 31, .45); }
 .marca { color: var(--verde); }
 .marca small { color: var(--dorado-texto); }
@@ -713,26 +713,31 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
 .barra a[aria-current="page"] { color: var(--verde); font-weight: 700; }
 .barra .barra-wa { color: var(--wa); font-weight: 600; }
 
-/* Portada: la foto limpia arriba y solo un velo crema suave donde va el texto */
-.portada { color: var(--tinta); background: var(--papel); }
-.portada-fondo img, .portada-fondo video { filter: brightness(1.06) saturate(1.06); }
-.portada::after { background: linear-gradient(180deg, rgba(251, 247, 238, 0) 0%, rgba(251, 247, 238, 0) 34%, rgba(251, 247, 238, .72) 46%, rgba(251, 247, 238, .88) 56%, rgba(251, 247, 238, .92) 100%); }
-.portada-logo { filter: drop-shadow(0 8px 18px rgba(8, 50, 31, .22)); }
-.portada h1 { color: var(--dorado-texto); }
-.portada h1 span { color: var(--verde); }
-.portada .lema { color: var(--verde); }
-.portada-linea { color: var(--suave); }
-.portada .btn--borde { color: var(--verde); border-color: var(--verde); }
-.portada .btn--borde:hover { background: rgba(13, 74, 51, .06); }
+/* ===== 91 · Punto medio: fotos a su color, lectura en crema y bandas en verde profundo ===== */
+/* Portada: la foto sin velo. En el teléfono va limpia arriba y el texto debajo, sobre verde */
+.portada h1 { color: #F0D590; }
+.portada h1 span { color: var(--crema); }
+@media (max-width: 1079px) {
+  .portada { flex-direction: column; align-items: stretch; background: var(--verde); }
+  .portada::after { display: none; }
+  .portada-fondo { position: relative; inset: auto; flex: 1 0 auto; min-height: 280px; }
+  .portada-fondo::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(180deg, rgba(13, 74, 51, 0), var(--verde)); }
+  .portada-cont { flex: none; padding: 0 0 24px; }
+  .portada-logo { width: 80px; height: 80px; margin: -36px 0 10px; }
+}
 @media (min-width: 1080px) {
-  .portada::after { background: linear-gradient(90deg, rgba(251, 247, 238, .95) 0%, rgba(251, 247, 238, .92) max(46%, 740px), rgba(251, 247, 238, .6) max(62%, 850px), rgba(251, 247, 238, 0) max(78%, 980px)); }
+  .portada h1, .lema, .portada-linea { text-shadow: 0 1px 10px rgba(8, 50, 31, .55); }
+  .portada::after { --x: max(20px, 50% - 600px); background: linear-gradient(90deg, rgba(8, 50, 31, .88) 0, rgba(8, 50, 31, .8) calc(var(--x) + 500px), rgba(8, 50, 31, .46) calc(var(--x) + 640px), rgba(8, 50, 31, 0) calc(var(--x) + 820px)); }
+  .portada-cont > :not(.btns) { max-width: 540px; }
+  .portada h1 span { font-size: clamp(3rem, 5vw, 4.4rem); }
 }
 
-/* Accesos con foto: el degradado solo abajo, donde va el texto */
+/* Accesos: en el teléfono la foto limpia y el texto debajo; la primera y la última a lo ancho */
 @media (max-width: 899px) {
-  /* En el teléfono la foto va limpia y el texto debajo, sobre crema */
   .acceso { min-height: 0; justify-content: flex-start; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); }
-  .acceso img { position: static; height: auto; aspect-ratio: 4 / 3; z-index: auto; }
+  .acceso img { position: static; height: auto; aspect-ratio: 4 / 5; z-index: auto; }
+  .acceso:first-child, .acceso:last-child { grid-column: 1 / -1; }
+  .acceso:first-child img, .acceso:last-child img { aspect-ratio: 4 / 3; }
   .acceso::before { display: none; }
   .acceso div { padding: 10px 12px 12px; }
   .acceso h3 { font-size: 1.1rem; color: var(--verde); }
@@ -740,29 +745,44 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
   .acceso::after { inset: 4px; }
 }
 @media (min-width: 900px) {
-  .acceso::before { background: linear-gradient(180deg, rgba(8, 50, 31, 0) 38%, rgba(8, 50, 31, .66) 62%, rgba(8, 50, 31, .9) 100%); }
+  .accesos { grid-auto-rows: 290px; }
+  .acceso::before { background: linear-gradient(180deg, rgba(8, 50, 31, 0) 44%, rgba(8, 50, 31, .72) 66%, rgba(8, 50, 31, .9) 100%); }
+  .acceso div { text-shadow: 0 1px 8px rgba(8, 50, 31, .6); }
 }
 
-/* Secciones verdes pasan a salvia claro (el portal de afiliados no cambia) */
-.sec--verde:not(.af-como) { background: #E3EBDC; color: var(--tinta); }
-.sec--verde:not(.af-como) a:not(.btn) { color: var(--verde); }
-.sec--verde:not(.af-como) .btn--wa { color: #fff; }
-.sec--verde:not(.af-como) .btn--verde { color: var(--crema); }
-.sec--verde:not(.af-como) .btn--dorado { color: var(--verde-noche); }
-.sec--verde:not(.af-como) .btn--borde { color: var(--verde); }
-.sec--verde:not(.af-como) .btn--borde:hover { background: rgba(13, 74, 51, .06); }
-.sec--verde:not(.af-como) .sec-cab p, .sec--verde:not(.af-como) .nota, .cierre p { color: var(--suave); }
-.sec--verde:not(.af-como) .antetitulo { color: var(--dorado-texto); }
-.sec--verde:not(.af-como) .enlace { color: var(--verde); }
-.sec--verde:not(.af-como) .pasos li::before { color: var(--dorado-texto); background: var(--papel); }
+/* Encabezado de cada página: banda verde para que la foto redonda resalte */
+.cabeza { background: var(--verde); color: var(--crema); border-bottom: 3px solid var(--dorado); }
+.cabeza .lead { color: #DCE6DD; }
+.cabeza a:not(.btn), .cabeza .migas, .cabeza .migas li { color: #DCE6DD; }
+.cabeza-tira svg { color: var(--dorado-claro); }
+.cabeza .btn--verde { background: var(--dorado-claro); border-color: var(--dorado-claro); color: var(--verde-noche); }
+.cabeza .btn--borde { color: var(--crema); border-color: var(--crema); }
+.cabeza .medallon { width: min(100%, 390px); box-shadow: 0 30px 56px -28px rgba(0, 0, 0, .55); }
+@media (min-width: 900px) { .cabeza .c { grid-template-columns: 1fr 1fr; } .cabeza .medallon { width: min(100%, 480px); } }
 
-/* Pie en beige */
-.pie { background: var(--beige); color: var(--suave); border-top: 1px solid var(--linea); }
-.pie a { color: var(--tinta); }
-.pie a:hover { text-decoration-color: var(--dorado); }
-.pie h3 { color: var(--verde); }
-.pie-abajo { border-top-color: var(--linea); }
-.pie-abajo .vp { color: var(--suave); }
+/* Bandas verdes: las tarjetas conservan su papel y su tinta */
+.sec--verde :is(.plan-t, .espacio-t, .promo, .mini, .mapa-ficha, .chip:not([aria-pressed="true"])) { color: var(--tinta); }
+.sec--verde :is(.plan-t, .espacio-t, .promo, .mini, .mapa-ficha) a:not(.btn) { color: var(--verde); }
+.sec--verde :is(.plan-t, .espacio-t, .promo, .mini, .mapa-ficha) .btn--verde { color: var(--crema); }
+.sec--verde .chip[aria-pressed="true"] { background: var(--dorado-claro); border-color: var(--dorado-claro); color: var(--verde-noche); }
+.sec--verde :is(.espacio-t, .plan-t) p { color: var(--suave); }
+
+.cabeza .temp-indice a { color: var(--tinta); }
+.sec--verde a.btn--dorado { color: var(--verde-noche); }
+.sec--verde .desde { color: #D9E2DA; }
+.sec--verde .desde b { color: var(--dorado-claro); }
+.sec--verde :is(.plan-t, .espacio-t, .promo, .mini) .desde { color: var(--suave); }
+.sec--verde :is(.plan-t, .espacio-t, .promo, .mini) .desde b { color: var(--verde); }
+
+/* Fotos más grandes en habitaciones e instalaciones */
+.habs .plan-t .foto { aspect-ratio: 4 / 3; }
+@media (min-width: 1080px) { .habs { grid-template-columns: 1fr 1fr; gap: 22px; } .habs .plan-t .foto { aspect-ratio: 3 / 2; } }
+.franja > * { flex-basis: 86%; }
+@media (min-width: 700px) { .franja > * { flex-basis: 46%; } }
+@media (min-width: 1080px) { .franja > * { flex-basis: 400px; } }
+
+/* Las pocas fotos tomadas con poca luz: un toque de brillo y contraste */
+img[src*="evento-toldo-1"], img[src*="aerea-piscinas"], img[src*="aerea-pequena"], img[src*="piscina-pequena"] { filter: brightness(1.09) contrast(1.03); }
 
 /* 40c · Membresía corporativa */
 .mem-ventajas { background: var(--papel); border: 1px solid var(--dorado); border-radius: var(--r); padding: 22px 20px; display: grid; gap: 18px; box-shadow: 0 24px 50px -36px rgba(8, 50, 31, .45); }
@@ -806,4 +826,10 @@ button.play { border: 0; background: none; cursor: pointer; color: inherit; }
   .cab-wa { padding-inline: 12px; margin-left: 4px; }
   .cab-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .nav a.n1, .nav button.n1 { padding-inline: 8px; }
+}
+
+/* 91: desde 1440 el menú completo necesita más ancho; antes se montaba sobre el nombre */
+@media (min-width: 1440px) {
+  .cab .c { width: min(1400px, 100% - 32px); }
+  .marca { flex: none; }
 }

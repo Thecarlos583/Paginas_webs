@@ -75,3 +75,6 @@ Cabecera verde con insignia · barra de abajo (Inicio, Hospedaje, Planes, Evento
 | `contacto.html` | dirección, Cómo llegar, WhatsApp, fijos, correos, redes, RTN y licencia |
 
 **Cotomaya:** 12 páginas visibles (inicio, hospedajes, propiedad, destino, tours, viajes, embarcaciones, galería, reservar, contacto, privacidad, créditos), con las fichas armadas por JavaScript en una sola página `propiedad.html?id=`. **Faraona: 34 archivos HTML con el contenido escrito en cada uno**, más catálogo, comparador, mapa y reloj de sol.
+
+## Ajuste 91 (21-12-2026)
+Lectura en crema y beige; verde profundo en portada, encabezado de cada página, bandas de fotos y pie. Ninguna capa clara sobre las fotos; degradado verde solo donde hay texto encima.
