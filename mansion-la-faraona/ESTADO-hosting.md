@@ -22,3 +22,9 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Para subirlo (con la sesión de cPanel ya iniciada): respaldar public_html, subir `parte-92-1.zip` y `parte-92-2.zip` (Descargas\faraona-hosting) a la carpeta home, extraer sobre public_html sin borrar nada y comprobar sin 404.
 - Las fotos llevan ?v=9 porque el hosting las guarda 7 días.
 - Regresar: etiqueta antes-de-92.
+
+## 21-12, noche: cambio 98 (promociones de Navidad y fin de año)
+- Publicado en GitHub Pages: sección «Promociones de temporada» en el Inicio (Nochebuena, Navidad 2026, Full Day Corporativo, Fin de Año), flyers con «Ver flyer», página plan-navidad-2026, botón «Ver el complejo desde el aire» en Quiénes somos, foto mejor de la piscina en el plan Básico y fotos chicas sin estirar en computadora.
+- En mansionlafaraona.com: PENDIENTE (incluye también el cambio 92). Respaldar public_html, subir `parte-98-1.zip` y `parte-98-2.zip` (Descargas/faraona-hosting; reemplazan a las parte-92) a la carpeta home, extraer sobre public_html sin borrar nada y comprobar sin 404.
+- Falta: 2 promociones que no llegaron, confirmar precio 45$ frente a Ref. 38 y el WhatsApp 0412. Después del 25-12 quitar Nochebuena.
+- Regresar: etiqueta antes-de-98.
