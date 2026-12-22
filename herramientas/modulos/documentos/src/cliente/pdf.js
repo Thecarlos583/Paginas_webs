@@ -67,7 +67,11 @@
   // "(02) adultos (a partir de 11 años), (01) niño (de 4 a 10 años)"
   // Las edades las pone cada voucher (48zj); los de antes usan las de siempre. En blanco no se imprimen.
   var EDADES = { adulto: 11, nino_de: 4, nino_a: 10, inf_de: 0, inf_a: 3 };
+  // En 0 o en blanco (los dos extremos) no se imprime el paréntesis; "de 0 a 3" sí es un rango.
+  function sinEdad(t) { return !Number(t); }
   function rangoEdad(de, a) {
+    if (sinEdad(de) && sinEdad(a)) return "";
+    if (sinEdad(a)) a = "";
     var anos = function (n) { return n + (Number(n) === 1 ? " año" : " años"); };
     if (hay(de) && hay(a)) return " (de " + de + " a " + anos(a) + ")";
     return hay(de) ? " (a partir de " + anos(de) + ")" : hay(a) ? " (hasta " + anos(a) + ")" : "";

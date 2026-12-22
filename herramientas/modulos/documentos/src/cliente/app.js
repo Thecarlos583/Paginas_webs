@@ -1482,10 +1482,10 @@
         var E = w.edades, entradas = [];
         var avisos = el("p", { class: "aviso-imp", role: "status" });
         function cruzan(a1, a2, b1, b2) {
-          // Cada rango es [desde, hasta]; si falta un extremo queda abierto, y sin ninguno no cuenta.
-          if ((a1 === "" && a2 === "") || (b1 === "" && b2 === "")) return false;
-          var n = function (t, x) { return t === "" ? x : Number(t); };
-          return n(a1, 0) <= n(b2, 99) && n(b1, 0) <= n(a2, 99);
+          // Cada rango es [desde, hasta]; si falta un extremo queda abierto. En 0 o en blanco los dos, no se imprime y no cuenta.
+          if ((!Number(a1) && !Number(a2)) || (!Number(b1) && !Number(b2))) return false;
+          var hasta = function (t) { return Number(t) || 99; };
+          return Number(a1) <= hasta(b2) && Number(b1) <= hasta(a2);
         }
         function revisar() {
           var t = [];
@@ -1505,6 +1505,7 @@
         function renglon(nombre, partes) { return el("div", { class: "edad-fila" }, [el("span", { class: "edad-quien", text: nombre })].concat(partes)); }
         function txt(t) { return el("span", { text: t }); }
         var caja = el("fieldset", { class: "edades" }, el("legend", { class: "fijo", text: "Edades según el hotel" }),
+          el("p", { class: "ayuda", text: "Ponga 0 para no mostrar las edades." }),
           renglon("Adultos:", [txt("desde"), edad("adulto", "Adultos desde"), txt("años")]),
           renglon("Niños:", [txt("de"), edad("nino_de", "Niños desde"), txt("a"), edad("nino_a", "Niños hasta"), txt("años")]),
           renglon("Infantes:", [txt("de"), edad("inf_de", "Infantes desde"), txt("a"), edad("inf_a", "Infantes hasta"), txt("años")]),

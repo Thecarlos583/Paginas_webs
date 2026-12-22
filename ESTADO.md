@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel panel, 48zj: edades en 0 no se imprimen
+- Hecho: pedido de Patricia. Adultos en 0 o en blanco, o niños/infantes con los dos en 0 o en blanco, salen solo con la cantidad (infantes 0 a 3 sigue saliendo). El aviso de cruce ignora esos rangos; pista «Ponga 0 para no mostrar las edades». Publicado, build 48zj-20261222-1232 (incluye 48ze, 99 y 99b). Regreso: etiqueta `antes-48zj-ceros`.
+- Falta: que Patricia recargue el panel.
+
 ## 22-12-2026: YouTravel, aplicación instalable (99, fases 0 a 2)
 - Hecho y publicado (build 99-20261222-1213, incluye 48ze y 48zj): la web y el panel se instalan como dos aplicaciones distintas. Botón «Instalar aplicación» en el pie, en Contacto y en la cabecera del panel; página `/app` con QR; aviso «Sin conexión» con Reintentar; nada del panel queda en caché (antes el service worker de la web sí guardaba `/admin`).
 - Formularios del panel: montos y cantidades sin negativos ni letras, fechas revisadas (regreso no antes de la salida, pago no futuro), correo completo, obligatorios con asterisco. Totales y lógica no cambian.
