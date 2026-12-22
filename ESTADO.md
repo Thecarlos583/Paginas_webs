@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel 99e (instalar en el teléfono, sin créditos ni Grupos en el menú)
+- Publicado (web 99e-20261222-1315, panel 99e-20261222-1317). En teléfono, /app y /admin muestran solo el botón Instalar (o la guía de Android, o Abrir en Chrome, o el paso de Safari); sin selector, QR, compartir ni copiar. «Descargar la aplicación» del menú instala ahí mismo. En computadora, botón y QR.
+- Sin página de créditos (creditos.html redirige al Inicio; `"creditos": false` en config.json). Menú: «Descargar la aplicación» como enlace directo; Grupos queda solo en el pie, como antes del 99d.
+- OJO licencias: 74 fotos que siguen en la web son CC BY o CC BY-SA y piden atribución; hoy no la tienen. Autores y licencias en `youtravel/datos/fotos.json`; la página vieja está en la etiqueta `antes-99e`.
+- Regreso: etiqueta `antes-99e`. Falta: probar en su teléfono Android y en un iPhone.
+
 ## 22-12-2026: YouTravel 99b, 99c y 99d (una sola app del panel y menú/noticias en la web)
 - Publicado. Panel build 99c-20261222-1240, web 99d-20261222-1247.
 - Panel (/admin): una sola app con dos partes, Facturación y Requisitos (el panel de /panel va dentro; la sesión de Administrador vale también allí y la clave vieja sigue sirviendo). Pregunta quién usa el panel y saluda por ese nombre. Ejemplos aparte (lo que lleva «(ejemplo)» en el cliente: fuera de listas y saldos, solo se miran). Sin aviso de demostración. «Ver mi web» y «Enviar la app a mis clientes». Selector iPhone, Android y Computadora en el acceso y en /app.
