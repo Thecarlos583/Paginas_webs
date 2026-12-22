@@ -28,3 +28,11 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - En mansionlafaraona.com: PENDIENTE (incluye también el cambio 92). Respaldar public_html, subir `parte-98-1.zip` y `parte-98-2.zip` (Descargas/faraona-hosting; reemplazan a las parte-92) a la carpeta home, extraer sobre public_html sin borrar nada y comprobar sin 404.
 - Falta: 2 promociones que no llegaron, confirmar precio 45$ frente a Ref. 38 y el WhatsApp 0412. Después del 25-12 quitar Nochebuena.
 - Regresar: etiqueta antes-de-98.
+
+## 21-12, noche: cambios 92 y 98 PUBLICADOS en mansionlafaraona.com
+- Respaldo previo de public_html en la carpeta home del hosting: `respaldo-web-21-12-antes-98.zip` (204,83 MB). El anterior `respaldo-web-21-12.zip` sigue intacto.
+- Subidos `parte-98-1.zip` y `parte-98-2.zip` a la carpeta home y extraídos sobre public_html. No se borró nada ni se tocó .htaccess.
+- Comprobado en el dominio: los 128 archivos de los zips idénticos byte a byte; 158 enlaces y archivos internos sin 404; /login y /miembros responden; Inicio (Promociones de temporada, flyers, video del aire) y plan-navidad-2026 en computadora y en ancho de 375 px.
+- Las líneas «PENDIENTE» de arriba (92 y 98) quedan resueltas.
+- Quedan en la carpeta home del hosting: las partes del 21-12 y del 98 y los dos respaldos.
+- Falta: 2 promociones que no llegaron, confirmar precio 45$ frente a Ref. 38 y el WhatsApp 0412, respuesta del Sr. Richard. Después del 25-12 quitar Nochebuena.
