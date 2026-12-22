@@ -1599,6 +1599,8 @@
 
     var lineas = el("div", { class: "pila" }), resumen = el("p", { class: "fact-total", "aria-live": "polite" });
     var filas = [];
+    var CARGOS = { tipos: [], cargos: [] };
+    var pedirCargos = api("cargos").then(function (r) { CARGOS = r; }).catch(function () { /* sin la lista quedan los renglones libres */ });
     function ponerLinea(r) {
       var n = filas.length + 1, o = {};
       var mini = function (k, etq, valor, modo) {
@@ -1610,8 +1612,35 @@
         mini("codigo", F.codigo, r.codigo || ""), mini("descripcion", "Concepto", r.descripcion || ""),
         mini("alicuota", "IVA %", coma(r.alicuota || 0), "decimal"), mini("cantidad", F.cantidad, coma(r.cantidad), "decimal"),
         mini("precio_usd", "Precio " + M.simbolo, r.precio_usd ? coma(r.precio_usd) : "", "decimal"));
-      filas.push(o); lineas.append(caja);
+      o.caja = caja; filas.push(o); lineas.append(caja);
+      // Elegir del catálogo (48ze): tipo de servicio y código rellenan el renglón. «Renglón libre» lo deja como estaba.
+      var sTipo = el("select", { class: "llenar", id: "l" + n + "-tipo" }), sCod = el("select", { class: "llenar", id: "l" + n + "-cat" });
+      var pintarCodigos = function () {
+        vaciar(sCod).append(el("option", { value: "", text: "Renglón libre" }));
+        CARGOS.cargos.forEach(function (c, i) { if (c.tipo === sTipo.value) sCod.append(el("option", { value: String(i), text: c.codigo + " · " + c.descripcion })); });
+      };
+      sTipo.addEventListener("change", pintarCodigos);
+      sCod.addEventListener("change", function () {
+        var c = CARGOS.cargos[Number(sCod.value)];
+        if (sCod.value === "" || !c) return;
+        o.codigo.value = c.codigo; o.descripcion.value = c.descripcion; o.alicuota.value = coma(c.alicuota);
+        if (!o.cantidad.value) o.cantidad.value = "1";
+        if (c.precio_usd) o.precio_usd.value = coma(c.precio_usd);
+        calcular();
+      });
+      var eligeCaja = el("div", { class: "fl-elige", hidden: true }, campoDe("Tipo de servicio", sTipo), campoDe("Código de la lista", sCod));
+      caja.querySelector("legend").after(eligeCaja);
+      pedirCargos.then(function () {
+        if (!CARGOS.cargos.length) return;
+        vaciar(sTipo).append.apply(sTipo, CARGOS.tipos.map(function (t) { return el("option", { value: t, text: t }); }));
+        var suyo = CARGOS.cargos.filter(function (c) { return c.codigo === o.codigo.value.trim().toUpperCase(); })[0];
+        sTipo.value = suyo ? suyo.tipo : ultimoTipo(); pintarCodigos();
+        if (suyo) sCod.value = String(CARGOS.cargos.indexOf(suyo));
+        eligeCaja.hidden = false;
+      });
+      sTipo.addEventListener("change", function () { try { localStorage.setItem("yt_tipo_cargo", sTipo.value); } catch (e) { /* sin almacenamiento */ } });
     }
+    function ultimoTipo() { var t = ""; try { t = localStorage.getItem("yt_tipo_cargo") || ""; } catch (e) { /* sin almacenamiento */ } return CARGOS.tipos.indexOf(t) >= 0 ? t : CARGOS.tipos[0]; }
     function renglones() {
       return filas.map(function (o) {
         return { codigo: o.codigo.value, descripcion: o.descripcion.value, alicuota: aNum(o.alicuota.value) || 0, cantidad: aNum(o.cantidad.value), precio_usd: aNum(o.precio_usd.value) };
@@ -2857,6 +2886,7 @@
 
       // Aerolíneas y ciudades con sus siglas (48zl): las usan todos al llenar un vuelo; aquí solo el Administrador las edita o las borra.
       v.append(seccionCatalogos());
+      if (FACTURAS.length) v.append(seccionCargos());
 
       // Catálogo de plantillas de condiciones del voucher.
       var lp = el("div", { class: "usuarios" });
@@ -2912,6 +2942,65 @@
         .catch(function (x) { btn.disabled = false; err.append(error(x.message)); });
     } });
     var d = dialogo((nuevo ? "Agregar " : "Editar ") + D.uno, el("div", { class: "pila" }, n.caja, c.caja, err), [btn]);
+  }
+
+  /* ---------- catálogo de cargos de las facturas (48ze) ---------- */
+
+  var ALICUOTAS = [["16", "16 %"], ["8", "8 %"], ["0", "Exento ( E )"]];
+  function selector(id, opciones, valor) {
+    var s = el("select", { class: "llenar", id: id }, opciones.map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+    s.value = valor || opciones[0][0];
+    return s;
+  }
+  function campoDe(etq, control) { return el("div", { class: "campo" }, el("label", { for: control.id, text: etq }), control); }
+
+  function dlgCargo(tipos, x, despues) {
+    var t = areaDlg("g-tipo", "Tipo de servicio (o escriba uno nuevo)", x ? x.tipo : tipos[0]);
+    t.c.setAttribute("list", "g-tipos"); t.c.maxLength = 40;
+    t.caja.append(el("datalist", { id: "g-tipos" }, tipos.map(function (n) { return el("option", { value: n }); })));
+    var c = areaDlg("g-cod", "Código", x ? x.codigo : ""); c.c.maxLength = 10; c.c.autocapitalize = "characters"; c.c.spellcheck = false;
+    var d_ = areaDlg("g-desc", "Descripción", x ? x.descripcion : "", 2); d_.c.maxLength = 160;
+    var al = selector("g-alic", ALICUOTAS, x ? String(x.alicuota) : "16");
+    var p = areaDlg("g-precio", "Precio en dólares (opcional)", x && x.precio_usd ? String(x.precio_usd).replace(".", ",") : "");
+    p.c.inputMode = "decimal";
+    var err = el("div");
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar", onclick: function () {
+      vaciar(err); btn.disabled = true;
+      var cargo = { tipo: t.c.value, codigo: c.c.value, descripcion: d_.c.value, alicuota: Number(al.value), precio_usd: aNum(p.c.value) || "" };
+      api("cargos", { method: x ? "PUT" : "POST", body: x ? { cargo: cargo, anterior: { tipo: x.tipo, codigo: x.codigo } } : { cargo: cargo } })
+        .then(function () { d.close(); aviso("Cargo guardado. Las facturas ya hechas no cambian."); despues(); })
+        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+    } });
+    var d = dialogo(x ? "Editar cargo" : "Agregar cargo", el("div", { class: "pila" }, t.caja, c.caja, d_.caja, campoDe("Alícuota", al), p.caja, err), [btn]);
+  }
+
+  function seccionCargos() {
+    var caja = el("div", { class: "pila" }), tipos = [];
+    var cargar = function () {
+      api("cargos").then(function (r) {
+        tipos = r.tipos;
+        var abiertos = Array.prototype.map.call(caja.querySelectorAll("details[open]"), function (n) { return n.getAttribute("data-t"); });
+        vaciar(caja);
+        r.tipos.forEach(function (t) {
+          var suyos = r.cargos.filter(function (x) { return x.tipo === t; });
+          var lista = el("div", { class: "usuarios" }, suyos.length ? suyos.map(function (x) {
+            return el("div", { class: "u u-cat" }, el("div", { class: "u-txt" }, el("strong", { text: x.codigo + "  " + (x.alicuota ? x.alicuota + " %" : "( E )") + (x.precio_usd ? "  " + din(x.precio_usd) : "") }), el("span", { text: x.descripcion })),
+              el("div", { class: "u-acc" },
+                el("button", { type: "button", class: "btn-texto", text: "Editar", "aria-label": "Editar " + x.codigo, onclick: function () { dlgCargo(tipos, x, cargar); } }),
+                el("button", { type: "button", class: "btn-texto btn-rojo", text: "Borrar", "aria-label": "Borrar " + x.codigo, onclick: function () {
+                  confirmar("¿Borrar " + x.codigo + " de " + x.tipo + "?", "Las facturas ya hechas no cambian.", "Borrar", true).then(function (si) {
+                    if (si) api("cargos?tipo=" + encodeURIComponent(x.tipo) + "&codigo=" + encodeURIComponent(x.codigo), { method: "DELETE" }).then(cargar).catch(function (e) { aviso(e.message); });
+                  });
+                } })));
+          }) : el("p", { class: "ayuda", text: "Sin cargos todavía." }));
+          caja.append(el("details", { class: "cat-det", "data-t": t, open: abiertos.indexOf(t) >= 0 }, el("summary", { text: t + " (" + suyos.length + ")" }), el("div", { class: "pila" }, lista)));
+        });
+      }).catch(function (e) { vaciar(caja).append(error(e.message)); });
+    };
+    cargar();
+    return el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Cargos de las facturas" }),
+      el("p", { class: "ayuda", text: "Lo que se elige al agregar un renglón en una factura, por tipo de servicio. Cambiar o borrar un cargo no altera las facturas ya hechas." }), caja,
+      el("button", { type: "button", class: "btn btn-borde", icono: "mas", onclick: function () { dlgCargo(tipos.length ? tipos : ["Boletería"], null, cargar); } }, el("span", { text: "Agregar cargo" })));
   }
 
   function seccionCatalogos() {
