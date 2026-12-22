@@ -818,7 +818,14 @@
     dlg.addEventListener("close", function () { document.documentElement.classList.remove("hoja-abierta"); });
     dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
     $$("[data-bol-cerrar]", dlg).forEach(function (b) { b.addEventListener("click", function () { dlg.close(); }); });
-    $$("[data-boletin-abrir]").forEach(function (b) { b.addEventListener("click", abrir); });
+    $$("[data-boletin-abrir]").forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        if (b.tagName !== "A") return abrir();
+        var m = $("#menu-movil"); if (m && !m.hidden) $("[data-menu-cerrar]", m).click();
+        abrir(); if (!form.hidden) form.elements.correo.focus();
+      });
+    });
     // quien ya está llenando algo (la reserva, el buscador, la maleta) no se interrumpe
     document.addEventListener("input", function (ev) { if (!dlg.contains(ev.target)) tocado = true; }, true);
     document.addEventListener("change", function (ev) { if (!dlg.contains(ev.target)) tocado = true; }, true);
