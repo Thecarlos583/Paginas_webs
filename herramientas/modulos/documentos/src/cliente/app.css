@@ -534,19 +534,3 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .u-web .u-txt { min-width: 0; overflow-wrap: anywhere; }
 .u-web .rol { justify-self: start; margin-top: 4px; white-space: normal; }
 .vista > .lista, .vista div > .sub + .lista { margin-top: 8px; }
-
-/* ---------- aplicación instalada y valores aceptados (99) ---------- */
-/* Banda fija del alto de la barra de estado: aunque la franja de demostración se vaya al bajar, la cabecera nunca queda bajo la hora. */
-body::before { content: ""; display: block; position: sticky; top: 0; z-index: 31; height: env(safe-area-inset-top); background: var(--c1); }
-.demo { padding-top: 7px; }
-.cab, .demo[hidden] + .cab { top: env(safe-area-inset-top); padding-top: 10px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
-.version-nueva { top: env(safe-area-inset-top); }
-.cab-instalar { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--c1); font: 700 14px/1 var(--f-tit); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .14s ease-out; }
-.cab-instalar:active { transform: scale(.97); }
-.cab-instalar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-@media (max-width: 479px) { html[data-app="puede"] .cab-txt, html[data-app="iphone"] .cab-txt, html[data-app="interno"] .cab-txt { display: none; } }
-@media (min-width: 900px) { .cab, .demo[hidden] + .cab { padding-top: 12px; } .nav:not([hidden]) ~ .cab-instalar { margin-left: 6px; } }
-.inst-bot { display: flex; flex-wrap: wrap; gap: 10px; }
-.oblig::after { content: " *"; color: var(--error); }
-.llenar[aria-invalid="true"] { border-color: var(--error); border-radius: 10px; }
-.reintentar { margin-top: 14px; }
