@@ -71,3 +71,11 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - En el hosting: respaldo `respaldo-web-22-12-antes-103.zip`, subido y extraído `parte-103-1.zip`, sin borrar nada ni tocar .htaccess. Comprobado: 39 archivos idénticos, 157 enlaces sin 404, sin ningún $ 38, /login y /miembros responden, 375 px y computadora.
 - Falta: confirmar que el 0412 886 2006 tiene WhatsApp.
 - Regresar: etiqueta antes-de-quitar-38.
+
+## 22-12: cambio 104 (fotos del Inicio)
+- Causa de la queja: en la portada un video de baja resolución (402 px en teléfono) se reproducía encima de la foto nítida y se veía borroso; en teléfono varias tarjetas cargaban la versión de 600 px; y las fotos llevaban nitidez y contraste añadidos sobre material ya procesado.
+- Portada: foto aérea de la presentación (2324 px), sin video encima. Full Day, Eventos, Temporadas, Excursiones y 6 de las 9 instalaciones destacadas con fotos o recortes de mejor fuente, todos del lugar. Textos, orden y estructura iguales.
+- Todas las fotos se exportan ahora limpias (sin nitidez ni contraste añadidos, calidad 84 a 90) y en 600, 1000 y 1600 px. Los videos de «El día» y el recorrido, menos comprimidos.
+- Fotos y videos con ?v=14. En Inicio las fotos de la franja salen de `foto_riel` y las nuevas de `INICIO` (faraona_medios.py inicio).
+- Siguen limitadas por el original: habitación, caney, tasca, toro mecánico y vista de habitaciones (menos de 520 px). Lista en Descargas\fotos-faraona-pedir-al-cliente.md.
+- Regresar: etiqueta antes-de-fotos-inicio.
