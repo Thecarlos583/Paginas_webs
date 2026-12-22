@@ -1,5 +1,8 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel 99f (suscripción)
+- Publicado (web 99f-20261222-1326) y verificado en el dominio: la ventana de suscripción dice «Suscríbase a YouTravel» en las 32 páginas y en `youtravel/datos/boletin.json`. «Newsletter» era solo una referencia. Regreso: etiqueta `antes-99f`.
+
 ## 22-12-2026: YouTravel 99e (instalar en el teléfono, sin créditos ni Grupos en el menú)
 - Publicado (web 99e-20261222-1315, panel 99e-20261222-1317). En teléfono, /app y /admin muestran solo el botón Instalar (o la guía de Android, o Abrir en Chrome, o el paso de Safari); sin selector, QR, compartir ni copiar. «Descargar la aplicación» del menú instala ahí mismo. En computadora, botón y QR.
 - Sin página de créditos (creditos.html redirige al Inicio; `"creditos": false` en config.json). Menú: «Descargar la aplicación» como enlace directo; Grupos queda solo en el pie, como antes del 99d.
