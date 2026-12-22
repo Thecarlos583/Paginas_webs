@@ -43,3 +43,10 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Publicado en GitHub Pages. En mansionlafaraona.com: PENDIENTE. Respaldar public_html, subir las partes `parte-99-*.zip` (Descargas/faraona-hosting) a la carpeta home y extraer sobre public_html sin borrar nada.
 - Falta: confirmar que la música del recorrido y la voz del video aéreo son las que el Sr. Richard quiere en la web.
 - Regresar: etiqueta antes-de-99.
+
+## 22-12: cambio 99 PUBLICADO en mansionlafaraona.com
+- Respaldo previo de public_html en la carpeta home del hosting: `respaldo-web-22-12-antes-99.zip` (214,21 MB). Los dos anteriores siguen intactos.
+- Subidos `parte-99-1.zip` y `parte-99-2.zip` a la carpeta home y extraídos sobre public_html. No se borró nada ni se tocó .htaccess.
+- Comprobado en el dominio: los 40 archivos de los zips idénticos byte a byte; 158 enlaces y archivos internos sin 404; /login y /miembros responden; en computadora y en 375 px la franja de instalaciones pasa sola, «Activar sonido» suena y el video aéreo abre con sonido.
+- La línea «PENDIENTE» del cambio 99 queda resuelta.
+- Falta: que el Sr. Richard confirme la música del recorrido y la voz del video aéreo; 2 promociones que no llegaron, precio 45$ frente a Ref. 38 y WhatsApp 0412. Después del 25-12 quitar Nochebuena.

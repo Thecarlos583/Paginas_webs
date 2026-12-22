@@ -1,5 +1,9 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: Mansión La Faraona, 99 publicado en mansionlafaraona.com
+- Hecho: sonido en el recorrido e instalaciones destacadas que pasan solas, ya en el dominio (respaldo previo `respaldo-web-22-12-antes-99.zip` en el hosting). Detalle en `mansion-la-faraona/ESTADO-hosting.md`.
+- Falta: que el Sr. Richard confirme la música y la voz; quitar Nochebuena después del 25-12.
+
 ## 21-12-2026: YouTravel, 90 (Cashea, noticias y suscripción)
 - Hecho: (1) franja «Ya contamos con Cashea» en la portada (texto en `youtravel/datos/cashea.json`, sin condiciones); (2) «Noticias»: se crean, ocultan y borran en /admin (solo Administrador) y salen en la portada, máximo 3; sin noticias no se ve nada; (3) ventana de suscripción (una vez por visitante, no sale en Cotizar) y botón «Suscribirme» en el pie; «Suscriptores» en /admin con «Exportar a Excel (CSV)». Migración `005-noticias-boletin.sql` (tablas nuevas, nada existente se toca). Pruebas 60 en verde y recorrido local en 375 y 1440 px (`contexto-claude-code/clientes/youtravel/capturas-90/`). Build `90`. Regreso: etiqueta `antes-de-90`; respaldo de la base en `%LOCALAPPDATA%\respaldos-d1\youtravel-antes-de-90.sql`.
 - PUBLICADO en youtravelagenciadeviajes.com el 21-12 (versión 0300cb36), a pedido de Carlos. La franja de Cashea lleva el logo oficial (kit de marca cashea.app/kit-de-marca-logo, versión para fondo oscuro, `youtravel/img/cashea-logo.svg`). Verificado en el dominio: franja y logo a 360, 375 y 1440 px, /api/noticias responde y suscriptores sin sesión da 401. No se envió una suscripción real.
