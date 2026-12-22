@@ -2,7 +2,7 @@
  "preguntas": [
   {
    "p": "¿Los precios están en dólares?",
-   "r": "Los precios están en REF y no incluyen IVA. La forma de pago se la confirmamos por WhatsApp."
+   "r": "Los precios están en $ y no incluyen IVA. La forma de pago se la confirmamos por WhatsApp."
   },
   {
    "p": "¿Cuánto pagan los niños?",

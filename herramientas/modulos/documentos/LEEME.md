@@ -262,3 +262,8 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - Público y sin sesión: `GET /api/noticias` (las activas, máximo 3) y `POST /api/suscribir` (mismo origen, solo JSON, campo señuelo, 10 intentos por hora y por conexión, 200 por hora en total; un correo repetido no pisa al guardado).
 - La web pone `/api/*` en `run_worker_first` y el generador trae la franja, la ventana y el botón (`avisos_portada`, `datos/boletin.json`).
 - Base ya creada: correr una vez `migraciones/005-noticias-boletin.sql` antes de publicar.
+
+## Facturas completas (48ze, 22-12-2026)
+- **Catálogo de cargos** (`src/cargos.js`, tabla `ajustes`, clave `catalogo_cargos`, sin migración): tipo de servicio, código, descripción, alícuota y precio opcional en dólares. Viene con los seis de boletería; hotel y los demás vacíos. Lo cambia el Administrador en Ajustes, «Cargos de las facturas». En cada renglón de la factura: tipo de servicio y código, o «Renglón libre».
+- **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; se imprime en el primer cargo. En preimpreso, si no cabe, sale la forma corta «FACT Nº». Las facturas viejas siguen con «FACT Nº» hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
+- **Pasajeros:** una fila por persona (se guarda como antes, una línea de texto). En boletería, los montos por pasajero arman un NAC y un TAX por cada uno. «Generar facturas» también hace un TAX por pasajero. Pruebas: `pruebas/facturas-48ze.test.mjs`.

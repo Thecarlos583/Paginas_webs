@@ -17,7 +17,7 @@
     var ent = Math.floor(n), dec = Math.round((n - ent) * 100);
     var s = String(ent).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     s += dec ? "," + (dec < 10 ? "0" : "") + dec : "";
-    return forma ? forma.replace("{n}", s) : "Ref. " + s;
+    return (forma ? forma.replace("{n}", s) : "$ " + s).replace("$ ", "$\u00a0");
   }
   function waUrl(t) { return "https://wa.me/" + (DATOS.wa || "584142516392") + "?text=" + encodeURIComponent(t); }
   function bloquear(si) { d.body.classList.toggle("bloqueado", si); }

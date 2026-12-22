@@ -12,6 +12,7 @@ import {
   AvisoSitio, borrarNoticia, borrarSuscriptor, crearNoticia, editarNoticia, exportarSuscriptores, listarNoticias, listarSuscriptores,
 } from "./sitio.js";
 import { AvisoCatalogo, agregarEntrada, borrarEntrada, editarEntrada, leerCatalogos } from "./catalogos.js";
+import { AvisoCargo, borrarCargo, guardarCargo, leerCargos } from "./cargos.js";
 
 const INTENTOS = 5;
 const ESPERA_MS = 15 * 60 * 1000;
@@ -127,6 +128,25 @@ export async function api(req, env, ruta, conf) {
           return json({ ok: true });
         }
       } catch (e) { if (e instanceof AvisoCatalogo) throw new Aviso(e.message, e.estado); throw e; }
+    }
+    // Catálogo de cargos de las facturas (48ze): lo ven todos; lo cambia el Administrador.
+    if (ruta === "/api/admin/cargos") {
+      try {
+        if (metodo === "GET") return json(await leerCargos(db));
+        if (yo.rol !== "admin") throw new Aviso("Solo el Administrador cambia la lista de cargos.", 403);
+        if (metodo === "POST" || metodo === "PUT") {
+          const d = await cuerpo(req);
+          const r = await guardarCargo(db, d.cargo, metodo === "PUT" ? d.anterior || {} : null);
+          await anotar(db, yo, metodo === "PUT" ? "cargo_editado" : "cargo_agregado", `${r.tipo}: ${r.codigo}`);
+          return json({ ok: true, cargo: r });
+        }
+        if (metodo === "DELETE") {
+          const q = new URL(req.url).searchParams;
+          await borrarCargo(db, q.get("tipo") || "", q.get("codigo") || "");
+          await anotar(db, yo, "cargo_borrado", `${q.get("tipo")}: ${q.get("codigo")}`);
+          return json({ ok: true });
+        }
+      } catch (e) { if (e instanceof AvisoCargo) throw new Aviso(e.message, e.estado); throw e; }
     }
     // Noticias de la web y suscriptores del boletín (prompt 90): todo es solo del Administrador.
     if (/^\/api\/admin\/(noticias|suscriptores)(\/|\.|$)/.test(ruta)) {
@@ -488,6 +508,7 @@ async function generarFacturas(req, db, yo, id, conf) {
   for (const f of nuevas) {
     if (f.tipo === "factura_fee") {
       f.contenido.factura.fact_ref = [...hechas, ...creadas].filter((h) => h.tipo === "factura_servicio").map((h) => h.numero).join(", ");
+      f.contenido.factura.fact_rel = "paga";
     }
     const hecho = await crearDoc(db, { tipo: f.tipo, contenido: f.contenido, emision: fechaValida(pedido.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
     creadas.push({ ...hecho, tipo: f.tipo });

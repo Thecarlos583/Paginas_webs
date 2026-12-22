@@ -50,3 +50,9 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Comprobado en el dominio: los 40 archivos de los zips idénticos byte a byte; 158 enlaces y archivos internos sin 404; /login y /miembros responden; en computadora y en 375 px la franja de instalaciones pasa sola, «Activar sonido» suena y el video aéreo abre con sonido.
 - La línea «PENDIENTE» del cambio 99 queda resuelta.
 - Falta: que el Sr. Richard confirme la música del recorrido y la voz del video aéreo; 2 promociones que no llegaron, precio 45$ frente a Ref. 38 y WhatsApp 0412. Después del 25-12 quitar Nochebuena.
+
+## 22-12: cambio 100 (precios con $ en lugar de Ref.)
+- Toda la web muestra los precios como `$ N` (tablas, fichas, cotizador, mensajes de WhatsApp y condiciones). El «45$» del Full Day Corporativo pasó a `$ 45`. No cambió ninguna cifra ni unidad. Flyers sin tocar; afiliados.html sin tocar.
+- Publicado en GitHub Pages y en mansionlafaraona.com (22-12). Respaldo en la carpeta home del hosting: `respaldo-web-22-12-antes-100.zip` (los 37 archivos sobrescritos). Subido `parte-100-1.zip` y extraído sobre public_html, sin borrar nada ni tocar .htaccess. Comprobado: 37 archivos idénticos byte a byte, 157 enlaces sin 404, /login y /miembros responden, sin «Ref.» de precio.
+- Precio 38 frente a 45: el 38 era el «Full Day navideño» del catálogo (mismo id full-day-navideno); el cambio 98 lo reemplazó por el flyer «Full Day Corporativo Navideño» a 45. El 38 ya no aparece en la web. Falta que se confirme.
+- Regresar: etiqueta antes-de-precios-dolar.

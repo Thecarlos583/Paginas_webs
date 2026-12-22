@@ -8,7 +8,7 @@ export function facturaLimpia(e, cliente) {
   const f = e.factura || {};
   const tasa = numero(f.tasa, 0.0001, 100000000);
   if (tasa === null) throw new Error("Escriba la tasa BCV.");
-  const renglones = (Array.isArray(f.renglones) ? f.renglones : []).slice(0, 30).map((r) => ({
+  const renglones = (Array.isArray(f.renglones) ? f.renglones : []).slice(0, 60).map((r) => ({
     codigo: limpiar(r && r.codigo, 10),
     descripcion: limpiar(r && r.descripcion, 160),
     alicuota: numero(r && r.alicuota, 0, 100) ?? 0,
@@ -36,11 +36,30 @@ export function facturaLimpia(e, cliente) {
     factura: {
       tasa, tasa_fecha: fechaValida(f.tasa_fecha) || hoyVE(), condicion: limpiar(f.condicion, 40), forma_pago: limpiar(f.forma_pago, 60),
       renglones, pasajeros: limpiar(f.pasajeros, 900, true), ruta: limpiar(f.ruta, 120), itinerario: limpiar(f.itinerario, 600, true),
-      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), fact_ref: limpiar(f.fact_ref, 160),
+      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), ...relacionDe(f),
       subtotal, exento, iva, total,
     },
   };
   return { datos, total, abonado: 0, saldo: 0 };
+}
+
+// Factura relacionada (48ze): «paga» (la de siempre) o «anula», a propósito. Sin tipo (facturas viejas) se imprime «FACT Nº …» como antes.
+export function fraseRelacion(refs, rel) {
+  const r = String(refs || "").trim();
+  if (!r || (rel !== "paga" && rel !== "anula")) return "";
+  const lista = r.split(/\s*(?:,|;| y )\s*/).filter(Boolean);
+  const varias = lista.length > 1 || /^\d+\s*-\s*\d+$/.test(r);
+  const numeros = lista.length > 1 ? lista.slice(0, -1).join(", ") + " y " + lista[lista.length - 1] : lista[0];
+  return `${rel === "anula" ? "Anula" : "Esta factura paga"} ${varias ? "las facturas" : "la factura"} N.º ${numeros}`;
+}
+function relacionDe(f) {
+  const fact_ref = limpiar(f.fact_ref, 160);
+  const fact_rel = f.fact_rel === "paga" || f.fact_rel === "anula" ? f.fact_rel : "";
+  const fact_frase = limpiar(f.fact_frase, 200), fact_obs = limpiar(f.fact_obs, 200);
+  const frase = fact_ref ? fact_frase || fraseRelacion(fact_ref, fact_rel) : "";
+  // fact_texto: lo que se imprime en el renglón del primer cargo. Vacío y con fact_ref: forma vieja.
+  const fact_texto = [frase, fact_obs].filter(Boolean).join(". ");
+  return { fact_ref, fact_rel, fact_frase, fact_obs, fact_texto };
 }
 
 /** Ticket electrónico de un pasajero: el que se escribió en sus vuelos (o el viejo de la ficha del pasajero). */
@@ -97,6 +116,7 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
       ruta: rutaDe(base.datos.vuelos || []) || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "",
       proveedor: (base.datos.vuelos || []).map((x) => x.aerolinea).find(Boolean) || "", proveedor_rif: "",
       fact_ref: tipo === "factura_fee" ? docs.filter((d) => d.tipo === "factura_servicio").map((d) => d.numero).join(", ") : "",
+      fact_rel: "paga",
     },
   };
   // 48zi: la segunda factura (la de cargos o la del proveedor, la que se haga después) hereda de la primera el receptor completo,

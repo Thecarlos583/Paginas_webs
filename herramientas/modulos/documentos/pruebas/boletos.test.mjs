@@ -109,7 +109,7 @@ test("3 pasajeros en 2 aerolíneas: 2 facturas de proveedor y 1 del fee", () => 
   assert.deepEqual(f.map((x) => x.tipo), ["factura_servicio", "factura_servicio", "factura_fee"]);
   const laser = f[0].contenido.factura;
   assert.equal(laser.proveedor, "Laser (ejemplo)");
-  assert.deepEqual(laser.renglones.map((r) => [r.codigo, r.cantidad, r.alicuota]), [["NAC", 1, 8], ["NAC", 1, 8], ["TAX", 1, 0]]);
+  assert.deepEqual(laser.renglones.map((r) => [r.codigo, r.cantidad, r.alicuota]), [["NAC", 1, 8], ["TAX", 1, 0], ["NAC", 1, 8]]);
   assert.match(laser.renglones[0].descripcion, /111/);
   assert.doesNotMatch(laser.itinerario, /Maracaibo/);
   const fee = f[2].contenido.factura;

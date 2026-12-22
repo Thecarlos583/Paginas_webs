@@ -175,7 +175,7 @@
         "salon-principal",
         "piscina-cascada"
       ],
-      "formato": "{n}$",
+      "formato": "$ {n}",
       "telefono": "0412 886 2006",
       "condiciones": [
         "Previa reservación.",
