@@ -2,8 +2,9 @@
 // y además /novedades, /novedades/<slug> y /panel. Configuración por cliente: clientes/<cliente>/wrangler.jsonc
 import { CABECERAS_SEGURAS, cliente, seccion } from "./util.js";
 import { api } from "./api.js";
-import { imagen, paginaArticulo, paginaLista, sitemap } from "./publico.js";
+import { imagen, paginaArticulo, paginaLista, sitemap, urlFoto } from "./publico.js";
 import { panel, panelManifiesto, panelSW } from "./panel.js";
+import { publicados } from "./datos.js";
 
 const SEGURIDAD = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin", "strict-transport-security": CABECERAS_SEGURAS["strict-transport-security"], "permissions-policy": CABECERAS_SEGURAS["permissions-policy"] };
 
@@ -34,6 +35,14 @@ async function manejar(req, env, ctx) {
     const c = cliente(env);
 
     try {
+      // Para la franja de noticias del Inicio: solo lo publicado, lo mismo que ya se ve en la sección.
+      if (ruta === "/api/publicadas" && req.method === "GET") {
+        const lista = (await publicados(env)).slice(0, 6).map((a) => ({
+          titulo: a.titulo, texto: a.subtitulo || "", pais: a.pais || "", enlace: `/${seccion(c).ruta}/${a.slug}`,
+          foto: urlFoto(a, seccion(c)) || "",
+        }));
+        return new Response(JSON.stringify({ publicadas: lista }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60" } });
+      }
       if (ruta.startsWith("/api/")) return await api(req, env, ruta, c);
 
       if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });

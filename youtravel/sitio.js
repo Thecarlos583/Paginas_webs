@@ -51,6 +51,11 @@
 
   /* ---------- menú del teléfono ---------- */
   function initMenu() {
+    var mas = $("[data-mas]");
+    if (mas) {
+      document.addEventListener("click", function (ev) { if (mas.open && !mas.contains(ev.target)) mas.open = false; });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mas.open) { mas.open = false; $("summary", mas).focus(); } });
+    }
     var m = $("#menu-movil"), b = $("[data-menu]"); if (!m || !b) return;
     function abrir() { m.hidden = false; document.documentElement.classList.add("menu-abierto", "hoja-abierta"); b.setAttribute("aria-expanded", "true"); var c = $("[data-menu-cerrar]", m); if (c) c.focus(); }
     function cerrar() { m.hidden = true; document.documentElement.classList.remove("menu-abierto", "hoja-abierta"); b.setAttribute("aria-expanded", "false"); b.focus(); }
@@ -750,28 +755,56 @@
   }
 
   /* [avisos] */
-  /* Noticias que la agencia publica en su panel. Sin noticias (o sin servidor) la sección sigue escondida. */
+  /* Lo que la agencia publica en su panel, una noticia a la vez. Sin noticias (o sin servidor) la franja sigue escondida.
+     Salen los artículos publicados (api/publicadas) y las noticias vigentes (api/noticias). */
   function initAvisos() {
     var sec = $("[data-avisos]"); if (!sec || !window.fetch) return;
-    fetch(RAIZ + "api/noticias", { headers: { accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.noticias || !d.noticias.length) return;
-      var ul = $("ul", sec);
-      d.noticias.slice(0, 3).forEach(function (n) {
-        var li = document.createElement("li"), h = document.createElement("h3"), p = document.createElement("p");
-        li.className = "aviso-item"; h.textContent = n.titulo; p.textContent = n.texto;
-        li.appendChild(h); li.appendChild(p);
+    function pedir(ruta, clave) {
+      return fetch(RAIZ + ruta, { headers: { accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return (d && d[clave]) || []; }).catch(function () { return []; });
+    }
+    Promise.all([pedir("api/publicadas", "publicadas"), pedir("api/noticias", "noticias")]).then(function (r) {
+      var todas = r[0].concat(r[1]).slice(0, 8); if (!todas.length) return;
+      var ul = $(".banner-lista", sec), puntos = $(".banner-puntos", sec), items = [], botones = [], actual = 0;
+      function crear(t, clase, texto) { var x = document.createElement(t); if (clase) x.className = clase; if (texto) x.textContent = texto; return x; }
+      todas.forEach(function (n, i) {
+        var li = crear("li", "banner-nov-item"), txt = crear("div", "banner-txt");
+        if (n.foto) { var img = crear("img", "banner-foto"); img.src = n.foto; img.alt = ""; img.width = 160; img.height = 120; li.appendChild(img); }
+        if (n.pais) txt.appendChild(crear("p", "banner-pais", n.pais));
+        txt.appendChild(crear("h3", "banner-tit", n.titulo));
+        if (n.texto) txt.appendChild(crear("p", "banner-bajada", n.texto));
+        li.appendChild(txt);
         if (n.enlace && !/^\s*(javascript|data|vbscript):/i.test(n.enlace)) {
-          var a = document.createElement("a"); a.href = n.enlace;
           var wa = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(n.enlace);
-          a.textContent = wa ? "Escribir por WhatsApp" : "Ver más";
-          a.setAttribute("aria-label", a.textContent + ": " + n.titulo);
+          var a = crear("a", "btn btn-borde btn-sobre-foto", wa ? "Escribir por WhatsApp" : "Ver más");
+          a.href = n.enlace; a.setAttribute("aria-label", a.textContent + ": " + n.titulo);
           if (/^https:/i.test(n.enlace)) { a.target = "_blank"; a.rel = "noopener"; }
           li.appendChild(a);
         }
-        ul.appendChild(li);
+        ul.appendChild(li); items.push(li);
+        if (todas.length > 1) {
+          var b = crear("button"); b.type = "button"; b.setAttribute("aria-label", "Noticia " + (i + 1) + " de " + todas.length);
+          b.addEventListener("click", function () { ver(i); });
+          puntos.appendChild(b); botones.push(b);
+        }
       });
-      sec.hidden = false;
-    }).catch(function () {});
+      function ver(i) {
+        actual = i;
+        items.forEach(function (x, k) { x.classList.toggle("activa", k === i); });
+        botones.forEach(function (x, k) { x.setAttribute("aria-current", k === i ? "true" : "false"); });
+      }
+      ver(0); sec.hidden = false;
+      if (items.length < 2 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+      // Se detiene con el cursor encima, con el foco dentro y al tocarla (sigue al tocar fuera).
+      var raton = false, tocada = false;
+      var caja = $(".banner-nov", sec);
+      caja.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") raton = true; });
+      caja.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") raton = false; });
+      document.addEventListener("pointerdown", function (ev) { tocada = ev.pointerType !== "mouse" && caja.contains(ev.target); });
+      setInterval(function () {
+        if (!raton && !tocada && !document.hidden && !caja.contains(document.activeElement)) ver((actual + 1) % items.length);
+      }, 6000);
+    });
   }
   /* [/avisos] */
   /* [boletin] */
