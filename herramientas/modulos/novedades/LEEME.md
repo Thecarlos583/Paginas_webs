@@ -73,3 +73,7 @@ La web del cliente ya no se publica con GitHub Pages sino con el Worker: despué
 ## Límites del plan gratis (para toda la cuenta)
 
 100 000 peticiones al Worker por día (los archivos estáticos no cuentan), 100 000 lecturas de KV y 1000 escrituras de KV por día, y 1 GB de KV. Una publicación son unas 4 escrituras, así que sobra.
+
+## Página /app (99, 22-12-2026)
+
+`/app` y `/app/` sirven `<web>/app/index.html`, que genera `instalar_app.py` de la skill webs-carlos. En otra web con este módulo hay que sumar `"/app"` y `"/app/"` a `run_worker_first` en su `wrangler.jsonc`.

@@ -143,6 +143,47 @@
     },
     {
       "id": "full-day-navideno",
+      "nombre": "Full Day navideño",
+      "articulo": "el",
+      "mes": "Para su fiesta de fin de año",
+      "resumen": "Para su almuerzo o fiesta de fin de año: plato navideño, pasapalos, cervezas y el día completo.",
+      "horario": "De lunes a domingo, 9:00 a. m. a 5:00 p. m.",
+      "incluye": [
+        "Almuerzo: plato navideño con su bebida refrescante",
+        "10 pasapalos variados y 5 cervezas por persona",
+        "Hidratación constante (agua y hielo)",
+        "Sonido y animación",
+        "Piscina con barra cascada y piscina semiolímpica",
+        "Sillas y tumbonas para solearse",
+        "Sauna, cancha de bolas y cancha de usos múltiples techada",
+        "Parque infantil y atracciones",
+        "Mesas de pool y futbolito",
+        "Mesas y sillas con mantelería navideña",
+        "Personal de servicio"
+      ],
+      "ninos": "",
+      "columnas": [
+        "Precio"
+      ],
+      "filas": [
+        [
+          "Por persona",
+          38
+        ]
+      ],
+      "desde": 38,
+      "unidad": "por persona",
+      "extra": "",
+      "foto": "mesas-piscina",
+      "fotos": [
+        "mesas-piscina",
+        "pasapalos",
+        "salon-principal",
+        "piscina-cascada"
+      ]
+    },
+    {
+      "id": "full-day-corporativo",
       "nombre": "Full Day Corporativo Navideño",
       "articulo": "la promoción",
       "mes": "Temporada navideña",
@@ -177,6 +218,7 @@
       ],
       "formato": "$ {n}",
       "telefono": "0412 886 2006",
+      "whatsapps": [["584128862006", "0412 886 2006"], ["584142516392", "0414 251 6392"]],
       "condiciones": [
         "Previa reservación.",
         "Tarifa sujeta a cambio sin previo aviso."

@@ -140,3 +140,15 @@ test("guardar como plantilla: solo el Administrador; se reemplaza o se crea, y l
   l = (await llamar("GET", "/api/admin/plantillas")).datos.plantillas;
   assert.equal(l.length, 4);
 });
+
+test("edades según el hotel (48zj): se guardan por voucher, se editan sin cambiar el número y los de antes no las traen", async () => {
+  const viejo = await llamar("POST", "/api/admin/documentos", VOUCHER());
+  assert.equal((await ver(viejo.datos.id)).datos.voucher.edades, undefined);
+  const antes = (await ver(viejo.datos.id)).numero;
+  const edades = { adulto: "5", nino_de: "", nino_a: "", inf_de: "", inf_a: "" };
+  assert.equal((await llamar("PUT", `/api/admin/documentos/${viejo.datos.id}`, VOUCHER({ edades }))).estado, 200);
+  const d = await ver(viejo.datos.id);
+  assert.deepEqual(d.datos.voucher.edades, { adulto: 5, nino_de: "", nino_a: "", inf_de: "", inf_a: "" });
+  assert.equal(d.numero, antes);
+  assert.equal((await llamar("POST", "/api/admin/documentos", VOUCHER({ edades: { ...edades, adulto: "18" } }))).estado, 400);
+});

@@ -267,3 +267,16 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - **Catálogo de cargos** (`src/cargos.js`, tabla `ajustes`, clave `catalogo_cargos`, sin migración): tipo de servicio, código, descripción, alícuota y precio opcional en dólares. Viene con los seis de boletería; hotel y los demás vacíos. Lo cambia el Administrador en Ajustes, «Cargos de las facturas». En cada renglón de la factura: tipo de servicio y código, o «Renglón libre».
 - **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; se imprime en el primer cargo. En preimpreso, si no cabe, sale la forma corta «FACT Nº». Las facturas viejas siguen con «FACT Nº» hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
 - **Pasajeros:** una fila por persona (se guarda como antes, una línea de texto). En boletería, los montos por pasajero arman un NAC y un TAX por cada uno. «Generar facturas» también hace un TAX por pasajero. Pruebas: `pruebas/facturas-48ze.test.mjs`.
+
+## Edades según el hotel (48zj, 22-12-2026)
+
+Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 a 17 o en blanco). Sin ese dato se imprimen 11+, 4 a 10 y 0 a 3. Solo cambia lo que se imprime; las cantidades las pone quien lo hace.
+
+## Aplicación instalable y valores aceptados (99, 22-12-2026)
+
+- El panel se instala como «YouTravel Panel» (nombre, colores e íconos en `clientes/<cliente>/config.json`), aparte de la app de la web pública. Alcance `/admin`; la web usa `/`.
+- `src/cliente/instalar.js` e `instalar.css` son **copias** del módulo de la skill (`webs-carlos/assets/instalar-app/`). Si el módulo cambia, se copian otra vez; no se editan aquí.
+- Botón «Instalar aplicación» en la cabecera y en Ajustes; «Compartir esta aplicación» en Ajustes. Solo se ven donde sirven.
+- El service worker del panel **no guarda nada**: siempre va a la red y, sin conexión, muestra una página con el botón de reintentar. No agregarle caché.
+- **Orden de instalación:** si en el mismo Chrome se instala primero la web pública, Chrome deja de ofrecer el botón del panel (la web cubre todo el dominio). Instalar primero el panel; así quedan las dos.
+- Casillas: `inputmode="numeric"` es entero e `inputmode="decimal"` es monto; ninguna acepta negativos ni letras. `data-min` y `data-max` ponen el rango, `data-tasa` evita que el punto de la tasa se tome como miles, `data-libre` deja la casilla sin tocar. Todo está en `app.js`, bloque «valores aceptados (99)». El servidor valida igual que antes.

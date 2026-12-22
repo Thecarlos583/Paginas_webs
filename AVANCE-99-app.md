@@ -31,3 +31,4 @@ Pasos 4 a 7 hechos. Siguiente: 8 (probar en local).
 
 ### Bitácora
 - 22-12 mediodía: servidor local en http://localhost:8799 (base `wrangler-local\yt99`, claves de prueba solo en el scratchpad). `comprobar.py` hecho en el módulo: `/app` y `/admin` sin errores de instalación, caché vacía, página sin conexión bien. Sigue: mirar capturas, probar login, sesión, salir y validaciones.
+- 22-12 12:20: unido con main (48ze y 48zj, lo que esta vivo). Pruebas en verde. Sigue: publicar desde wt99 (antes comprobar que el build vivo sea 48zj-20261222-1210), empujar a main, skill (LEEME, SKILL.md), textos, ESTADO, limpieza.

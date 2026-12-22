@@ -65,12 +65,20 @@
     ]);
   }
   // "(02) adultos (a partir de 11 años), (01) niño (de 4 a 10 años)"
-  function huespedes(v) {
+  // Las edades las pone cada voucher (48zj); los de antes usan las de siempre. En blanco no se imprimen.
+  var EDADES = { adulto: 11, nino_de: 4, nino_a: 10, inf_de: 0, inf_a: 3 };
+  function rangoEdad(de, a) {
+    var anos = function (n) { return n + (Number(n) === 1 ? " año" : " años"); };
+    if (hay(de) && hay(a)) return " (de " + de + " a " + anos(a) + ")";
+    return hay(de) ? " (a partir de " + anos(de) + ")" : hay(a) ? " (hasta " + anos(a) + ")" : "";
+  }
+  function huespedes(v, edades) {
+    var ed = edades || EDADES;
     var d = function (n) { return "(" + (n < 10 ? "0" : "") + n + ") "; };
     return [
-      v.adultos ? d(v.adultos) + (v.adultos === 1 ? "adulto" : "adultos") + " (a partir de 11 años)" : "",
-      v.ninos ? d(v.ninos) + (v.ninos === 1 ? "niño" : "niños") + " (de 4 a 10 años)" : "",
-      v.infantes ? d(v.infantes) + (v.infantes === 1 ? "infante gratis" : "infantes gratis") + " (de 0 a 3 años)" : "",
+      v.adultos ? d(v.adultos) + (v.adultos === 1 ? "adulto" : "adultos") + rangoEdad(ed.adulto) : "",
+      v.ninos ? d(v.ninos) + (v.ninos === 1 ? "niño" : "niños") + rangoEdad(ed.nino_de, ed.nino_a) : "",
+      v.infantes ? d(v.infantes) + (v.infantes === 1 ? "infante gratis" : "infantes gratis") + rangoEdad(ed.inf_de, ed.inf_a) : "",
     ].filter(Boolean).join(", ");
   }
   function estadia(n) { return n > 0 ? plural(n + 1, "día", "días") + " y " + plural(n, "noche", "noches") : ""; }
@@ -582,7 +590,7 @@
       contenido.push({ text: tituloVoucher(tipo, w).toUpperCase(), style: "titulo", fontSize: 15, alignment: "center", margin: [0, 0, 0, 10] });
       // Cabecera en dos columnas. Lo opcional que esté en blanco no se imprime y lo que sigue sube (48zg).
       var par = function (etq, valor, estilo) { return [e(etq), x(valor, estilo)]; };
-      var colIzq = [par(V.titular, c.nombre, "valB"), par(V.huespedes, huespedes(v)), par(V.noches, estadia(v.noches)), par(V.hotel, v.hotel, "valB")];
+      var colIzq = [par(V.titular, c.nombre, "valB"), par(V.huespedes, huespedes(v, w.edades)), par(V.noches, estadia(v.noches)), par(V.hotel, v.hotel, "valB")];
       var colDer = [par(V.emision, fecha(doc.emision)), par(V.numero, doc.numero, "numero")];
       if (hay(w.localizador)) colDer.push(par(V.localizador, String(w.localizador).trim(), "valB"));
       if (quitaNota(w.asesor)) colDer.push(par(V.asesor, quitaNota(w.asesor)));
