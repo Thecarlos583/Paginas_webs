@@ -2590,7 +2590,7 @@
       var cajaNums = el("div", { class: "num-pre", hidden: modo !== "pre" }, iFact.caja, iCtrl.caja);
       bCompleto.onclick = function () { poner("completo"); }; bPre.onclick = function () { poner("pre"); };
       acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes, cajaNums,
-        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo los datos de la factura, sin membrete, logo ni pie (ya vienen impresos en la hoja de media carta (139,7 × 215,9 mm)). Si deja vacíos los números, no se imprimen. Si la impresora corre la hoja, use «Ajustes de impresión»." })));
+        el("p", { class: "ayuda", text: "«Papel preimpreso» imprime solo los datos de la factura, sin membrete, logo ni pie (ya vienen impresos en la hoja de media carta (139,7 × 215,9 mm)). Al imprimir elija papel Carta y escala 100 %, aunque ponga la hoja de media carta: los datos salen en el sitio por donde entra la hoja. Si deja vacíos los números, no se imprimen. Si sale corrida, use «Ajustes de impresión»." })));
     }
     hojaPdf.before(avisos);
     generar();
@@ -2668,11 +2668,12 @@
   /* ---------- papel preimpreso: ajustes y hoja de calibración (48zi) ---------- */
 
   var CLAVE_PRE = "yt_preimpresa";
-  function leerPre() { try { return JSON.parse(localStorage.getItem(CLAVE_PRE) || "{}") || {}; } catch (e) { return {}; } }
+  // Los desplazamientos guardados antes del 48zs corregían un PDF de otro tamaño: ya no sirven y se ponen en 0 una sola vez.
+  function leerPre() { try { var a = JSON.parse(localStorage.getItem(CLAVE_PRE) || "{}") || {}; if (a.v !== 2) { delete a.dx; delete a.dy; } return a; } catch (e) { return {}; } }
   function guardarPre(cambios) {
-    try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
+    try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } a.v = 2; localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
   }
-  function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados, dx: a.dx, dy: a.dy }; }
+  function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados, dx: a.dx, dy: a.dy, entrada: a.entrada }; }
   // Números de factura y de control de cada documento (solo en este equipo).
   function numerosPre(doc) {
     try { var o = JSON.parse(localStorage.getItem("yt_pre_num_" + doc.id) || "{}") || {}; return { num_factura: o.num_factura || "", num_control: o.num_control || "" }; } catch (e) { return { num_factura: "", num_control: "" }; }
@@ -2691,16 +2692,19 @@
       lados: areaDlg("pi-lados", "Márgenes laterales (cm)", cm(m.lados)),
     };
     Object.keys(f).forEach(function (k) { f[k].c.setAttribute("inputmode", k === "dx" || k === "dy" ? "text" : "decimal"); });  // los desplazamientos llevan signo y el teclado de montos del iPhone no lo trae
+    var entrada = el("select", { class: "llenar", id: "pi-entrada" }, [["centro", "Al centro de la bandeja"], ["izquierda", "Pegada a la izquierda"], ["derecha", "Pegada a la derecha"]].map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+    entrada.value = m.entrada;
     var err = el("div");
     var leer = function () {
-      var o = { arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value), dx: aNum(f.dx.c.value) || 0, dy: aNum(f.dy.c.value) || 0 };
+      var o = { entrada: entrada.value, arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value), dx: aNum(f.dx.c.value) || 0, dy: aNum(f.dy.c.value) || 0 };
       if (!(o.arriba >= 0 && o.arriba < 10) || !(o.alto >= 5 && o.alto <= 18) || !(o.lados >= 0 && o.lados < 3)) return null;
       if (Math.abs(o.dx) > 15 || Math.abs(o.dy) > 15) return null;
       if (o.arriba + o.alto > m.alto - 0.2) return null;
       return o;
     };
     var dlg = dialogo("Ajustes de impresión", el("div", { class: "pila" },
-      el("p", { class: "linea", text: "Hoja preimpresa de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El área de impresión es el espacio en blanco entre el membrete (arriba) y el recuadro de la imprenta (abajo). Cada impresora corre un poco: imprima la hoja de calibración en papel normal, póngala contra la luz sobre una hoja preimpresa y corrija con los dos desplazamientos." })
+      el("p", { class: "linea", text: "Hoja preimpresa de " + cm(m.ancho) + " × " + cm(m.alto) + " cm. El área de impresión es el espacio en blanco entre el membrete (arriba) y el recuadro de la imprenta (abajo). Cada impresora corre un poco: imprima la hoja de calibración en papel normal, póngala contra la luz sobre una hoja preimpresa y corrija con los dos desplazamientos." }),
+      el("div", { class: "campo" }, el("label", { for: "pi-entrada", text: "Por dónde entra la hoja en la impresora" }), entrada)
       , f.dx.caja, f.dy.caja,
       el("details", { class: "ajuste-fino" }, el("summary", { text: "Medidas de la hoja (casi nunca se tocan)" }), el("div", { class: "pila" }, f.arriba.caja, f.alto.caja, f.lados.caja)),
       err,
@@ -2709,14 +2713,14 @@
         if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja y el desplazamiento no pasar de 15 mm.")); return; }
         hojaCalibracion(o);
       } }),
-      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 % (nunca «ajustar a la página»), márgenes ninguno, sin encabezados y pies de página, tamaño de papel media carta 139,7 × 215,9 mm (o el más parecido) y orientación vertical." })), [
+      el("p", { class: "ayuda", text: "Al imprimir deje el diálogo así: escala 100 % (nunca «ajustar a la página»), márgenes ninguno, sin encabezados y pies de página, tamaño de papel CARTA (aunque la hoja que ponga sea de media carta) y orientación vertical." })), [
       el("button", { class: "btn btn-marca", type: "button", text: "Guardar", onclick: function () {
         var o = leer(); vaciar(err);
         if (!o) { err.append(error("Revise las medidas: el área tiene que caber en la hoja (arriba + alto menos que " + cm(m.alto) + " cm) y el desplazamiento no pasar de 15 mm.")); return; }
         guardarPre(o); dlg.close(); aviso("Ajustes guardados en este equipo."); despues();
       } }),
       el("button", { class: "btn btn-suave", type: "button", text: "Volver a los valores de la hoja", onclick: function () {
-        guardarPre({ arriba: null, alto: null, lados: null, dx: null, dy: null }); dlg.close(); aviso("Quedaron los valores de la hoja."); despues();
+        guardarPre({ arriba: null, alto: null, lados: null, dx: null, dy: null, entrada: null }); dlg.close(); aviso("Quedaron los valores de la hoja."); despues();
       } }),
     ]);
   }
@@ -2726,11 +2730,11 @@
   // Se imprime en papel normal y se superpone, contra la luz, a una hoja preimpresa.
   function hojaCalibracion(aj) {
     cargarPdfmake().then(function (pm) {
-      var m = P.medidasPre(CONF, aj), K = 72 / 2.54, W = m.ancho * K, H = m.alto * K, mm = K / 10;
+      var m = P.medidasPre(CONF, aj), K = 72 / 2.54, W = m.ancho * K, H = m.alto * K, mm = K / 10, OX = m.ox * K;  // OX: dónde empieza la media carta dentro del papel de la impresora
       var AZ = "#1f4fbf", RJ = "#d02020", cv = [], marcas = [];
-      var linea = function (x1, y1, x2, y2, w, c, dash) { var o = { type: "line", x1: x1, y1: y1, x2: x2, y2: y2, lineWidth: w, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
-      var caja = function (x, y, w, h, lw, c, dash) { var o = { type: "rect", x: x, y: y, w: w, h: h, lineWidth: lw, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
-      var rotulo = function (t, x, y, o) { var r = { text: t, fontSize: 5.5, absolutePosition: { x: x, y: y } }; if (o) for (var k in o) r[k] = o[k]; marcas.push(r); };
+      var linea = function (x1, y1, x2, y2, w, c, dash) { var o = { type: "line", x1: x1 + OX, y1: y1, x2: x2 + OX, y2: y2, lineWidth: w, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
+      var caja = function (x, y, w, h, lw, c, dash) { var o = { type: "rect", x: x + OX, y: y, w: w, h: h, lineWidth: lw, lineColor: c }; if (dash) o.dash = { length: dash }; cv.push(o); };
+      var rotulo = function (t, x, y, o) { var r = { text: t, fontSize: 5.5, absolutePosition: { x: x + OX, y: y } }; if (o) for (var k in o) r[k] = o[k]; marcas.push(r); };
       // Rejilla: cada milímetro muy suave, cada 5 mm suave, cada centímetro marcada con su número.
       var nx = Math.round(m.ancho * 10), ny = Math.round(m.alto * 10);
       for (var i = 0; i <= nx; i++) { var cx = i * mm; linea(cx, 0, cx, H, i % 10 === 0 ? 0.55 : i % 5 === 0 ? 0.3 : 0.1, i % 10 === 0 ? "#808080" : i % 5 === 0 ? "#a8a8a8" : "#d6d6d6"); }
@@ -2756,12 +2760,12 @@
         var nx0 = pos.x * K + ox, ny0 = pos.y * K + oy;
         linea(nx0 - 8, ny0, nx0 + 8, ny0, 0.6, RJ); linea(nx0, ny0 - 8, nx0, ny0 + 8, 0.6, RJ);
         caja(nx0, ny0 - 7.5, (m.ancho - 0.4) * K - nx0 + ox, 15, 0.6, RJ, 2);
-        marcas.push({ text: texto, font: "Txt", bold: true, fontSize: 11, color: RJ, absolutePosition: { x: nx0 + 2, y: ny0 - 6.2 } });
+        marcas.push({ text: texto, font: "Txt", bold: true, fontSize: 11, color: RJ, absolutePosition: { x: nx0 + 2 + OX, y: ny0 - 6.2 } });
         rotulo(etq, nx0 + 1, ny0 + 8.5, { color: RJ, fontSize: 5 });
       };
       num(m.numControl, "002351", "control");
       num(m.numFactura, "2201", "factura");
-      var txt = function (t, y, extra) { var o = { text: t, fontSize: 7, color: "#000000" }; if (extra) for (var k in extra) o[k] = extra[k]; return { columns: [Object.assign({ width: w - 14 }, o)], absolutePosition: { x: x0 + 7, y: y } }; };
+      var txt = function (t, y, extra) { var o = { text: t, fontSize: 7, color: "#000000" }; if (extra) for (var k in extra) o[k] = extra[k]; return { columns: [Object.assign({ width: w - 14 }, o)], absolutePosition: { x: x0 + 7 + OX, y: y } }; };
       var cuerpo = [
         txt("HOJA DE CALIBRACIÓN", y0 + 8, { bold: true, fontSize: 9 }),
         txt("Se imprime en papel normal (escala 100 %, sin márgenes) y se pone contra la luz sobre una hoja preimpresa.", y0 + 24),
@@ -2773,7 +2777,7 @@
         txt("Texto de prueba, igual al de la factura (7,6 pt): Nombre o Razón Social — CLIENTE DE EJEMPLO, Nº de Rif ó Cédula ó Pasaporte V-00000000.", y0 + 134, { fontSize: 7.6 }),
       ];
       var dd = {
-        pageSize: { width: W, height: H }, pageMargins: [0, 0, 0, 0],
+        pageSize: { width: m.papelAncho * K, height: m.papelAlto * K }, pageMargins: [0, 0, 0, 0],
         defaultStyle: { font: "Txt", fontSize: 7.5 },
         content: [{ canvas: cv, absolutePosition: { x: 0, y: 0 } }].concat(marcas, cuerpo),
       };

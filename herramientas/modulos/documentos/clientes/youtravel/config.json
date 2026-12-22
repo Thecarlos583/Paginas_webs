@@ -420,8 +420,11 @@
       "alto_cm": 21.59,
       "area_alto_cm": 14,
       "lados_cm": 0.5,
-      "extra_izq_cm": 4,
-      "extra_der_cm": 0,
+      "papel_impresora": {
+        "ancho_cm": 21.59,
+        "alto_cm": 27.94
+      },
+      "entrada": "centro",
       "arriba_cm": 4.2,
       "arriba_por_confirmar": false,
       "pie_arriba_cm": 19,

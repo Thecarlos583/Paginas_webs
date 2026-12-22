@@ -17,16 +17,20 @@
     var n = function (x, def) { x = Number(x); return isFinite(x) && x > 0 ? x : def; };
     var mm = function (x) { x = Number(x); return isFinite(x) ? Math.max(-15, Math.min(15, x)) : 0; };
     var m = { ancho: n(c.ancho_cm, 13.97), alto: n(c.alto_cm, 21.59), arriba: n(a.arriba, n(c.arriba_cm, 4.2)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
-    m.abajo = Math.max(0.2, m.alto - m.arriba - m.area);
-    // Márgenes ya con el desplazamiento: el área conserva su tamaño y solo se corre.
-    // Margen extra a la izquierda y a la derecha (config.factura_pagina.preimpresa.extra_izq_cm / extra_der_cm): corre el contenido a la derecha y lo angosta.
-    // a.vista (vista previa en pantalla): sin corrimiento de impresión; el hueco izquierdo y el desplazamiento solo van en el PDF que se imprime.
+    // 48zs: la impresora trabaja con papel carta aunque se le ponga la hoja de media carta. Por eso el PDF que se imprime es de tamaño
+    // carta (papel_impresora) y la media carta va adentro, en el sitio por donde entra: al centro, pegada a la izquierda o a la derecha.
+    // El ancho del contenido es siempre el mismo (ancho - 2 * lados): lo que se ve en pantalla es lo que se imprime. Nada lo angosta.
+    // a.vista (vista previa en pantalla): solo la media carta, sin desplazamiento.
     if (a.vista) { m.dx = 0; m.dy = 0; }
-    m.extraIzq = a.vista ? 0 : Math.max(0, Number(c.extra_izq_cm) || 0); m.extraDer = a.vista ? 0 : Math.max(0, Number(c.extra_der_cm) || 0);
-    m.izq = Math.max(0, m.lados + m.extraIzq + m.dx / 10);
-    m.der = Math.max(0.2, m.lados + m.extraDer - m.dx / 10);
+    var pi = c.papel_impresora;
+    m.entrada = ["izquierda", "centro", "derecha"].indexOf(a.entrada || c.entrada) >= 0 ? a.entrada || c.entrada : "centro";
+    m.papelAncho = pi && !a.vista ? Math.max(m.ancho, n(pi.ancho_cm, 21.59)) : m.ancho;
+    m.papelAlto = pi && !a.vista ? Math.max(m.alto, n(pi.alto_cm, 27.94)) : m.alto;
+    m.ox = m.entrada === "izquierda" ? 0 : (m.papelAncho - m.ancho) / (m.entrada === "derecha" ? 1 : 2);
+    m.izq = Math.max(0, m.ox + m.lados + m.dx / 10);
+    m.der = Math.max(0, m.papelAncho - m.izq - (m.ancho - 2 * m.lados));
     m.sup = Math.max(0, m.arriba + m.dy / 10);
-    m.inf = Math.max(0.2, m.abajo - m.dy / 10);
+    m.inf = Math.max(0.2, m.papelAlto - m.sup - m.area);
     // Zonas de la hoja que ya vienen impresas y los lugares de los números (para la hoja de calibración y para imprimirlos).
     m.pieArriba = n(c.pie_arriba_cm, 19); m.pieAbajo = n(c.pie_abajo_cm, 19.85);
     var nu = c.numeros || {}, pos = function (o, x, y) { o = o || {}; return { x: n(o.x_cm, x), y: n(o.y_cm, y) }; };
@@ -180,8 +184,17 @@
     return p.cola.length ? { stack: p.cabeza.stack.concat(p.cola) } : p.cabeza;
   }
 
+  // Flechas, avioncitos y otros símbolos pegados de un boleto: la letra del PDF no los trae y salían como un cuadro con una X (48zs).
+  function sinSimbolos(x) {
+    if (typeof x === "string") return x.replace(/[\u2190-\u21FF\u2300-\u23FF\u2500-\u27BF\u2900-\u2BFF\uE000-\uF8FF]/g, "-").replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]/g, "-").replace(/[\uFE0E\uFE0F\u200B-\u200D]/g, "").replace(/\t/g, " ");
+    if (Array.isArray(x)) return x.map(sinSimbolos);
+    if (x && typeof x === "object") { var o = {}; for (var k in x) o[k] = sinSimbolos(x[k]); return o; }
+    return x;
+  }
+
   function armar(doc, conf, nivel) {
     nivel = nivel || 0;
+    doc = sinSimbolos(doc);
     var tipo = conf.documentos[doc.tipo];
     var E = conf.etiquetas, A = conf.agencia, col = conf.panel.colores, M = conf.moneda;
     var d = doc.datos, v = d.viaje, c = d.cliente;
@@ -749,15 +762,15 @@
       ] });
       var dd = pagina();
       if (PRE) {
-        // 15 x 20 cm, sin pie de página (el pie ya viene impreso en el talonario) y sin salirse del área de 14 x 14 cm.
-        dd.pageSize = { width: MP.ancho * PT, height: MP.alto * PT };
+        // Papel de la impresora con la media carta adentro, sin pie de página (ya viene impreso en el talonario) y sin salirse del área.
+        dd.pageSize = { width: MP.papelAncho * PT, height: MP.papelAlto * PT };
         dd.pageOrientation = "portrait";
         dd.pageMargins = [MP.izq * PT, MP.sup * PT, MP.der * PT, MP.inf * PT];
         dd.footer = function () { return { text: "" }; };
         // Número de factura y de control en los espacios ya impresos de la hoja (a la derecha de «FACTURA N°» y de «Control N° 00-»). Si no se escribieron, no se imprime nada.
         var numPre = function (t, pos) {
           t = String(t == null ? "" : t).trim();
-          if (t) dd.content.unshift({ text: t, font: "Txt", bold: true, fontSize: 11, color: "#000000", absolutePosition: { x: (pos.x + MP.dx / 10) * PT, y: (pos.y + MP.dy / 10) * PT - 6.2 } });
+          if (t) dd.content.unshift({ text: t, noWrap: true, font: "Txt", bold: true, fontSize: 11, color: "#000000", absolutePosition: { x: (MP.ox + pos.x + MP.dx / 10) * PT, y: (pos.y + MP.dy / 10) * PT - 6.2 } });
         };
         numPre(doc._pre.num_factura, MP.numFactura); numPre(doc._pre.num_control, MP.numControl);
         var st = dd.styles;
