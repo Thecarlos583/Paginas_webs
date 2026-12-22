@@ -58,6 +58,93 @@
     vids.forEach(function (v) { io.observe(v); });
   });
 
+  /* Sonido del recorrido: arranca mudo (lo exige el navegador) y suena solo al tocar el botón.
+     Se calla al salir de pantalla, al abrir el visor o al cambiar de pestaña. */
+  seguro(function () {
+    var marco = $("[data-sonido-marco]"); if (!marco) return;
+    var btn = $("[data-sonido-btn]", marco), caja = $(".media-v", marco), v = $("video", marco);
+    if (!btn || !v) return;
+    function estado(on) {
+      v.muted = !on; btn.setAttribute("aria-pressed", on ? "true" : "false");
+      $("span", btn).textContent = on ? "Silenciar" : "Activar sonido";
+    }
+    function callar() { if (v.muted) return; estado(false); if (QUIETO) v.pause(); }
+    estado(false); btn.hidden = false;
+    btn.addEventListener("click", function () {
+      if (!v.muted) { callar(); return; }
+      if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+      caja.classList.add("con-sonido"); v.classList.add("listo");
+      estado(true);
+      var p = v.play(); if (p && p.catch) p.catch(function () { estado(false); });
+    });
+    d.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-visor]")) callar(); }, true);
+    d.addEventListener("visibilitychange", function () { if (d.hidden) callar(); });
+    if ("IntersectionObserver" in window) {
+      marco._obs = new IntersectionObserver(function (es) { if (es[es.length - 1].intersectionRatio < .25) callar(); }, { threshold: [0, .25] });
+      marco._obs.observe(marco);
+    }
+  });
+
+  /* Instalaciones destacadas: la franja pasa sola (la misma mecánica del Inicio de YouTravel).
+     Con mouse el detalle sale al pasar por encima; con el dedo, el primer toque lo muestra y el segundo abre.
+     Con el teclado se detiene mientras el foco está dentro. Con "reducir movimiento" no se mueve. */
+  seguro(function () {
+    var sec = $("[data-riel]"); if (!sec) return;
+    var pista = $("[data-riel-pista]", sec); if (!pista) return;
+    var tipo = "mouse", reloj = 0;
+    pista.addEventListener("pointerdown", function (ev) { tipo = ev.pointerType || "mouse"; });
+    pista.addEventListener("click", function (ev) {
+      var a = ev.target.closest(".riel-tarjeta"); if (!a) return;
+      if (tipo !== "touch" || a.classList.contains("ver")) return;
+      ev.preventDefault();
+      $$(".riel-tarjeta.ver", pista).forEach(function (x) { x.classList.remove("ver"); });
+      a.classList.add("ver");
+      clearTimeout(reloj); reloj = setTimeout(function () { a.classList.remove("ver"); }, 4500);
+    });
+    var originales = [].slice.call(pista.children);
+    if (QUIETO || originales.length < 2) return;
+    function copiar() {
+      originales.forEach(function (li) {
+        var c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.classList.add("riel-copia");
+        [].forEach.call(c.querySelectorAll("a"), function (a) { a.setAttribute("tabindex", "-1"); });
+        [].forEach.call(c.querySelectorAll("img"), function (im) { im.alt = ""; });
+        pista.appendChild(c);
+      });
+    }
+    copiar();
+    var ancho = 0, x = 0, t0 = 0, visible = true, quieta = false;
+    function medir() {
+      var c = $(".riel-copia", pista); ancho = c ? c.offsetLeft - originales[0].offsetLeft : 0;
+      var vueltas = 0;
+      while (ancho && pista.scrollWidth < ancho + window.innerWidth + 40 && vueltas++ < 3) copiar();
+    }
+    medir();
+    window.addEventListener("resize", function () { medir(); });
+    if ("IntersectionObserver" in window) {
+      sec._obs = new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; }, { rootMargin: "100px 0px" });
+      sec._obs.observe(sec);
+    }
+    sec.addEventListener("focusin", function (ev) {
+      var it = ev.target.closest(".riel-item"); if (!it) return;
+      var tecla = false; try { tecla = ev.target.matches(":focus-visible"); } catch (e) { tecla = tipo !== "touch" && tipo !== "mouse"; }
+      if (!tecla) return;
+      quieta = true; sec.scrollLeft = 0; pista.parentNode.scrollLeft = 0;
+      x = Math.max(0, it.offsetLeft - originales[0].offsetLeft); if (ancho && x >= ancho) x -= ancho;
+      pista.style.transform = "translate3d(" + (-x) + "px,0,0)";
+    });
+    sec.addEventListener("focusout", function () { quieta = false; });
+    function cuadro(t) {
+      var dt = t0 ? Math.min(t - t0, 64) : 0; t0 = t;
+      if (!ancho && visible) medir();
+      if (ancho && visible && !quieta && !d.hidden) {
+        x += (window.innerWidth >= 900 ? 40 : 30) * dt / 1000; if (x >= ancho) x -= ancho;
+        pista.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
+      }
+      requestAnimationFrame(cuadro);
+    }
+    requestAnimationFrame(cuadro);
+  });
+
   /* Hojas doradas que se dibujan una vez */
   seguro(function () {
     var hs = $$(".hojas.dibujar");
@@ -440,8 +527,11 @@
       if (it.getAttribute("data-tipo") === "video") {
         var vid = d.createElement("video");
         vid.src = it.getAttribute("data-src"); vid.poster = it.getAttribute("data-poster") || "";
-        vid.controls = true; vid.playsInline = true; vid.muted = true; vid.loop = true; vid.autoplay = true; vid.setAttribute("playsinline", "");
-        esc.appendChild(vid); var p = vid.play(); if (p && p.catch) p.catch(function () {});
+        var son = it.hasAttribute("data-sonido");
+        vid.controls = true; vid.playsInline = true; vid.muted = !son; vid.loop = true; vid.autoplay = true; vid.setAttribute("playsinline", "");
+        esc.appendChild(vid); var p = vid.play();
+        /* si el navegador no deja arrancar con sonido, arranca mudo y quedan los controles */
+        if (p && p.catch) p.catch(function () { if (son) { vid.muted = true; var q = vid.play(); if (q && q.catch) q.catch(function () {}); } });
       } else {
         var im = d.createElement("img"); im.src = it.getAttribute("data-src"); im.alt = it.getAttribute("data-alt") || ""; esc.appendChild(im);
       }

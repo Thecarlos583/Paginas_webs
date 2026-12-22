@@ -36,3 +36,10 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Las líneas «PENDIENTE» de arriba (92 y 98) quedan resueltas.
 - Quedan en la carpeta home del hosting: las partes del 21-12 y del 98 y los dos respaldos.
 - Falta: 2 promociones que no llegaron, confirmar precio 45$ frente a Ref. 38 y el WhatsApp 0412, respuesta del Sr. Richard. Después del 25-12 quitar Nochebuena.
+
+## 22-12: cambio 99 (sonido e instalaciones que pasan solas)
+- Quiénes somos: el recorrido arranca mudo y tiene botón «Activar sonido» / «Silenciar»; se calla al salir de pantalla, al abrir otro video o al cambiar de pestaña. El recorrido en grande y el aéreo se abren con su sonido original (el recorrido trae la música de su edición; el aéreo, voz y música).
+- Instalaciones destacadas (solo en Inicio): franja que pasa sola, como la de destinos de YouTravel. Con el dedo, el primer toque muestra el detalle y el segundo abre la sección.
+- Publicado en GitHub Pages. En mansionlafaraona.com: PENDIENTE. Respaldar public_html, subir las partes `parte-99-*.zip` (Descargas/faraona-hosting) a la carpeta home y extraer sobre public_html sin borrar nada.
+- Falta: confirmar que la música del recorrido y la voz del video aéreo son las que el Sr. Richard quiere en la web.
+- Regresar: etiqueta antes-de-99.

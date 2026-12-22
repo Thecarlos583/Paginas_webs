@@ -881,3 +881,47 @@ img[src*="evento-toldo-1"], img[src*="aerea-piscinas"], img[src*="aerea-pequena"
   .esp { grid-template-columns: 1.7fr 1fr; }
   .esp:nth-of-type(even) { grid-template-columns: 1fr 1.7fr; }
 }
+
+/* 99: sonido del recorrido */
+.somos-marco { position: relative; min-width: 0; }
+.sonido { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--dorado-claro); border-radius: var(--r); background: var(--verde-noche); color: var(--crema); font: 600 .95rem/1 var(--sans); cursor: pointer; }
+.sonido[hidden] { display: none; }
+.sonido svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sonido .s-off, .sonido[aria-pressed="true"] .s-on { display: none; }
+.sonido[aria-pressed="true"] .s-off { display: block; }
+.sonido[aria-pressed="true"] { background: var(--crema); color: var(--verde-noche); }
+.sonido:focus-visible { outline: 3px solid var(--dorado-claro); outline-offset: 2px; }
+@media (max-width: 899px) { .sonido { right: -8px; } }
+@media (prefers-reduced-motion: reduce) { .media-v.con-sonido > video { display: block; transition: none; } }
+
+/* 99: instalaciones destacadas, franja que pasa sola */
+.riel-sec { overflow: hidden; overflow: clip; }
+.riel { margin-top: 6px; overflow: hidden; overflow: clip; }
+.riel-pista { list-style: none; margin: 0; padding: 0 0 0 20px; display: flex; gap: 10px; width: max-content; will-change: transform; }
+.riel-item { flex: none; margin: 0; }
+.riel-tarjeta { position: relative; display: block; width: 76vw; max-width: 340px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r); background: var(--verde-noche); color: var(--tinta); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.riel-foto, .riel-foto img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
+.riel-foto img { object-fit: cover; transition: transform .5s var(--ease); }
+.riel-etq { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: block; padding: 12px 14px; border-radius: var(--r); background: var(--papel); border-top: 3px solid var(--dorado); }
+.riel-nom { display: block; font: 600 1.12rem/1.2 var(--serif); color: var(--tinta); }
+/* el detalle (capacidad y para qué sirve) sube al pasar el mouse o al tocar */
+.riel-mas { display: block; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .45s var(--ease), opacity .3s; }
+.riel-mas > span { display: block; padding-top: 6px; font-size: .9rem; line-height: 1.4; color: var(--suave); }
+.riel-mas b { display: block; margin-bottom: 2px; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--dorado-texto); }
+.riel-tarjeta.ver .riel-mas, .riel-tarjeta:focus-visible .riel-mas { max-height: 12em; opacity: 1; }
+.riel-tarjeta.ver .riel-foto img, .riel-tarjeta:focus-visible .riel-foto img { transform: scale(1.04); }
+.riel-tarjeta:focus-visible { outline: 3px solid var(--dorado-claro); outline-offset: -3px; }
+@media (hover: hover) {
+  .riel-tarjeta:hover .riel-mas { max-height: 12em; opacity: 1; }
+  .riel-tarjeta:hover .riel-foto img { transform: scale(1.04); }
+}
+/* tope de 360 px: las fotos del cliente no se agrandan */
+@media (min-width: 900px) { .riel-pista { gap: 14px; } .riel-tarjeta { width: clamp(300px, 50vh, 360px); max-width: none; aspect-ratio: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .riel { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px; }
+  .riel-pista { padding-right: 20px; }
+  .riel-item { scroll-snap-align: start; }
+  .riel-tarjeta { aspect-ratio: 3 / 4; }
+  .riel-mas { max-height: none; opacity: 1; transition: none; }
+  .riel-foto img { transition: none; transform: none !important; }
+}
