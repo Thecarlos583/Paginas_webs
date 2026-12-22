@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel panel, 48zs fase 1 (impresión de la factura preimpresa)
+- Publicado y verificado en el dominio (panel 48zs-20261222-1659, visto a las 17:02): el PDF de «Papel preimpreso» es tamaño carta con la media carta adentro, al centro; una sola hoja y «Monto Total Bs.» completa. «Ajustes de impresión» tiene «Por dónde entra la hoja». Los desplazamientos viejos de cada equipo vuelven a 0. Símbolos de boletos salen como guion. Además: el número de control de 6 cifras ya no se parte en dos renglones. 71 pruebas en verde; probado en local con datos inventados (1 y 3 pasajeros, y cargos). Regreso: etiqueta `antes-48zs`.
+- Al imprimir: papel **Carta**, escala 100 %, aunque la hoja sea de media carta. Falta que Patricia pruebe en su impresora.
+- Publicado desde una copia limpia de main: el 99g a medias (enlace «Suscríbase» en el menú, sin commit en `youtravel/`) sigue en la carpeta y NO está publicado.
+- Pendiente del 48zs: fases 2 a 5 (mayúsculas, eliminar clientes, equipaje, permisos). Antes de la fase 2, respaldar la base D1 fuera del repo.
+
 ## 22-12-2026: YouTravel 99f (suscripción)
 - Publicado (web 99f-20261222-1326) y verificado en el dominio: la ventana de suscripción dice «Suscríbase a YouTravel» en las 32 páginas y en `youtravel/datos/boletin.json`. «Newsletter» era solo una referencia. Regreso: etiqueta `antes-99f`.
 
