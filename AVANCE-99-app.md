@@ -28,3 +28,6 @@ Nada de esto está publicado en el dominio. Regreso: etiqueta `antes-de-99-youtr
 ## Dónde seguir
 Worktree limpio en `C:\Users\carlo\AppData\Local\wt99` (rama `avance-99`, sale de 0ec7686, que es lo publicado en el Worker). Aquí NO va 48ze. Publicar desde este worktree y luego unir a main con cuidado (48ze tocó app.js y app.css).
 Pasos 4 a 7 hechos. Siguiente: 8 (probar en local).
+
+### Bitácora
+- 22-12 mediodía: servidor local en http://localhost:8799 (base `wrangler-local\yt99`, claves de prueba solo en el scratchpad). `comprobar.py` hecho en el módulo: `/app` y `/admin` sin errores de instalación, caché vacía, página sin conexión bien. Sigue: mirar capturas, probar login, sesión, salir y validaciones.
