@@ -20,6 +20,8 @@
   },
   "panel": {
     "nombre": "YouTravel Panel",
+    "web": "/",
+    "web_app": "/app",
     "logo_claro": "/img/logo-claro.webp",
     "logo_ancho": 960,
     "logo_alto": 243,

@@ -561,6 +561,9 @@ body::before { content: ""; display: block; position: sticky; top: 0; z-index: 3
 @media (max-width: 479px) { html[data-app="puede"] .cab-txt, html[data-app="iphone"] .cab-txt, html[data-app="interno"] .cab-txt { display: none; } }
 @media (min-width: 900px) { .cab, .demo[hidden] + .cab { padding-top: 12px; } .nav:not([hidden]) ~ .cab-instalar { margin-left: 6px; } }
 .inst-bot { display: flex; flex-wrap: wrap; gap: 10px; }
+.ent-inst { margin-top: 28px; display: grid; gap: 10px; }
+.ent-inst .ia-sel, .bloque .ia-sel { box-shadow: inset 0 0 0 1.5px var(--linea); }
+html[data-app="instalada"] .ent-inst { display: none; }
 .oblig::after { content: " *"; color: var(--error); }
 .llenar[aria-invalid="true"] { border-color: var(--error); border-radius: 10px; }
 .reintentar { margin-top: 14px; }

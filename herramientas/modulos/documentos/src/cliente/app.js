@@ -358,6 +358,13 @@
 
   /* ---------- entrar ---------- */
 
+  // Selector iPhone / Android / Computadora del módulo «Instalar aplicación».
+  function selectorApp() {
+    var n = el("div");
+    if (window.InstalarApp) window.InstalarApp.selector(n);
+    return n;
+  }
+
   function vEntrar() {
     var v = pantalla();
     var usuario = el("input", { class: "entrada", id: "usuario", name: "usuario", autocomplete: "username", autocapitalize: "off", autocorrect: "off", spellcheck: "false", required: true, enterkeyhint: "next" });
@@ -387,7 +394,8 @@
       el("h1", { class: "tit", text: CONF.panel.nombre }),
       el("p", { class: "linea", text: "Cotizaciones, proformas, comprobantes de pago y vouchers de " + AG.nombre_corto + ", con su formato y listos para enviar." }),
       f,
-      el("p", { class: "ayuda", text: "La sesión queda abierta 30 días en este equipo." })));
+      el("p", { class: "ayuda", text: "La sesión queda abierta 30 días en este equipo." }),
+      el("section", { class: "ent-inst" }, el("h2", { class: "sub", text: "Instalar el panel" }), selectorApp())));
     setTimeout(function () { usuario.focus(); }, 50);
   }
 
@@ -421,6 +429,15 @@
 
   /* ---------- inicio ---------- */
 
+  // La aplicación que se les envía a los clientes es la de la web pública, no el panel.
+  function enviarApp() {
+    var enlace = new URL(CONF.panel.web_app, location.origin).href;
+    var texto = "Lleve " + AG.nombre_corto + " en su teléfono. Se instala desde esta página:";
+    var porWhatsApp = function () { window.open("https://wa.me/?text=" + encodeURIComponent(texto + " " + enlace), "_blank", "noopener"); };
+    if (navigator.share) navigator.share({ title: AG.nombre_corto, text: texto, url: enlace }).catch(function (e) { if (e && e.name !== "AbortError") porWhatsApp(); });
+    else porWhatsApp();
+  }
+
   function vInicio() {
     var v = pantalla();
     v.append(el("div", { class: "hola" }, el("h1", { class: "tit", text: saludo() + ", " + primerNombre(yo.nombre) }),
@@ -432,11 +449,15 @@
         return el("a", { class: "nuevo nuevo-" + t, href: "#/nuevo/" + t }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: NUEVO[t] }));
       }),
       FACTURAS.length ? el("a", { class: "nuevo nuevo-factura", href: "#/nueva-factura" }, el("span", { class: "nuevo-ico", icono: "mas" }), el("strong", { text: "Nueva factura" })) : null));
-    var sec = CONF.secciones || {};
-    if (yo.rol === "admin" && (sec.noticias || sec.boletin)) {
+    var sec = CONF.secciones || {}, web = (CONF.panel || {}).web, admin = yo.rol === "admin";
+    if (web || (admin && (sec.noticias || sec.boletin))) {
       v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Su página web" }),
-        sec.noticias ? el("a", { class: "btn btn-borde", href: "#/noticias", text: "Noticias" }) : null,
-        sec.boletin ? el("a", { class: "btn btn-borde", href: "#/suscriptores", text: "Suscriptores" }) : null));
+        el("div", { class: "inst-bot" },
+          // En pestaña aparte: el panel queda abierto, y en la aplicación instalada la web sale con su botón para cerrar y volver.
+          web ? el("a", { class: "btn btn-borde", href: web, target: "_blank", rel: "noopener", text: "Ver mi web" }) : null,
+          web && CONF.panel.web_app ? el("button", { type: "button", class: "btn btn-borde", text: "Enviar la app a mis clientes", onclick: enviarApp }) : null,
+          admin && sec.noticias ? el("a", { class: "btn btn-borde", href: "#/noticias", text: "Noticias" }) : null,
+          admin && sec.boletin ? el("a", { class: "btn btn-borde", href: "#/suscriptores", text: "Suscriptores" }) : null)));
     }
     var pend = el("div", { class: "pendientes" });
     v.append(pend);
@@ -3210,12 +3231,8 @@
     }
 
     var inst = el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Tenerlo en la pantalla de inicio" }));
-    var enApp = window.InstalarApp && window.InstalarApp.estado();
-    inst.append(el("div", { class: "inst-bot" },
-      el("button", { type: "button", class: "btn btn-borde", "data-app-instalar": true, text: "Instalar aplicación" }),
+    inst.append(selectorApp(), el("div", { class: "inst-bot" },
       el("button", { type: "button", class: "btn btn-suave", "data-app-compartir": true, text: "Compartir esta aplicación" })));
-    if (enApp === "instalada") inst.append(el("p", { class: "ayuda", text: "Ya la está usando instalada en este equipo." }));
-    else if (enApp === "no") inst.append(el("p", { class: "ayuda", text: "En Android y en computadora se instala desde Chrome o Edge: abra el menú del navegador y toque «Instalar aplicación»." }));
     v.append(inst);
 
     v.append(el("button", { type: "button", class: "btn btn-suave", text: "Salir del panel", onclick: function () {
