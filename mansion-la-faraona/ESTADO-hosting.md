@@ -56,3 +56,11 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Publicado en GitHub Pages y en mansionlafaraona.com (22-12). Respaldo en la carpeta home del hosting: `respaldo-web-22-12-antes-100.zip` (los 37 archivos sobrescritos). Subido `parte-100-1.zip` y extraído sobre public_html, sin borrar nada ni tocar .htaccess. Comprobado: 37 archivos idénticos byte a byte, 157 enlaces sin 404, /login y /miembros responden, sin «Ref.» de precio.
 - Precio 38 frente a 45: el 38 era el «Full Day navideño» del catálogo (mismo id full-day-navideno); el cambio 98 lo reemplazó por el flyer «Full Day Corporativo Navideño» a 45. El 38 ya no aparece en la web. Falta que se confirme.
 - Regresar: etiqueta antes-de-precios-dolar.
+
+## 22-12: cambios 101 y 102 (dos números y dos Full Day navideños) PUBLICADOS en GitHub Pages y en el dominio
+- Son dos planes distintos (lo aclaró Carlos). «Full Day navideño», $ 38 por persona, vuelve a `plan-full-day-navideno.html` con el texto de antes del 98. «Full Day Corporativo Navideño», $ 45, con flyer, queda en `plan-full-day-corporativo.html` (Temporadas: `#full-day-corporativo`).
+- Solo el Corporativo tiene dos botones de WhatsApp (0412 886 2006 y 0414 251 6392), en Inicio, Temporadas, su ficha y el cotizador al elegirlo.
+- La foto vieja del $ 38 (`flyer-navidad`) no se restauró: es un flyer que dice «Full Day Corporativo». Se usa la foto de las mesas en la piscina.
+- En el hosting: respaldo `respaldo-web-22-12-antes-102.zip`, subido y extraído `parte-102-1.zip`, sin borrar nada ni tocar .htaccess. Comprobado: 39 archivos idénticos, 158 enlaces sin 404, /login y /miembros responden, 375 px y computadora.
+- Falta: que el Sr. Richard confirme que el 0412 tiene WhatsApp y qué foto quiere para el plan de $ 38.
+- Regresar: etiquetas antes-de-dos-numeros (antes del 101 y 102).
