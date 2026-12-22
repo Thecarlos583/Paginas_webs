@@ -53,6 +53,6 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 
 ## 22-12: cambio 100 (precios con $ en lugar de Ref.)
 - Toda la web muestra los precios como `$ N` (tablas, fichas, cotizador, mensajes de WhatsApp y condiciones). El «45$» del Full Day Corporativo pasó a `$ 45`. No cambió ninguna cifra ni unidad. Flyers sin tocar; afiliados.html sin tocar.
-- Publicado en GitHub Pages. En mansionlafaraona.com: PENDIENTE (cPanel pedía iniciar sesión). Subir `Descargas/faraona-hosting/parte-100-1.zip` (36 páginas y sitio.js) a la carpeta home, respaldar esos archivos y extraer sobre public_html sin borrar nada.
+- Publicado en GitHub Pages y en mansionlafaraona.com (22-12). Respaldo en la carpeta home del hosting: `respaldo-web-22-12-antes-100.zip` (los 37 archivos sobrescritos). Subido `parte-100-1.zip` y extraído sobre public_html, sin borrar nada ni tocar .htaccess. Comprobado: 37 archivos idénticos byte a byte, 157 enlaces sin 404, /login y /miembros responden, sin «Ref.» de precio.
 - Precio 38 frente a 45: el 38 era el «Full Day navideño» del catálogo (mismo id full-day-navideno); el cambio 98 lo reemplazó por el flyer «Full Day Corporativo Navideño» a 45. El 38 ya no aparece en la web. Falta que se confirme.
 - Regresar: etiqueta antes-de-precios-dolar.
