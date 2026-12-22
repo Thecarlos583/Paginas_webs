@@ -60,6 +60,10 @@
 - PUBLICADO en youtravelagenciadeviajes.com el 21-12 (versión 0300cb36), a pedido de Carlos. La franja de Cashea lleva el logo oficial (kit de marca cashea.app/kit-de-marca-logo, versión para fondo oscuro, `youtravel/img/cashea-logo.svg`). Verificado en el dominio: franja y logo a 360, 375 y 1440 px, /api/noticias responde y suscriptores sin sesión da 401. No se envió una suscripción real.
 - OJO: el panel sigue en modo demostración (usuarios `demo` y `maria.demo`) y ya tiene datos que parecen reales: NO correr `pasar-a-real.ps1` ni `demo.ps1` sin respaldar, borran todo.
 
+## 22-12-2026: Posada El Manantial, fotos y videos nuevos de la clienta
+- Hecho: en Habitaciones, bloque «Más fotos de las habitaciones» (3 fotos y 2 videos sin audio ni metadatos), sin asignarlas a ningún nombre; una foto más en La posada y dos en Celebraciones (sin la franja de fecha). No se publicaron la foto nocturna con personas ni la del nombre de la quinceañera. Preguntas para ella en `Descargas/preguntas-ana-virginia.md` y `.jpg`. Regreso: etiqueta `antes-manantial-fotos-2`.
+- Falta: que ella responda las preguntas.
+
 ## 21-12-2026: Posada El Manantial, publicada en Netlify
 - Hecho: en línea en https://posada-el-manantial.netlify.app (cuenta de la clienta; responde 200, vistas previas privadas).
 - Falta: que la clienta apruebe los nombres de las habitaciones y confirme los datos pendientes. La copia del repo se queda: es la fuente de `armar.py`.
