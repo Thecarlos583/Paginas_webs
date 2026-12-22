@@ -19,7 +19,7 @@
     s += dec ? "," + (dec < 10 ? "0" : "") + dec : "";
     return (forma ? forma.replace("{n}", s) : "$ " + s).replace("$ ", "$\u00a0");
   }
-  function waUrl(t) { return "https://wa.me/" + (DATOS.wa || "584142516392") + "?text=" + encodeURIComponent(t); }
+  function waUrl(t, n) { return "https://wa.me/" + (n || DATOS.wa || "584142516392") + "?text=" + encodeURIComponent(t); }
   function bloquear(si) { d.body.classList.toggle("bloqueado", si); }
 
   /* Menú del teléfono */
@@ -212,7 +212,20 @@
     f.addEventListener("input", function () { self.pintar(); });
     f.addEventListener("cambio", function () { self.pintar(); });
     f.addEventListener("submit", function (ev) { ev.preventDefault(); self.enviar(); });
+    /* Segundo botón, solo para las promociones que atienden en dos números */
+    var uno = $("button[type=submit]", f);
+    if (uno) {
+      this.uno = uno; this.rotulo = $("span", uno).textContent;
+      this.dos = uno.cloneNode(true); this.dos.type = "button"; this.dos.style.display = "none";
+      uno.parentNode.insertBefore(this.dos, uno);
+      this.dos.addEventListener("click", function () { var w = self.numeros(); if (w) self.enviar(w[0][0]); });
+    }
   }
+  Cotizador.prototype.numeros = function () {
+    if (this.que !== "temporada") return null;
+    var id = this.el("temp").value, x = (DATOS.temps || []).filter(function (p) { return p.id === id; })[0];
+    return x && x.was ? x.was : null;
+  };
   Cotizador.prototype.elegir = function (q) {
     this.que = q;
     $$("[data-que]", this.f).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-que") === q ? "true" : "false"); });
@@ -268,6 +281,12 @@
       var n = this.noches(), out = $(".cot-noches", f);
       if (out) out.textContent = n > 0 ? "🌙 " + n + (n === 1 ? " noche" : " noches") : "";
     }
+    if (this.dos) {
+      var w = this.numeros();
+      this.dos.style.display = w ? "" : "none";
+      if (w) $("span", this.dos).textContent = "WhatsApp " + w[0][1];
+      $("span", this.uno).textContent = w ? "WhatsApp " + w[1][1] : this.rotulo;
+    }
     $("[data-ref]", f).textContent = this.referencia() || "Elija qué desea para ver la tarifa de referencia.";
   };
   Cotizador.prototype.falta = function () {
@@ -304,11 +323,11 @@
     L.push("¿Me confirman la disponibilidad y el total, por favor?");
     return L.join("\n");
   };
-  Cotizador.prototype.enviar = function () {
+  Cotizador.prototype.enviar = function (numero) {
     var av = $("[data-aviso]", this.f), m = this.falta();
     av.textContent = m;
     if (m) { var b = $("button[type=submit]", this.f); if (b && b.animate && !QUIETO) b.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 }); return; }
-    window.open(waUrl(this.mensaje()), "_blank", "noopener");
+    window.open(waUrl(this.mensaje(), numero), "_blank", "noopener");
   };
 
   var cotHoja = null;

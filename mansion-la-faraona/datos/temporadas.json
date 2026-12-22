@@ -177,6 +177,7 @@
       ],
       "formato": "$ {n}",
       "telefono": "0412 886 2006",
+      "whatsapps": [["584128862006", "0412 886 2006"], ["584142516392", "0414 251 6392"]],
       "condiciones": [
         "Previa reservación.",
         "Tarifa sujeta a cambio sin previo aviso."
