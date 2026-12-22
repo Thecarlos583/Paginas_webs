@@ -39,6 +39,8 @@ async function manejar(req, env, ctx) {
       if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
 
       if (ruta === "/" ) return env.ASSETS.fetch(new Request(new URL("/index.html", req.url), req));
+      // La página «Instalar aplicación» (módulo instalar-app de webs-carlos), si la web la trae.
+      if (ruta === "/app" || ruta === "/app/") return env.ASSETS.fetch(new Request(new URL("/app/index.html", req.url), req));
       if (ruta === "/sitemap.xml") return await sitemap(req, env, c);
 
       const s = seccion(c);

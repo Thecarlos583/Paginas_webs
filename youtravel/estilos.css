@@ -750,6 +750,11 @@ html.hoja-abierta { overflow: hidden; }
 .pie-horario li span:first-child { color: var(--sobre-oscuro); font-weight: 600; }
 .pie-base { display: grid; gap: 8px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--linea-oscura); font-size: 14px; color: var(--sobre-oscuro-2); }
 .pie-aviso a { color: var(--sobre-oscuro); }
+/* [app] */
+.pie-app { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
+.pie-compartir { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sobre-oscuro); font: 600 15px/1.2 var(--f-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ct-app-mas { display: inline-flex; align-items: center; min-height: 44px; font: 600 15px/1.2 var(--f-ui); color: var(--marca-1-txt); text-underline-offset: 4px; }
+/* [/app] */
 
 /* ---------- quiénes somos (franja corta del inicio) ---------- */
 .quienes-in { display: grid; gap: 28px; align-items: center; }

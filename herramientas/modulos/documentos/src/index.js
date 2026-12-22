@@ -32,7 +32,7 @@ export function conDocumentos(conf, siguiente) {
         if (ruta === "/admin/") return Response.redirect(new URL("/admin", req.url).toString(), 301);
         if (ruta === "/admin") return panel(conf, NOINDEX);
         if (ruta === "/admin/manifest.webmanifest") return manifiesto(conf);
-        if (ruta === "/admin/sw.js") return sw();
+        if (ruta === "/admin/sw.js") return sw(conf);
         const a = archivo(ruta, new URL(req.url).searchParams.get("v"));
         if (a) return a;
         return new Response("No encontrado", { status: 404, headers: { ...NOINDEX, "content-type": "text/plain; charset=utf-8" } });

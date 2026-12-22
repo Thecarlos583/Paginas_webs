@@ -1,53 +1,23 @@
-/* Service worker sencillo: guarda las páginas de la agencia para abrir rápido.
-   Páginas: primero la red (para ver siempre lo último) y, sin conexión, la copia guardada.
-   CSS, JS e íconos: la copia guardada (cambian de nombre con ?v= en cada versión).
-   Fotos y videos de otros sitios: no se tocan (los maneja el navegador). */
-var CACHE = "agencia-d7c21bd8";
-var ARCHIVOS = ["./", "index.html", "paquetes.html", "servicios.html", "grupos.html", "cotizar.html", "contacto.html", "creditos.html", "asesores.html", "requisitos.html", "paquete-los-roques.html", "paquete-canaima-salto-angel.html", "paquete-isla-de-margarita.html", "paquete-china.html", "paquete-estados-unidos.html", "paquete-canada.html", "paquete-viento-del-egeo.html", "paquete-turkiye-y-grecia.html", "paquete-maravillas-turkiye-y-grecia.html", "paquete-libano.html", "paquete-dubai.html", "paquete-gran-sabana.html", "paquete-merida-andes.html", "paquete-morrocoy.html", "paquete-punta-cana.html", "paquete-curazao.html", "paquete-cartagena.html", "paquete-cusco-machu-picchu.html", "paquete-madrid-paris.html", "excursion-buenos-aires.html", "excursion-museo-del-louvre.html", "excursion-helicoptero-nueva-york.html", "excursion-museos-vaticanos.html", "excursion-londres-al-completo.html", "estilos.css?v=d7c21bd8", "sitio.js?v=d7c21bd8", "manifest.webmanifest", "img/favicon-32.png"];
+/* Service worker mínimo (webs-carlos, assets/instalar-app). No guarda nada: todas las páginas van a la red.
+   Solo hace dos cosas: que el navegador reconozca la aplicación y, si no hay internet, mostrar un aviso con «Reintentar».
+   Versión 13c272f7 */
+var FUERA = ["/admin", "/panel", "/api"];      // rutas que este archivo nunca toca (paneles, API)
+var LIMPIAR = ["agencia-"];  // cachés de versiones viejas de esta misma web, que se borran
+var SIN_RED = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"#0B1C23\"><title>Sin conexión</title><style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#FAF9F7;color:#0B1C23;font:400 18px/1.45 system-ui,\"Segoe UI\",sans-serif;text-align:center}h1{margin:0;font-size:26px;line-height:1.2}p{margin:0;max-width:22em}button{min-height:50px;padding:0 28px;border:0;border-radius:14px;background:#0B7F8C;color:#FFFFFF;font:700 17px/1 inherit;font-family:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0B1C23;outline-offset:3px}</style></head><body><h1>Sin conexión</h1><p>Vuelva a intentarlo.</p><button type=\"button\" onclick=\"location.reload()\">Reintentar</button><script>addEventListener(\"online\",function(){location.reload()})</script></body></html>";
 
-self.addEventListener("install", function (ev) {
-  ev.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      return Promise.all(ARCHIVOS.map(function (a) { return c.add(a).catch(function () {}); }));
-    }).then(function () { return self.skipWaiting(); })
-  );
-});
-
+self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (ev) {
-  ev.waitUntil(
-    caches.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (k) { return k.indexOf("agencia-") === 0 && k !== CACHE; })
-        .map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+  ev.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return LIMPIAR.some(function (p) { return k.indexOf(p) === 0; }); })
+      .map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
 });
-
 self.addEventListener("fetch", function (ev) {
   var req = ev.request;
-  if (req.method !== "GET") return;
-  var url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-  // el panel y su API (módulo de Novedades) siempre van directo a la red
-  if (/^\/(?:api\/|panel(?:\/|$))/.test(url.pathname)) return;
-  var esPagina = req.mode === "navigate" || /\.html$|\/$/.test(url.pathname);
-  if (esPagina) {
-    ev.respondWith(
-      fetch(req).then(function (r) {
-        var copia = r.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copia); });
-        return r;
-      }).catch(function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match("./index.html"); });
-      })
-    );
-    return;
-  }
-  ev.respondWith(
-    caches.match(req).then(function (r) {
-      return r || fetch(req).then(function (resp) {
-        if (resp.ok) { var copia = resp.clone(); caches.open(CACHE).then(function (c) { c.put(req, copia); }); }
-        return resp;
-      });
-    })
-  );
+  if (req.mode !== "navigate" || req.method !== "GET") return;
+  var ruta = new URL(req.url).pathname;
+  if (FUERA.some(function (f) { return ruta === f || ruta.indexOf(f + "/") === 0; })) return;
+  ev.respondWith(fetch(req).catch(function () {
+    return new Response(SIN_RED, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  }));
 });

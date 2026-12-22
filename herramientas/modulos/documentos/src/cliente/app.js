@@ -95,6 +95,85 @@
   }
   function primerNombre(s) { return String(s || "").split(" ")[0]; }
 
+  /* ---------- valores aceptados (99) ----------
+     Solo la entrada: qué se puede escribir en cada casilla y qué se revisa antes de guardar. El servidor valida igual que siempre.
+     inputmode="numeric" = número entero; inputmode="decimal" = monto. Ninguno acepta negativos ni letras. data-libre = no se toca.
+     Fechas y rangos se revisan solo si la persona los tocó, para no trabar un documento viejo. */
+  var FECHA_MIN = "2000-01-01", FECHA_MAX = "2099-12-31";
+  function depurar(n) {
+    var modo = n.getAttribute("inputmode"), v = n.value, x = v;
+    if (n.type !== "text" || n.hasAttribute("data-libre")) return;
+    if (modo === "numeric") x = v.replace(/\D/g, "");
+    else if (modo === "decimal") {
+      x = v.replace(/[^\d.,]/g, "");
+      if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(x)) x = x.replace(/,/g, "").replace(".", ",");   // pegado como 1,234.50
+      var c = x.indexOf(",");
+      if (c >= 0) x = x.slice(0, c + 1) + x.slice(c + 1).replace(/[.,]/g, "");
+    }
+    if (x !== v) { var p = Math.max(0, (n.selectionStart || 0) - (v.length - x.length)); n.value = x; try { n.setSelectionRange(p, p); } catch (e) { /* nada */ } }
+  }
+  document.addEventListener("beforeinput", function (e) {
+    if (e.target.type === "number" && e.data && /\D/.test(e.data)) e.preventDefault();
+  }, true);
+  document.addEventListener("input", function (e) {
+    var n = e.target; if (n.tagName !== "INPUT") return;
+    depurar(n); n._tocado = true; n.removeAttribute("aria-invalid");
+  }, true);
+  // Un monto con puntos de miles y sin decimales (1.234) queda como 1234. En las tasas no: ahí el punto puede ser el decimal.
+  document.addEventListener("change", function (e) {
+    var n = e.target;
+    if (n.tagName !== "INPUT" || n.getAttribute("inputmode") !== "decimal" || n.hasAttribute("data-libre")) return;
+    if (/^\d{1,3}(\.\d{3})+$/.test(n.value) && !(n.hasAttribute("data-tasa") && n.value.split(".").length === 2)) {
+      n.value = n.value.replace(/\./g, ""); n.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }, true);
+  function nombreDeCampo(n) { return ((n.labels && n.labels[0] && n.labels[0].textContent) || n.getAttribute("aria-label") || "dato").trim(); }
+  function fallaDe(n) {
+    var v = n.value, min = n.getAttribute("min"), max = n.getAttribute("max");
+    if (n.type === "date") {
+      if (n.validity.badInput) return "la fecha está incompleta.";
+      if (!v) return "";
+      if (min && v < min && n.getAttribute("data-antes")) return n.getAttribute("data-antes");
+      if (!n._tocado) return "";
+      if (v < (min || FECHA_MIN)) return "la fecha no puede ser anterior al " + P.fecha(min || FECHA_MIN) + ".";
+      if (max && max < FECHA_MAX && v > max) return "la fecha no puede ser posterior al " + P.fecha(max) + ".";
+      return v > FECHA_MAX ? "revise el año de la fecha." : "";
+    }
+    if (!n._tocado || !v.trim()) return n.type === "number" && n.validity.badInput ? "escriba solo números." : "";
+    if (n.type === "email") return n.validity.typeMismatch ? "el correo está incompleto. Ejemplo: nombre@correo.com." : "";
+    if (n.type === "time" && n.validity.badInput) return "la hora está incompleta.";
+    var modo = n.getAttribute("inputmode"), num = n.type === "number" || modo === "numeric" || modo === "decimal";
+    if (!num || n.hasAttribute("data-libre")) return "";
+    var x = aNum(v);
+    if (x === null) return "ese número no se entiende. Escríbalo así: 1234,50.";
+    min = min || n.getAttribute("data-min"); max = max || n.getAttribute("data-max");
+    if (min && x < Number(min) || max && x > Number(max)) return max ? "tiene que estar entre " + (min || 0) + " y " + max + "." : "tiene que ser " + min + " o más.";
+    return "";
+  }
+  /** La primera casilla mal llenada dentro de `cont`: [casilla, mensaje], o null. Los pasos ocultos del formulario también se revisan. */
+  function malo(cont) {
+    var ns = cont.querySelectorAll("input"), i, n, oculto, f;
+    for (i = 0; i < ns.length; i++) {
+      n = ns[i]; oculto = n.closest("[hidden]");
+      if (n.disabled || (oculto && !oculto.hasAttribute("data-paso"))) continue;
+      f = fallaDe(n);
+      if (f) { n.setAttribute("aria-invalid", "true"); return [n, nombreDeCampo(n) + ": " + f]; }
+    }
+    return null;
+  }
+  /** Para los formularios cortos: si hay algo mal lo dice en `err`, lleva a la casilla y devuelve true. */
+  function frenar(err, cont) {
+    var f = cont && malo(cont);
+    if (f) { err.append(error(f[1])); f[0].focus(); }
+    return !!f;
+  }
+  function obligatorios(cont, ids) {
+    ids.forEach(function (id) {
+      var n = cont.querySelector("#" + id), l = cont.querySelector('label[for="' + id + '"]');
+      if (n) n.setAttribute("aria-required", "true"); if (l) l.classList.add("oblig");
+    });
+  }
+
   /* ---------- red ---------- */
 
   function api(ruta, opc) {
@@ -633,8 +712,9 @@
       var id = "c" + (++nId);
       var ctrl = control.tagName === "INPUT" || control.tagName === "TEXTAREA" || control.tagName === "SELECT" ? control : control.querySelector("input,textarea,select");
       if (ctrl && !ctrl.id) ctrl.id = id;
+      if (ctrl && props.oblig) ctrl.setAttribute("aria-required", "true");
       return el("div", { class: "fila" + (props.ancha ? " ancha" : "") + (props.clase ? " " + props.clase : "") },
-        el(ctrl ? "label" : "span", { class: "fijo", for: ctrl ? ctrl.id : null, text: etq }), control);
+        el(ctrl ? "label" : "span", { class: "fijo" + (props.oblig ? " oblig" : ""), for: ctrl ? ctrl.id : null, text: etq }), control);
     }
 
     var nodos = {};
@@ -704,7 +784,7 @@
         } }));
       v.append(nota);
     }
-    v.append(el("p", { class: "ayuda ayuda-hoja", text: "Los textos en gris son fijos del formato. Usted solo llena los recuadros." }));
+    v.append(el("p", { class: "ayuda ayuda-hoja", text: "Los textos en gris son fijos del formato. Usted solo llena los recuadros. Lo marcado con * es obligatorio." }));
 
     var propio = tipo === "voucher" || tipo === "recibo";
     var ligado = tipo === "recibo" && doc && doc.origen_id;
@@ -764,7 +844,7 @@
     }
     var secCliente = (el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.seccion_cliente }),
       el("div", { class: "rejilla" },
-        fila(tipo === "voucher" ? CONF.etiquetas_voucher.titular : E.cliente, el("div", { class: "con-sug" }, cNombre, sug), { ancha: true }),
+        fila(tipo === "voucher" ? CONF.etiquetas_voucher.titular : E.cliente, el("div", { class: "con-sug" }, cNombre, sug), { ancha: true, oblig: true }),
         fila(E.documento, el("div", { class: "con-sug" }, cDoc, sugDoc)), fila(E.telefono, cTel), fila(E.correo, cCorreo, { ancha: true }),
         fila("Persona de contacto (opcional)", cContacto, { ancha: true }))));
     var cDir = null;
@@ -829,7 +909,7 @@
       if (!V.nochesAMano && V.ida && V.vuelta && V.vuelta >= V.ida) { V.noches = diasEntre(V.ida, V.vuelta); noches.value = String(V.noches); }
     }
     var ida = entrada(V, "ida", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: function () { if (vuelta.value && vuelta.value < ida.value) { vuelta.value = ""; V.vuelta = ""; } vuelta.min = ida.value; fechasCambian(); } });
-    var vuelta = entrada(V, "vuelta", { attrs: { type: "date", max: "2100-12-31", min: V.ida || null }, clase: "llenar-chico", alCambiar: fechasCambian });
+    var vuelta = entrada(V, "vuelta", { attrs: { type: "date", max: "2100-12-31", min: V.ida || null, "data-antes": "la fecha de regreso no puede ser antes de la salida." }, clase: "llenar-chico", alCambiar: fechasCambian });
 
     function conLista(obj, k, opciones, ph) {
       var id = "dl" + (++nId);
@@ -851,7 +931,7 @@
     if (tipo === "voucher") rej.append(fila(E.confirmacion, entrada(V, "confirmacion", { attrs: { autocomplete: "off", autocapitalize: "characters" }, clase: "llenar-codigo" }), { ancha: true }));
     poner(rej, [
       fila(E.tipo_viaje, clase, { ancha: true }),
-      fila(E.destino, destinoInp, { ancha: true }),
+      fila(E.destino, destinoInp, { ancha: true, oblig: true }),
       fila(E.ida, ida), filaVuelta, filaNoches,
       fila(E.pasajeros, el("div", { class: "contadores" }, contador("adultos", "Adultos"), contador("ninos", "Niños"), contador("infantes", "Infantes")), { ancha: true }),
       ag ? null : [fila(E.hotel, entrada(V, "hotel", { attrs: { autocomplete: "off", autocapitalize: "words" } }), { ancha: true }),
@@ -914,8 +994,8 @@
       });
       var secPago = el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.recibimos }),
         el("div", { class: "rejilla" },
-          fila("Monto recibido (" + M.simbolo + ")", entrada(m.pago, "monto", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }, clase: "llenar-monto" })),
-          fila("Fecha del pago", entrada(m.pago, "fecha", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico" })),
+          fila("Monto recibido (" + M.simbolo + ")", entrada(m.pago, "monto", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }, clase: "llenar-monto" }), { oblig: true }),
+          fila("Fecha del pago", entrada(m.pago, "fecha", { attrs: { type: "date", max: hoy() }, clase: "llenar-chico" })),
           fila("Método", metodo, { ancha: true }),
           fila("Referencia", entrada(m.pago, "referencia", { attrs: { autocomplete: "off" } }), { ancha: true })));
       if (m.abonos_previos && m.abonos_previos.length) {
@@ -931,7 +1011,7 @@
       nodos.imp = [];
       m.renglones.forEach(function (r, i) {
         var desc = entrada(r, "descripcion", { attrs: { "aria-label": E.descripcion + " del renglón " + (i + 1), placeholder: E.descripcion, autocapitalize: "sentences" } });
-        var cant = entrada(r, "cantidad", { attrs: { "aria-label": E.cantidad, inputmode: "decimal" }, clase: "llenar-cant", alCambiar: function () { r.auto = null; } });
+        var cant = entrada(r, "cantidad", { attrs: { "aria-label": E.cantidad, inputmode: "numeric", "data-max": "999" }, clase: "llenar-cant", alCambiar: function () { r.auto = null; } });
         var prec = entrada(r, "precio", { attrs: { "aria-label": E.precio + " en " + M.simbolo, inputmode: "decimal", placeholder: "0,00" }, clase: "llenar-monto" });
         nodos.imp[i] = el("output", { class: "imp" });  // sin símbolo: la etiqueta ya dice la moneda
         var arriba = desc, nino = null;
@@ -942,7 +1022,7 @@
           cod.addEventListener("change", function () { r.codigo = cod.value; cambio(); });
           arriba = el("div", { class: "renglon-arriba" }, cod, desc);
           nino = el("div", { class: "renglon-nino" },
-            el("label", { class: "rn" }, el("span", { class: "fijo-chico", text: "Niños" }), entrada(r, "cantidad_nino", { attrs: { inputmode: "numeric" }, clase: "llenar-cant", alCambiar: function () { r.auto = null; } })),
+            el("label", { class: "rn" }, el("span", { class: "fijo-chico", text: "Niños" }), entrada(r, "cantidad_nino", { attrs: { inputmode: "numeric", "data-max": "999" }, clase: "llenar-cant", alCambiar: function () { r.auto = null; } })),
             el("label", { class: "rn" }, el("span", { class: "fijo-chico", text: "Precio niño " + M.simbolo }), entrada(r, "precio_nino", { attrs: { inputmode: "decimal", placeholder: "0,00" }, clase: "llenar-monto" })));
           nino.hidden = m.modo_montos === "uno" || !(V.ninos > 0 || aNum(r.precio_nino) > 0);
         }
@@ -981,7 +1061,7 @@
           el("div", { class: "tot-saldo" }, el("dt", { text: E.saldo }), el("dd", null, nodos.saldo)));
       }
       var bsCaja = el("div", { class: "bs" });
-      var tasa = entrada(m.bs, "tasa", { attrs: { inputmode: "decimal", placeholder: "0,00", "aria-label": "Tasa del día en bolívares por dólar" }, clase: "llenar-monto" });
+      var tasa = entrada(m.bs, "tasa", { attrs: { inputmode: "decimal", "data-tasa": "", placeholder: "0,00", "aria-label": "Tasa del día en bolívares por dólar" }, clase: "llenar-monto" });
       var tasaFila = el("div", { class: "bs-tasa", hidden: !m.bs.mostrar }, el("label", { class: "fijo", text: "Tasa del día (Bs. por dólar)" }), tasa,
         el("span", { class: "bs-eq" }, el("span", { class: "fijo-chico", text: E.equivalente }), (nodos.bs = el("output"))));
       var chk = el("input", { type: "checkbox", checked: m.bs.mostrar, id: "f-bs" });
@@ -1004,8 +1084,8 @@
         } }, el("span", { text: "Agregar renglón" })),
         tot, bsCaja));
       if (ag && tipo === "cotizacion") enPaso(3, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: "Plan de cuotas (opcional)" }), el("div", { class: "rejilla" },
-        fila("Inicial (%)", entrada(m.cuotas, "inicial", { attrs: { inputmode: "numeric", placeholder: "Ej.: 60" }, clase: "llenar-chico" })),
-        fila("Cancelar el resto (días antes)", entrada(m.cuotas, "dias", { attrs: { inputmode: "numeric", placeholder: "Ej.: 20" }, clase: "llenar-chico" })),
+        fila("Inicial (%)", entrada(m.cuotas, "inicial", { attrs: { inputmode: "numeric", "data-max": "100", placeholder: "Ej.: 60" }, clase: "llenar-chico" })),
+        fila("Cancelar el resto (días antes)", entrada(m.cuotas, "dias", { attrs: { inputmode: "numeric", "data-max": "365", placeholder: "Ej.: 20" }, clase: "llenar-chico" })),
         el("div", { class: "fila ancha" }, el("span", { class: "fijo", text: "Desglose" }), (nodos.cuotas = el("p", { class: "cuotas-vivo", "aria-live": "polite" }))))));
     }
 
@@ -1129,6 +1209,7 @@
             var noches = el("output", { class: "hoja-valida" });
             var calc = function () {
               if (k !== "hospedajes") return;
+              if (puestos.salida) { if (obj.entrada) puestos.salida.min = P.sumarDias(obj.entrada, 1); else puestos.salida.removeAttribute("min"); puestos.salida.setAttribute("data-antes", "la salida debe ser posterior a la entrada."); }
               var d = obj.entrada && obj.salida ? diasEntre(obj.entrada, obj.salida) : null;
               noches.textContent = d === null ? "Se calculan con las fechas" : d > 0 ? P.estadia(d) : "La salida debe ser posterior a la entrada";
               noches.classList.toggle("mal", d !== null && d <= 0);
@@ -1150,14 +1231,16 @@
               var ctrl = inp;
               if (o.tipoHab) ctrl = tipoHabitacion(obj, key, L.habitaciones);
               if (o.ops) { var id = "dl" + (++nId); inp.setAttribute("list", id); ctrl = el("div", null, inp, el("datalist", { id: id }, o.ops.map(function (x) { return el("option", { value: x }); }))); }
-              rej.append(fila(c[1], ctrl, { ancha: o.ancha }));
+              rej.append(fila(c[1], ctrl, { ancha: o.ancha, oblig: ["hospedajes.hotel", "actividades.nombre", "seguros.aseguradora", "esims.proveedor"].indexOf(k + "." + key) >= 0 }));
             });
             if (k === "hospedajes") { rej.append(fila(E.noches, noches, { ancha: true })); calc(); }
             if (k === "vuelos" && m.pasajeros.length) rej.append(fila("Pasajeros de este vuelo", quienes(obj), { ancha: true }));
             if ((k === "seguros" || k === "esims") && m.pasajeros.length) rej.append(fila(k === "seguros" ? "Pasajeros cubiertos" : "Pasajeros con esta eSIM", quienes(obj, true), { ancha: true }));
             if (k === "seguros") {
               var dias = el("output", { class: "hoja-valida" });
+              puestos.hasta.setAttribute("data-antes", "la fecha final no puede ser antes de la inicial.");
               var calcS = function () {
+                if (obj.desde) puestos.hasta.min = obj.desde; else puestos.hasta.removeAttribute("min");
                 var dd = obj.desde && obj.hasta ? diasEntre(obj.desde, obj.hasta) + 1 : null;
                 dias.textContent = dd === null ? "Se calculan con las fechas" : dd > 0 ? dd + (dd === 1 ? " día" : " días") : "La fecha final debe ser posterior a la inicial";
                 dias.classList.toggle("mal", dd !== null && dd <= 0);
@@ -1232,16 +1315,16 @@
         ["destino", "Destino o región"], ["desde", "Desde", { attrs: fecha }], ["hasta", "Hasta", { attrs: fecha }],
         ["poliza", "Número de póliza o voucher (opcional)"], ["monto", "Monto (" + M.simbolo + ", opcional)", monto], ["notas", "Notas", { multi: true, ancha: true }]]);
       if (SEC.esim) bloque(2, "esims", "eSIM", "eSIM", [["proveedor", "Proveedor"], ["region", "País o región"], ["datos", "Datos incluidos", { attrs: { placeholder: "Ej.: 10 GB o Ilimitado" } }],
-        ["dias", "Días de vigencia", { attrs: { inputmode: "numeric" } }], ["activacion", "Fecha de activación", { attrs: fecha }],
+        ["dias", "Días de vigencia", { attrs: { inputmode: "numeric", "data-min": "1", "data-max": "365" } }], ["activacion", "Fecha de activación", { attrs: fecha }],
         ["codigo", "Código o número de la eSIM (opcional)"], ["monto", "Monto (" + M.simbolo + ", opcional)", monto], ["notas", "Notas", { multi: true, ancha: true }]]);
     }
 
     function seccionRecibo() {
       var fijo = ligado && !doc.datos.sumo;
       var rej = el("div", { class: "rejilla" },
-        fila("Concepto", entrada(m, "concepto", { attrs: { autocomplete: "off", placeholder: "Ej.: Abono del paquete a Margarita" } }), { ancha: true }),
-        fila("Monto (" + M.simbolo + ")", entrada(m.pago, "monto", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00", disabled: fijo ? "" : null }, clase: "llenar-monto" })),
-        fila("Fecha", entrada(m.pago, "fecha", { attrs: { type: "date", max: "2100-12-31", disabled: fijo ? "" : null }, clase: "llenar-chico" })));
+        fila("Concepto", entrada(m, "concepto", { attrs: { autocomplete: "off", placeholder: "Ej.: Abono del paquete a Margarita" } }), { ancha: true, oblig: true }),
+        fila("Monto (" + M.simbolo + ")", entrada(m.pago, "monto", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00", disabled: fijo ? "" : null }, clase: "llenar-monto" }), { oblig: true }),
+        fila("Fecha", entrada(m.pago, "fecha", { attrs: { type: "date", max: hoy(), disabled: fijo ? "" : null }, clase: "llenar-chico" })));
       if (!fijo) poner(rej, [fila("Forma de pago", metodos(m.pago), { ancha: true }), fila("Referencia", entrada(m.pago, "referencia", { attrs: { autocomplete: "off" } }), { ancha: true })]);
       if (!ligado) rej.append(fila(E.saldo + " (" + M.simbolo + ")", entrada(m, "saldo_pendiente", { attrs: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }, clase: "llenar-monto" })));
       var s = el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: E.recibimos }), rej);
@@ -1333,6 +1416,7 @@
       function calcNoches() {
         var n = V.ida && V.vuelta ? diasEntre(V.ida, V.vuelta) : 0;
         V.noches = Math.max(0, n);
+        if (campos.vuelta) { if (V.ida) campos.vuelta.min = P.sumarDias(V.ida, 1); else campos.vuelta.removeAttribute("min"); }
         noches.textContent = V.ida && V.vuelta ? (n > 0 ? P.estadia(n) : "La salida debe ser posterior a la entrada") : "Se calculan con las fechas";
         noches.classList.toggle("mal", !!(V.ida && V.vuelta && n <= 0));
       }
@@ -1386,10 +1470,10 @@
       var ida = campo(V, "ida", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: calcNoches });
       var vuelta = campo(V, "vuelta", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: calcNoches });
       enPaso(2, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: EV.hotel }), el("div", { class: "rejilla" },
-        fila(EV.hotel, el("div", null, hotel, lista, bFicha), { ancha: true }),
+        fila(EV.hotel, el("div", null, hotel, lista, bFicha), { ancha: true, oblig: true }),
         fila(EV.huespedes, el("div", { class: "contadores" }, contador("adultos", "Adultos (11 o más)"), contador("ninos", "Niños (4 a 10)"), contador("infantes", "Infantes (0 a 3)")), { ancha: true }),
-        fila(EV.entrada, ida), fila(EV.hora_entrada, campo(w, "hora_entrada", { attrs: { type: "time" }, clase: "llenar-chico" })),
-        fila(EV.salida, vuelta), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
+        fila(EV.entrada, ida, { oblig: true }), fila(EV.hora_entrada, campo(w, "hora_entrada", { attrs: { type: "time" }, clase: "llenar-chico" })),
+        fila(EV.salida, vuelta, { oblig: true }), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.noches, noches, { ancha: true }),
         fila(EV.habitacion, tipoHabitacion(w, "habitacion", L.habitaciones)),
         w.acomodacion ? fila("Acomodación (documento anterior)", campo(w, "acomodacion", { attrs: { autocomplete: "off" } })) : null,
@@ -1478,6 +1562,7 @@
         if (String(a.nombre || "").trim() || !(String(a.fecha || "").trim() || String(a.descripcion || "").trim())) return false;
         falta = [document.querySelector("[data-titulo-act=\"" + i + "\"]"), "Falta el título de la actividad " + (i + 1) + ". Escriba el nombre del tour."]; return true;
       });
+      if (!falta) falta = malo(hoja);
       if (falta) {
         err.append(error(falta[1]));
         if (falta[0]) { var s = falta[0].closest("[data-paso]"); if (s) verPaso(Number(s.getAttribute("data-paso"))); falta[0].focus(); falta[0].scrollIntoView({ block: "center" }); }
@@ -1510,7 +1595,7 @@
       var elegido = abonos.length ? abonos[abonos.length - 1].id : "";
       var concepto = el("input", { class: "llenar", id: "r-concepto", value: "Abono de su viaje" + (p.destino ? " a " + p.destino : ""), autocomplete: "off" });
       var monto = el("input", { class: "llenar llenar-monto", id: "r-monto", inputmode: "decimal", placeholder: "0,00", autocomplete: "off" });
-      var fecha = el("input", { class: "llenar llenar-chico", id: "r-fecha", type: "date", value: hoy(), max: "2100-12-31" });
+      var fecha = el("input", { class: "llenar llenar-chico", id: "r-fecha", type: "date", value: hoy(), max: hoy() });
       var ref = el("input", { class: "llenar", id: "r-ref", autocomplete: "off" });
       var met = "";
       var metodo = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Forma de pago" });
@@ -1538,6 +1623,8 @@
         vaciar(err);
         if (!concepto.value.trim()) { err.append(error("Escriba el concepto del pago.")); return; }
         if (!elegido && !(aNum(monto.value) > 0)) { err.append(error("Escriba el monto recibido.")); return; }
+        if (!elegido && !fecha.value && !fecha.validity.badInput) { err.append(error("Escriba la fecha del pago.")); fecha.focus(); return; }
+        if (frenar(err, formNuevo)) return;
         btn.disabled = true;
         var cont = { concepto: concepto.value };
         if (!elegido) cont.pago = { monto: aNum(monto.value), fecha: fecha.value, metodo: met, referencia: ref.value };
@@ -1547,6 +1634,7 @@
       } });
       v.append(el("p", { class: "linea", text: p.numero + ", " + p.cliente + ". Un pago ya registrado no se descuenta otra vez." }),
         el("section", { class: "bloque" }, el("h2", { class: "sub", text: "¿De cuál pago es?" }), cuales, formNuevo, campo("r-concepto", "Concepto", concepto), err, btn));
+      obligatorios(v, ["r-monto", "r-fecha", "r-concepto"]);
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
@@ -1593,7 +1681,7 @@
     var asesorF = campo("asesor", "Asesor (Apellido, Nombre)", datos.asesor != null ? datos.asesor : (doc ? sinNota(doc.asesor) : ultimoAsesor()), 0, { autocapitalize: "words", placeholder: "Apellido, Nombre" });
     var emision = campo("emision", F.emision, "", 0, { type: "date" });
     campos.emision.value = doc ? doc.emision : hoy();
-    var tasa = campo("tasa", "Tasa BCV (Bs. por dólar)", coma(f.tasa), 0, { inputmode: "decimal" });
+    var tasa = campo("tasa", "Tasa BCV (Bs. por dólar)", coma(f.tasa), 0, { inputmode: "decimal", "data-tasa": "" });
     var tasaF = campo("tasa_fecha", "Fecha de la tasa", "", 0, { type: "date" });
     campos.tasa_fecha.value = f.tasa_fecha || hoy();
 
@@ -1603,12 +1691,13 @@
       var n = filas.length + 1, o = {};
       var mini = function (k, etq, valor, modo) {
         var i = el("input", { class: "llenar", id: "l" + n + "-" + k, value: valor, inputmode: modo || null, autocomplete: "off", oninput: calcular });
+        if (k === "alicuota") i.setAttribute("data-max", "100");
         o[k] = i;
         return el("div", { class: "campo fl-" + k }, el("label", { for: i.id, text: etq }), i);
       };
       var caja = el("fieldset", { class: "fact-linea" }, el("legend", { text: "Renglón " + n }),
         mini("codigo", F.codigo, r.codigo || ""), mini("descripcion", "Concepto", r.descripcion || ""),
-        mini("alicuota", "IVA %", coma(r.alicuota || 0), "decimal"), mini("cantidad", F.cantidad, coma(r.cantidad), "decimal"),
+        mini("alicuota", "IVA %", coma(r.alicuota || 0), "decimal"), mini("cantidad", F.cantidad, coma(r.cantidad), "numeric"),
         mini("precio_usd", "Precio " + M.simbolo, r.precio_usd ? coma(r.precio_usd) : "", "decimal"));
       filas.push(o); lineas.append(caja);
     }
@@ -1633,6 +1722,8 @@
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
       vaciar(err);
       if (!(aNum(campos.tasa.value) > 0)) { err.append(error("Escriba la tasa BCV.")); campos.tasa.focus(); return; }
+      if (!campos.nombre.value.trim()) { err.append(error("Falta el nombre del cliente.")); campos.nombre.focus(); return; }
+      if (frenar(err, v)) return;
       btn.disabled = true;
       var val = function (k) { return campos[k] ? campos[k].value : ""; };
       var contenido = {
@@ -1660,6 +1751,7 @@
         cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)]
           : campo("fact_ref", "Factura de servicio a la que corresponde", f.fact_ref)]),
       err, btn);
+    obligatorios(v, ["f-nombre", "f-tasa"]);
     calcular();
   }
 
@@ -1721,7 +1813,7 @@
             el("div", { class: "campo fact-mover" }, el("label", { for: sel.id, text: "Va en la factura de" }), sel));
         });
         caja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: titulo(b, i) }),
-          campo(b, "aerolinea", "Aerolínea (proveedor)"), el("div", { class: "fact-dos" }, campo(b, "proveedor_rif", "Rif del proveedor"), campo(b, "iva", "IVA % del boleto", { inputmode: "decimal" })),
+          campo(b, "aerolinea", "Aerolínea (proveedor)"), el("div", { class: "fact-dos" }, campo(b, "proveedor_rif", "Rif del proveedor"), campo(b, "iva", "IVA % del boleto", { inputmode: "decimal", "data-max": "100" })),
           filas));
       });
       resumir();
@@ -1751,6 +1843,7 @@
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Generar facturas", onclick: function () {
       vaciar(err);
       if (!(aNum(tasa.tasa) > 0)) { err.append(error("Escriba la tasa BCV.")); return; }
+      if (frenar(err, v)) return;
       btn.disabled = true; recordarAsesor(tasa.asesor);
       api("documentos/" + id + "/facturas", { method: "POST", body: {
         tasa: aNum(tasa.tasa), tasa_fecha: tasa.tasa_fecha, emision: hoy(), asesor: tasa.asesor || "",
@@ -1774,7 +1867,7 @@
       fee.forEach(function (x) { cajaFee.append(campo(x, "precio_usd", x.descripcion + " (" + M.simbolo + ")", { inputmode: "decimal", placeholder: "0,00" })); });
     }
     v.append(el("p", { class: "linea", text: r.cliente + ". Una factura por aerolínea y una del fee." }),
-      el("section", { class: "bloque bloque-fact" }, el("div", { class: "fact-dos" }, campo(tasa, "tasa", "Tasa BCV (Bs. por dólar)", { inputmode: "decimal" }), campo(tasa, "tasa_fecha", "Fecha de la tasa", { type: "date" })), campo(tasa, "asesor", "Asesor (Apellido, Nombre)", { placeholder: "Apellido, Nombre", autocapitalize: "words" })),
+      el("section", { class: "bloque bloque-fact" }, el("div", { class: "fact-dos" }, campo(tasa, "tasa", "Tasa BCV (Bs. por dólar)", { inputmode: "decimal", "data-tasa": "" }), campo(tasa, "tasa_fecha", "Fecha de la tasa", { type: "date" })), campo(tasa, "asesor", "Asesor (Apellido, Nombre)", { placeholder: "Apellido, Nombre", autocapitalize: "words" })),
       caja, cajaFee, el("section", { class: "bloque" }, resumen, cuenta, err, btn));
     dibujar();
   }
@@ -1799,12 +1892,15 @@
     f.salida.c.value = h.salida || DOCS.voucher.hora_salida || "";
     var err = el("div");
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar ficha", onclick: function () {
-      vaciar(err); btn.disabled = true;
+      vaciar(err);
+      if (!f.nombre.c.value.trim()) { err.append(error("Falta el nombre del hotel.")); f.nombre.c.focus(); return; }
+      btn.disabled = true;
       var body = { id: h.id }; for (var k in f) body[k] = f[k].c.value;
       api("hoteles", { method: "POST", body: body }).then(function () { d.close(); aviso("Ficha de " + body.nombre + " guardada."); despues(body); })
         .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
     } });
     var d = dialogo(h.id ? "Editar ficha de hotel" : "Nueva ficha de hotel", el("div", { class: "pila" }, Object.keys(f).map(function (k) { return f[k].caja; }), err), [btn]);
+    obligatorios(d, ["h-nombre"]);
   }
 
   // Párrafos de una caja de texto: se separan con una línea en blanco.
@@ -2165,7 +2261,7 @@
       var nums = numerosPre(doc);
       var iFact = areaDlg("pre-num-f", "N° de factura", nums.num_factura), iCtrl = areaDlg("pre-num-c", "N° de control (lo que va después de «00-»)", nums.num_control);
       var guardaNums = function () { guardarNumerosPre(doc, { num_factura: iFact.c.value.trim(), num_control: iCtrl.c.value.trim() }); generar(); };
-      [iFact.c, iCtrl.c].forEach(function (c) { c.setAttribute("inputmode", "numeric"); c.setAttribute("maxlength", "14"); c.addEventListener("change", guardaNums); });
+      [iFact.c, iCtrl.c].forEach(function (c) { c.setAttribute("inputmode", "numeric"); c.setAttribute("data-libre", ""); c.setAttribute("maxlength", "14"); c.addEventListener("change", guardaNums); });
       var cajaNums = el("div", { class: "num-pre", hidden: modo !== "pre" }, iFact.caja, iCtrl.caja);
       bCompleto.onclick = function () { poner("completo"); }; bPre.onclick = function () { poner("pre"); };
       acciones.before(el("div", { class: "modo-imp" }, el("span", { class: "etq", text: "Imprimir en" }), el("div", { class: "seg", role: "group", "aria-label": "Tipo de hoja" }, bCompleto, bPre), bAjustes, cajaNums,
@@ -2269,7 +2365,7 @@
       alto: areaDlg("pi-alto", "Alto disponible (cm)", cm(m.area)),
       lados: areaDlg("pi-lados", "Márgenes laterales (cm)", cm(m.lados)),
     };
-    Object.keys(f).forEach(function (k) { f[k].c.setAttribute("inputmode", "decimal"); });
+    Object.keys(f).forEach(function (k) { f[k].c.setAttribute("inputmode", k === "dx" || k === "dy" ? "text" : "decimal"); });  // los desplazamientos llevan signo y el teclado de montos del iPhone no lo trae
     var err = el("div");
     var leer = function () {
       var o = { arriba: aNum(f.arriba.c.value), alto: aNum(f.alto.c.value), lados: aNum(f.lados.c.value), dx: aNum(f.dx.c.value) || 0, dy: aNum(f.dy.c.value) || 0 };
@@ -2365,7 +2461,7 @@
 
   function dlgTasa(doc) {
     var antes = doc.datos.bs || {};
-    var tasa = el("input", { class: "llenar llenar-monto", id: "t-tasa", inputmode: "decimal", placeholder: "0,00", autocomplete: "off" });
+    var tasa = el("input", { class: "llenar llenar-monto", id: "t-tasa", inputmode: "decimal", "data-tasa": "", placeholder: "0,00", autocomplete: "off" });
     var queda = el("p", { class: "ayuda", "aria-live": "polite" });
     var err = el("div");
     tasa.addEventListener("input", function () { var n = aNum(tasa.value); queda.textContent = n ? "Monto total: " + bs(doc.total * n) : ""; });
@@ -2435,7 +2531,7 @@
   function dlgPago(doc) {
     var saldo = doc.saldo;
     var monto = el("input", { class: "llenar llenar-monto", id: "p-monto", inputmode: "decimal", value: NUM.format(saldo), autocomplete: "off" });
-    var fecha = el("input", { class: "llenar llenar-chico", id: "p-fecha", type: "date", value: hoy(), max: "2100-12-31" });
+    var fecha = el("input", { class: "llenar llenar-chico", id: "p-fecha", type: "date", value: hoy(), max: hoy() });
     var ref = el("input", { class: "llenar", id: "p-ref", autocomplete: "off" });
     var met = "";
     var metodo = el("div", { class: "segmento segmento-envuelve", role: "radiogroup", "aria-label": "Método de pago" });
@@ -2460,6 +2556,8 @@
       var n = aNum(monto.value);
       if (!(n > 0)) { err.append(error("Escriba el monto recibido.")); monto.focus(); return; }
       if (n > saldo + 0.004) { err.append(error("El monto pasa del saldo pendiente (" + din(saldo) + ").")); monto.focus(); return; }
+      if (!fecha.value && !fecha.validity.badInput) { err.append(error("Escriba la fecha del pago.")); fecha.focus(); return; }
+      if (frenar(err, d)) return;
       btn.disabled = true; btn.textContent = "Registrando…";
       api("documentos/" + doc.id + "/pago", { method: "POST", body: { titulo_doc: titulo, pago: { monto: n, fecha: fecha.value, metodo: met, referencia: ref.value } } }).then(function (r) {
         d.close(); aviso("Pago registrado. Comprobante " + r.numero + "."); ir("#/doc/" + r.id);
@@ -2473,6 +2571,7 @@
       el("div", { class: "campo" }, el("label", { for: "p-ref", text: "Referencia (opcional)" }), ref),
       TITULOS.length ? el("div", { class: "campo" }, el("span", { class: "etq", text: "Título del documento" }), segT) : null,
       queda, err), [btn]);
+    obligatorios(d, ["p-monto", "p-fecha"]);
     setTimeout(function () { monto.select(); }, 60);
   }
 
@@ -2661,18 +2760,20 @@
     });
     var err = el("div"); cuerpo.append(err);
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar datos", onclick: function () {
-      vaciar(err); btn.disabled = true;
+      vaciar(err);
+      if (!campos.nombre.value.trim()) { err.append(error("Falta el nombre del cliente.")); campos.nombre.focus(); return; }
+      if (frenar(err, d)) return;
+      btn.disabled = true;
       var body = {}; for (var k in campos) body[k] = campos[k].value;
       api("clientes/" + c.id, { method: "PUT", body: body }).then(function () { d.close(); aviso("Datos guardados."); vCliente(c.id); })
         .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
     } });
     var d = dialogo("Datos del cliente", cuerpo, [btn]);
+    obligatorios(d, ["dc-nombre"]);
   }
 
   /* ---------- ajustes ---------- */
 
-  var instalar = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalar = e; });
 
   /* ---------- noticias de la web (solo Administrador) ---------- */
 
@@ -2722,11 +2823,14 @@
     var texto = el("textarea", { class: "llenar", id: "nt-texto", maxlength: "240", rows: "3", value: n.texto });
     var enlace = el("input", { class: "llenar", id: "nt-enlace", maxlength: "400", autocomplete: "off", autocapitalize: "off", spellcheck: "false", value: n.enlace });
     var desde = el("input", { class: "llenar", id: "nt-desde", type: "date", value: n.desde });
-    var hasta = el("input", { class: "llenar", id: "nt-hasta", type: "date", value: n.hasta });
+    var hasta = el("input", { class: "llenar", id: "nt-hasta", type: "date", value: n.hasta, min: n.desde || null, "data-antes": "la fecha en que se quita no puede ser antes de la fecha en que sale." });
     var err = el("div");
     var campo = function (etq, c, ayuda) { return el("div", { class: "campo" }, el("label", { for: c.id, text: etq }), c, ayuda ? el("p", { class: "ayuda", text: ayuda }) : null); };
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar noticia", onclick: function () {
-      vaciar(err); btn.disabled = true;
+      vaciar(err);
+      if (!titulo.value.trim()) { err.append(error("Falta el título.")); titulo.focus(); return; }
+      if (frenar(err, d)) return;
+      btn.disabled = true;
       var body = { titulo: titulo.value, texto: texto.value, enlace: enlace.value, desde: desde.value, hasta: hasta.value, visible: !!n.visible };
       api(n.id ? "noticias/" + n.id : "noticias", { method: n.id ? "PUT" : "POST", body: body }).then(function () {
         d.close(); aviso("Noticia guardada."); despues();
@@ -2736,6 +2840,8 @@
       campo("Título", titulo), campo("Texto corto", texto),
       campo("Enlace (opcional)", enlace, "Una dirección https://, una página como paquetes.html o un número de WhatsApp."),
       campo("Sale desde (opcional)", desde), campo("Se quita después del (opcional)", hasta), err), [btn]);
+    desde.addEventListener("input", function () { if (desde.value) hasta.min = desde.value; else hasta.removeAttribute("min"); });
+    obligatorios(d, ["nt-titulo"]);
   }
 
   /* ---------- suscriptores del boletín (solo Administrador) ---------- */
@@ -2829,6 +2935,7 @@
           var i = el("input", { class: "llenar llenar-chico", id: "n-" + x.tipo, inputmode: "numeric", value: String(x.siguiente) });
           nums.append(el("div", { class: "campo" }, el("label", { for: i.id, text: DOCS[x.tipo].nombre }), i,
             el("button", { type: "button", class: "btn-texto", text: "Guardar número", onclick: function () {
+              if (!(Number(i.value) >= 1)) { aviso("Escriba el número de la próxima factura."); i.focus(); return; }
               api("numeracion", { method: "PUT", body: { tipo: x.tipo, siguiente: Number(i.value) } }).then(function () { aviso("Número guardado."); }).catch(function (e) { aviso(e.message); });
             } })));
         });
@@ -2884,10 +2991,12 @@
     }
 
     var inst = el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Tenerlo en la pantalla de inicio" }));
-    if (instalar) inst.append(el("button", { type: "button", class: "btn btn-borde", text: "Instalar " + CONF.panel.nombre, onclick: function () { instalar.prompt(); instalar = null; } }));
-    else inst.append(el("p", { class: "ayuda", text: /iPhone|iPad/i.test(navigator.userAgent)
-      ? "En el iPhone: toque Compartir en Safari y luego «Agregar a inicio»."
-      : "En Android: abra el menú de Chrome (los tres puntos) y toque «Instalar aplicación» o «Agregar a la pantalla principal»." }));
+    var enApp = window.InstalarApp && window.InstalarApp.estado();
+    inst.append(el("div", { class: "inst-bot" },
+      el("button", { type: "button", class: "btn btn-borde", "data-app-instalar": true, text: "Instalar aplicación" }),
+      el("button", { type: "button", class: "btn btn-suave", "data-app-compartir": true, text: "Compartir esta aplicación" })));
+    if (enApp === "instalada") inst.append(el("p", { class: "ayuda", text: "Ya la está usando instalada en este equipo." }));
+    else if (enApp === "no") inst.append(el("p", { class: "ayuda", text: "En Android y en computadora se instala desde Chrome o Edge: abra el menú del navegador y toque «Instalar aplicación»." }));
     v.append(inst);
 
     v.append(el("button", { type: "button", class: "btn btn-suave", text: "Salir del panel", onclick: function () {
@@ -2999,7 +3108,10 @@
     var nueva = el("input", { class: "llenar", id: "k-nueva", type: "password", autocomplete: "new-password", minlength: "8" });
     var err = el("div");
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Cambiar contraseña", onclick: function () {
-      vaciar(err); btn.disabled = true;
+      vaciar(err);
+      if (!actual.value) { err.append(error("Escriba su contraseña actual.")); actual.focus(); return; }
+      if (nueva.value.length < 8) { err.append(error("La contraseña nueva lleva al menos 8 caracteres.")); nueva.focus(); return; }
+      btn.disabled = true;
       api("clave", { method: "POST", body: { actual: actual.value, nueva: nueva.value } }).then(function () { d.close(); aviso("Contraseña cambiada. Se cerró la sesión en sus otros equipos."); })
         .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
     } });
@@ -3050,11 +3162,10 @@
   }
 
   window.addEventListener("hashchange", pintar);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin" }).catch(function () { /* sin instalar */ });
   fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { versionNueva(r); return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo; }
     pintar();
   }, function () {
-    vaciar(app).append(error("No hay conexión. Revise el internet y recargue la página."));
+    vaciar(app).append(error("Sin conexión. Vuelva a intentarlo."), el("button", { type: "button", class: "btn btn-marca reintentar", text: "Reintentar", onclick: function () { location.reload(); } }));
   });
 })();

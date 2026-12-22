@@ -698,27 +698,7 @@
     });
   }
 
-  /* ---------- instalar como app ---------- */
-  function initApp() {
-    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      addEventListener("load", function () { navigator.serviceWorker.register(RAIZ + "sw.js").catch(function () {}); });
-    }
-    var caja = $("[data-instalar]"), btn = $("[data-instalar-btn]"), ios = $("[data-ios]"), ya = $("[data-instalada]");
-    var standalone = (matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-    var esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (caja) {
-      if (standalone) { if (ya) ya.hidden = false; if (ios) ios.hidden = true; }
-      else if (!esIOS && ios) ios.hidden = true;
-    }
-    var aviso = null;
-    addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); aviso = ev; if (btn) btn.hidden = false; });
-    if (btn) btn.addEventListener("click", function () {
-      if (!aviso) return; aviso.prompt();
-      aviso.userChoice.then(function (r) { if (r.outcome === "accepted") { btn.hidden = true; if (ya) ya.hidden = false; } aviso = null; });
-    });
-    addEventListener("appinstalled", function () { if (btn) btn.hidden = true; if (ya) ya.hidden = false; });
-  }
-
+  
   /* [novedades] */
   /* ---------- compartir un artículo de Novedades: menú del teléfono si existe; si no, WhatsApp ---------- */
   function initCompartir() {
@@ -861,8 +841,7 @@
   safe(initPosadas, "posadas");
   safe(initRuta, "ruta");
   safe(initTabs, "tabs");
-  safe(initApp, "app");
-  /* [novedades] */
+    /* [novedades] */
   safe(initCompartir, "compartir");
   safe(initBuscarPais, "buscar-pais");
   /* [/novedades] */

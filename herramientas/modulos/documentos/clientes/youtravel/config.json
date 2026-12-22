@@ -19,15 +19,15 @@
     "telefonos_texto": "0286-923.17.46 - 0424-957.22.32"
   },
   "panel": {
-    "nombre": "Panel YouTravel",
+    "nombre": "YouTravel Panel",
     "logo_claro": "/img/logo-claro.webp",
     "logo_ancho": 960,
     "logo_alto": 243,
     "iconos": {
-      "192": "/img/icono-192.png",
-      "512": "/img/icono-512.png",
-      "maskable": "/img/icono-maskable-512.png",
-      "apple": "/img/favicon-180.png",
+      "192": "/img/panel-192.png",
+      "512": "/img/panel-512.png",
+      "maskable": "/img/panel-maskable-512.png",
+      "apple": "/img/panel-180.png",
       "favicon": "/img/favicon-32.png"
     },
     "fuentes_url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Questrial&display=swap",

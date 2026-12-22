@@ -1,0 +1,67 @@
+/* Instalar aplicación (webs-carlos). Los colores y letras de cada web van en :root (--ia-…), al final de su copia. */
+:root {
+  --ia-papel: #fff; --ia-tinta: #16191d; --ia-suave: #565d66; --ia-linea: #d9dde2; --ia-relleno: #f1f3f5;
+  --ia-acento: #1f5fbf; --ia-sobre-acento: #fff; --ia-letra: system-ui, "Segoe UI", sans-serif; --ia-letra-tit: var(--ia-letra); --ia-radio: 14px;
+}
+/* El botón solo existe donde se puede instalar */
+html:not([data-app="puede"]):not([data-app="iphone"]):not([data-app="interno"]) [data-app-instalar] { display: none !important; }
+
+.ia-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--ia-radio); background: var(--ia-acento); color: var(--ia-sobre-acento); font: 700 16px/1.2 var(--ia-letra-tit); text-decoration: none; cursor: pointer; transition: transform .14s ease-out; -webkit-tap-highlight-color: transparent; }
+.ia-btn:active { transform: scale(.975); }
+.ia-btn-suave { background: transparent; color: var(--ia-tinta); box-shadow: inset 0 0 0 1.5px var(--ia-tinta); }
+.ia-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ia-btn:focus-visible, .ia-x-btn:focus-visible { outline: 3px solid var(--ia-acento); outline-offset: 3px; }
+
+.ia-dlg { width: min(100%, 440px); max-width: none; max-height: calc(100dvh - 12px); margin: auto auto 0; padding: 0; border: 0; border-radius: 26px 26px 0 0; background: var(--ia-papel); color: var(--ia-tinta); font: 400 16px/1.4 var(--ia-letra); overflow: auto; overscroll-behavior: contain; box-shadow: 0 -24px 60px -30px rgba(0, 0, 0, .6); }
+.ia-dlg::backdrop { background: rgba(8, 12, 18, .6); }
+.ia-dlg[open] { animation: ia-sube .26s cubic-bezier(.22, .8, .3, 1); }
+.ia-dlg[open]::backdrop { animation: ia-ve .2s ease-out; }
+@keyframes ia-sube { from { transform: translateY(28px); opacity: 0; } }
+@keyframes ia-ve { from { opacity: 0; } }
+.ia-in { display: grid; gap: 14px; padding: 16px 20px calc(env(safe-area-inset-bottom) + 20px); }
+.ia-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ia-cab h2 { margin: 0; font: 700 21px/1.2 var(--ia-letra-tit); color: inherit; letter-spacing: -.01em; text-wrap: balance; }
+.ia-x-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.ia-x-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.ia-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.ia-paso { display: grid; gap: 9px; margin: 0; }
+.ia-paso::before, .ia-paso::marker { content: none; }
+.ia-paso svg { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--ia-relleno); }
+.ia-paso p { display: flex; gap: 10px; margin: 0; font: 400 16px/1.35 var(--ia-letra); color: var(--ia-tinta); }
+.ia-paso strong { font-weight: 700; }
+.ia-paso small { display: block; font-size: 14px; color: var(--ia-suave); }
+.ia-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -1px; border-radius: 50%; background: var(--ia-tinta); color: var(--ia-papel); font: 700 13px/1 var(--ia-letra-tit); }
+.ia-p { fill: var(--ia-papel); stroke: var(--ia-linea); stroke-width: 1.5; }
+.ia-r { fill: var(--ia-relleno); }
+.ia-l { fill: none; stroke: var(--ia-linea); stroke-width: 5; stroke-linecap: round; }
+.ia-f { fill: none; stroke: var(--ia-linea); stroke-width: 1; }
+.ia-t { fill: none; stroke: var(--ia-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.ia-m { fill: var(--ia-acento); }
+.ia-i { fill: none; stroke: var(--ia-sobre-acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ia-x { font: 600 14.5px var(--ia-letra); fill: var(--ia-sobre-acento); }
+.ia-xb { font-size: 14px; font-weight: 700; }
+.ia-xn { fill: var(--ia-tinta); }
+
+.ia-txt, .ia-nota, .ia-url { margin: 0; }
+.ia-nota { padding-top: 12px; border-top: 1px solid var(--ia-linea); font-size: 15px; color: var(--ia-suave); }
+.ia-url { padding: 13px 15px; border-radius: 12px; background: var(--ia-relleno); font-weight: 600; overflow-wrap: anywhere; }
+.ia-nota-flota { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 2147483000; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 17px; border-radius: 12px; background: var(--ia-tinta); color: var(--ia-papel); font: 600 15px/1.35 var(--ia-letra); opacity: 0; pointer-events: none; transition: opacity .18s ease-out; }
+.ia-nota-flota.ver { opacity: 1; }
+.ia-fuera { position: fixed; left: -99px; width: 1px; height: 1px; opacity: 0; }
+
+@media (min-width: 700px) {
+  .ia-dlg { margin: auto; border-radius: 26px; }
+  .ia-in { padding: 22px 26px 26px; }
+}
+@media (max-height: 700px) {
+  .ia-dlg .ia-in { gap: 10px; }
+  .ia-dlg .ia-pasos { gap: 11px; }
+  .ia-dlg .ia-paso { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .ia-dlg[open], .ia-dlg[open]::backdrop { animation: none; } .ia-btn, .ia-nota-flota { transition: none; } }
+
+.ia-pie { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+
+/* marca */
+:root { --ia-papel: #FAF9F7; --ia-tinta: #0B1C23; --ia-suave: #475A62; --ia-linea: #D5DDE0; --ia-relleno: #EFF2F3; --ia-acento: #0B7F8C; --ia-sobre-acento: #FFFFFF; --ia-letra: "Questrial", "Segoe UI", system-ui, sans-serif; --ia-letra-tit: "Montserrat", "Segoe UI", system-ui, sans-serif; --ia-radio: 999px; }

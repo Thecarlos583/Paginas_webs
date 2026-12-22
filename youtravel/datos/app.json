@@ -1,0 +1,29 @@
+{
+ "nombre": "YouTravel Agencia de Viajes",
+ "corto": "YouTravel",
+ "url": "https://youtravelagenciadeviajes.com/",
+ "manifest_propio": true,
+ "iconos": {"192": "img/icono-192.png", "512": "img/icono-512.png", "maskable": "img/icono-maskable-512.png", "apple": "img/favicon-180.png"},
+ "favicon": "img/favicon-32.png",
+ "logo": "img/logo-claro.webp",
+ "og_imagen": "img/compartir.jpg",
+ "texto_compartir": "Lleve YouTravel en su teléfono, con sus paquetes y destinos a un toque. Se instala desde esta página:",
+ "colores": {"tema": "#0B1C23", "papel": "#FAF9F7", "tinta": "#0B1C23", "suave": "#475A62", "linea": "#D5DDE0", "relleno": "#EFF2F3", "acento": "#0B7F8C", "sobre_acento": "#FFFFFF"},
+ "qr_color": "#0B1C23",
+ "radio": "999px",
+ "letras": {
+  "url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Questrial&display=swap",
+  "tit": "\"Montserrat\", \"Segoe UI\", system-ui, sans-serif",
+  "txt": "\"Questrial\", \"Segoe UI\", system-ui, sans-serif"
+ },
+ "app": {
+  "titulo": "YouTravel en su teléfono",
+  "bajada": "Paquetes, destinos y su asesor a un toque, desde la pantalla de inicio. Siempre con lo último que publicamos.",
+  "fondo": "#0B1C23", "tinta": "#FFFFFF", "suave": "#C3D0D4", "boton": "#0B7F8C", "sobre_boton": "#FFFFFF",
+  "logo_alto": 38,
+  "css": ".a-hero{position:relative;overflow:hidden}.a-hero::before{content:\"\";position:absolute;width:640px;aspect-ratio:1;right:-190px;top:-150px;border-radius:50%;background:linear-gradient(115deg,#0B7F8C,#3A64B8 52%,#7A3FD0);-webkit-mask:radial-gradient(closest-side,transparent 74%,#000 74.4%);mask:radial-gradient(closest-side,transparent 74%,#000 74.4%);opacity:.5}.a-hero>*{position:relative}.a-hero .ia-btn:not(.ia-btn-suave){background:linear-gradient(115deg,#0B7F8C 0%,#3A64B8 52%,#7A3FD0 100%)}@media (max-width:819px){.a-hero::before{width:430px;right:-210px;top:60px;opacity:.42}}"
+ },
+ "botones": {"caja": "pie-app", "instalar": "btn btn-borde btn-sobre-foto", "compartir": "pie-compartir"},
+ "fuera": ["/admin", "/panel", "/api"],
+ "limpiar": ["agencia-"]
+}
