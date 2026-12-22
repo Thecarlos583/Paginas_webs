@@ -1,5 +1,15 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel 99b, 99c y 99d (una sola app del panel y menú/noticias en la web)
+- Publicado. Panel build 99c-20261222-1240, web 99d-20261222-1247.
+- Panel (/admin): una sola app con dos partes, Facturación y Requisitos (el panel de /panel va dentro; la sesión de Administrador vale también allí y la clave vieja sigue sirviendo). Pregunta quién usa el panel y saluda por ese nombre. Ejemplos aparte (lo que lleva «(ejemplo)» en el cliente: fuera de listas y saldos, solo se miran). Sin aviso de demostración. «Ver mi web» y «Enviar la app a mis clientes». Selector iPhone, Android y Computadora en el acceso y en /app.
+- Web: menú «Más» (computadora) y las mismas entradas en el menú del teléfono; la franja «Noticias» del Inicio va pasando lo publicado en Requisitos.
+- La base no se tocó (mismos conteos antes y después). Respaldos en %USERPROFILE%\secretos\respaldos\youtravel-99c\. En la base el modo demostración sigue en 1 (la contraseña de la cuenta «demo» no se puede cambiar); demo.ps1 y pasar-a-real.ps1 ahora se niegan a correr contra YouTravel porque BORRAN todo.
+- El botón «Noticias» del panel (prompt 90, 0 noticias) ya no se muestra; la función sigue en el servidor.
+- El generador (contexto-claude-code/herramientas/agencias) no está en ningún repositorio: hay que respaldarlo.
+- Regreso: etiquetas antes-99b, antes-99c, antes-99d.
+- Falta: probar en iPhone y Android reales; enviar el mensaje; confirmar las «Formas de pago de ejemplo» de cotizar.html.
+
 ## 22-12-2026: YouTravel panel, 48zj: edades en 0 no se imprimen
 - Hecho: pedido de Patricia. Adultos en 0 o en blanco, o niños/infantes con los dos en 0 o en blanco, salen solo con la cantidad (infantes 0 a 3 sigue saliendo). El aviso de cruce ignora esos rangos; pista «Ponga 0 para no mostrar las edades». Publicado, build 48zj-20261222-1232 (incluye 48ze, 99 y 99b). Regreso: etiqueta `antes-48zj-ceros`.
 - Falta: que Patricia recargue el panel.
