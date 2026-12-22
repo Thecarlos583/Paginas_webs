@@ -1,7 +1,7 @@
 # ESTADO de Paginas_webs
 
 ## 22-12-2026: YouTravel panel, 48zj (edades editables en el voucher)
-- Hecho: en el voucher, grupo «Edades según el hotel» (adultos desde; niños e infantes de/a), con las de siempre por defecto, aviso si se cruzan y se guardan por voucher. Los vouchers de antes salen igual. Publicado, build 48zj-20261222-1210. Regreso: etiqueta `antes-48zj` (incluye el 48ze).
+- Hecho: en el voucher, grupo «Edades según el hotel» (adultos desde; niños e infantes de/a), con las de siempre por defecto, aviso si se cruzan y se guardan por voucher. Los vouchers de antes salen igual. Publicado, build 48zj-20261222-1210. Regreso: etiqueta `antes-48zj-voucher` (incluye el 48ze).
 - OJO: si otra sesión publica el panel, primero `git pull --rebase`; el 48ze de las 12:08 pisó la primera publicación del 48zj.
 - Falta: que Patricia recargue el panel y haga su voucher.
 
