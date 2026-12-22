@@ -7,7 +7,7 @@
    "grupo": "piscinas",
    "capacidad": "",
    "para": "Nadar de verdad, con carriles, y tomar sol en las tumbonas.",
-   "foto": "piscina-churuatas",
+   "foto": "semi-frente",
    "video": "dia-piscina",
    "video_texto": false
   },
@@ -17,9 +17,9 @@
    "grupo": "piscinas",
    "capacidad": "",
    "para": "La piscina del ambiente: barra con cascada, inflables y música.",
-   "foto": "piscina-cascada",
+   "foto": "cascada-piscina",
    "video": "piscina-cascada-video",
-   "video_texto": true
+   "video_texto": false
   },
   {
    "id": "terraza",
@@ -27,7 +27,7 @@
    "grupo": "eventos",
    "capacidad": "Cap. 350 personas",
    "para": "Fiestas al aire libre y montajes con toldos junto al agua.",
-   "foto": "terraza-montaje",
+   "foto": "terraza-aerea",
    "fuente": "Catálogo: 350. Presentación: 400."
   },
   {
@@ -36,9 +36,9 @@
    "grupo": "eventos",
    "capacidad": "Cap. 250 personas",
    "para": "Bodas, 15 años y congresos, con aire acondicionado.",
-   "foto": "salon-principal",
+   "foto": "salon-mural",
    "video": "salon-lujo",
-   "video_texto": true,
+   "video_texto": false,
    "fuente": "Catálogo pág. 9: 250. Catálogo pág. 10: 300. Presentación: 200."
   },
   {
@@ -57,7 +57,7 @@
    "grupo": "comida",
    "capacidad": "Cap. 50 personas",
    "para": "Desayunos, almuerzos y celebraciones pequeñas bajo techo de palma.",
-   "foto": "caney-restaurante"
+   "foto": "caney-mesas"
   },
   {
    "id": "tasca",
@@ -65,9 +65,9 @@
    "grupo": "comida",
    "capacidad": "Para 100 personas",
    "para": "Pared de piedra, aire acondicionado, karaoke y la música de la noche.",
-   "foto": "tasca-barra",
+   "foto": "tasca-cantina",
    "video": "tasca-video",
-   "video_texto": true
+   "video_texto": false
   },
   {
    "id": "parrilla",
@@ -75,8 +75,8 @@
    "grupo": "comida",
    "capacidad": "",
    "para": "La parrilla de leña de los almuerzos del Full Day.",
-   "foto": "parrilla",
-   "video": "dia-parrilla",
+   "foto": "parrilla-lena",
+   "video": "parrilla-asado",
    "video_texto": false
   },
   {
@@ -85,7 +85,7 @@
    "grupo": "eventos",
    "capacidad": "Cap. 250 personas",
    "para": "Bodas y eventos con toldos sobre la grama, entre árboles.",
-   "foto": "jardin-evento"
+   "foto": "salon-jardin"
   },
   {
    "id": "cancha",
@@ -93,7 +93,7 @@
    "grupo": "deporte",
    "capacidad": "",
    "para": "Fútbol sala, básquet y voleibol, a la sombra.",
-   "foto": "v:cancha",
+   "foto": "cancha-juego",
    "video": "cancha",
    "video_texto": true
   },
@@ -119,7 +119,7 @@
    "grupo": "deporte",
    "capacidad": "",
    "para": "Juegos de mesa para cuando baja el sol.",
-   "foto": "sala-pool"
+   "foto": ""
   },
   {
    "id": "recreativos",
@@ -143,7 +143,7 @@
    "grupo": "hospedaje",
    "capacidad": "De 2 hasta 12 personas",
    "para": "Se acondicionan para 2, 4, 6, 8 y hasta 12 personas. Capacidad tipo campamento de 300 a 400 personas.",
-   "foto": "aerea-habitaciones",
+   "foto": "hab-jardin",
    "video": "recorrido-habitacion",
    "video_texto": false,
    "enlace": "hospedaje.html"

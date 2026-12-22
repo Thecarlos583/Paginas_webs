@@ -23,12 +23,12 @@
    "alt": "Piscina semiolímpica vista entre palmeras, con sombrillas al fondo"
   },
   {
-   "id": "v:portada-pc",
+   "id": "v:dia-piscina",
    "cat": "piscinas",
-   "alt": "Video de la piscina semiolímpica con sus tumbonas"
+   "alt": "Video de la piscina semiolímpica con sus carriles"
   },
   {
-   "id": "piscina-cascada",
+   "id": "cascada-piscina",
    "cat": "piscinas",
    "alt": "Piscina con barra cascada entre palmeras"
   },
@@ -38,14 +38,14 @@
    "alt": "Montaje de evento bajo toldo junto a la piscina"
   },
   {
-   "id": "habitacion-c",
+   "id": "hab-roja",
    "cat": "habitaciones",
-   "alt": "Habitación matrimonial con cubrecama naranja"
+   "alt": "Habitación matrimonial con cubrecama rojo y lámparas"
   },
   {
-   "id": "parrilla",
+   "id": "parrilla-lena",
    "cat": "comida",
-   "alt": "Parrilla de leña"
+   "alt": "Carnes sobre la parrilla de leña"
   },
   {
    "id": "v:dia-parrilla",
@@ -53,19 +53,19 @@
    "alt": "Video de la parrilla con fuego"
   },
   {
-   "id": "piscina-semiolimpica",
+   "id": "semi-frente",
    "cat": "piscinas",
-   "alt": "Piscina semiolímpica rodeada de jardines"
+   "alt": "Piscina semiolímpica de frente, con sus carriles"
   },
   {
-   "id": "salon-principal",
+   "id": "salon-mural",
    "cat": "eventos",
-   "alt": "Salón principal con piso claro y arcos"
+   "alt": "Salón principal con sillas y mural egipcio"
   },
   {
    "id": "v:salon-lujo",
    "cat": "eventos",
-   "alt": "Video del salón de lujo montado para un evento"
+   "alt": "Video del salón principal con sillas para una charla"
   },
   {
    "id": "habitacion-b",
@@ -103,9 +103,9 @@
    "alt": "Vista aérea de las dos piscinas"
   },
   {
-   "id": "caney-restaurante",
+   "id": "caney-mesas",
    "cat": "comida",
-   "alt": "Caney restaurante con mesas"
+   "alt": "Caney restaurante con las mesas servidas"
   },
   {
    "id": "evento-toldo-3",
@@ -118,9 +118,9 @@
    "alt": "Piscina con burbujas y rodillos inflables"
   },
   {
-   "id": "habitacion-a",
+   "id": "hab-dos-camas",
    "cat": "habitaciones",
-   "alt": "Habitación con dos camas"
+   "alt": "Habitación con dos camas tendidas"
   },
   {
    "id": "pasapalos",
@@ -140,7 +140,7 @@
   {
    "id": "v:tasca-video",
    "cat": "comida",
-   "alt": "Video de la tasca con pared de piedra"
+   "alt": "Video de la tasca con paredes de ladrillo"
   },
   {
    "id": "piscina-inflables",
@@ -163,9 +163,9 @@
    "alt": "Flamboyán en flor"
   },
   {
-   "id": "tasca-sala",
+   "id": "tasca-cantina",
    "cat": "comida",
-   "alt": "Sala de la tasca con muebles y arcos de ladrillo"
+   "alt": "Tasca con su barra y sillas"
   },
   {
    "id": "piscina-grupo",
@@ -183,9 +183,9 @@
    "alt": "Video de una habitación con dos camas"
   },
   {
-   "id": "sala-pool",
+   "id": "tasca-poker",
    "cat": "instalaciones",
-   "alt": "Sala con mesa de pool"
+   "alt": "Mesa de juego en la tasca"
   },
   {
    "id": "v:cancha",
@@ -203,9 +203,9 @@
    "alt": "Terraza montada para una cena al atardecer"
   },
   {
-   "id": "piscina-pequena",
+   "id": "cascada-barra",
    "cat": "piscinas",
-   "alt": "Piscina pequeña rodeada de vegetación"
+   "alt": "Barra dentro de la piscina de cascada"
   },
   {
    "id": "techo-madera",
@@ -218,9 +218,9 @@
    "alt": "Salón Lucrecia montado para una charla"
   },
   {
-   "id": "aerea-habitaciones",
+   "id": "hab-jardin",
    "cat": "instalaciones",
-   "alt": "Vista aérea de las habitaciones entre jardines"
+   "alt": "Habitaciones frente al jardín"
   },
   {
    "id": "v:piscina-cascada-video",
@@ -231,6 +231,51 @@
    "id": "jardin-churuata",
    "cat": "instalaciones",
    "alt": "Jardín con churuata y mesas junto a la piscina"
+  },
+  {
+   "id": "semi-mesa",
+   "cat": "piscinas",
+   "alt": "Mesa con sombrilla frente a la piscina semiolímpica"
+  },
+  {
+   "id": "semi-palmera",
+   "cat": "piscinas",
+   "alt": "Palmera y sombrillas junto a la piscina"
+  },
+  {
+   "id": "semi-tumbonas",
+   "cat": "piscinas",
+   "alt": "Tumbonas y sombrilla junto a la piscina"
+  },
+  {
+   "id": "atardecer-piscina",
+   "cat": "piscinas",
+   "alt": "Atardecer reflejado en la piscina"
+  },
+  {
+   "id": "salon-jardin",
+   "cat": "eventos",
+   "alt": "Jardín y edificio del salón principal"
+  },
+  {
+   "id": "hab-naranja",
+   "cat": "habitaciones",
+   "alt": "Cama con cubrecama de flores"
+  },
+  {
+   "id": "caney-salon",
+   "cat": "comida",
+   "alt": "Caney con mesas y muebles"
+  },
+  {
+   "id": "cancha-juego",
+   "cat": "instalaciones",
+   "alt": "Partido en la cancha techada"
+  },
+  {
+   "id": "fuente-jardin",
+   "cat": "instalaciones",
+   "alt": "Fuente de piedra en el jardín"
   }
  ]
 }

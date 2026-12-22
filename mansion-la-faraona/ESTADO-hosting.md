@@ -79,3 +79,12 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Fotos y videos con ?v=14. En Inicio las fotos de la franja salen de `foto_riel` y las nuevas de `INICIO` (faraona_medios.py inicio).
 - Siguen limitadas por el original: habitación, caney, tasca, toro mecánico y vista de habitaciones (menos de 520 px). Lista en Descargas\fotos-faraona-pedir-al-cliente.md.
 - Regresar: etiqueta antes-de-fotos-inicio.
+
+## 22-12: cambio 105 (material nuevo del Sr. Richard)
+- El 104 se publicó en GitHub Pages pero no llegó al dominio (la sesión de cPanel estaba cerrada). El paquete del 105 lleva los dos cambios.
+- Fuente: Descargas\fotos faraona 2 (10 fotos y 12 videos). 25 fotos nuevas y 11 videos nuevos o rehechos, a 1280 px o 720 px de ancho; todo en `MATERIAL` y `VIDEOS` de faraona_medios.py (`material` y `videos id,id`).
+- Inicio: Full Day, Hospedaje, «El día» completo y 7 de las 9 instalaciones destacadas con material nuevo. El recorrido de Quiénes somos se armó con las tomas nuevas y conserva su sonido. El video desde el aire pasó de 360 a 720 px de ancho.
+- Fotos que no correspondían, corregidas: una habitación salía acostada, el Full Night mostraba el salón en vez de la tasca, el video de la piscina de cascada mostraba la semiolímpica, y «Pool, futbolito...» mostraba una mesa de cartas (quedó sin foto).
+- Las fotos apaisadas piden la versión grande según su caja (`pide()` en faraona.py). Fotos y videos con ?v=15, sin metadatos, H.264 con faststart.
+- No se usaron: IMG_9146 (collage con letras y caras), IMG_9078 (el flyer tapa todas las fotos), y de IMG_8900 la boda y de IMG_9080 los brindis (no se sabe si son del lugar).
+- Regresar: etiqueta antes-de-material-nuevo.

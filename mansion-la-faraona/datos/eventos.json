@@ -17,7 +17,7 @@
       "tabla": {"columnas": ["Precio"], "filas": [["Paquete para 60 personas", 3500]]},
       "condiciones": ["Nuestros precios no incluyen el IVA.", "Si requiere otros servicios, o más o menos invitados, consúltenos."],
       "foto": "salon-montaje",
-      "fotos": ["salon-montaje", "salon-principal", "evento-toldo-1", "terraza-montaje"],
+      "fotos": ["salon-montaje", "salon-mural", "evento-toldo-1", "terraza-montaje"],
       "video": "salon-lujo",
       "video_texto": true,
       "cotizar": "evento"
@@ -35,7 +35,7 @@
       "tabla": {"columnas": ["Precio"], "filas": [["Por participante (25 a 50 personas)", 65]]},
       "condiciones": ["Capacidad de 25 a 50 personas.", "Previa reservación.", "Nuestros precios no incluyen el IVA."],
       "foto": "salon-lucrecia",
-      "fotos": ["salon-lucrecia", "salon-arcos", "caney-restaurante", "jardin-piscina"],
+      "fotos": ["salon-lucrecia", "salon-sillas", "caney-mesas", "salon-jardin"],
       "video": "salon-corporativo",
       "video_texto": true,
       "cotizar": "evento"
@@ -71,7 +71,7 @@
       "tabla": {"columnas": ["Precio"], "filas": [["Por persona (sin programa de recreación)", 35]]},
       "condiciones": ["Para niños entre los 7 y 17 años.", "Tarifa sujeta a cambio sin previo aviso.", "Previa reservación.", "No incluye IVA."],
       "foto": "piscina-familias",
-      "fotos": ["piscina-familias", "tobogan", "toro-mecanico", "jardin-piscina"],
+      "fotos": ["piscina-familias", "tobogan", "toro-mecanico", "salon-jardin"],
       "video": "dia-piscina",
       "cotizar": "campamento"
     }

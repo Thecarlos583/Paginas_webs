@@ -5,7 +5,7 @@ BASE = "https://mansionlafaraona.com"
 SRC = pathlib.Path(__file__).resolve().parents[2] / "mansion-la-faraona"
 OUT = pathlib.Path.home() / "Downloads" / "faraona-hosting"
 SITIO = OUT / "sitio"
-EXCLUIR = {"DESIGN.md", "ESTADO-hosting.md", "afiliados.html", "datos/afiliados.json", "assets/js/afiliados.js",
+EXCLUIR = {"DESIGN.md", "ESTADO-hosting.md", "AVANCE.md", "afiliados.html", "datos/afiliados.json", "assets/js/afiliados.js",
            "assets/js/afiliados-calculo.js", "assets/css/afiliados.css"}
 if SITIO.exists(): shutil.rmtree(SITIO)
 SITIO.mkdir(parents=True)
