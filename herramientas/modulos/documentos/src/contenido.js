@@ -103,6 +103,17 @@ function condicionesLimpias(k) {
   return o;
 }
 
+/** Edades según el hotel (48zj): enteros de 0 a 17; en blanco, ese límite no se imprime. */
+function edadesLimpias(e) {
+  const o = {};
+  for (const k of ["adulto", "nino_de", "nino_a", "inf_de", "inf_a"]) {
+    const t = String(e[k] ?? "").trim();
+    if (t && !(/^\d{1,2}$/.test(t) && Number(t) <= 17)) throw new Error("Las edades van de 0 a 17 años.");
+    o[k] = t ? Number(t) : "";
+  }
+  return o;
+}
+
 /** Los campos propios del voucher de hotel. Las noches salen de las fechas. */
 function voucherLimpio(w, viaje) {
   const m = w.montos || {};
@@ -115,6 +126,8 @@ function voucherLimpio(w, viaje) {
   };
   // Tipo de voucher (48zg): cambia el título. Los de antes no lo tienen y conservan "paquetes turísticos".
   if (w.clase === "hospedaje" || w.clase === "paquete") o.clase = w.clase;
+  // Los guardados antes del 48zj no traen edades: se imprimen con las de siempre.
+  if (w.edades && typeof w.edades === "object") o.edades = edadesLimpias(w.edades);
   if (!viaje.hotel) throw new Error("Falta el hotel.");
   if (!viaje.ida || !viaje.vuelta) throw new Error("Faltan las fechas de entrada y de salida.");
   if (viaje.vuelta <= viaje.ida) throw new Error("La fecha de salida debe ser posterior a la de entrada.");

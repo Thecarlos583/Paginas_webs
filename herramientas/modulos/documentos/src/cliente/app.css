@@ -541,3 +541,10 @@ dialog[open] { animation: sube .26s var(--suave-mov); }
 .u-web .u-txt { min-width: 0; overflow-wrap: anywhere; }
 .u-web .rol { justify-self: start; margin-top: 4px; white-space: normal; }
 .vista > .lista, .vista div > .sub + .lista { margin-top: 8px; }
+/* Edades según el hotel en el voucher (48zj). */
+.edades { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.edades legend { padding: 0; margin-bottom: 8px; }
+.edad-fila { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.edad-quien { width: 72px; flex: none; }
+.edades .edad-n { width: 56px; min-height: 44px; padding: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.edades .aviso-imp[hidden] { display: none; }

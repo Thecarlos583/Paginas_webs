@@ -445,6 +445,10 @@
     return i;
   }
 
+  // Edades según el hotel (48zj): las de siempre, para Margarita no hay que tocar nada.
+  function edadesDeSiempre() { return { adulto: 11, nino_de: 4, nino_a: 10, inf_de: 0, inf_a: 3 }; }
+  function edadFuera(t) { return Number(t) > 17; }
+
   function modeloVacio(tipo) {
     var cfg = DOCS[tipo];
     var m = {
@@ -463,6 +467,7 @@
       m.voucher = {
         clase: "hospedaje", estatus: cfg.estatus || "", localizador: "", asesor: ultimoAsesor(), descripcion: "", habitacion: "", acomodacion: "", plan: "", incluye_hotel: "", direccion: "",
         hora_entrada: cfg.hora_entrada || "", hora_salida: cfg.hora_salida || "", montos: { mostrar: false, total: "", anticipo: "", limite: "" },
+        edades: edadesDeSiempre(),
       };
     }
     if (esAgencia(tipo)) {
@@ -582,6 +587,8 @@
     } catch (e) { /* borrador dañado: se ignora */ }
     // Un borrador de antes del 48zg no trae el tipo de voucher.
     if (m.voucher && !m.voucher.clase) m.voucher.clase = doc ? (doc.datos.voucher && doc.datos.voucher.clase) || "paquete" : "hospedaje";
+
+    if (m.voucher && !m.voucher.edades) m.voucher.edades = edadesDeSiempre();
 
     var tGuardar;
     function guardarBorrador() {
@@ -1365,6 +1372,42 @@
         return el("div", null, campo(obj, k, { attrs: { list: id, autocomplete: "off", placeholder: "Elija o escriba" } }), el("datalist", { id: id }, ops.map(function (o) { return el("option", { value: o }); })));
       }
 
+      // Edades según el hotel (48zj). Solo cambian lo que se imprime: las cantidades no se recalculan.
+      function grupoEdades() {
+        var E = w.edades, entradas = [];
+        var avisos = el("p", { class: "aviso-imp", role: "status" });
+        function cruzan(a1, a2, b1, b2) {
+          // Cada rango es [desde, hasta]; si falta un extremo queda abierto, y sin ninguno no cuenta.
+          if ((a1 === "" && a2 === "") || (b1 === "" && b2 === "")) return false;
+          var n = function (t, x) { return t === "" ? x : Number(t); };
+          return n(a1, 0) <= n(b2, 99) && n(b1, 0) <= n(a2, 99);
+        }
+        function revisar() {
+          var t = [];
+          if (entradas.some(function (i) { return edadFuera(i.value); })) t.push("Las edades van de 0 a 17 años.");
+          if (cruzan(E.nino_de, E.nino_a, E.adulto, "")) t.push("Las edades de niños y adultos se cruzan. Revíselas antes de emitir.");
+          if (cruzan(E.inf_de, E.inf_a, E.nino_de, E.nino_a)) t.push("Las edades de infantes y niños se cruzan. Revíselas antes de emitir.");
+          if (cruzan(E.inf_de, E.inf_a, E.adulto, "")) t.push("Las edades de infantes y adultos se cruzan. Revíselas antes de emitir.");
+          avisos.textContent = t.join(" ");
+          avisos.hidden = !t.length;
+        }
+        function edad(k, etq) {
+          var i = el("input", { class: "llenar edad-n", type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "2", autocomplete: "off", "aria-label": etq, value: E[k] == null ? "" : String(E[k]) });
+          i.addEventListener("input", function () { i.value = i.value.replace(/\D/g, ""); E[k] = i.value; revisar(); cambio(); });
+          entradas.push(i);
+          return i;
+        }
+        function renglon(nombre, partes) { return el("div", { class: "edad-fila" }, [el("span", { class: "edad-quien", text: nombre })].concat(partes)); }
+        function txt(t) { return el("span", { text: t }); }
+        var caja = el("fieldset", { class: "edades" }, el("legend", { class: "fijo", text: "Edades según el hotel" }),
+          renglon("Adultos:", [txt("desde"), edad("adulto", "Adultos desde"), txt("años")]),
+          renglon("Niños:", [txt("de"), edad("nino_de", "Niños desde"), txt("a"), edad("nino_a", "Niños hasta"), txt("años")]),
+          renglon("Infantes:", [txt("de"), edad("inf_de", "Infantes desde"), txt("a"), edad("inf_a", "Infantes hasta"), txt("años")]),
+          avisos);
+        revisar();
+        return caja;
+      }
+
       var clase = el("div", { class: "segmento", role: "radiogroup", "aria-label": "Tipo de voucher" });
       [["hospedaje", "Hospedaje"], ["paquete", "Paquete"]].forEach(function (o) {
         clase.append(el("button", { type: "button", role: "radio", "aria-checked": String(w.clase === o[0]), text: o[1], onclick: function (e) {
@@ -1387,7 +1430,8 @@
       var vuelta = campo(V, "vuelta", { attrs: { type: "date", max: "2100-12-31" }, clase: "llenar-chico", alCambiar: calcNoches });
       enPaso(2, el("section", { class: "hoja-sec" }, el("h2", { class: "sec-tit", text: EV.hotel }), el("div", { class: "rejilla" },
         fila(EV.hotel, el("div", null, hotel, lista, bFicha), { ancha: true }),
-        fila(EV.huespedes, el("div", { class: "contadores" }, contador("adultos", "Adultos (11 o más)"), contador("ninos", "Niños (4 a 10)"), contador("infantes", "Infantes (0 a 3)")), { ancha: true }),
+        fila(EV.huespedes, el("div", { class: "contadores" }, contador("adultos", "Adultos"), contador("ninos", "Niños"), contador("infantes", "Infantes")), { ancha: true }),
+        grupoEdades(),
         fila(EV.entrada, ida), fila(EV.hora_entrada, campo(w, "hora_entrada", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.salida, vuelta), fila(EV.hora_salida, campo(w, "hora_salida", { attrs: { type: "time" }, clase: "llenar-chico" })),
         fila(EV.noches, noches, { ancha: true }),
@@ -1472,6 +1516,7 @@
         : tipo === "voucher" && !V.hotel.trim() ? [destinoInp, "Falta el hotel."]
         : tipo === "voucher" && !(V.ida && V.vuelta) ? [destinoInp, "Faltan las fechas de entrada y de salida."]
         : tipo === "voucher" && !(V.vuelta > V.ida) ? [destinoInp, "La fecha de salida debe ser posterior a la de entrada."] : null;
+      if (!falta && tipo === "voucher" && m.voucher.edades && Object.keys(m.voucher.edades).some(function (k) { return edadFuera(m.voucher.edades[k]); })) falta = [document.querySelector(".edad-n"), "Las edades van de 0 a 17 años."];
       if (!falta && tipo === "recibo" && !(aNum(m.pago.monto) > 0)) falta = [null, "Escriba el monto recibido."];
       if (!falta && tipo === "recibo" && !m.concepto.trim()) falta = [null, "Escriba el concepto del pago."];
       if (!falta) (m.actividades || []).some(function (a, i) {
