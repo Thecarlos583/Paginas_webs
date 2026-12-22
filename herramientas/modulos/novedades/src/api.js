@@ -30,7 +30,8 @@ export async function api(req, env, ruta, c) {
     return json({ ok: true }, 200, { "set-cookie": cookieSesion("", 0) });
   }
 
-  if (!(await sesionValida(req, env))) return json({ error: "Su sesión venció. Entre de nuevo." }, 401);
+  // SESION_ADMIN lo pone el módulo de documentos cuando ya comprobó la sesión de su Administrador.
+  if (env.SESION_ADMIN !== true && !(await sesionValida(req, env))) return json({ error: "Su sesión venció. Entre de nuevo." }, 401);
 
   if (ruta === "/api/panel/yo") return json({ ok: true });
   if (ruta === "/api/panel/registro" && metodo === "GET") return json({ registro: await leerRegistro(env, 200) });

@@ -568,3 +568,18 @@ html[data-app="instalada"] .ent-inst { display: none; }
 .llenar[aria-invalid="true"] { border-color: var(--error); border-radius: 10px; }
 .reintentar { margin-top: 14px; }
 .edades .ayuda { margin: 0; }
+
+/* ---------- las dos partes del panel (99c) ---------- */
+.partes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(100% - 32px, 420px); box-sizing: border-box; margin: 12px auto 0; padding: 4px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--linea); }
+.partes[hidden] { display: none; }
+.partes a { display: grid; place-items: center; min-height: 44px; border-radius: 999px; color: var(--tinta); font: 700 15px/1 var(--f-tit); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.partes a[aria-current="page"] { background: var(--acento); color: #fff; }
+.partes a:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+body.en-requisitos { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.en-requisitos > main, body.en-requisitos .nav { display: none; }
+.marco-req { flex: 1; min-height: 0; width: 100%; margin-top: 8px; border: 0; }
+.marco-req[hidden] { display: none; }
+.quien-otro { display: grid; gap: 10px; margin-top: 12px; }
+.hola .btn-texto { justify-self: start; padding-left: 0; min-height: 44px; }
+.ver-ejemplos { justify-self: start; }
+.aviso-ejemplo { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF4D6; color: #5C4300; }

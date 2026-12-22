@@ -12,6 +12,7 @@ import { nuevaBase } from "./d1-local.mjs";
 const aqui = (r) => fileURLToPath(new URL(r, import.meta.url));
 const leer = (r) => fs.readFileSync(aqui(r), "utf8");
 const CONF = JSON.parse(leer("../clientes/youtravel/config.json"));
+CONF.panel.separar_ejemplos = false; // estas pruebas trabajan con nombres «(ejemplo)»; el filtro se prueba en ejemplos.test.mjs
 const CLAVE = "clave-de-prueba-1";
 
 const db = nuevaBase();

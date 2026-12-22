@@ -3,6 +3,7 @@
 #       .\demo.ps1 youtravel -Local -Url http://127.0.0.1:8787
 # Las contraseñas quedan en %USERPROFILE%\secretos\<cliente>-documentos-demo.txt (se reutilizan si ya existen).
 param([Parameter(Mandatory = $true)][string]$cliente, [Parameter(Mandatory = $true)][string]$Url, [switch]$Local)
+if ($cliente -eq "youtravel" -and -not $Local) { Write-Error "YouTravel ya trabaja con datos reales en esta base: este guion los BORRA. No se corre."; exit 1 }
 . (Join-Path $PSScriptRoot "scripts\comun.ps1")
 $node = Join-Path $PSScriptRoot "scripts\d1.mjs"
 $archivo = Join-Path $secretos "$cliente-documentos-demo.txt"

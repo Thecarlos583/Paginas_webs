@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { facturaDesdeViaje } from "../src/factura.js";
 
 const CONF = JSON.parse(fs.readFileSync(new URL("../clientes/youtravel/config.json", import.meta.url), "utf8"));
+CONF.panel.separar_ejemplos = false; // estas pruebas trabajan con nombres «(ejemplo)»; el filtro se prueba en ejemplos.test.mjs
 const cli = { id: 1, nombre: "Cliente de Ejemplo (ejemplo)", documento: "V-00000009", direccion: "", telefono: "" };
 
 const proforma = {

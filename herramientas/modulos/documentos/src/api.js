@@ -49,6 +49,8 @@ export async function api(req, env, ruta, conf) {
 
     if (ruta === "/api/admin/yo") return json({ usuario: yo, demo: await esDemo(db) });
 
+    if (metodo !== "GET") await protegerEjemplos(req, db, ruta);
+
     if (ruta === "/api/admin/documentos") {
       if (metodo === "GET") return await listarDocs(req, db, yo);
       if (metodo === "POST") return await nuevoDoc(req, db, yo);
@@ -81,7 +83,7 @@ export async function api(req, env, ruta, conf) {
       } catch (e) { throw comoAviso(e); }
     }
 
-    if (ruta === "/api/admin/pendientes" && metodo === "GET") return await verPendientes(db, yo);
+    if (ruta === "/api/admin/pendientes" && metodo === "GET") return await verPendientes(req, db, yo);
     if (ruta === "/api/admin/numeracion") {
       if (yo.rol !== "admin") throw new Aviso("Esta parte es solo para el administrador.", 403);
       if (metodo === "GET") return await verNumeracion(db, conf);
@@ -228,6 +230,35 @@ async function verRegistro(req, db) {
 
 /* ---------- sesión ---------- */
 
+export async function sesionAdmin(req, db) {
+  const yo = db && (await sesion(req, db));
+  return !!(yo && yo.rol === "admin");
+}
+
+/* ---------- ejemplos aparte ----------
+   Es un ejemplo lo que lleva «(ejemplo)» en el nombre del cliente. No se marca ni se cambia nada en la base:
+   solo se filtra. Las listas y los totales de siempre los dejan fuera y no se pueden tocar. */
+const ES_EJEMPLO = "(ejemplo)";
+const esEjemplo = (nombre) => String(nombre || "").toLowerCase().includes(ES_EJEMPLO);
+function filtroEjemplos(req, columna) {
+  if (!((CONF.get(req) || {}).panel || {}).separar_ejemplos) return "";
+  const solo = req && new URL(req.url).searchParams.get("ejemplos") === "1";
+  return ` AND ${columna} ${solo ? "" : "NOT "}LIKE '%${ES_EJEMPLO}%'`;
+}
+
+async function protegerEjemplos(req, db, ruta) {
+  if (!((CONF.get(req) || {}).panel || {}).separar_ejemplos) return;
+  let fila = null, m;
+  if ((m = ruta.match(/^\/api\/admin\/documentos\/(\d{1,9})(?:\/|$)/))) fila = await db.prepare("SELECT cliente_nombre AS n FROM documentos WHERE id = ?").bind(Number(m[1])).first();
+  else if ((m = ruta.match(/^\/api\/admin\/clientes\/(\d{1,9})$/))) fila = await db.prepare("SELECT nombre AS n FROM clientes WHERE id = ?").bind(Number(m[1])).first();
+  else if (ruta === "/api/admin/documentos") {
+    const d = await cuerpo(req.clone()).catch(() => ({}));
+    if (Number.isInteger(d.origen_id)) fila = await db.prepare("SELECT cliente_nombre AS n FROM documentos WHERE id = ?").bind(d.origen_id).first();
+    if (!(fila && esEjemplo(fila.n))) fila = { n: d.contenido && d.contenido.cliente && d.contenido.cliente.nombre };
+  }
+  if (fila && esEjemplo(fila.n)) throw new Aviso("Es un ejemplo: solo se puede mirar. Para trabajar, haga el documento con el nombre del cliente.", 409);
+}
+
 async function sesion(req, db) {
   const valor = leerCookie(req, COOKIE);
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(valor)) return null;
@@ -331,6 +362,7 @@ async function listarDocs(req, db, yo) {
     binds.push(`%${palabra}%`);
     donde += ` AND d.busqueda LIKE ?${binds.length}`;
   }
+  donde += filtroEjemplos(req, "d.cliente_nombre");
   binds.push(limite);
   const { results } = await db.prepare(
     `SELECT d.*, u.nombre AS asesor FROM documentos d LEFT JOIN usuarios u ON u.id = d.usuario_id
@@ -424,8 +456,9 @@ async function marcarViaje(req, db, yo, id) {
   return json({ ok: true, viaje: await viajeDe(db, yo, doc) });
 }
 
-async function verPendientes(db, yo) {
-  const { results } = await db.prepare(`SELECT ${CAMPOS_VIAJE} FROM documentos d WHERE ${PUEDE} ORDER BY d.creado DESC LIMIT 3000`).bind(yo.rol, yo.id).all();
+async function verPendientes(req, db, yo) {
+  const donde = PUEDE + filtroEjemplos(req, "d.cliente_nombre");
+  const { results } = await db.prepare(`SELECT ${CAMPOS_VIAJE} FROM documentos d WHERE ${donde} ORDER BY d.creado DESC LIMIT 3000`).bind(yo.rol, yo.id).all();
   const m = await db.prepare("SELECT cadena_id, estado FROM viajes").all();
   return json(pendientes(results.reverse(), new Map(m.results.map((x) => [x.cadena_id, x.estado])), hoyVE()));
 }
@@ -1049,6 +1082,7 @@ async function listarClientes(req, db, yo) {
     binds.push(`%${palabra}%`);
     donde += ` AND c.busqueda LIKE ?${binds.length}`;
   }
+  donde += filtroEjemplos(req, "c.nombre");
   const { results } = await db.prepare(
     `SELECT c.id, c.nombre, c.documento, c.telefono, c.correo, c.direccion, c.contacto, ${SALDO} AS saldo, ${CUANTOS} AS documentos
      FROM clientes c WHERE ${donde} ORDER BY c.actualizado DESC LIMIT 60`,
@@ -1137,7 +1171,7 @@ async function importarClientes(req, db, yo) {
 /* ---------- usuarios ---------- */
 
 async function cambiarClave(req, db, yo) {
-  if (yo.usuario === "demo" && (await esDemo(db))) throw new Aviso("En la demostración no se puede cambiar la contraseña.");
+  if (yo.usuario === "demo" && (await esDemo(db))) throw new Aviso("La contraseña de esta cuenta está fija. Pida el cambio a quien administra el panel.");
   const d = await cuerpo(req);
   const nueva = String(d.nueva || "");
   if ([...nueva].length < 8) throw new Aviso("La contraseña nueva debe tener al menos 8 caracteres.");

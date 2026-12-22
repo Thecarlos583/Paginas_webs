@@ -48,11 +48,8 @@ export async function panel(c, seguridad) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="${esc(col.tema || "#000")}">
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="/panel/manifest.webmanifest">
 <link rel="icon" href="${esc((c.iconos && c.iconos.favicon) || "/img/favicon-32.png")}" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${esc((c.iconos && c.iconos.apple) || "/img/favicon-180.png")}">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${esc(c.panel_nombre || "Panel")}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

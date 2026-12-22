@@ -1,7 +1,7 @@
 // Módulo de documentos (agencia de Carlos): /admin y /api/admin/ dentro del Worker de la web del cliente.
 // conDocumentos(config, siguiente) envuelve otro Worker (por ejemplo el de Novedades) sin cambiarlo:
 // lo que no es /admin ni /api/admin/ pasa tal cual al siguiente (o a los archivos de la web si no hay otro).
-import { api } from "./api.js";
+import { api, sesionAdmin } from "./api.js";
 import { archivo, manifiesto, panel, sw, VERSION } from "./panel.js";
 import { publico } from "./sitio.js";
 import { json } from "./util.js";
@@ -18,6 +18,13 @@ export function conDocumentos(conf, siguiente) {
       if (ruta === "/api/noticias" || ruta === "/api/suscribir") {
         const r = await publico(req, env, ruta, conf);
         if (r) return r;
+      }
+      // El panel de requisitos (del Worker de abajo) se abre dentro de este panel: la sesión de un Administrador
+      // de /admin vale también allí. Se revisa aquí, en el servidor; su contraseña de siempre sigue sirviendo.
+      if (siguiente && (ruta === "/api/novedades" || ruta.startsWith("/api/novedades/") || ruta.startsWith("/api/panel/"))) {
+        const origen = req.headers.get("origin");
+        const propio = !origen || origen === new URL(req.url).origin;
+        if (propio && (await sesionAdmin(req, env.DOCUMENTOS))) return siguiente.fetch(req, { ...env, SESION_ADMIN: true }, ctx);
       }
       if (!esApi && !esPanel) return siguiente ? siguiente.fetch(req, env, ctx) : env.ASSETS.fetch(req);
 

@@ -67,7 +67,15 @@ async function manejar(req, env, ctx) {
       }
 
       if (ruta === "/panel/" ) return Response.redirect(new URL("/panel", req.url).toString(), 301);
-      if (ruta === "/panel") return await panel(c, SEGURIDAD);
+      if (ruta === "/panel") {
+        const r = await panel(c, SEGURIDAD);
+        if (url.searchParams.get("dentro") !== "1") return r;
+        // Dentro del panel de documentos: solo el mismo dominio puede enmarcarlo y sin su cabecera.
+        const h = new Headers(r.headers);
+        h.set("x-frame-options", "SAMEORIGIN");
+        h.set("content-security-policy", h.get("content-security-policy").replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+        return new Response((await r.text()).replace("</head>", "<style>.cab,#instalar{display:none!important}</style></head>"), { status: r.status, headers: h });
+      }
       if (ruta === "/panel/manifest.webmanifest") return panelManifiesto(c);
       if (ruta === "/panel/sw.js") return panelSW();
 

@@ -95,6 +95,31 @@
   }
   function primerNombre(s) { return String(s || "").split(" ")[0]; }
 
+  /* ---------- quién está usando el panel ----------
+     Varias personas entran con la misma cuenta: el nombre se pregunta y se recuerda en este equipo. */
+  var CLAVE_PERSONA = "panel-persona";
+  function persona() { try { return localStorage.getItem(CLAVE_PERSONA) || ""; } catch (e) { return ""; } }
+  function olvidarPersona() { try { localStorage.removeItem(CLAVE_PERSONA); } catch (e) { /* nada */ } }
+  function elegirPersona(nombre) {
+    nombre = String(nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!nombre) return false;
+    try { localStorage.setItem(CLAVE_PERSONA, nombre); } catch (e) { return false; }
+    var p = nombre.split(" ");
+    recordarAsesor((CONF.panel.personas || []).indexOf(nombre) >= 0 && p.length === 2 ? p[1] + ", " + p[0] : nombre);
+    return true;
+  }
+  function preguntaPersona(listo) {
+    var otro = el("input", { class: "entrada", id: "persona-otro", autocomplete: "name", autocapitalize: "words", maxlength: "60", enterkeyhint: "done" });
+    var elegir = function (n) { if (elegirPersona(n)) listo(); else otro.focus(); };
+    return el("section", { class: "bloque quien" }, el("h2", { class: "sub", text: "¿Quién está usando el panel?" }),
+      el("div", { class: "inst-bot" }, (CONF.panel.personas || []).map(function (n) {
+        return el("button", { type: "button", class: "btn btn-borde", text: n, onclick: function () { elegir(n); } });
+      })),
+      el("form", { class: "quien-otro", novalidate: true, onsubmit: function (e) { e.preventDefault(); elegir(otro.value); } },
+        el("div", { class: "campo" }, el("label", { for: "persona-otro", text: "Otra persona: escriba su nombre" }), otro),
+        el("button", { type: "submit", class: "btn btn-marca", text: "Continuar" })));
+  }
+
   /* ---------- valores aceptados (99) ----------
      Solo la entrada: qué se puede escribir en cada casilla y qué se revisa antes de guardar. El servidor valida igual que siempre.
      inputmode="numeric" = número entero; inputmode="decimal" = monto. Ninguno acepta negativos ni letras. data-libre = no se toca.
@@ -313,6 +338,38 @@
     });
   }
 
+  // Dos partes: la facturación (todo lo de siempre) y el panel de requisitos, que va entero en un marco.
+  var tabs = null, marco = null, ultimaFacturacion = "#/";
+  function pintarPartes() {
+    var hay = !!(yo && yo.rol === "admin" && CONF.panel.requisitos), h = location.hash || "#/", req = hay && h === "#/requisitos";
+    if (!req && h !== "#/entrar") ultimaFacturacion = h;
+    if (hay && !tabs) {
+      tabs = el("nav", { class: "partes", "aria-label": "Partes del panel" },
+        el("a", { href: "#/", "data-parte": "fac", text: "Facturación", onclick: function (e) { e.preventDefault(); ir(ultimaFacturacion); } }),
+        el("a", { href: "#/requisitos", "data-parte": "req", text: "Requisitos" }));
+      app.parentNode.insertBefore(tabs, app);
+    }
+    if (tabs) {
+      tabs.hidden = !hay;
+      tabs.querySelectorAll("a").forEach(function (a) {
+        if ((a.getAttribute("data-parte") === "req") === req) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      });
+    }
+    // El marco se crea una vez y se esconde: lo que se estaba escribiendo allí no se pierde al cambiar de pestaña.
+    if (req && !marco) {
+      marco = el("iframe", { class: "marco-req", title: "Requisitos", src: CONF.panel.requisitos + "?dentro=1" });
+      marco.addEventListener("load", function () {
+        // Los enlaces a la web pública se abren aparte: dentro del marco no se ven.
+        try { marco.contentDocument.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (a && a.getAttribute("href").charAt(0) !== "#") { a.target = "_blank"; a.rel = "noopener"; } }, true); } catch (e) { /* nada */ }
+      });
+      app.parentNode.insertBefore(marco, app);
+    }
+    if (marco && !yo) { marco.remove(); marco = null; }
+    if (marco) marco.hidden = !req;
+    document.body.classList.toggle("en-requisitos", req);
+    return req;
+  }
+
   function pantalla(titulo, atras) {
     vaciar(app);
     var v = el("section", { class: "vista" });
@@ -322,6 +379,9 @@
     window.scrollTo(0, 0);
     return v;
   }
+
+  // Pone algo al final de la pantalla, después de lo que la vista agregue.
+  function alFinal(v, n) { setTimeout(function () { v.append(n); }, 0); }
 
   function cargando(v, txt) { var p = el("p", { class: "cargando", text: txt || "Cargando…" }); v.append(p); return p; }
 
@@ -333,6 +393,7 @@
     var h = location.hash || "#/";
     if (!yo && h !== "#/entrar") { location.replace("#/entrar"); return; }
     if (yo && h === "#/entrar") { location.replace("#/"); return; }
+    if (pintarPartes()) { pintarNav("#/"); vaciar(app); return; }
     var m;
     if ((m = h.match(/^#\/facturas\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturasDe(Number(m[1])); }
     if ((m = h.match(/^#\/factura\/(servicio|fee)\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaDe("factura_" + m[1], Number(m[2])); }
@@ -348,6 +409,7 @@
     if ((m = h.match(/^#\/doc\/(\d+)\/editar$/))) return vEditorDe(Number(m[1]));
     if ((m = h.match(/^#\/doc\/(\d+)$/))) return vDoc(Number(m[1]));
     if (h === "#/clientes") return vClientes();
+    if (h === "#/ejemplos" && CONF.panel.separar_ejemplos) return vEjemplos();
     if ((m = h.match(/^#\/cliente\/(\d+)$/))) return vCliente(Number(m[1]));
     if (h === "#/ajustes") return vAjustes();
     var web = CONF.secciones || {};
@@ -440,8 +502,11 @@
 
   function vInicio() {
     var v = pantalla();
-    v.append(el("div", { class: "hola" }, el("h1", { class: "tit", text: saludo() + ", " + primerNombre(yo.nombre) }),
-      el("p", { class: "linea", text: yo.rol === "admin" ? "Usted ve todos los documentos de la agencia." : "Aquí ve los documentos que usted hace." })));
+    var quien = CONF.panel.personas ? persona() : sinNota(yo.nombre);
+    v.append(el("div", { class: "hola" }, el("h1", { class: "tit", text: saludo() + (quien ? ", " + primerNombre(quien) : "") }),
+      el("p", { class: "linea", text: yo.rol === "admin" ? "Usted ve todos los documentos de la agencia." : "Aquí ve los documentos que usted hace." }),
+      quien && CONF.panel.personas ? el("button", { type: "button", class: "btn-texto", text: "Cambiar de persona", onclick: function () { olvidarPersona(); pintar(); } }) : null));
+    if (!quien) v.append(preguntaPersona(pintar));
     v.append(el("div", { class: "nuevos" },
       el("a", { class: "nuevo nuevo-cot", href: "#/nuevo/cotizacion" },
         el("span", { class: "nuevo-ico", icono: "mas" }), el("span", { class: "nuevo-txt" }, el("strong", { text: NUEVO.cotizacion }), el("span", { text: "Paquetes y boletos" }))),
@@ -456,7 +521,7 @@
           // En pestaña aparte: el panel queda abierto, y en la aplicación instalada la web sale con su botón para cerrar y volver.
           web ? el("a", { class: "btn btn-borde", href: web, target: "_blank", rel: "noopener", text: "Ver mi web" }) : null,
           web && CONF.panel.web_app ? el("button", { type: "button", class: "btn btn-borde", text: "Enviar la app a mis clientes", onclick: enviarApp }) : null,
-          admin && sec.noticias ? el("a", { class: "btn btn-borde", href: "#/noticias", text: "Noticias" }) : null,
+          admin && sec.noticias && !CONF.panel.requisitos ? el("a", { class: "btn btn-borde", href: "#/noticias", text: "Noticias" }) : null,
           admin && sec.boletin ? el("a", { class: "btn btn-borde", href: "#/suscriptores", text: "Suscriptores" }) : null)));
     }
     var pend = el("div", { class: "pendientes" });
@@ -491,6 +556,25 @@
     cargar("");
   }
 
+  /* ---------- ejemplos, aparte de lo real ---------- */
+
+  function esEjemplo(nombre) { return !!CONF.panel.separar_ejemplos && /\(ejemplo\)/i.test(nombre || ""); }
+  function enlaceEjemplos() {
+    return CONF.panel.separar_ejemplos ? el("a", { class: "btn btn-suave ver-ejemplos", href: "#/ejemplos", text: "Ver ejemplos" }) : null;
+  }
+  function vEjemplos() {
+    var v = pantalla("Ejemplos", ["#/documentos", "Documentos"]);
+    var docs = el("div"), cli = el("div");
+    v.append(el("p", { class: "aviso-ejemplo", text: "Datos inventados para aprender a usar el panel. Solo se miran: no suman en los saldos ni gastan numeración." }),
+      el("h2", { class: "sub", text: "Documentos de ejemplo" }), docs, el("h2", { class: "sub", text: "Clientes de ejemplo" }), cli);
+    cargando(docs); cargando(cli);
+    api("documentos?ejemplos=1&limite=100").then(function (d) { listaDocs(docs, d.documentos, "No hay documentos de ejemplo."); }).catch(function (e) { vaciar(docs).append(error(e.message)); });
+    api("clientes?ejemplos=1").then(function (d) {
+      vaciar(cli);
+      cli.append(el("div", { class: "lista" }, d.clientes.map(function (c) { return el("a", { class: "fd", href: "#/cliente/" + c.id }, el("span", { class: "fd-cli", text: c.nombre })); })));
+    }).catch(function (e) { vaciar(cli).append(error(e.message)); });
+  }
+
   /* ---------- todos los documentos ---------- */
 
   function vDocumentos() {
@@ -506,6 +590,7 @@
       } }));
     });
     v.append(buscador("Cliente, número o destino", function (x) { q = x; cargar(); }), filtros, res);
+    if (enlaceEjemplos()) v.append(enlaceEjemplos());
     function cargar() {
       vaciar(res); cargando(res);
       api("documentos?limite=100" + (tipo ? "&tipo=" + tipo : "") + (q ? "&q=" + encodeURIComponent(q) : "")).then(function (d) {
@@ -2820,6 +2905,7 @@
   function vClientes() {
     var v = pantalla("Clientes");
     var res = el("div");
+    if (enlaceEjemplos()) alFinal(v, enlaceEjemplos());
     v.append(el("p", { class: "linea", text: "Se guardan solos al hacer un documento." }),
       yo.rol === "admin" ? el("button", { type: "button", class: "btn btn-borde", onclick: function () { dlgImportar(function () { cargar(""); }); } }, el("span", { text: "Importar desde Excel o CSV" })) : null,
       buscador("Nombre, cédula o teléfono", cargar), res);
@@ -3129,7 +3215,7 @@
   function vAjustes() {
     var v = pantalla("Ajustes");
     v.append(el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Su cuenta" }),
-      el("p", { class: "linea" }, el("strong", { text: yo.nombre }), "  ", el("span", { class: "rol", text: yo.rol === "admin" ? "Administrador" : "Asesor" })),
+      el("p", { class: "linea" }, el("strong", { text: persona() || sinNota(yo.nombre) }), "  ", el("span", { class: "rol", text: yo.rol === "admin" ? "Administrador" : "Asesor" })),
       el("p", { class: "ayuda", text: "Usuario: " + yo.usuario }),
       el("button", { type: "button", class: "btn btn-borde", text: "Cambiar mi contraseña", onclick: dlgClave })));
 
@@ -3237,7 +3323,7 @@
     v.append(inst);
 
     v.append(el("button", { type: "button", class: "btn btn-suave", text: "Salir del panel", onclick: function () {
-      api("salir", { method: "POST", body: {} }).catch(function () { /* igual sale */ }).then(function () { yo = null; ir("#/entrar"); });
+      api("salir", { method: "POST", body: {} }).catch(function () { /* igual sale */ }).then(function () { yo = null; olvidarPersona(); ir("#/entrar"); });
     } }));
   }
 
@@ -3452,14 +3538,14 @@
   function iniciar() {
     return api("yo").then(function (d) {
       yo = d.usuario; demo = !!d.demo;
-      document.getElementById("demo").hidden = !demo;
+      document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo;
       if (location.hash === "#/") pintar(); else location.replace("#/");
     });
   }
 
   window.addEventListener("hashchange", pintar);
   fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { versionNueva(r); return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo; }
+    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo; }
     pintar();
   }, function () {
     vaciar(app).append(error("Sin conexión. Vuelva a intentarlo."), el("button", { type: "button", class: "btn btn-marca reintentar", text: "Reintentar", onclick: function () { location.reload(); } }));

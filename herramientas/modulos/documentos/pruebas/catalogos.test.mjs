@@ -9,6 +9,7 @@ import { limpiarContenido } from "../src/contenido.js";
 import { nuevaBase } from "./d1-local.mjs";
 
 const CONF = JSON.parse(fs.readFileSync(new URL("../clientes/youtravel/config.json", import.meta.url), "utf8"));
+CONF.panel.separar_ejemplos = false; // estas pruebas trabajan con nombres «(ejemplo)»; el filtro se prueba en ejemplos.test.mjs
 const CLAVE = "clave-de-prueba-1";
 const db = nuevaBase();
 const env = { DOCUMENTOS: db };
