@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel 99g («Suscríbase» en el menú)
+- Publicado (web 99g-20261222-1703) y verificado en el dominio. «Suscríbase» en el menú de computadora y del teléfono abre la ventana de suscripción que ya existía, con el cursor en el correo. El formulario y su envío no cambiaron. Entre 1100 y 1279 px el menú va más junto para que quede en una línea.
+- Probado en local (no en producción): una suscripción llega a la tabla de Suscriptores; las pruebas de noticias y boletín pasan (8 de 8). El 48zs del panel y el 99 siguen en línea.
+- La misma ventana sigue saliendo sola una vez por visitante a los 12 segundos, como antes. Regreso: etiqueta `antes-99g`. Generador: copias previas en `herramientas/agencias/respaldos/antes-99g-*`.
+
 ## 22-12-2026: YouTravel panel, 48zs fase 1 (impresión de la factura preimpresa)
 - Publicado y verificado en el dominio (panel 48zs-20261222-1659, visto a las 17:02): el PDF de «Papel preimpreso» es tamaño carta con la media carta adentro, al centro; una sola hoja y «Monto Total Bs.» completa. «Ajustes de impresión» tiene «Por dónde entra la hoja». Los desplazamientos viejos de cada equipo vuelven a 0. Símbolos de boletos salen como guion. Además: el número de control de 6 cifras ya no se parte en dos renglones. 71 pruebas en verde; probado en local con datos inventados (1 y 3 pasajeros, y cargos). Regreso: etiqueta `antes-48zs`.
 - Al imprimir: papel **Carta**, escala 100 %, aunque la hoja sea de media carta. Falta que Patricia pruebe en su impresora.
