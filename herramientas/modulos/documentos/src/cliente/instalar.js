@@ -4,14 +4,16 @@
      data-sw      service worker, junto a este archivo  data-alcance  su alcance (opcional)
      data-icono   ícono que sale en la guía          data-texto   texto para compartir
      data-nota    línea extra al final de la guía (opcional)
+     data-qr      SVG del código QR que se muestra en computadora (opcional)
    En la página:
-     [data-app-instalar]   botón: solo se ve donde de verdad se puede instalar
+     [data-app-instalar]   botón «Instalar aplicación»: instala o abre la guía ahí mismo
      [data-app-compartir]  botón: hoja de compartir del teléfono, o WhatsApp si no existe
-     [data-app-copiar]     botón: copia el enlace
      [data-app-guia]       aquí se dibuja la guía del iPhone
-     [data-app-selector]   selector iPhone / Android / Computadora, con sus pasos (la usa la página /app).
-                           Si se crea después de cargar la página: InstalarApp.selector(nodo)
-   El estado queda en <html data-app="…">: puede, iphone, interno, instalada o no. */
+     [data-app-selector]   pantalla de instalación según el aparato (la usa la página /app): en teléfono solo el botón
+                           o la guía; en computadora, el botón y el QR. Si se crea después: InstalarApp.selector(nodo)
+   En teléfono, los enlaces a la página /app instalan o abren la guía sin salir de la página.
+   El estado queda en <html data-app="…">: puede, iphone, interno (iPhone dentro de otra aplicación), android (sin
+   aviso de Chrome), chrome (Android dentro de otra aplicación), instalada o no (computadora sin aviso). */
 (function () {
   "use strict";
   var raiz = document.documentElement, yo = document.currentScript, D = (yo && yo.dataset) || {};
@@ -23,6 +25,10 @@
   var esSafari = esIOS && /Version\//.test(ua) && /Safari\//.test(ua) &&
     !/CriOS|FxiOS|EdgiOS|EdgA|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|Pinterest|LinkedInApp/.test(ua);
 
+  var esAndroid = !esIOS && /Android/.test(ua);
+  var enOtra = esAndroid && /; wv\)|Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp/.test(ua);
+  var MIO = esIOS ? "iphone" : esAndroid ? "android" : "pc";
+
   function comoApp() {
     return navigator.standalone === true || ["standalone", "minimal-ui", "fullscreen", "window-controls-overlay"].some(function (m) {
       return window.matchMedia && matchMedia("(display-mode: " + m + ")").matches;
@@ -31,7 +37,8 @@
   function estado() {
     if (comoApp()) return "instalada";
     if (esIOS) return esSafari ? "iphone" : "interno";
-    return aviso ? "puede" : "no";
+    if (enOtra) return "chrome";
+    return aviso ? "puede" : esAndroid ? "android" : "no";
   }
   function pintar(fijo) { raiz.setAttribute("data-app", fijo || estado()); }
 
@@ -70,54 +77,63 @@
     ["Baje y toque <strong>Añadir a pantalla de inicio</strong>.", "En algunos teléfonos dice «Agregar a inicio»."],
     ["Toque <strong>Añadir</strong>, arriba a la derecha.", "También puede decir «Agregar»."],
   ];
-  function guia() {
-    var dib = dibujos();
-    return '<ol class="ia-pasos">' + PASOS.map(function (p, i) {
-      return '<li class="ia-paso">' + dib[i] + '<p><b class="ia-n" aria-hidden="true">' + (i + 1) + "</b><span>" + p[0] + "<small>" + p[1] + "</small></span></p></li>";
+  function guia(dib, pasos) {
+    dib = dib || dibujos();
+    return '<ol class="ia-pasos">' + (pasos || PASOS).map(function (p, i) {
+      return '<li class="ia-paso">' + dib[i] + '<p><b class="ia-n" aria-hidden="true">' + (i + 1) + "</b><span>" + p[0] + (p[1] ? "<small>" + p[1] + "</small>" : "") + "</span></p></li>";
     }).join("") + "</ol>";
   }
 
-  /* ---------- selector de dispositivo ---------- */
-  var DISPOSITIVOS = [["iphone", "iPhone"], ["android", "Android"], ["pc", "Computadora"]];
-  var MIO = esIOS ? "iphone" : /Android/.test(ua) ? "android" : "pc";
-  var MENU = {
-    android: ["Abra esta página en <strong>Chrome</strong>.", "Toque el menú (los tres puntos de arriba).",
-      "Toque <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong> y confirme."],
-    pc: ["Abra esta página en <strong>Chrome</strong> o <strong>Edge</strong>.", "Abra el menú (los tres puntos de arriba).",
-      "Elija <strong>Instalar</strong> (en Edge está en <strong>Aplicaciones</strong>) y confirme."],
-  };
-  function lista(d) { return '<ol class="ia-lista">' + MENU[d].map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>"; }
-  function contenido(d) {
-    var otro = '<p class="ia-txt">Para instalarla en ese equipo, copie el enlace y ábralo allí.</p>';
+  /* ---------- la guía de Android, dibujada ---------- */
+  function dibujosAndroid() {
+    var dir = esc(corto());
+    var caja = '<svg viewBox="0 0 320 84" aria-hidden="true"><rect class="ia-p" x=".75" y=".75" width="318.5" height="103" rx="20"/>';
+    var puntos = '<g class="ia-pt"><circle cx="292" cy="28" r="2.6"/><circle cx="292" cy="37" r="2.6"/><circle cx="292" cy="46" r="2.6"/></g>';
+    return [
+      // 1. La dirección escrita en Chrome
+      caja + '<path class="ia-l" d="M24 17h40"/><rect class="ia-m" x="12" y="32" width="296" height="40" rx="20"/><text class="ia-x" x="160" y="57" text-anchor="middle"' +
+      (dir.length > 34 ? ' textLength="268" lengthAdjust="spacingAndGlyphs"' : "") + ">" + dir + "</text></svg>",
+      // 2. Los tres puntos, arriba a la derecha
+      caja + '<rect class="ia-r" x="16" y="21" width="244" height="32" rx="16"/><path class="ia-l" d="M34 37h120"/><circle class="ia-m" cx="292" cy="37" r="20"/>' + puntos +
+      '<path class="ia-f" d="M12 66h296"/></svg>',
+      // 3. El menú con «Instalar aplicación» marcado
+      caja + '<path class="ia-l" d="M24 16h112"/><path class="ia-f" d="M12 28h296"/><rect class="ia-m" x="10" y="33" width="300" height="36" rx="12"/><text class="ia-x" x="24" y="56">Instalar aplicación</text>' +
+      '<g class="ia-i" transform="translate(290 51)"><path d="M0 -8V4M-5 -1 0 4 5 -1M-7 8H7"/></g><path class="ia-l" d="M24 80h88"/></svg>',
+    ];
+  }
+  var PASOS_ANDROID = [
+    ["Abra esta página en <strong>Chrome</strong>.", ""],
+    ["Toque el menú: los <strong>tres puntos</strong> de arriba.", ""],
+    ["Toque <strong>Instalar aplicación</strong> y confirme.", "También puede decir «Añadir a pantalla de inicio»."],
+  ];
+
+  /* ---------- pantalla de instalación, según el aparato ---------- */
+  var EN_SAFARI = "Toque los <strong>tres puntos</strong> y elija <strong>Abrir en Safari</strong>.";
+  function corto() { return enlace.replace(/^https?:\/\//, "").replace(/\/$/, ""); }
+  function boton() { return '<button type="button" class="ia-btn ia-grande" data-app-instalar>Instalar aplicación</button>'; }
+  function guiaAndroid() { return guia(dibujosAndroid(), PASOS_ANDROID); }
+  function aChrome() {
+    var u = new URL(enlace, location.href);
+    return '<a class="ia-btn ia-grande" href="intent://' + esc(u.host + u.pathname) + "#Intent;scheme=" + u.protocol.slice(0, -1) +
+      ";package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(u.href) + ';end">Abrir en Chrome</a>';
+  }
+  function contenido() {
     var ya = '<p class="ia-si-ya">Ya la tiene instalada en este equipo.</p>';
-    if (d === "iphone") {
-      if (d !== MIO) return otro + guia() + copia();
-      if (!esSafari) return '<p class="ia-txt">Desde aquí el iPhone no permite instalar. Copie el enlace, péguelo en Safari y siga estos pasos.</p>' + copia() + guia();
-      return ya + '<p class="ia-txt">En Safari, siga estos tres pasos.</p>' + guia();
+    if (MIO === "iphone") return ya + (esSafari ? boton() : '<p class="ia-txt">' + EN_SAFARI + "</p>");
+    if (MIO === "android") {
+      if (enOtra) return ya + aChrome();
+      return ya + '<div class="ia-si-puede">' + boton() + '</div><div class="ia-si-no">' + guiaAndroid() + "</div>";
     }
-    if (d !== MIO) return otro + lista(d) + copia();
-    return ya + '<button type="button" class="ia-btn" data-app-instalar>Instalar aplicación</button>' +
-      '<p class="ia-txt ia-si-puede">Toque el botón y confirme.</p><div class="ia-si-no">' + lista(d) + copia() + "</div>";
+    return ya + '<div class="ia-si-puede">' + boton() + "</div>" +
+      '<div class="ia-si-no"><p class="ia-txt">En Chrome o Edge, abra el menú (los tres puntos) y elija <strong>Instalar</strong>.</p></div>' +
+      (D.qr ? '<figure class="ia-qr"><img src="' + esc(url(D.qr)) + '" width="220" height="220" alt="Código QR de ' + esc(corto()) + '"><figcaption>Escanéelo con su teléfono.</figcaption></figure>' : "");
   }
   function selector(nodo) {
-    if (!nodo || nodo.firstElementChild && nodo.querySelector(".ia-seg")) return;
-    var grupo = "ia-disp" + (++cuantos);
+    if (!nodo || nodo.querySelector(".ia-panel")) return;
     nodo.classList.add("ia-sel");
-    nodo.innerHTML = '<fieldset class="ia-seg"><legend class="ia-oculto">Elija su dispositivo</legend><span class="ia-ind" aria-hidden="true"></span>' +
-      DISPOSITIVOS.map(function (d) { return '<label><input type="radio" name="' + grupo + '" value="' + d[0] + '"><span>' + d[1] + "</span></label>"; }).join("") + "</fieldset>" +
-      DISPOSITIVOS.map(function (d) { return '<div class="ia-panel' + (d[0] === MIO ? " ia-mio" : "") + '" data-disp="' + d[0] + '" hidden>' + contenido(d[0]) + "</div>"; }).join("") +
-      (D.nota ? '<p class="ia-nota">' + esc(D.nota) + "</p>" : "");
-    var seg = nodo.querySelector(".ia-seg");
-    function elegir(v) {
-      DISPOSITIVOS.forEach(function (d, i) {
-        if (d[0] !== v) return;
-        seg.style.setProperty("--ia-i", i);
-        seg.querySelectorAll("input")[i].checked = true;
-      });
-      Array.prototype.forEach.call(nodo.querySelectorAll(".ia-panel"), function (p) { p.hidden = p.getAttribute("data-disp") !== v; });
-    }
-    seg.addEventListener("change", function (ev) { elegir(ev.target.value); });
-    elegir(MIO);
+    nodo.innerHTML = '<div class="ia-panel" data-disp="' + MIO + '">' + contenido() + "</div>" + (D.nota ? '<p class="ia-nota">' + esc(D.nota) + "</p>" : "");
+    var img = nodo.querySelector(".ia-qr img");
+    if (img) img.addEventListener("error", function () { img.parentNode.remove(); });
   }
 
   /* ---------- ventana ---------- */
@@ -132,14 +148,10 @@
     if (d.showModal) d.showModal(); else d.setAttribute("open", "");
     return d;
   }
-  function copia() { return '<button type="button" class="ia-btn ia-btn-suave" data-app-copiar>Copiar el enlace</button>'; }
   function abrirGuia() {
     ventana("Instalar en su " + (esIPad ? "iPad" : "iPhone"), guia() + (D.nota ? '<p class="ia-nota">' + esc(D.nota) + "</p>" : ""));
   }
-  function abrirInterno() {
-    ventana("Ábrala en Safari para instalarla", '<p class="ia-txt">Desde aquí el iPhone no permite instalar aplicaciones. Copie el enlace, abra Safari y péguelo en la barra de arriba.</p>' +
-      '<p class="ia-url">' + esc(enlace.replace(/^https?:\/\//, "")) + "</p>" + copia());
-  }
+  function abrirInterno() { ventana("Ábrala en Safari para instalarla", '<p class="ia-txt">' + EN_SAFARI + "</p>"); }
 
   function decir(t) {
     var n = document.querySelector(".ia-nota-flota");
@@ -154,6 +166,9 @@
     var e = estado();
     if (e === "iphone") return abrirGuia();
     if (e === "interno") return abrirInterno();
+    if (e === "chrome") return ventana("Ábrala en Chrome para instalarla", aChrome());
+    if (e === "android") return ventana("Instalar en su teléfono", guiaAndroid());
+    if (e === "instalada") return decir("Ya la tiene instalada.");
     if (!aviso) return;
     var a = aviso; aviso = null;
     a.prompt();
@@ -165,26 +180,25 @@
     } else porWhatsApp();
   }
   function porWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent(texto + " " + enlace), "_blank", "noopener"); }
-  function copiar() {
-    var listo = function () { decir("Enlace copiado."); };
-    var aMano = function () {
-      var t = document.createElement("textarea"); t.value = enlace; t.setAttribute("readonly", ""); t.className = "ia-fuera";
-      (document.querySelector("dialog.ia-dlg[open]") || document.body).appendChild(t); t.select();
-      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* nada */ }
-      t.remove(); ok ? listo() : decir("Copie esta dirección: " + enlace);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enlace).then(listo, aMano); else aMano();
-  }
-
   addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); aviso = ev; pintar(); });
   addEventListener("appinstalled", function () { aviso = null; pintar("instalada"); decir("Listo. La aplicación quedó instalada."); });
+  function ruta(x) { return x.replace(/(index\.html)?\/?$/, ""); }
   document.addEventListener("click", function (ev) {
-    var b = ev.target.closest && ev.target.closest("[data-app-instalar],[data-app-compartir],[data-app-copiar]");
-    if (!b) return;
-    ev.preventDefault();
-    if (b.hasAttribute("data-app-instalar")) instalar();
-    else if (b.hasAttribute("data-app-compartir")) compartir();
-    else copiar();
+    if (!ev.target.closest) return;
+    var b = ev.target.closest("[data-app-instalar],[data-app-compartir]");
+    if (b) {
+      ev.preventDefault();
+      if (b.hasAttribute("data-app-instalar")) instalar(); else compartir();
+      return;
+    }
+    // En teléfono, «Descargar la aplicación» instala ahí mismo en vez de llevar a otra página
+    var a = MIO !== "pc" && ev.target.closest("a[href]");
+    if (!a) return;
+    var app = ruta(new URL(url("app")).pathname);
+    if (/\/app$/.test(app) && a.host === location.host && ruta(a.pathname) === app && ruta(location.pathname) !== app) {
+      ev.preventDefault();
+      instalar();
+    }
   });
   if (window.matchMedia) {
     var mq = matchMedia("(display-mode: standalone)");

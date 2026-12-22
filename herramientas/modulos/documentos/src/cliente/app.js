@@ -3318,7 +3318,9 @@
     }
 
     var inst = el("section", { class: "bloque" }, el("h2", { class: "sub", text: "Tenerlo en la pantalla de inicio" }));
-    inst.append(selectorApp(), el("div", { class: "inst-bot" },
+    inst.append(selectorApp());
+    // En el teléfono solo va el botón de instalar; compartir queda para la computadora.
+    if (!/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) inst.append(el("div", { class: "inst-bot" },
       el("button", { type: "button", class: "btn btn-suave", "data-app-compartir": true, text: "Compartir esta aplicación" })));
     v.append(inst);
 

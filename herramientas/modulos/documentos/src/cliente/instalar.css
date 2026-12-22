@@ -4,9 +4,9 @@
   --ia-acento: #1f5fbf; --ia-sobre-acento: #fff; --ia-letra: system-ui, "Segoe UI", sans-serif; --ia-letra-tit: var(--ia-letra); --ia-radio: 14px;
 }
 /* El botón solo existe donde se puede instalar */
-html:not([data-app="puede"]):not([data-app="iphone"]):not([data-app="interno"]) [data-app-instalar] { display: none !important; }
+html:not([data-app]) [data-app-instalar], html[data-app="no"] [data-app-instalar], html[data-app="instalada"] [data-app-instalar] { display: none !important; }
 
-.ia-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--ia-radio); background: var(--ia-acento); color: var(--ia-sobre-acento); font: 700 16px/1.2 var(--ia-letra-tit); text-decoration: none; cursor: pointer; transition: transform .14s ease-out; -webkit-tap-highlight-color: transparent; }
+.ia-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--ia-radio); background: var(--ia-acento); color: var(--ia-sobre-acento); font: 700 16px/1.2 var(--ia-letra-tit); text-align: center; text-decoration: none; cursor: pointer; transition: transform .14s ease-out; -webkit-tap-highlight-color: transparent; }
 .ia-btn:active { transform: scale(.975); }
 .ia-btn-suave { background: transparent; color: var(--ia-tinta); box-shadow: inset 0 0 0 1.5px var(--ia-tinta); }
 .ia-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -38,6 +38,7 @@ html:not([data-app="puede"]):not([data-app="iphone"]):not([data-app="interno"]) 
 .ia-f { fill: none; stroke: var(--ia-linea); stroke-width: 1; }
 .ia-t { fill: none; stroke: var(--ia-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .ia-m { fill: var(--ia-acento); }
+.ia-pt { fill: var(--ia-sobre-acento); }
 .ia-i { fill: none; stroke: var(--ia-sobre-acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ia-x { font: 600 14px var(--ia-letra-tit); fill: var(--ia-sobre-acento); }
 .ia-xb { font-size: 14px; font-weight: 700; }
@@ -61,26 +62,17 @@ html:not([data-app="puede"]):not([data-app="iphone"]):not([data-app="interno"]) 
 }
 @media (prefers-reduced-motion: reduce) { .ia-dlg[open], .ia-dlg[open]::backdrop { animation: none; } .ia-btn, .ia-nota-flota { transition: none; } }
 
-/* Selector de dispositivo: tarjeta propia, así se lee sobre cualquier fondo */
+/* Pantalla de instalación: tarjeta propia, así se lee sobre cualquier fondo */
 .ia-sel { display: grid; gap: 14px; width: 100%; max-width: 440px; box-sizing: border-box; padding: 14px; border-radius: 22px; background: var(--ia-papel); color: var(--ia-tinta); font: 400 16px/1.45 var(--ia-letra); text-align: left; }
-.ia-seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 4px; border: 0; min-width: 0; border-radius: 999px; background: var(--ia-relleno); }
-.ia-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: var(--ia-acento); transform: translateX(calc(var(--ia-i, 0) * 100%)); transition: transform .24s cubic-bezier(.22, .8, .3, 1); }
-.ia-seg label { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ia-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.ia-seg label span { position: relative; pointer-events: none; font: 700 clamp(11.5px, 3.2vw, 14.5px)/1.2 var(--ia-letra-tit); color: var(--ia-tinta); transition: color .2s ease-out; }
-.ia-seg input:checked + span { color: var(--ia-sobre-acento); }
-.ia-seg label:focus-within { outline: 2px solid var(--ia-acento); outline-offset: 2px; }
 .ia-panel { display: grid; gap: 12px; }
-.ia-panel[hidden] { display: none; }
 .ia-panel p, .ia-sel .ia-nota { margin: 0; color: var(--ia-tinta); }
-.ia-sel .ia-lista { list-style: decimal; margin: 0; padding: 0 0 0 22px; display: grid; gap: 8px; }
 .ia-sel.ia-sel .ia-btn-suave { background: transparent; color: var(--ia-tinta); box-shadow: inset 0 0 0 1.5px var(--ia-tinta); }
+.ia-grande { width: 100%; box-sizing: border-box; min-height: 60px; font-size: 18px; }
+.ia-qr { display: grid; justify-items: center; gap: 8px; margin: 0; }
+.ia-qr img { display: block; width: min(100%, 220px); height: auto; border-radius: 14px; background: #fff; }
+.ia-qr figcaption { font-weight: 600; text-align: center; }
 .ia-si-ya, .ia-si-no, .ia-si-puede { display: none; }
-.ia-panel .ia-si-puede { display: none; }
-.ia-si-no { gap: 12px; }
-html[data-app="puede"] .ia-panel .ia-si-puede { display: block; }
-html[data-app="no"] .ia-si-no { display: grid; }
-html[data-app="instalada"] .ia-mio > * { display: none; }
-html[data-app="instalada"] .ia-panel.ia-mio .ia-si-ya { display: block; }
-.ia-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .ia-ind, .ia-seg label span { transition: none; } }
+html[data-app="puede"] .ia-si-puede { display: grid; }
+html[data-app="android"] .ia-si-no, html[data-app="no"] .ia-si-no { display: grid; gap: 12px; }
+html[data-app="instalada"] .ia-panel > :not(.ia-qr) { display: none; }
+html[data-app="instalada"] .ia-panel > .ia-si-ya { display: block; }
