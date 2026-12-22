@@ -62,7 +62,7 @@
 
 ## 22-12-2026: Posada El Manantial, fotos y videos nuevos de la clienta
 - Hecho: en Habitaciones, bloque «Más fotos de las habitaciones» (3 fotos y 2 videos sin audio ni metadatos), sin asignarlas a ningún nombre; una foto más en La posada y dos en Celebraciones (sin la franja de fecha). No se publicaron la foto nocturna con personas ni la del nombre de la quinceañera. Preguntas para ella en `Descargas/preguntas-ana-virginia.md` y `.jpg`. Regreso: etiqueta `antes-manantial-fotos-2`.
-- Falta: que ella responda las preguntas.
+- Falta: subir el zip a Netlify (el sitio está en la cuenta de ella; la sesión abierta de Chrome es la de Carlos y no tiene acceso) y que ella responda las preguntas.
 
 ## 21-12-2026: Posada El Manantial, publicada en Netlify
 - Hecho: en línea en https://posada-el-manantial.netlify.app (cuenta de la clienta; responde 200, vistas previas privadas).
