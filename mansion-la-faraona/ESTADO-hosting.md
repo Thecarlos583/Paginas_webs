@@ -88,5 +88,6 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - Las fotos apaisadas piden la versión grande según su caja (`pide()` en faraona.py). Fotos y videos con ?v=15, sin metadatos, H.264 con faststart.
 - No se usaron: IMG_9146 (collage con letras y caras), IMG_9078 (el flyer tapa todas las fotos), y de IMG_8900 la boda y de IMG_9080 los brindis (no se sabe si son del lugar).
 - Regresar: etiqueta antes-de-material-nuevo.
-- GitHub Pages: publicado. En mansionlafaraona.com: PENDIENTE, sigue en ?v=13. cPanel pidió iniciar sesión de nuevo («Su dirección IP ha cambiado»).
-- Para subirlo: respaldar public_html como `respaldo-web-22-12-antes-105.zip`, subir `parte-105-1.zip` a `parte-105-7.zip` (Descargas\faraona-hosting) a la carpeta home y extraerlas en ese orden sobre public_html (las páginas van en la 7), sin borrar nada ni tocar .htaccess. Comprobar los 217 archivos de `lista-105.txt`, sin 404, /login y /miembros.
+- GitHub Pages: publicado. En mansionlafaraona.com: PUBLICADO el 22-12-2026 (incluye también el cambio 104). Sirve ?v=15.
+- Respaldo previo en la carpeta home del hosting: `respaldo-web-22-12-antes-105.zip` (215 MB, public_html completo). Partes 1 a 7 extraídas sobre public_html, sin borrar nada ni tocar .htaccess.
+- Comprobado en el dominio: los 217 archivos de `lista-105.txt` idénticos a la copia local, 224 fotos, videos y páginas enlazadas sin 404, /login y /miembros responden, y Inicio, Instalaciones, Hospedaje, Eventos y Galería sin errores ni desborde a 375 y 1440 px. Sin probar en teléfono real.
