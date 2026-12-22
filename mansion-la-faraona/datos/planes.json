@@ -25,8 +25,8 @@
       "unidad": "por adulto",
       "tabla": {"columnas": ["Precio"], "filas": [["Adulto", 12]]},
       "condiciones": ["Niños de 3 a 8 años: 50 % del precio del plan del adulto.", "Prohibido el pase de comidas y bebidas sin la autorización de la empresa."],
-      "foto": "piscina-semiolimpica",
-      "fotos": ["piscina-semiolimpica", "piscina-tumbonas", "sala-pool", "piscina-jardin"],
+      "foto": "piscina-churuatas",
+      "fotos": ["piscina-churuatas", "piscina-tumbonas", "sala-pool", "piscina-jardin"],
       "video": "dia-piscina",
       "cotizar": "fullday"
     },
