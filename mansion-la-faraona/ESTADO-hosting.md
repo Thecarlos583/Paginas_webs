@@ -64,3 +64,10 @@ Falta: que el Sr. Richard diga si le gusta; Regresar: etiqueta antes-de-91.
 - En el hosting: respaldo `respaldo-web-22-12-antes-102.zip`, subido y extraído `parte-102-1.zip`, sin borrar nada ni tocar .htaccess. Comprobado: 39 archivos idénticos, 158 enlaces sin 404, /login y /miembros responden, 375 px y computadora.
 - Falta: que el Sr. Richard confirme que el 0412 tiene WhatsApp y qué foto quiere para el plan de $ 38.
 - Regresar: etiquetas antes-de-dos-numeros (antes del 101 y 102).
+
+## 22-12: cambio 103 (queda solo el Full Day de $ 45) PUBLICADO en GitHub Pages y en el dominio
+- Por decisión de Carlos se quitó el «Full Day navideño» de $ 38 de toda la web. Queda el «Full Day Corporativo Navideño», $ 45, con flyer y dos WhatsApp. Anula lo anotado en 102 sobre dos planes.
+- `plan-full-day-navideno.html` redirige a `plan-full-day-corporativo.html` (lo genera `redirigir()` en faraona.py); `temporadas.html#full-day-navideno` sigue llevando al Corporativo.
+- En el hosting: respaldo `respaldo-web-22-12-antes-103.zip`, subido y extraído `parte-103-1.zip`, sin borrar nada ni tocar .htaccess. Comprobado: 39 archivos idénticos, 157 enlaces sin 404, sin ningún $ 38, /login y /miembros responden, 375 px y computadora.
+- Falta: confirmar que el 0412 886 2006 tiene WhatsApp.
+- Regresar: etiqueta antes-de-quitar-38.
