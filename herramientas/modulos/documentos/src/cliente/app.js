@@ -1721,14 +1721,16 @@
     var nPax = 0;
     function cargarPax(texto) {
       var lista = leerPax(texto), m = paresDe(renglones());
-      conMontos = esBoleteria && m.sirven && (!m.pares.length || m.pares.length === lista.length);
-      armado = conMontos && m.pares.length > 0;
+      var casan = m.sirven && (!m.pares.length || m.pares.length === lista.length);
+      // Solo en boletería: la factura tiene renglones NAC o TAX (aunque sea vacíos).
+      conMontos = esBoleteria && (casan || !doc) && renglones().some(function (r) { return /^(NAC|TAX)$/i.test(String(r.codigo || "").trim()); });
+      armado = conMontos && casan && m.pares.length > 0;
       vaciar(paxCaja); paxFilas = [];
-      lista.forEach(function (p, i) { ponerPax(p, m.pares[i]); });
+      lista.forEach(function (p, i) { ponerPax(p, casan ? m.pares[i] : null); });
     }
     cargarPax(f.pasajeros);
     campos.pasajeros = { get value() { return textoPax(); }, set value(t) { if (t !== textoPax()) cargarPax(t); } };
-    var bloquePax = [el("p", { class: "ayuda", text: conMontos ? "Escriba el monto del boleto y de las tasas de cada pasajero: sus renglones NAC y TAX se arman solos arriba." : "Cada pasajero sale en la factura como Pax 1, Pax 2…" }), paxCaja,
+    var bloquePax = [el("p", { class: "ayuda", text: conMontos ? "Escriba el monto del boleto y de las tasas de cada pasajero: con esos montos se arman los renglones NAC y TAX de arriba, en lugar de los que haya." : "Cada pasajero sale en la factura como Pax 1, Pax 2…" }), paxCaja,
       el("button", { type: "button", class: "btn btn-borde", text: "Agregar pasajero", onclick: function () { ponerPax({ nombre: "", documento: "", boleto: "" }); } })];
 
     /* ---- factura relacionada (48ze) ---- */

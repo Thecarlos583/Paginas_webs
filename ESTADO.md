@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel panel, 48ze completo (facturas)
+- Hecho: catálogo de cargos con código (Ajustes y en cada renglón); «factura relacionada» (paga o anula) en lugar de «cancela»; pasajeros por fila, con NAC y TAX por pasajero. La fase 1 (exento) salió el 14-12 y la fase 5 (papel preimpreso) la cubrieron 48zi a 48zr. 63 pruebas en verde; probado en local con datos inventados. Regreso: etiqueta `antes-48ze-2`.
+- OJO, falla anterior (48zq): con `extra_izq_cm` 4, el PDF que se imprime en preimpreso corta la columna «Monto Total Bs.» y puede pasar a 2 hojas; la vista en pantalla se ve bien porque no lleva el corrimiento. No se cambió el margen: falta que Carlos decida (bajar a 0 o 2 cm, o angostar la tabla).
+- Falta: cargos de hotel y otros (los da Patricia); editar la FS-0004 real para ponerle la nota nueva.
+
 ## 22-12-2026: Mansión La Faraona, 99 publicado en mansionlafaraona.com
 - Hecho: sonido en el recorrido e instalaciones destacadas que pasan solas, ya en el dominio (respaldo previo `respaldo-web-22-12-antes-99.zip` en el hosting). Detalle en `mansion-la-faraona/ESTADO-hosting.md`.
 - Falta: que el Sr. Richard confirme la música y la voz; quitar Nochebuena después del 25-12.
