@@ -1600,6 +1600,7 @@
     var lineas = el("div", { class: "pila" }), resumen = el("p", { class: "fact-total", "aria-live": "polite" });
     var filas = [];
     var CARGOS = { tipos: [], cargos: [] };
+    var totalActual = 0, pintarSuma = function () {};
     var pedirCargos = api("cargos").then(function (r) { CARGOS = r; }).catch(function () { /* sin la lista quedan los renglones libres */ });
     function ponerLinea(r) {
       var n = filas.length + 1, o = {};
@@ -1654,9 +1655,144 @@
       });
       Object.keys(bases).forEach(function (a) { total = cent(total + cent(bases[a] * a / 100)); });
       resumen.textContent = F.total + " " + NUM.format(total);
+      totalActual = total; pintarSuma();
     }
     f.renglones.forEach(ponerLinea);
     campos.tasa.addEventListener("input", calcular);
+
+    /* ---- pasajeros (48ze): una fila por persona; se guardan como antes, una línea de texto por pasajero ---- */
+    var esBoleteria = tipo === "factura_servicio";
+    var paxCaja = el("div", { class: "pila" }), paxFilas = [], conMontos = false;
+    function leerPax(texto) {
+      return String(texto || "").split("\n").map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) {
+        var partes = t.split(/\s{2,}/), o = { nombre: partes.shift() || "", documento: "", boleto: "" }, resto = [];
+        partes.forEach(function (x) { if (/^Boleto /i.test(x)) o.boleto = x.slice(7).trim(); else resto.push(x); });
+        o.documento = resto.join(" ");
+        return o;
+      });
+    }
+    function textoPax() {
+      return paxFilas.map(function (p) {
+        return [p.nombre.value.trim(), p.documento.value.trim(), p.boleto.value.trim() ? "Boleto " + p.boleto.value.trim() : ""].filter(Boolean).join("  ");
+      }).filter(Boolean).join("\n");
+    }
+    // Montos ya escritos en la factura, para mostrarlos al lado de cada pasajero. Si no casan uno a uno, se cambian en los renglones.
+    function paresDe(lista) {
+      var pares = [], sirven = true;
+      lista.forEach(function (r) {
+        var c = String(r.codigo || "").trim().toUpperCase();
+        if (!(r.precio_usd > 0) || (c !== "NAC" && c !== "TAX")) return;
+        if (c === "NAC") { pares.push({ boleto: r.precio_usd, tasas: "" }); if (r.cantidad != null && r.cantidad !== 1) sirven = false; }
+        else { var u = pares[pares.length - 1]; if (u && !u.tasas) u.tasas = r.precio_usd; else sirven = false; }
+      });
+      return { pares: pares, sirven: sirven };
+    }
+    function armarBoletos() {
+      if (!paxFilas.some(function (p) { return p.usd && (p.usd.value || p.tasas.value); }) && !armado) return;
+      armado = true;
+      var antes = renglones(), es = function (r, c) { return String(r.codigo || "").trim().toUpperCase() === c; };
+      var nac = antes.filter(function (r) { return es(r, "NAC"); })[0], tax = antes.filter(function (r) { return es(r, "TAX"); })[0];
+      var molde = cfg.renglones || [], gen = [];
+      paxFilas.forEach(function (p) {
+        var b = aNum(p.usd.value), t = aNum(p.tasas.value);
+        if (b > 0) gen.push({ codigo: "NAC", descripcion: "Boleto Nº " + p.boleto.value.trim() + "  " + p.nombre.value.trim(), alicuota: nac ? nac.alicuota : cfg.iva, cantidad: 1, precio_usd: b });
+        if (t > 0) gen.push({ codigo: "TAX", descripcion: (tax && tax.descripcion) || (molde[1] && molde[1].descripcion) || "Tasas y otros impuestos aéreos", alicuota: 0, cantidad: 1, precio_usd: t });
+      });
+      vaciar(lineas); filas = [];
+      gen.concat(antes.filter(function (r) { return !es(r, "NAC") && !es(r, "TAX"); })).forEach(ponerLinea);
+      calcular();
+    }
+    var armado = false;
+    function ponerPax(p, par) {
+      var id = "px" + (++nPax), o = {};
+      var mini = function (k, etq, valor, clase, modo) {
+        var i = el("input", { class: "llenar", id: id + "-" + k, value: valor, inputmode: modo || null, autocomplete: "off", oninput: armarBoletos });
+        o[k] = i;
+        return el("div", { class: "campo " + clase }, el("label", { for: i.id, text: etq }), i);
+      };
+      var caja = el("fieldset", { class: "fact-linea fact-pax" }, el("legend", { text: "Pasajero" }),
+        mini("nombre", "Nombre", p.nombre, "px-nom"), mini("documento", "Cédula o pasaporte", p.documento, "px-doc"), mini("boleto", "N° de boleto", p.boleto, "px-bol"),
+        conMontos ? [mini("usd", "Boleto " + M.simbolo, par && par.boleto ? coma(par.boleto) : "", "px-usd", "decimal"), mini("tasas", "Tasas " + M.simbolo, par && par.tasas ? coma(par.tasas) : "", "px-usd", "decimal")] : null,
+        el("button", { type: "button", class: "btn-texto btn-rojo px-quitar", text: "Quitar pasajero", onclick: function () {
+          paxFilas.splice(paxFilas.indexOf(o), 1); caja.remove(); armarBoletos();
+        } }));
+      paxFilas.push(o); paxCaja.append(caja);
+    }
+    var nPax = 0;
+    function cargarPax(texto) {
+      var lista = leerPax(texto), m = paresDe(renglones());
+      conMontos = esBoleteria && m.sirven && (!m.pares.length || m.pares.length === lista.length);
+      armado = conMontos && m.pares.length > 0;
+      vaciar(paxCaja); paxFilas = [];
+      lista.forEach(function (p, i) { ponerPax(p, m.pares[i]); });
+    }
+    cargarPax(f.pasajeros);
+    campos.pasajeros = { get value() { return textoPax(); }, set value(t) { if (t !== textoPax()) cargarPax(t); } };
+    var bloquePax = [el("p", { class: "ayuda", text: conMontos ? "Escriba el monto del boleto y de las tasas de cada pasajero: sus renglones NAC y TAX se arman solos arriba." : "Cada pasajero sale en la factura como Pax 1, Pax 2…" }), paxCaja,
+      el("button", { type: "button", class: "btn btn-borde", text: "Agregar pasajero", onclick: function () { ponerPax({ nombre: "", documento: "", boleto: "" }); } })];
+
+    /* ---- factura relacionada (48ze) ---- */
+    var campoRef = campo("fact_ref", "N.º de la factura relacionada (una o varias, separadas por coma)", f.fact_ref, 0, { placeholder: "Vacío: no se muestra nada" });
+    var sRel = selector("f-fact_rel", [["paga", "Esta factura paga la factura N.º…"], ["anula", "Anula la factura N.º…"]], f.fact_rel || "paga");
+    campos.fact_rel = sRel;
+    var campoFrase = campo("fact_frase", "Frase que se imprime (puede cambiarla)", f.fact_frase);
+    var campoObs = campo("fact_obs", "Observación (opcional)", f.fact_obs);
+    var hechas = [], elegir = el("div", { class: "pila fact-elegir" }), sumaP = el("p", { class: "fact-total" }), avisoSuma = el("p", { class: "aviso-imp", role: "alert", hidden: true });
+    var cobrado = areaDlg("f-cobrado", "Monto cobrado al cliente en Bs. (opcional, no se imprime)", "");
+    cobrado.c.inputMode = "decimal";
+    var refs = function () { return campos.fact_ref.value.split(/\s*(?:,|;| y )\s*/).filter(Boolean); };
+    var frasePorDefecto = function () {
+      var l = refs(); if (!l.length) return "";
+      var varias = l.length > 1 || /^\d+\s*-\s*\d+$/.test(l[0]);
+      return (sRel.value === "anula" ? "Anula" : "Esta factura paga") + (varias ? " las facturas" : " la factura") + " N.º " + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]);
+    };
+    pintarSuma = function () {
+      var l = refs();
+      campos.fact_frase.placeholder = frasePorDefecto();
+      sumaP.hidden = !l.length; cobrado.caja.hidden = !l.length; avisoSuma.hidden = true;
+      if (!l.length) return;
+      var suma = totalActual, faltan = [];
+      l.forEach(function (n) {
+        var d = hechas.filter(function (x) { return x.numero.toLowerCase() === n.toLowerCase(); })[0];
+        if (d) suma = cent(suma + d.total); else faltan.push(n);
+      });
+      sumaP.textContent = "Suma de las facturas (esta y las relacionadas) Bs. " + NUM.format(suma) + (faltan.length ? ". Sin contar " + faltan.join(", ") + " (no está en el panel)" : "");
+      var c = aNum(cobrado.c.value);
+      if (cobrado.c.value.trim() && c != null && Math.abs(c - suma) > 0.009) {
+        avisoSuma.textContent = "No coincide: lo cobrado es Bs. " + NUM.format(c) + " y las facturas suman Bs. " + NUM.format(suma) + ".";
+        avisoSuma.hidden = false;
+      }
+    };
+    // Al elegir la relacionada, trae su receptor, pasajeros, ruta e itinerario (en una factura ya guardada, solo lo que esté vacío).
+    function traerDe(id) {
+      api("documentos/" + id).then(function (r) {
+        var d = r.documento.datos, oc = d.cliente || {}, of = d.factura || {};
+        var poner = function (k, valor) { if (campos[k] && String(valor || "").trim() && (!doc || !campos[k].value.trim())) campos[k].value = valor; };
+        ["nombre", "documento", "direccion", "telefono"].forEach(function (k) { poner(k, oc[k]); });
+        ["condicion", "forma_pago", "pasajeros", "ruta", "itinerario"].forEach(function (k) { poner(k, of[k]); });
+        if (of.tasa && !campos.tasa.value) { campos.tasa.value = coma(of.tasa); calcular(); }
+      }).catch(function (e) { aviso(e.message); });
+    }
+    var detElegir = el("details", { class: "cat-det" }, el("summary", { text: "Elegir de las facturas ya hechas" }), elegir);
+    Promise.all(FACTURAS.map(function (t) { return api("documentos?tipo=" + t + "&limite=40"); })).then(function (rs) {
+      rs.forEach(function (r) { r.documentos.forEach(function (x) { if (x.estado !== "anulado" && !(doc && x.id === doc.id)) hechas.push(x); }); });
+      hechas.sort(function (a, b) { return b.creado - a.creado; });
+      if (!hechas.length) elegir.append(el("p", { class: "ayuda", text: "Todavía no hay otras facturas." }));
+      hechas.forEach(function (x) {
+        var c = el("input", { type: "checkbox", checked: refs().indexOf(x.numero) >= 0, onchange: function () {
+          var l = refs().filter(function (n) { return n !== x.numero; });
+          if (c.checked) l.push(x.numero);
+          campos.fact_ref.value = l.join(", "); pintarSuma();
+          if (c.checked) traerDe(x.id);
+        } });
+        elegir.append(el("label", { class: "fact-op" }, c, el("span", null, el("strong", { text: x.numero }), "  " + (x.cliente || "") + "  " + bs(x.total))));
+      });
+      pintarSuma();
+    }).catch(function () { elegir.append(el("p", { class: "ayuda", text: "No se pudo traer la lista. Escriba el número arriba." })); });
+    campos.fact_ref.addEventListener("input", pintarSuma);
+    sRel.addEventListener("change", pintarSuma);
+    cobrado.c.addEventListener("input", pintarSuma);
+    var bloqueRel = [campoRef, detElegir, campoDe("Tipo de relación", sRel), campoFrase, campoObs, sumaP, cobrado.caja, avisoSuma];
 
     var err = el("div");
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
@@ -1669,7 +1805,8 @@
         cliente: { id: datos.cliente.id, nombre: val("nombre"), documento: val("documento"), telefono: val("telefono"), correo: datos.cliente.correo, direccion: val("direccion") },
         viaje: { destino: datos.viaje.destino },
         factura: { tasa: aNum(val("tasa")), tasa_fecha: val("tasa_fecha"), condicion: val("condicion"), forma_pago: val("forma_pago"), renglones: renglones(),
-          pasajeros: val("pasajeros"), ruta: val("ruta"), itinerario: val("itinerario"), proveedor: val("proveedor"), proveedor_rif: val("proveedor_rif"), fact_ref: val("fact_ref") },
+          pasajeros: val("pasajeros"), ruta: val("ruta"), itinerario: val("itinerario"), proveedor: val("proveedor"), proveedor_rif: val("proveedor_rif"), fact_ref: val("fact_ref"),
+          fact_rel: val("fact_rel"), fact_frase: val("fact_frase"), fact_obs: val("fact_obs") },
       };
       recordarAsesor(contenido.asesor);
       var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } })
@@ -1685,9 +1822,10 @@
         campo("condicion", F.condicion, f.condicion), campo("forma_pago", F.forma_pago, f.forma_pago)]),
       bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
         el("button", { type: "button", class: "btn btn-borde", text: "Agregar renglón", onclick: function () { ponerLinea({ alicuota: cfg.iva, cantidad: 1 }); } }), resumen]),
-      bloque("Detalle", [campo("pasajeros", "Pasajeros (uno por línea, con su cédula)", f.pasajeros, 3), cfg.sin_viaje ? null : [campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3)],
-        cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)]
-          : campo("fact_ref", "Factura de servicio a la que corresponde", f.fact_ref)]),
+      bloque("Pasajeros", bloquePax),
+      cfg.sin_viaje && !cfg.terceros ? null : bloque("Detalle", [cfg.sin_viaje ? null : [campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3)],
+        cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)] : null]),
+      bloque("Factura relacionada", bloqueRel),
       err, btn);
     calcular();
   }
