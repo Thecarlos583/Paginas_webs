@@ -1920,6 +1920,10 @@
         });
       }
       return intento(0).then(function (normal) {
+        // Papel preimpreso: si con la frase completa no cabe en una hoja, se prueba la forma corta de la factura relacionada (48ze).
+        if (normal.hojas > 1 && doc._pre && !doc._corta && doc.datos.factura && doc.datos.factura.fact_texto) {
+          return hacerPDF(Object.assign({}, doc, { _corta: true }));
+        }
         if (normal.hojas === 1 || !(doc.tipo === "voucher" || (doc.datos.formato === 2 && ["cotizacion", "proforma", "comprobante"].indexOf(doc.tipo) >= 0))) return normal.bytes;
         return intento(1).then(function (a) {
           var mejor = a.hojas < normal.hojas ? a : normal;

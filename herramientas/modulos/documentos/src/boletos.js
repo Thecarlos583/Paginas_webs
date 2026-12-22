@@ -88,15 +88,13 @@ export function facturasDeBloques({ base, pedido }, conf) {
     const vuelos = suyos.length ? suyos : propios;
     vuelos.forEach((x) => vuelosTodos.add(x));
     pax.forEach((p) => todos.set(p.id, p));
-    const impuestos = cent(pax.reduce((s, p) => s + (Number(p.tasas_usd) || 0), 0));
     const iva = b.iva === "" || b.iva == null ? cfg.iva : Number(b.iva);
     salida.push({ tipo: "factura_servicio", contenido: comun({
-      renglones: [
-        ...pax.filter((p) => Number(p.precio_usd) > 0).map((p) => ({
-          codigo: molde.codigo, descripcion: `${molde.descripcion}${p.ticket || ""}  ${p.nombre}`, alicuota: iva, cantidad: 1, precio_usd: Number(p.precio_usd),
-        })),
-        ...(impuestos > 0 ? [{ codigo: tasas.codigo, descripcion: tasas.descripcion, alicuota: 0, cantidad: 1, precio_usd: impuestos }] : []),
-      ],
+      // Por cada pasajero, su renglón del boleto y el de sus tasas, como el Excel de la agencia (48ze).
+      renglones: pax.flatMap((p) => [
+        ...(Number(p.precio_usd) > 0 ? [{ codigo: molde.codigo, descripcion: `${molde.descripcion}${p.ticket || ""}  ${p.nombre}`, alicuota: iva, cantidad: 1, precio_usd: Number(p.precio_usd) }] : []),
+        ...(Number(p.tasas_usd) > 0 ? [{ codigo: tasas.codigo, descripcion: tasas.descripcion, alicuota: 0, cantidad: 1, precio_usd: cent(Number(p.tasas_usd)) }] : []),
+      ]),
       pasajeros: pax.map(lineaPasajero).join("\n"), ruta: rutaDe(vuelos), itinerario: vuelos.map(lineaVuelo).join("\n"),
       proveedor: aerolinea, proveedor_rif: b.proveedor_rif || "",
     }) });

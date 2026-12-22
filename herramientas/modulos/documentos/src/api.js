@@ -508,6 +508,7 @@ async function generarFacturas(req, db, yo, id, conf) {
   for (const f of nuevas) {
     if (f.tipo === "factura_fee") {
       f.contenido.factura.fact_ref = [...hechas, ...creadas].filter((h) => h.tipo === "factura_servicio").map((h) => h.numero).join(", ");
+      f.contenido.factura.fact_rel = "paga";
     }
     const hecho = await crearDoc(db, { tipo: f.tipo, contenido: f.contenido, emision: fechaValida(pedido.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
     creadas.push({ ...hecho, tipo: f.tipo });

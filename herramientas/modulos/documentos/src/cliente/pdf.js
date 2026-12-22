@@ -702,7 +702,13 @@
       var th = function (t, al) { return { text: t, style: "th", alignment: al || "left" }; };
       var filas = [[th(F.codigo), th(F.concepto), th(F.alicuota, "center"), th(F.cantidad, "right"), th(F.precio, "right"), th(F.monto, "right")]];
       f.renglones.forEach(function (r, i) {
-        var texto = r.descripcion + (i === 0 && f.fact_ref ? "   " + F.fact_ref + " " + f.fact_ref : "");
+        // Nota de la factura relacionada en el primer cargo (48ze): la frase completa, o la forma corta si no cabe la hoja.
+        var nota = "";
+        if (i === 0) {
+          var corta = f.fact_ref ? (f.fact_rel === "anula" ? "ANULA " : "") + F.fact_ref + " " + f.fact_ref : "";
+          nota = doc._corta ? corta : f.fact_texto || corta;
+        }
+        var texto = r.descripcion + (nota ? "   " + nota : "");
         filas.push([x(r.codigo), x(texto), { text: r.alicuota ? coma(r.alicuota) + " %" : "( E )", style: "val", alignment: "center" }, der(coma(r.cantidad)), der(num(r.precio)), der(num(r.monto))]);
       });
       var libre = function (etq, valor) { if (valor) filas.push([e(etq), { text: valor, style: "val", colSpan: 5 }, {}, {}, {}, {}]); };
