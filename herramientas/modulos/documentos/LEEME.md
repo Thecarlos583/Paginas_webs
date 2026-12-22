@@ -267,3 +267,7 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - **Catálogo de cargos** (`src/cargos.js`, tabla `ajustes`, clave `catalogo_cargos`, sin migración): tipo de servicio, código, descripción, alícuota y precio opcional en dólares. Viene con los seis de boletería; hotel y los demás vacíos. Lo cambia el Administrador en Ajustes, «Cargos de las facturas». En cada renglón de la factura: tipo de servicio y código, o «Renglón libre».
 - **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; se imprime en el primer cargo. En preimpreso, si no cabe, sale la forma corta «FACT Nº». Las facturas viejas siguen con «FACT Nº» hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
 - **Pasajeros:** una fila por persona (se guarda como antes, una línea de texto). En boletería, los montos por pasajero arman un NAC y un TAX por cada uno. «Generar facturas» también hace un TAX por pasajero. Pruebas: `pruebas/facturas-48ze.test.mjs`.
+
+## Edades según el hotel (48zj, 22-12-2026)
+
+Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 a 17 o en blanco). Sin ese dato se imprimen 11+, 4 a 10 y 0 a 3. Solo cambia lo que se imprime; las cantidades las pone quien lo hace.
