@@ -1,5 +1,5 @@
 {
-  "_nota": "Precios tal cual el CATÁLOGO NUEVO OFICIAL (páginas 2 a 6). Cada valor de 'tabla' es un número en REF; null = no aplica.",
+  "_nota": "Precios tal cual el CATÁLOGO NUEVO OFICIAL (páginas 2 a 6). Cada valor de 'tabla' es un número en $; null = no aplica.",
   "instalaciones_full_day": ["Sonido", "Piscina con barra cascada", "Piscina semiolímpica", "Sillas y tumbonas para solearse", "Sauna", "Cancha de bolas", "Cancha de usos múltiples techada", "Parque infantil", "Mesa de pool", "Mesa de futbolito", "Mesa de dominó", "Mesa de ping pong", "Atracciones", "Personal de servicio"],
   "tipos": {
     "fullday": "Full Day",
