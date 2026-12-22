@@ -12,11 +12,12 @@
   var DATOS = {};
   seguro(function () { var s = $("#datos-cot"); if (s) DATOS = JSON.parse(s.textContent); });
 
-  function fmt(n) {
+  function fmt(n, forma) {
     if (DATOS.mostrar === false) return "💬 Consulte la tarifa";
     var ent = Math.floor(n), dec = Math.round((n - ent) * 100);
     var s = String(ent).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return "Ref. " + s + (dec ? "," + (dec < 10 ? "0" : "") + dec : "");
+    s += dec ? "," + (dec < 10 ? "0" : "") + dec : "";
+    return forma ? forma.replace("{n}", s) : "Ref. " + s;
   }
   function waUrl(t) { return "https://wa.me/" + (DATOS.wa || "584142516392") + "?text=" + encodeURIComponent(t); }
   function bloquear(si) { d.body.classList.toggle("bloqueado", si); }
@@ -165,7 +166,7 @@
       x = (D.temps || []).filter(function (p) { return p.id === this.el("temp").value; }, this)[0];
       if (!x) return "Elija la temporada para ver su tarifa.";
       var f0 = x.filas[0];
-      return f0.length > 2 ? "Desde " + fmt(f0[1]) + " por 3D/2N en habitación doble · noche adicional " + fmt(f0[2]) + " por persona" : fmt(f0[1]) + " por persona · " + x.nombre;
+      return f0.length > 2 ? "Desde " + fmt(f0[1]) + " por 3D/2N en habitación doble · noche adicional " + fmt(f0[2]) + " por persona" : fmt(f0[1], x.forma) + " por persona · " + x.nombre;
     }
     if (q === "excursion") return fmt(D.exc.precio) + " por persona, al destino de su preferencia";
     if (q === "campamento") { x = (D.camp || []).filter(function (p) { return p.id === this.el("camp").value; }, this)[0]; return x ? (x.desde ? "Desde " : "") + fmt(x.precio) + " por persona · " + x.nombre : ""; }

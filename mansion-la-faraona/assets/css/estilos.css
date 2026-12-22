@@ -304,6 +304,32 @@ input[type="date"] { min-width: 0; display: block; -webkit-appearance: none; app
 .promo .btns .btn { min-height: 42px; padding: 0 14px; font-size: .9rem; }
 @media (min-width: 900px) { .promos { grid-template-columns: repeat(3, 1fr); } .promo { grid-template-columns: 1fr; padding: 14px; } .promo button.flyer img { aspect-ratio: 4 / 5; } }
 
+/* 98: promociones de temporada */
+.promos--temp .promo { grid-template-columns: 104px minmax(0, 1fr); gap: 12px 14px; align-items: start; align-content: start; }
+.promos--temp .promo button.flyer img { aspect-ratio: 3 / 4; height: auto; object-fit: contain; }
+.promo-cab h3 { margin-bottom: 4px; }
+.promos--temp .promo-fecha { color: var(--tinta); font-weight: 600; margin-bottom: 8px; }
+.promo-cuerpo { grid-column: 1 / -1; display: grid; gap: 12px; min-width: 0; }
+.promo-tabla { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.promo-tabla th, .promo-tabla td { border-bottom: 1px solid var(--linea); padding: 8px 6px 8px 0; text-align: left; vertical-align: top; }
+.promo-tabla thead th { font-size: .76rem; color: var(--suave); }
+.promo-tabla td { font-weight: 700; white-space: nowrap; }
+.promo-tabla small { display: block; font-weight: 400; color: var(--suave); }
+.promo-precio { font-size: .95rem; }
+.promos--temp .promo-precio { margin: 0; color: var(--tinta); }
+.promo-precio b { font: 600 1.9rem var(--serif); color: var(--verde); }
+.promos--temp .promo-nota { margin: 0; font-size: .82rem; }
+.promo-cuerpo > .btn { justify-self: stretch; justify-content: center; }
+.promo-cuerpo details.plegado > summary { font-size: 1rem; padding: 12px 14px; min-height: 48px; }
+.promo-cuerpo details.plegado > div { padding: 0 14px 14px; }
+.promos-otras { margin: 30px 0 14px; }
+@media (min-width: 900px) { .promos--temp { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .promos--temp .promo { grid-template-columns: 180px minmax(0, 1fr); padding: 18px; } .promos--dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .promos--dos .promo { grid-template-columns: 180px 1fr; } }
+.foto-r.flyer-r { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; max-width: 440px; justify-self: center; }
+.flyer-r img { height: auto; aspect-ratio: auto; object-fit: contain; }
+@media (min-width: 900px) { .ficha-media.chica, .foto-r.chica { width: 100%; max-width: 420px; justify-self: center; } }
+.somos-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 899px) { .somos-botones { display: grid; } }
+
 /* Quiénes somos */
 .somos { display: grid; gap: 26px; align-items: center; }
 .somos-foto { border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 3; }
@@ -836,9 +862,9 @@ img[src*="evento-toldo-1"], img[src*="aerea-piscinas"], img[src*="aerea-pequena"
 /* Quiénes somos: video del recorrido */
 .somos-video { display: grid; gap: 12px; min-width: 0; }
 .somos-foto.media-v { aspect-ratio: 16 / 9; background: var(--verde-noche); box-shadow: 0 30px 56px -34px rgba(8, 50, 31, .65); }
-.somos-ver { color: var(--verde); border-color: var(--verde); justify-self: start; }
+.somos-ver { color: var(--verde); border-color: var(--verde); }
 .somos-ver svg { width: 16px; height: 16px; }
-@media (max-width: 899px) { .somos-foto.media-v { margin-inline: -20px; border-radius: 0; } .somos-ver { justify-self: stretch; } }
+@media (max-width: 899px) { .somos-foto.media-v { margin-inline: -20px; border-radius: 0; } }
 @media (min-width: 900px) { .somos { grid-template-columns: 1.45fr 1fr; gap: 48px; } .somos .datos { grid-template-columns: 1fr 1fr; } }
 /* Accesos en computadora: foto entera y el texto debajo, sin velo encima */
 @media (min-width: 900px) {
