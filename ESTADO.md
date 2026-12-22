@@ -1,5 +1,12 @@
 # ESTADO de Paginas_webs
 
+## 22-12-2026: YouTravel, aplicación instalable (99, fases 0 a 2)
+- Hecho y publicado (build 99-20261222-1213, incluye 48ze y 48zj): la web y el panel se instalan como dos aplicaciones distintas. Botón «Instalar aplicación» en el pie, en Contacto y en la cabecera del panel; página `/app` con QR; aviso «Sin conexión» con Reintentar; nada del panel queda en caché (antes el service worker de la web sí guardaba `/admin`).
+- Formularios del panel: montos y cantidades sin negativos ni letras, fechas revisadas (regreso no antes de la salida, pago no futuro), correo completo, obligatorios con asterisco. Totales y lógica no cambian.
+- Módulo reutilizable en la skill: `webs-carlos/assets/instalar-app/LEEME.md`. En YouTravel lo pone `herramientas/agencias/agencia.py` si existe `youtravel/datos/app.json`.
+- Regreso: etiqueta `antes-de-99-youtravel` (`antes-de-99` es de La Faraona). Esa etiqueta es anterior a 48ze y 48zj: para deshacer solo el 99 conviene revertir sus commits.
+- Falta: probar en un iPhone y un Android de verdad; enviar el mensaje a la Sra. Patricia. **Fase 3 (las demás webs) espera la aprobación de Carlos.**
+
 ## 22-12-2026: YouTravel panel, 48zj (edades editables en el voucher)
 - Hecho: en el voucher, grupo «Edades según el hotel» (adultos desde; niños e infantes de/a), con las de siempre por defecto, aviso si se cruzan y se guardan por voucher. Los vouchers de antes salen igual. Publicado, build 48zj-20261222-1210. Regreso: etiqueta `antes-48zj-voucher` (incluye el 48ze).
 - OJO: si otra sesión publica el panel, primero `git pull --rebase`; el 48ze de las 12:08 pisó la primera publicación del 48zj.
