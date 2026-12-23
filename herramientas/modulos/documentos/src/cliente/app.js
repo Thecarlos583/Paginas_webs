@@ -104,9 +104,13 @@
     nombre = String(nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
     if (!nombre) return false;
     try { localStorage.setItem(CLAVE_PERSONA, nombre); } catch (e) { return false; }
-    var p = nombre.split(" ");
-    recordarAsesor((CONF.panel.personas || []).indexOf(nombre) >= 0 && p.length === 2 ? p[1] + ", " + p[0] : nombre);
+    recordarAsesor(asesorDe(nombre));
     return true;
+  }
+  // En el documento el asesor va como «Apellido, Nombre».
+  function asesorDe(nombre) {
+    var p = String(nombre || "").split(" ");
+    return (CONF.panel.personas || []).indexOf(nombre) >= 0 && p.length === 2 ? p[1] + ", " + p[0] : String(nombre || "");
   }
   function preguntaPersona(listo) {
     var otro = el("input", { class: "entrada", id: "persona-otro", autocomplete: "name", autocapitalize: "words", maxlength: "60", enterkeyhint: "done" });
@@ -247,6 +251,185 @@
   }
   // Nombre con su sigla para mostrar: "Caracas (CCS)". Sin sigla, el nombre solo.
   function conSigla(nombre, cod) { return nombre && cod ? nombre + " (" + cod + ")" : nombre || ""; }
+
+  // Aerolínea, Desde y Hasta (48zl): sugerencias por nombre o sigla; al elegir se llena el nombre y se guarda la sigla (`<campo>_cod`).
+  // Si el nombre no está en la lista aparece una casilla chica para su sigla y, al escribirla, se guarda en la lista compartida.
+  // La usan el vuelo y, desde el 48zu, las rutas y el proveedor de la factura. `op.cambio` avisa de cada cambio;
+  // con `op.porSigla`, escribir la sigla sola («CCS») y salir de la casilla pone el nombre.
+  var nCombo = 0;
+  function comboCatalogo(obj, key, cod, tipo, op) {
+    op = op || {};
+    var cambio = op.cambio || function () {};
+    var D = CAT_DEF[tipo], deLista = false, activo = -1, opciones = [];
+    var idl = "cat" + (++nCombo);
+    var sug = el("div", { class: "sugerencias", role: "listbox", id: idl, hidden: true });
+    var sig = el("input", { class: "llenar llenar-sigla", id: "sg" + nCombo, value: obj[cod] || "", maxlength: String(D.largo), autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
+      "aria-label": "Sigla de la " + D.uno, placeholder: "Ej. " + D.ejemplo });
+    var msg = el("p", { class: "sigla-msg", role: "status" });
+    var linea = el("div", { class: "sigla", hidden: true });
+    var inp = el("input", { class: "llenar", value: obj[key] == null ? "" : String(obj[key]), autocomplete: "off", autocapitalize: "words", role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": idl, enterkeyhint: "next" });
+    inp.addEventListener("input", function () {
+      obj[key] = inp.value;
+      if (!catBuscarExacto(tipo, inp.value) && deLista) { deLista = false; obj[cod] = ""; sig.value = ""; }
+      abrir(inp.value); linea_(); cambio();
+    });
+    function cerrar() { sug.hidden = true; inp.setAttribute("aria-expanded", "false"); activo = -1; }
+    function abrir(t) {
+      opciones = catCoincidencias(tipo, t);
+      var e = catBuscarExacto(tipo, t);
+      if (!opciones.length || (e && opciones.length === 1)) { cerrar(); return; }
+      vaciar(sug); activo = -1;
+      opciones.forEach(function (o) {
+        sug.append(el("button", { type: "button", class: "sug sug-cat", role: "option", tabindex: "-1", onclick: function () { elegir(o); } },
+          el("strong", { text: o.nombre }), el("span", { class: "sug-cod", text: o.codigo })));
+      });
+      sug.hidden = false; inp.setAttribute("aria-expanded", "true");
+    }
+    function elegir(o) {
+      obj[key] = o.nombre; inp.value = o.nombre; obj[cod] = o.codigo; deLista = true; sig.value = o.codigo;
+      cerrar(); linea_(); cambio();
+    }
+    // Debajo del campo: la sigla de la lista, o la casilla para escribir una nueva.
+    function linea_() {
+      var t = String(obj[key] || "").trim();
+      vaciar(linea); msg.textContent = "";
+      if (!t) { linea.hidden = true; return; }
+      linea.hidden = false;
+      var e = catBuscarExacto(tipo, t);
+      if (e) {
+        obj[cod] = e.codigo; deLista = true;
+        linea.append(el("span", { class: "sigla-etq", text: "Sigla" }), el("strong", { class: "sigla-cod", text: e.codigo }));
+      } else if (CATALOGO) {
+        sig.value = obj[cod] || "";
+        linea.append(el("label", { class: "sigla-etq", for: sig.id, text: "Sigla" }), sig,
+          el("span", { class: "sigla-ayuda", text: op.ayudaSigla || "No está en la lista. Escriba su sigla (" + D.ayuda + ") y queda guardada para la próxima vez." }), msg);
+      } else linea.hidden = true;
+    }
+    var guardando = false;
+    function guardar() {
+      var c = sig.value.trim().toUpperCase(), t = String(obj[key] || "").trim();
+      if (!c || !t || guardando || catBuscarExacto(tipo, t)) return;
+      if (c.length !== D.largo) { msg.textContent = "La sigla lleva " + D.ayuda.split(",")[0] + "."; msg.classList.add("mal"); return; }
+      guardando = true; msg.classList.remove("mal"); msg.textContent = "Guardando…";
+      api("catalogos", { method: "POST", body: { tipo: tipo, nombre: t, codigo: c } }).then(function (r) {
+        guardando = false;
+        if (CATALOGO && !catBuscarExacto(tipo, r.entrada.nombre)) CATALOGO[tipo].push(r.entrada);
+        if (norm(obj[key]).trim() === norm(r.entrada.nombre).trim()) { obj[cod] = r.entrada.codigo; deLista = true; linea_(); cambio(); }
+        aviso(r.entrada.nombre + " (" + r.entrada.codigo + ") quedó en la lista.");
+      }).catch(function (e) { guardando = false; msg.classList.add("mal"); msg.textContent = e.message; });
+    }
+    sig.addEventListener("input", function () {
+      sig.value = sig.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); obj[cod] = sig.value; msg.textContent = ""; msg.classList.remove("mal"); cambio();
+    });
+    sig.addEventListener("change", guardar);
+    sig.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); guardar(); } });
+    inp.addEventListener("blur", function () {
+      setTimeout(function () {
+        var e = op.porSigla && document.activeElement !== inp ? porSigla(tipo, inp.value) : null;
+        if (e) elegir(e); else cerrar();
+      }, 200);
+    });
+    inp.addEventListener("keydown", function (e) {
+      if (sug.hidden || !opciones.length) return;
+      var bs = sug.querySelectorAll(".sug");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); activo = (activo + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
+        bs.forEach(function (b, i) { b.classList.toggle("act", i === activo); });
+      } else if (e.key === "Enter" && activo >= 0) { e.preventDefault(); elegir(opciones[activo]); }
+      else if (e.key === "Escape") cerrar();
+    });
+    // Un documento viejo con el nombre ya en la lista: se muestra su sigla y se guarda al editar. Si la lista no ha llegado, se pinta al llegar.
+    cargarCatalogos().then(function () { linea_(); });
+    linea_();
+    return el("div", { class: "cat" }, el("div", { class: "con-sug" }, inp, sug), linea);
+  }
+  // La entrada cuya sigla es justo lo escrito, si ese texto no es además el nombre de otra.
+  function porSigla(tipo, texto) {
+    var c = String(texto || "").trim().toUpperCase();
+    if (!c || !CATALOGO || catBuscarExacto(tipo, texto)) return null;
+    return CATALOGO[tipo].filter(function (x) { return x.codigo === c; })[0] || null;
+  }
+
+  /* Opciones para tocar en vez de escribir (48zu). `value` es el texto que se guarda: si no se toca, queda tal como estaba.
+     Con `varias` se marcan varias y se unen con comas. Lo que no está en la lista se muestra en «Otra». */
+  function paraElegir(cfg) {
+    var opciones = cfg.opciones.map(function (o) { return typeof o === "string" ? [o, o] : o; });  // [lo que se guarda, lo que se lee]
+    var valor = "", marcadas = [], otra = false;
+    var grupo = el("div", { class: "segmento segmento-envuelve", role: cfg.varias ? "group" : "radiogroup", "aria-labelledby": cfg.id + "-l" });
+    var txt = el("input", { class: "llenar", id: cfg.id, autocomplete: "off", autocapitalize: cfg.mayusculas || "sentences", maxlength: String(cfg.largo || 60), placeholder: cfg.ejemplo || "Escríbalo aquí", "aria-label": cfg.otraTexto + ": " + cfg.etiqueta });
+    function pintar() {
+      grupo.querySelectorAll("button").forEach(function (b) {
+        var v = b.getAttribute("data-v");
+        b.setAttribute("aria-checked", String(v === null ? otra : marcadas.indexOf(v) >= 0));
+      });
+      txt.hidden = !otra;
+    }
+    function armar() {
+      var l = opciones.map(function (o) { return o[0]; }).filter(function (v) { return marcadas.indexOf(v) >= 0; });
+      if (otra && txt.value.trim()) l.push(txt.value.trim());
+      valor = l.join(", ");
+    }
+    function boton(valorOpcion, texto, tocar) {
+      grupo.append(el("button", { type: "button", role: cfg.varias ? "checkbox" : "radio", "data-v": valorOpcion, text: texto, onclick: function () { tocar(); armar(); pintar(); } }));
+    }
+    opciones.forEach(function (o) {
+      boton(o[0], o[1], function () {
+        var i = marcadas.indexOf(o[0]);
+        if (!cfg.varias) { marcadas = [o[0]]; otra = false; } else if (i >= 0) marcadas.splice(i, 1); else marcadas.push(o[0]);
+      });
+    });
+    boton(null, cfg.otraTexto, function () {
+      if (cfg.varias) otra = !otra; else { marcadas = []; otra = true; }
+      if (otra) setTimeout(function () { txt.focus(); }, 0);
+    });
+    txt.addEventListener("input", armar);
+    var api_ = {
+      caja: el("div", { class: "campo elige" }, el("span", { class: "etq", id: cfg.id + "-l", text: cfg.etiqueta }), grupo, txt),
+      get value() { return valor; },
+      set value(t) {
+        valor = String(t == null ? "" : t); marcadas = [];
+        var resto = [];
+        (cfg.varias ? valor.split(/\s*,\s*/) : [valor]).forEach(function (p) {
+          p = p.trim(); if (!p) return;
+          var o = opciones.filter(function (x) { return x[0] === p || x[1] === p; })[0];
+          if (!o) resto.push(p); else if (marcadas.indexOf(o[0]) < 0) marcadas.push(o[0]);
+        });
+        otra = resto.length > 0; txt.value = resto.join(", ");
+        pintar();
+      },
+    };
+    api_.value = cfg.valor;
+    return api_;
+  }
+
+  /* Clientes ya guardados: salen al escribir el nombre o el RIF y al elegir uno se llenan solos. La usan los documentos y las facturas. */
+  function sugerirClientes(inp, caja, porDoc, elegir) {
+    var t;
+    function cerrar() { caja.hidden = true; if (!porDoc) inp.setAttribute("aria-expanded", "false"); }
+    inp.addEventListener("input", function () {
+      clearTimeout(t);
+      var txt = porDoc ? inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "") : inp.value.trim();
+      if (txt.length < (porDoc ? 4 : 2)) { cerrar(); return; }
+      t = setTimeout(function () {
+        api("clientes?" + (porDoc ? "doc=" : "q=") + encodeURIComponent(txt)).then(function (d) {
+          vaciar(caja);
+          var lista = d.clientes.slice(0, 6);
+          if (!lista.length) { cerrar(); return; }
+          lista.forEach(function (c) {
+            caja.append(el("button", { type: "button", class: "sug", role: "option", onclick: function () { cerrar(); elegir(c); } },
+              el("strong", { text: c.nombre }), el("span", { text: [c.documento, c.telefono].filter(Boolean).join("   ") || "Sin cédula ni teléfono" })));
+          });
+          if (!porDoc) caja.append(el("p", { class: "sug-nuevo", text: "Si es un cliente nuevo, siga escribiendo: se guarda solo." }));
+          caja.hidden = false; if (!porDoc) inp.setAttribute("aria-expanded", "true");
+        }).catch(cerrar);
+      }, 250);
+    });
+    // Con el teclado se puede bajar a la lista: solo se cierra cuando el foco sale de la casilla y de la lista.
+    function salio() { setTimeout(function () { if (document.activeElement !== inp && !caja.contains(document.activeElement)) cerrar(); }, 200); }
+    inp.addEventListener("blur", salio);
+    caja.addEventListener("focusout", salio);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrar(); });
+  }
 
   /* ---------- versión del panel (48zh) ----------
      Una pestaña o la app instalada puede quedar abierta días con el JS de antes de una actualización.
@@ -905,48 +1088,13 @@
     // Cliente.
     var sug = el("div", { class: "sugerencias", role: "listbox", hidden: true });
     var sugDoc = el("div", { class: "sugerencias", role: "listbox", hidden: true });
-    var tDoc;
-    var cDoc = entrada(m.cliente, "documento", { attrs: { autocomplete: "off", autocapitalize: "characters" }, alCambiar: function (txt) {
-      clearTimeout(tDoc);
-      var plano = txt.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (plano.length < 4) { sugDoc.hidden = true; return; }
-      tDoc = setTimeout(function () {
-        api("clientes?doc=" + encodeURIComponent(plano)).then(function (d) {
-          vaciar(sugDoc);
-          var lista = d.clientes.slice(0, 6);
-          if (!lista.length) { sugDoc.hidden = true; return; }
-          lista.forEach(function (c) {
-            sugDoc.append(el("button", { type: "button", class: "sug", role: "option", onclick: function () { elegir(c); } },
-              el("strong", { text: c.nombre }), el("span", { text: [c.documento, c.telefono].filter(Boolean).join("   ") })));
-          });
-          sugDoc.hidden = false;
-        }).catch(function () { sugDoc.hidden = true; });
-      }, 250);
-    } });
-    cDoc.addEventListener("blur", function () { setTimeout(function () { sugDoc.hidden = true; }, 200); });
+    var cDoc = entrada(m.cliente, "documento", { attrs: { autocomplete: "off", autocapitalize: "characters" } });
     var cContacto = entrada(m.cliente, "contacto", { attrs: { autocomplete: "off", autocapitalize: "words", placeholder: "Si es distinta del titular" } });
     var cTel = entrada(m.cliente, "telefono", { attrs: { type: "tel", inputmode: "tel", autocomplete: "off" } });
     var cCorreo = entrada(m.cliente, "correo", { attrs: { type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off" } });
-    var tSug;
-    var cNombre = entrada(m.cliente, "nombre", { attrs: { autocomplete: "off", autocapitalize: "words", "aria-autocomplete": "list", role: "combobox", "aria-expanded": "false" }, alCambiar: function (txt) {
-      m.cliente.id = null;
-      clearTimeout(tSug);
-      if (txt.trim().length < 2) { sug.hidden = true; cNombre.setAttribute("aria-expanded", "false"); return; }
-      tSug = setTimeout(function () {
-        api("clientes?q=" + encodeURIComponent(txt.trim())).then(function (d) {
-          vaciar(sug);
-          var lista = d.clientes.slice(0, 6);
-          if (!lista.length) { sug.hidden = true; cNombre.setAttribute("aria-expanded", "false"); return; }
-          lista.forEach(function (c) {
-            sug.append(el("button", { type: "button", class: "sug", role: "option", onclick: function () { elegir(c); } },
-              el("strong", { text: c.nombre }), el("span", { text: [c.documento, c.telefono].filter(Boolean).join("   ") || "Sin cédula ni teléfono" })));
-          });
-          sug.append(el("p", { class: "sug-nuevo", text: "Si es un cliente nuevo, siga escribiendo: se guarda solo." }));
-          sug.hidden = false; cNombre.setAttribute("aria-expanded", "true");
-        }).catch(function () { sug.hidden = true; });
-      }, 250);
-    } });
-    cNombre.addEventListener("blur", function () { setTimeout(function () { sug.hidden = true; cNombre.setAttribute("aria-expanded", "false"); }, 200); });
+    var cNombre = entrada(m.cliente, "nombre", { attrs: { autocomplete: "off", autocapitalize: "words", "aria-autocomplete": "list", role: "combobox", "aria-expanded": "false" }, alCambiar: function () { m.cliente.id = null; } });
+    sugerirClientes(cDoc, sugDoc, true, function (c) { elegir(c); });
+    sugerirClientes(cNombre, sug, false, function (c) { elegir(c); });
     function elegir(c) {
       m.cliente = { id: c.id, nombre: c.nombre, documento: c.documento || "", telefono: c.telefono || "", correo: c.correo || "", contacto: c.contacto || "" };
       cContacto.value = m.cliente.contacto;
@@ -1230,86 +1378,6 @@
     function seccionesViaje() {
       m.pasajeros.forEach(function (p) { p.id = p.id || idPax(); });
       var fecha = { type: "date", max: "2100-12-31" }, hora = { type: "time" };
-      // Aerolínea, Desde y Hasta (48zl): sugerencias por nombre o sigla; al elegir se llena el nombre y se guarda la sigla (`<campo>_cod`).
-      // Si el nombre no está en la lista aparece una casilla chica para su sigla y, al escribirla, se guarda en la lista compartida.
-      function comboCatalogo(obj, key, cod, tipo) {
-        var D = CAT_DEF[tipo], deLista = false, activo = -1, opciones = [];
-        var idl = "cat" + (++nId);
-        var sug = el("div", { class: "sugerencias", role: "listbox", id: idl, hidden: true });
-        var sig = el("input", { class: "llenar llenar-sigla", value: obj[cod] || "", maxlength: String(D.largo), autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
-          "aria-label": "Sigla de la " + D.uno, placeholder: "Ej. " + D.ejemplo });
-        var msg = el("p", { class: "sigla-msg", role: "status" });
-        var linea = el("div", { class: "sigla", hidden: true });
-        var inp = entrada(obj, key, { attrs: { autocomplete: "off", autocapitalize: "words", role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": idl, enterkeyhint: "next" }, alCambiar: function (t) {
-          if (!catBuscarExacto(tipo, t) && deLista) { deLista = false; obj[cod] = ""; sig.value = ""; }
-          abrir(t); linea_();
-        } });
-        function cerrar() { sug.hidden = true; inp.setAttribute("aria-expanded", "false"); activo = -1; }
-        function abrir(t) {
-          opciones = catCoincidencias(tipo, t);
-          var e = catBuscarExacto(tipo, t);
-          if (!opciones.length || (e && opciones.length === 1)) { cerrar(); return; }
-          vaciar(sug); activo = -1;
-          opciones.forEach(function (o, i) {
-            sug.append(el("button", { type: "button", class: "sug sug-cat", role: "option", tabindex: "-1", onclick: function () { elegir(o); } },
-              el("strong", { text: o.nombre }), el("span", { class: "sug-cod", text: o.codigo })));
-          });
-          sug.hidden = false; inp.setAttribute("aria-expanded", "true");
-        }
-        function elegir(o) {
-          obj[key] = o.nombre; inp.value = o.nombre; obj[cod] = o.codigo; deLista = true; sig.value = o.codigo;
-          cerrar(); linea_(); cambio();
-        }
-        // Debajo del campo: la sigla de la lista, o la casilla para escribir una nueva.
-        function linea_() {
-          var t = String(obj[key] || "").trim();
-          vaciar(linea); msg.textContent = "";
-          if (!t) { linea.hidden = true; return; }
-          linea.hidden = false;
-          var e = catBuscarExacto(tipo, t);
-          if (e) {
-            obj[cod] = e.codigo; deLista = true;
-            linea.append(el("span", { class: "sigla-etq", text: "Sigla" }), el("strong", { class: "sigla-cod", text: e.codigo }));
-          } else if (CATALOGO) {
-            sig.value = obj[cod] || "";
-            linea.append(el("label", { class: "sigla-etq", for: sig.id, text: "Sigla" }), sig,
-              el("span", { class: "sigla-ayuda", text: "No está en la lista. Escriba su sigla (" + D.ayuda + ") y queda guardada para la próxima vez." }), msg);
-          } else linea.hidden = true;
-        }
-        sig.id = "sg" + (++nId);
-        var guardando = false;
-        function guardar() {
-          var c = sig.value.trim().toUpperCase(), t = String(obj[key] || "").trim();
-          if (!c || !t || guardando || catBuscarExacto(tipo, t)) return;
-          if (c.length !== D.largo) { msg.textContent = "La sigla lleva " + D.ayuda.split(",")[0] + "."; msg.classList.add("mal"); return; }
-          guardando = true; msg.classList.remove("mal"); msg.textContent = "Guardando…";
-          api("catalogos", { method: "POST", body: { tipo: tipo, nombre: t, codigo: c } }).then(function (r) {
-            guardando = false;
-            if (CATALOGO && !catBuscarExacto(tipo, r.entrada.nombre)) CATALOGO[tipo].push(r.entrada);
-            if (norm(obj[key]).trim() === norm(r.entrada.nombre).trim()) { obj[cod] = r.entrada.codigo; deLista = true; linea_(); }
-            aviso(r.entrada.nombre + " (" + r.entrada.codigo + ") quedó en la lista.");
-          }).catch(function (e) { guardando = false; msg.classList.add("mal"); msg.textContent = e.message; });
-        }
-        sig.addEventListener("input", function () {
-          sig.value = sig.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); obj[cod] = sig.value; msg.textContent = ""; msg.classList.remove("mal"); cambio();
-        });
-        sig.addEventListener("change", guardar);
-        sig.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); guardar(); } });
-        inp.addEventListener("blur", function () { setTimeout(cerrar, 200); });
-        inp.addEventListener("keydown", function (e) {
-          if (sug.hidden || !opciones.length) return;
-          var bs = sug.querySelectorAll(".sug");
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault(); activo = (activo + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
-            bs.forEach(function (b, i) { b.classList.toggle("act", i === activo); });
-          } else if (e.key === "Enter" && activo >= 0) { e.preventDefault(); elegir(opciones[activo]); }
-          else if (e.key === "Escape") cerrar();
-        });
-        // Un documento viejo con el nombre ya en la lista: se muestra su sigla y se guarda al editar. Si la lista no ha llegado, se pinta al llegar.
-        cargarCatalogos().then(function () { linea_(); });
-        linea_();
-        return el("div", { class: "cat" }, el("div", { class: "con-sug" }, inp, sug), linea);
-      }
       var fichas = [];
       var dl = el("datalist", { id: "dl-fichas" });
       api("hoteles").then(function (d) { fichas = d.hoteles; fichas.forEach(function (h) { dl.append(el("option", { value: h.nombre })); }); }).catch(function () { /* sin fichas */ });
@@ -1329,7 +1397,7 @@
             };
             campos.forEach(function (c) {
               var key = c[0], o = c[2] || {};
-              if (o.cat) { var cc = comboCatalogo(obj, key, o.cod, o.cat); puestos[key] = cc.querySelector("input"); rej.append(fila(c[1], cc, { ancha: o.ancha })); return; }
+              if (o.cat) { var cc = comboCatalogo(obj, key, o.cod, o.cat, { cambio: cambio }); puestos[key] = cc.querySelector("input"); rej.append(fila(c[1], cc, { ancha: o.ancha })); return; }
               var inp = entrada(obj, key, { multi: o.multi, attrs: Object.assign({ autocomplete: "off" }, o.attrs || {}), alCambiar: function (t) {
                 if (key === "hotel") {
                   var h = fichas.filter(function (x) { return norm(x.nombre).trim() === norm(t).trim(); })[0];
@@ -1830,7 +1898,12 @@
       if (valor) a.c.value = valor;
       campos[k] = a.c; return a.caja;
     }
-    var asesorF = campo("asesor", "Asesor (Apellido, Nombre)", datos.asesor != null ? datos.asesor : (doc ? sinNota(doc.asesor) : ultimoAsesor()), 0, { autocapitalize: "words", placeholder: "Apellido, Nombre" });
+    // Se elige en vez de escribir (48zu). Viene marcado quien usa el panel; cambiarlo aquí no cambia quién lo usa.
+    var personas = CONF.panel.personas || [];
+    var asesorIni = datos.asesor != null ? datos.asesor : (doc ? sinNota(doc.asesor) : asesorDe(persona()) || ultimoAsesor());
+    function elegible(k, c) { var o = paraElegir(c); campos[k] = o; return o.caja; }
+    var asesorF = personas.length ? elegible("asesor", { id: "f-asesor", etiqueta: "Asesor", opciones: personas.map(function (n) { return [asesorDe(n), n]; }), otraTexto: "Otra persona", ejemplo: "Apellido, Nombre", mayusculas: "words", valor: asesorIni })
+      : campo("asesor", "Asesor (Apellido, Nombre)", asesorIni, 0, { autocapitalize: "words", placeholder: "Apellido, Nombre" });
     var emision = campo("emision", F.emision, "", 0, { type: "date" });
     campos.emision.value = doc ? doc.emision : hoy();
     var tasa = campo("tasa", "Tasa BCV (Bs. por dólar)", coma(f.tasa), 0, { inputmode: "decimal", "data-tasa": "" });
@@ -2012,7 +2085,9 @@
         var d = r.documento.datos, oc = d.cliente || {}, of = d.factura || {};
         var poner = function (k, valor) { if (campos[k] && String(valor || "").trim() && (!doc || !campos[k].value.trim())) campos[k].value = valor; };
         ["nombre", "documento", "direccion", "telefono"].forEach(function (k) { poner(k, oc[k]); });
-        ["condicion", "forma_pago", "pasajeros", "ruta", "itinerario"].forEach(function (k) { poner(k, of[k]); });
+        ["condicion", "forma_pago", "pasajeros"].forEach(function (k) { poner(k, of[k]); });
+        var traidas = conRutas ? leerRutas(of) : [];
+        if (traidas.length && (!doc || rutas.every(rutaVacia))) { rutas = traidas; pintarRutas(); }
         if (of.tasa && !campos.tasa.value) { campos.tasa.value = coma(of.tasa); calcular(); }
       }).catch(function (e) { aviso(e.message); });
     }
@@ -2037,6 +2112,128 @@
     cobrado.c.addEventListener("input", pintarSuma);
     var bloqueRel = [campoRef, detElegir, campoDe("Tipo de relación", sRel), campoFrase, campoObs, sumaP, cobrado.caja, avisoSuma];
 
+    /* ---- rutas (48zu): origen y llegada por separado. Una factura de antes se muestra tal como se escribió ---- */
+    var conRutas = !cfg.sin_viaje, rutas = [], rutaCaja = el("div", { class: "pila" }), nRuta = 0;
+    function leerRutas(x) {
+      if (x.rutas && x.rutas.length) return x.rutas.map(function (r) {
+        return r.texto ? { vieja: true, texto: r.texto, itinerario: r.itinerario || "" }
+          : { origen: r.origen || "", origen_cod: r.origen_cod || "", destino: r.destino || "", destino_cod: r.destino_cod || "", itinerario: r.itinerario || "" };
+      });
+      return x.ruta || x.itinerario ? [{ vieja: true, texto: x.ruta || "", itinerario: x.itinerario || "" }] : [];
+    }
+    function rutaNueva() { return { origen: "", origen_cod: "", destino: "", destino_cod: "", itinerario: "" }; }
+    function rutaVacia(r) { return !String(r.vieja ? r.texto : r.origen + r.destino).trim() && !String(r.itinerario).trim(); }
+    // Al estar las dos ciudades, un itinerario vacío empieza solo con «CCS - PZO ». Lo escrito a mano no se toca.
+    function empezarItinerario(r, area) {
+      if (r.origen_cod.length !== 3 || r.destino_cod.length !== 3) return;
+      var auto = r.origen_cod + " - " + r.destino_cod + " ";
+      if (auto === r.auto || (area.value.trim() && area.value !== r.auto)) return;
+      r.auto = auto; r.itinerario = area.value = auto;
+    }
+    var bRuta = el("button", { type: "button", class: "btn btn-borde", onclick: function () {
+      var r = rutaNueva(), ult = rutas[rutas.length - 1], primera = rutas[0];
+      // La siguiente se propone de regreso: sale de la última llegada y llega al primer origen. Se puede cambiar.
+      if (ult && !ult.vieja) {
+        r.origen = ult.destino; r.origen_cod = ult.destino_cod;
+        if (!primera.vieja) { r.destino = primera.origen; r.destino_cod = primera.origen_cod; }
+        if (r.origen_cod.length === 3 && r.destino_cod.length === 3) r.auto = r.itinerario = r.origen_cod + " - " + r.destino_cod + " ";
+      }
+      rutas.push(r); pintarRutas();
+      var n = rutaCaja.lastChild.querySelector("input"); if (n) n.focus();
+    } });
+    function pintarRutas() {
+      vaciar(rutaCaja);
+      rutas.forEach(function (r, i) {
+        var id = "rt" + (++nRuta), cabeza;
+        var area = el("textarea", { class: "llenar", id: id + "-it", rows: "2", autocomplete: "off" });
+        area.value = r.itinerario;
+        area.addEventListener("input", function () { r.itinerario = area.value; });
+        if (r.vieja) {
+          var t = el("input", { class: "llenar", id: id + "-t", value: r.texto, autocomplete: "off" });
+          t.addEventListener("input", function () { r.texto = t.value; });
+          cabeza = campoDe("Ruta, como está escrita", t);
+        } else {
+          var ciudad = function (k, etq) {
+            var c = comboCatalogo(r, k, k + "_cod", "ciudades", { porSigla: true, cambio: function () { empezarItinerario(r, area); } });
+            var inp = c.querySelector("input"); inp.id = id + "-" + k;
+            return el("div", { class: "campo" }, el("label", { for: inp.id, text: etq }), c);
+          };
+          cabeza = el("div", { class: "ruta-dos" }, ciudad("origen", "Origen"), ciudad("destino", "Llegada"));
+        }
+        rutaCaja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: "Ruta " + (i + 1) }), cabeza, campoDe(F.itinerario, area),
+          el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar ruta", "aria-label": "Quitar ruta " + (i + 1), onclick: function () { rutas.splice(i, 1); pintarRutas(); bRuta.focus(); } })));
+      });
+      bRuta.textContent = rutas.length ? "Agregar otra ruta" : "Agregar ruta";
+    }
+    // Lo que se guarda: una ruta vieja sola queda como estaba (sin lista); si no, la lista de rutas.
+    function rutasParaGuardar() {
+      var l = rutas.filter(function (r) { return !rutaVacia(r); });
+      if (l.length === 1 && l[0].vieja) return { ruta: l[0].texto, itinerario: l[0].itinerario };
+      return { ruta: "", itinerario: "", rutas: l.map(function (r) {
+        if (r.vieja) return { texto: r.texto, itinerario: r.itinerario };
+        var o = { itinerario: r.itinerario };
+        ["origen", "destino"].forEach(function (k) {
+          var e = porSigla("ciudades", r[k]) || catBuscarExacto("ciudades", r[k]);
+          o[k] = e ? e.nombre : r[k]; o[k + "_cod"] = e ? e.codigo : r[k + "_cod"];
+        });
+        return o;
+      }) };
+    }
+    if (conRutas) {
+      rutas = leerRutas(f);
+      if (!rutas.length) rutas = [rutaNueva()];
+      pintarRutas();
+    }
+
+    /* ---- proveedor (48zu): aerolínea de la lista con su razón social y RIF, o cualquier otro proveedor escrito ---- */
+    var bloqueProv = null, datosProveedor = function () { return { proveedor: "", proveedor_rif: "" }; };
+    if (cfg.terceros) (function () {
+      var p = { nombre: f.aerolinea || f.proveedor || "", cod: "" };
+      var razon = areaDlg("f-razon", "Razón social para facturar", f.aerolinea && norm(f.proveedor) !== norm(f.aerolinea) ? f.proveedor : "");
+      var rif = areaDlg("f-proveedor_rif", "Rif del proveedor", f.proveedor_rif);
+      razon.c.maxLength = 120; rif.c.maxLength = 30;
+      var aero = f.aerolinea || "", tocado = false, escrito = {};
+      var ayuda = el("p", { class: "ayuda", role: "status" });
+      var combo = comboCatalogo(p, "nombre", "cod", "aerolineas", { porSigla: true, cambio: alElegir,
+        ayudaSigla: "Si es una aerolínea nueva, escriba su sigla (2 caracteres) y queda en la lista. Si es otro proveedor, déjela vacía." });
+      var inp = combo.querySelector("input"); inp.id = "f-proveedor";
+      function vista() {
+        var e = catBuscarExacto("aerolineas", p.nombre);
+        razon.caja.hidden = !e; ayuda.hidden = !e;
+        if (e) ayuda.textContent = e.razon_social && e.rif ? "Lo que cambie aquí vale solo para esta factura."
+          : "Lo que falte escríbalo una vez: queda guardado para la próxima factura de " + e.nombre + ".";
+      }
+      function alElegir() {
+        tocado = true;
+        var e = catBuscarExacto("aerolineas", p.nombre), nueva = e ? e.nombre : "";
+        if (nueva !== aero) {
+          [["razon_social", razon.c], ["rif", rif.c]].forEach(function (k) {
+            // Los datos de la aerolínea anterior no se le quedan a la nueva.
+            if (e && e[k[0]]) { k[1].value = e[k[0]]; escrito[k[0]] = false; }
+            else if (aero || (e && !escrito[k[0]])) { k[1].value = ""; escrito[k[0]] = false; }
+          });
+          aero = nueva;
+        }
+        vista();
+      }
+      razon.c.addEventListener("input", function () { tocado = true; escrito.razon_social = true; });
+      rif.c.addEventListener("input", function () { tocado = true; escrito.rif = true; });
+      vista();
+      cargarCatalogos().then(function () {
+        var e = catBuscarExacto("aerolineas", p.nombre);
+        if (!tocado && e) aero = e.nombre;
+        vista();
+      });
+      bloqueProv = [el("div", { class: "campo" }, el("label", { for: inp.id, text: F.terceros }), combo), razon.caja, rif.caja, ayuda];
+      datosProveedor = function () {
+        var e = porSigla("aerolineas", p.nombre) || catBuscarExacto("aerolineas", p.nombre);
+        var nombre = e && porSigla("aerolineas", p.nombre) ? e.nombre : p.nombre.trim();
+        var suyo = e || (f.aerolinea && p.nombre === f.aerolinea);
+        return { proveedor: (suyo && razon.c.value.trim()) || nombre, proveedor_rif: rif.c.value,
+          aerolinea: tocado ? (e ? e.nombre : p.nombre === f.aerolinea ? f.aerolinea : "") : f.aerolinea || "" };
+      };
+    })();
+
     var err = el("div");
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
       vaciar(err);
@@ -2047,29 +2244,48 @@
       var val = function (k) { return campos[k] ? campos[k].value : ""; };
       var contenido = {
         asesor: val("asesor"),
-        cliente: { id: datos.cliente.id, nombre: val("nombre"), documento: val("documento"), telefono: val("telefono"), correo: datos.cliente.correo, direccion: val("direccion") },
+        cliente: { id: cli.id, nombre: val("nombre"), documento: val("documento"), telefono: val("telefono"), correo: cli.correo, direccion: val("direccion"), contacto: cli.contacto },
         viaje: { destino: datos.viaje.destino },
         factura: { tasa: aNum(val("tasa")), tasa_fecha: val("tasa_fecha"), condicion: val("condicion"), forma_pago: val("forma_pago"), renglones: renglones(),
-          pasajeros: val("pasajeros"), ruta: val("ruta"), itinerario: val("itinerario"), proveedor: val("proveedor"), proveedor_rif: val("proveedor_rif"), fact_ref: val("fact_ref"),
+          pasajeros: val("pasajeros"), fact_ref: val("fact_ref"),
           fact_rel: val("fact_rel"), fact_frase: val("fact_frase"), fact_obs: val("fact_obs") },
       };
-      recordarAsesor(contenido.asesor);
+      Object.assign(contenido.factura, conRutas ? rutasParaGuardar() : { ruta: "", itinerario: "" }, datosProveedor());
+      // Con personas en el panel, elegir otro asesor en una factura no cambia el de los demás documentos.
+      if (!personas.length) recordarAsesor(contenido.asesor);
       var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } })
         : api("documentos", { method: "POST", body: { tipo: tipo, origen_id: origenId, emision: val("emision"), contenido: contenido } });
-      envio.then(function (r) { aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); })
+      envio.then(function (r) { CATALOGO = catalogoPromesa = null; aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); })
         .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
     } });
 
     var bloque = function (titulo, hijos) { return el("section", { class: "bloque bloque-fact" }, el("h2", { class: "sub", text: titulo }), hijos); };
+    // El cliente guardado que se elige (o ninguno, si se escribe otro nombre: se registra solo al guardar).
+    var cli = { id: datos.cliente.id, correo: datos.cliente.correo || "", contacto: datos.cliente.contacto || "" };
+    var receptor = bloque("Datos del receptor", [emision, asesorF, campo("nombre", F.nombre, datos.cliente.nombre), campo("documento", F.documento, datos.cliente.documento),
+      campo("direccion", F.direccion, datos.cliente.direccion, 2), campo("telefono", F.telefono, datos.cliente.telefono),
+      elegible("condicion", { id: "f-condicion", etiqueta: F.condicion, opciones: L.factura_condicion || L.condicion_pago || [], otraTexto: "Otra", largo: 40, valor: f.condicion }),
+      elegible("forma_pago", { id: "f-forma_pago", etiqueta: F.forma_pago + " (puede marcar varias)", opciones: L.factura_forma_pago || L.metodos_pago || [], varias: true, otraTexto: "Otra", valor: f.forma_pago })]);
+    function elegirCliente(c) {
+      cli = { id: c.id, correo: c.correo || "", contacto: c.contacto || "" };
+      ["nombre", "documento", "direccion", "telefono"].forEach(function (k) { campos[k].value = c[k] || ""; });
+      aviso("Datos de " + c.nombre + " cargados.");
+    }
+    [["nombre", false], ["documento", true]].forEach(function (par) {
+      var inp = campos[par[0]], sug = el("div", { class: "sugerencias", role: "listbox", hidden: true }), con = el("div", { class: "con-sug" });
+      inp.before(con); con.append(inp, sug);
+      sugerirClientes(inp, sug, par[1], elegirCliente);
+    });
+    campos.nombre.setAttribute("role", "combobox"); campos.nombre.setAttribute("aria-autocomplete", "list"); campos.nombre.setAttribute("aria-expanded", "false");
+    campos.nombre.autocapitalize = "words"; campos.documento.autocapitalize = "characters";
+    campos.nombre.addEventListener("input", function () { cli.id = null; });
     v.append(el("p", { class: "linea", text: "Revise lo que trajimos del viaje y complete los montos." }),
-      bloque("Datos del receptor", [emision, asesorF, campo("nombre", F.nombre, datos.cliente.nombre), campo("documento", F.documento, datos.cliente.documento),
-        campo("direccion", F.direccion, datos.cliente.direccion, 2), campo("telefono", F.telefono, datos.cliente.telefono),
-        campo("condicion", F.condicion, f.condicion), campo("forma_pago", F.forma_pago, f.forma_pago)]),
+      receptor,
       bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
         el("button", { type: "button", class: "btn btn-borde", text: "Agregar renglón", onclick: function () { ponerLinea({ alicuota: cfg.iva, cantidad: 1 }); } }), resumen]),
       bloque("Pasajeros", bloquePax),
-      cfg.sin_viaje && !cfg.terceros ? null : bloque("Detalle", [cfg.sin_viaje ? null : [campo("ruta", F.ruta, f.ruta), campo("itinerario", F.itinerario, f.itinerario, 3)],
-        cfg.terceros ? [campo("proveedor", F.terceros, f.proveedor), campo("proveedor_rif", "Rif del proveedor", f.proveedor_rif)] : null]),
+      conRutas ? bloque("Rutas", [el("p", { class: "ayuda", text: "Todas las rutas van con la misma aerolínea y los mismos pasajeros." }), rutaCaja, bRuta]) : null,
+      bloqueProv ? bloque("Detalle", bloqueProv) : null,
       bloque("Factura relacionada", bloqueRel),
       err, btn);
     obligatorios(v, ["f-nombre", "f-tasa"]);
@@ -2103,7 +2319,7 @@
 
     // Pasa un pasajero a otro bloque (o a uno nuevo). Si ya estaba allí, se suman sus montos.
     function mover(desde, p, hacia) {
-      var destino = hacia === "nuevo" ? { aerolinea: "", proveedor_rif: "", iva: desde.iva, pax: [], hecha: null } : bloques[Number(hacia)];
+      var destino = hacia === "nuevo" ? { aerolinea: "", razon_social: "", proveedor_rif: "", iva: desde.iva, pax: [], hecha: null } : bloques[Number(hacia)];
       if (hacia === "nuevo") bloques.push(destino);
       desde.pax.splice(desde.pax.indexOf(p), 1);
       var ya = destino.pax.filter(function (x) { return x.id === p.id; })[0];
@@ -2134,7 +2350,7 @@
             el("div", { class: "campo fact-mover" }, el("label", { for: sel.id, text: "Va en la factura de" }), sel));
         });
         caja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: titulo(b, i) }),
-          campo(b, "aerolinea", "Aerolínea (proveedor)"), el("div", { class: "fact-dos" }, campo(b, "proveedor_rif", "Rif del proveedor"), campo(b, "iva", "IVA % del boleto", { inputmode: "decimal", "data-max": "100" })),
+          campo(b, "aerolinea", "Aerolínea (proveedor)"), campo(b, "razon_social", "Razón social para facturar (opcional)"), el("div", { class: "fact-dos" }, campo(b, "proveedor_rif", "Rif del proveedor"), campo(b, "iva", "IVA % del boleto", { inputmode: "decimal", "data-max": "100" })),
           filas));
       });
       resumir();
@@ -2169,12 +2385,13 @@
       api("documentos/" + id + "/facturas", { method: "POST", body: {
         tasa: aNum(tasa.tasa), tasa_fecha: tasa.tasa_fecha, emision: hoy(), asesor: tasa.asesor || "",
         bloques: bloques.map(function (b) {
-          return { aerolinea: b.aerolinea, proveedor_rif: b.proveedor_rif, iva: aNum(b.iva), pax: b.pax.map(function (p) {
+          return { aerolinea: b.aerolinea, razon_social: b.razon_social, proveedor_rif: b.proveedor_rif, iva: aNum(b.iva), pax: b.pax.map(function (p) {
             return { id: p.id, nombre: p.nombre, documento: p.documento, ticket: p.ticket, precio_usd: aNum(p.precio_usd) || 0, tasas_usd: aNum(p.tasas_usd) || 0 };
           }) };
         }),
         fee: fee.map(function (x) { return { codigo: x.codigo, descripcion: x.descripcion, alicuota: x.alicuota, precio_usd: aNum(x.precio_usd) || 0 }; }),
       } }).then(function (x) {
+        CATALOGO = catalogoPromesa = null;
         aviso(x.creadas.length ? "Listo: " + x.creadas.map(function (f) { return f.numero; }).join(", ") + ". Ábralas desde «Ya hechas»." : "Esas facturas ya existían.");
         ir("#/doc/" + id);
       }).catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
@@ -2550,25 +2767,36 @@
         textoAvisos.forEach(function (t) { avisos.append(el("p", { class: "aviso-imp", role: "alert", text: t })); });
       });
     }
-    // Cuántos renglones (pasajeros y cargos) caben en el área si no entra todo: se quitan de a uno, primero pasajeros, hasta que quepa en una hoja.
+    // Si no entra todo en el área: primero cuántas rutas caben (48zu); si ni con una, cuántos renglones (pasajeros y cargos).
     function cuantosCaben(d2) {
-      var f = d2.datos.factura, pax = String(f.pasajeros || "").split("\n").filter(Boolean), ren = f.renglones.slice();
+      var f = d2.datos.factura, pax = String(f.pasajeros || "").split("\n").filter(Boolean), ren = f.renglones.slice(), rutas = f.rutas || [];
       var total = pax.length + ren.length, m = P.medidasPre(CONF, d2._pre);
-      function probar(np, nr) {
+      var cmt = function (n) { return String(Math.round(n * 10) / 10).replace(".", ","); };
+      var area = "No cabe en el área de " + cmt(m.area) + " × " + cmt(m.ancho - 2 * m.lados) + " cm";
+      var normal = " También puede imprimirla en una hoja normal con el PDF completo.";
+      var cuantas = function (n) { return n + (n === 1 ? " ruta" : " rutas"); };
+      function probar(np, nr, nRutas) {
         var c = JSON.parse(JSON.stringify(d2));
         c.datos.factura.pasajeros = pax.slice(0, np).join("\n"); c.datos.factura.renglones = ren.slice(0, nr);
+        if (rutas.length) c.datos.factura.rutas = rutas.slice(0, nRutas);
         return hacerPDF(c).then(function () { return ultimasHojas === 1; });
+      }
+      function porRutas(n) {
+        if (n < 1) return Promise.resolve(0);
+        return probar(pax.length, ren.length, n).then(function (cabe) { return cabe ? n : porRutas(n - 1); });
       }
       var np = pax.length, nr = ren.length;
       function paso() {
         if (np + nr <= 1) return Promise.resolve(0);
         if (np > 0) np--; else nr--;
-        return probar(np, nr).then(function (cabe) { return cabe ? np + nr : paso(); });
+        return probar(np, nr, 1).then(function (cabe) { return cabe ? np + nr : paso(); });
       }
-      return paso().then(function (caben) {
-        ultimasHojas = 2;
-        return "No cabe en el área de " + String(Math.round(m.area * 10) / 10).replace(".", ",") + " × " + String(Math.round((m.ancho - 2 * m.lados) * 10) / 10).replace(".", ",") + " cm: caben " + caben + " renglones de " + total + " (pasajeros y cargos juntos). Quite pasajeros o cargos, o imprima en una hoja normal con el PDF completo.";
-      });
+      return porRutas(rutas.length - 1).then(function (n) {
+        if (n) return area + ": con " + (pax.length === 1 ? "este pasajero" : "estos pasajeros") + " y cargos " + (n === 1 ? "cabe " : "caben ") + cuantas(n) + " y hay " + rutas.length + ". Quite " + cuantas(rutas.length - n) + " o haga dos facturas." + normal;
+        return paso().then(function (caben) {
+          return area + ": caben " + caben + " renglones de " + total + " (pasajeros y cargos juntos)" + (rutas.length > 1 ? " dejando una sola ruta" : "") + ". Quite pasajeros o cargos" + (rutas.length > 1 ? " y rutas" : "") + ", o haga dos facturas." + normal;
+        });
+      }).then(function (texto) { ultimasHojas = 2; return texto; });
     }
 
     if (esFact) {
@@ -3341,15 +3569,20 @@
     n.c.maxLength = 60; n.c.autocapitalize = "words";
     c.c.maxLength = D.largo; c.c.autocapitalize = "characters"; c.c.spellcheck = false;
     c.c.addEventListener("input", function () { c.c.value = c.c.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+    var aero = tipo === "aerolineas";
+    var rs = areaDlg("k-razon", "Razón social para facturar (opcional)", e ? e.razon_social : ""), rf = areaDlg("k-rif", "Rif (opcional)", e ? e.rif : "");
+    rs.c.maxLength = 120; rf.c.maxLength = 30;
     var err = el("div");
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar", onclick: function () {
       vaciar(err); btn.disabled = true;
-      var req = nuevo ? api("catalogos", { method: "POST", body: { tipo: tipo, nombre: n.c.value, codigo: c.c.value } })
-        : api("catalogos", { method: "PUT", body: { tipo: tipo, codigo_anterior: e.codigo, nombre: n.c.value, codigo: c.c.value } });
+      var cuerpo = { tipo: tipo, nombre: n.c.value, codigo: c.c.value };
+      if (aero) { cuerpo.razon_social = rs.c.value; cuerpo.rif = rf.c.value; }
+      if (!nuevo) cuerpo.codigo_anterior = e.codigo;
+      var req = api("catalogos", { method: nuevo ? "POST" : "PUT", body: cuerpo });
       req.then(function () { d.close(); aviso("Lista guardada. Los documentos ya hechos no cambian."); despues(); })
         .catch(function (x) { btn.disabled = false; err.append(error(x.message)); });
     } });
-    var d = dialogo((nuevo ? "Agregar " : "Editar ") + D.uno, el("div", { class: "pila" }, n.caja, c.caja, err), [btn]);
+    var d = dialogo((nuevo ? "Agregar " : "Editar ") + D.uno, el("div", { class: "pila" }, n.caja, c.caja, aero ? [rs.caja, rf.caja] : null, err), [btn]);
   }
 
   /* ---------- catálogo de cargos de las facturas (48ze) ---------- */
@@ -3425,7 +3658,8 @@
         cuenta.textContent = " (" + todo.length + ")";
         if (!vistas.length) { lista.append(el("p", { class: "ayuda", text: todo.length ? "Nada coincide con lo que escribió." : "La lista está vacía." })); return; }
         vistas.forEach(function (x) {
-          lista.append(el("div", { class: "u u-cat" }, el("div", { class: "u-txt" }, el("strong", { text: x.nombre }), el("span", { class: "sug-cod", text: x.codigo })),
+          lista.append(el("div", { class: "u u-cat" }, el("div", { class: "u-txt" }, el("strong", { text: x.nombre }), el("span", { class: "sug-cod", text: x.codigo }),
+              tipo === "aerolineas" ? el("span", { text: [x.razon_social, x.rif].filter(Boolean).join(", ") || "Sin razón social ni RIF" }) : null),
             el("div", { class: "u-acc" },
               el("button", { type: "button", class: "btn-texto", text: "Editar", "aria-label": "Editar " + x.nombre, onclick: function () { dlgCatalogo(tipo, x, cargar); } }),
               el("button", { type: "button", class: "btn-texto btn-rojo", text: "Borrar", "aria-label": "Borrar " + x.nombre, onclick: function () {
