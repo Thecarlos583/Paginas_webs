@@ -1,7 +1,7 @@
 # ESTADO de Paginas_webs
 
 ## 23-12-2026: YouTravel panel, 48zv (etiquetas de las rutas y 7 mm vertical)
-- Publicado: renglón de ruta sin siglas, «Rutas» o «Ruta 1», «Ruta 2», y desplazamiento vertical de 7 mm para todos los equipos (YouTravel). 86 pruebas en verde; PDF preimpreso comparado en local contra el anterior. No probado en impresora real. Regreso: etiqueta `antes-48zv`.
+- Publicado y verificado en el dominio a las 14:01 (panel 48zv-20261223-1400): renglón de ruta sin siglas, «Rutas» o «Ruta 1», «Ruta 2», y desplazamiento vertical de 7 mm para todos los equipos (YouTravel). 86 pruebas en verde; PDF preimpreso comparado en local contra el anterior. No probado en impresora real. Regreso: etiqueta `antes-48zv`.
 - **PENDIENTE, NO HACER HASTA QUE CARLOS LO PIDA:** dar a la pantalla «Generar facturas» (una por aerolínea) las opciones para marcar de asesor, condición y forma de pago. Por decisión suya queda como está.
 - Por confirmar: la factura hecha desde un viaje sigue armando el itinerario largo (aerolínea, ciudades con sigla, fecha y horas), no el formato corto que aprobó la Sra. Patricia.
 
