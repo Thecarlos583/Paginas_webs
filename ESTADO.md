@@ -1,5 +1,11 @@
 # ESTADO de Paginas_webs
 
+## 23-12-2026: YouTravel panel, 48zu (varias rutas, razón social y RIF por aerolínea, opciones para marcar)
+- Publicado y verificado en el dominio a las 13:52 (panel 48zu-20261223-1355). Factura 1 y 2: asesor, condición y forma de pago se marcan; el receptor se llena desde los clientes guardados. Factura 1: varias rutas, aerolínea del catálogo con razón social y RIF, y el aviso de cabida cuenta las rutas. Detalle en `herramientas/modulos/documentos/LEEME.md`.
+- 80 pruebas en verde; recorrido en local a 390 px (solo teclado) y en computadora, con datos inventados; PDF preimpreso mirado. No probado en impresora real ni en iPhone. Regreso: etiqueta `antes-48zu`.
+- Ninguna de las 33 aerolíneas tiene todavía razón social ni RIF en la base real: se cargan en Ajustes o en la primera factura de cada una.
+- Pendiente: la pantalla «Generar facturas» (una por aerolínea) sigue con el asesor escrito a mano y sin condición ni forma de pago. Las listas de condición y forma de pago se cambian en `config.json` y hay que publicar. Falta la foto de las rutas de la Sra. Patricia para comparar el orden. Siguen pendientes las fases 2 a 5 del 48zs.
+
 ## 22-12-2026: YouTravel 99g («Suscríbase» en el menú)
 - Publicado (web 99g-20261222-1703) y verificado en el dominio. «Suscríbase» en el menú de computadora y del teléfono abre la ventana de suscripción que ya existía, con el cursor en el correo. El formulario y su envío no cambiaron. Entre 1100 y 1279 px el menú va más junto para que quede en una línea.
 - Probado en local (no en producción): una suscripción llega a la tabla de Suscriptores; las pruebas de noticias y boletín pasan (8 de 8). El 48zs del panel y el 99 siguen en línea.
