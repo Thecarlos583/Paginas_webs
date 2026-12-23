@@ -740,8 +740,9 @@
       String(f.pasajeros || "").split("\n").filter(Boolean).forEach(function (p, i) { libre(F.pax + " " + (i + 1), p); });
       // El modelo de la factura del fee no lleva ruta, itinerario ni domicilio: solo cargos, pasajeros y tasa.
       if (!tipo.sin_viaje) {
-        libre(F.ruta, f.ruta);
-        libre(F.itinerario, f.itinerario);
+        // 48zu: cada ruta con su itinerario debajo, en orden. Las facturas de antes no traen lista y salen igual.
+        if (f.rutas && f.rutas.length) f.rutas.forEach(function (r) { libre(F.ruta, r.linea); libre(F.itinerario, r.itinerario); });
+        else { libre(F.ruta, f.ruta); libre(F.itinerario, f.itinerario); }
         libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
       }
       libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));

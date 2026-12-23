@@ -364,6 +364,19 @@
       "Contado",
       "Cuotas",
       "Crédito"
+    ],
+    "factura_condicion": [
+      "Contado",
+      "Crédito",
+      "Cashea"
+    ],
+    "factura_forma_pago": [
+      "Bolívares en efectivo",
+      "Transferencia",
+      "Pago móvil",
+      "Zelle",
+      "Divisas en efectivo",
+      "Binance USDT"
     ]
   },
   "etiquetas_voucher": {

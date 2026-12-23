@@ -1,6 +1,6 @@
 // Las dos facturas internas (servicios del proveedor y fee de la agencia), con los campos y el orden del formato
 // de la agencia. Montos en bolívares: precio en dólares por la tasa BCV.
-import { cent, fechaValida, hoyVE, limpiar, numero } from "./util.js";
+import { cent, fechaValida, hoyVE, limpiar, norm, numero } from "./util.js";
 
 export const FACTURAS = ["factura_servicio", "factura_fee"];
 
@@ -30,18 +30,46 @@ export function facturaLimpia(e, cliente) {
   const iva = [...base].map(([alicuota, b]) => ({ alicuota, base: b, monto: cent((b * alicuota) / 100) }));
   const total = cent(iva.reduce((s, i) => s + i.monto, subtotal));
 
+  // 48zu: con lista de rutas, «Rutas» e «Itinerario» salen de ella; sin lista, como se escribieron (facturas de antes).
+  const rutas = rutasLimpias(f.rutas);
+  const ruta = rutas.length ? limpiar(rutas.map((r) => r.linea).filter(Boolean).join(", "), 600) : limpiar(f.ruta, 600);
+  const itinerario = rutas.length ? limpiar(rutas.map((r) => r.itinerario).filter(Boolean).join("\n"), 2000, true) : limpiar(f.itinerario, 2000, true);
+  // Aerolínea del catálogo: el proveedor que se imprime puede ser su razón social, y por ella se reconoce la factura.
+  const aerolinea = limpiar(f.aerolinea, 60);
+
   const datos = {
     cliente,
     viaje: { destino: limpiar(e.viaje && e.viaje.destino, 120), hotel: "" },
     factura: {
-      tasa, tasa_fecha: fechaValida(f.tasa_fecha) || hoyVE(), condicion: limpiar(f.condicion, 40), forma_pago: limpiar(f.forma_pago, 60),
-      renglones, pasajeros: limpiar(f.pasajeros, 900, true), ruta: limpiar(f.ruta, 120), itinerario: limpiar(f.itinerario, 600, true),
-      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), ...relacionDe(f),
+      tasa, tasa_fecha: fechaValida(f.tasa_fecha) || hoyVE(), condicion: limpiar(f.condicion, 40), forma_pago: limpiar(f.forma_pago, 200),
+      renglones, pasajeros: limpiar(f.pasajeros, 900, true), ruta, itinerario, ...(rutas.length ? { rutas } : {}),
+      proveedor: limpiar(f.proveedor, 120), proveedor_rif: limpiar(f.proveedor_rif, 30), ...(aerolinea ? { aerolinea } : {}), ...relacionDe(f),
       subtotal, exento, iva, total,
     },
   };
   return { datos, total, abonado: 0, saldo: 0 };
 }
+
+/* ---------- rutas (48zu) ---------- */
+export const MAX_RUTAS = 10;
+/** Cada ruta: origen y llegada con su sigla e itinerario libre. `texto` es una ruta escrita a la antigua, que sale tal cual. */
+export function rutasLimpias(v) {
+  const sigla = (x) => String(x == null ? "" : x).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3);
+  return (Array.isArray(v) ? v : []).slice(0, MAX_RUTAS).map((x) => {
+    const r = x && typeof x === "object" ? x : {};
+    const itinerario = limpiar(r.itinerario, 600, true);
+    const texto = limpiar(r.texto, 600);
+    if (texto) return { texto, itinerario, linea: texto };
+    const origen = limpiar(r.origen, 60), destino = limpiar(r.destino, 60);
+    const o = { origen, origen_cod: origen ? sigla(r.origen_cod) : "", destino, destino_cod: destino ? sigla(r.destino_cod) : "", itinerario };
+    // El renglón «Rutas» de la factura: «CARACAS (CCS) - PUERTO ORDAZ (PZO)».
+    return { ...o, linea: tramoDe(o).toLocaleUpperCase("es") };
+  }).filter((r) => r.linea || r.itinerario);
+}
+/** Cada vuelo llega a la factura como una ruta, con su línea de itinerario de siempre. */
+export const rutasDeVuelos = (vuelos) => (vuelos || []).map((x) => ({
+  origen: x.origen || "", origen_cod: x.origen_cod || "", destino: x.destino || "", destino_cod: x.destino_cod || "", itinerario: lineaVuelo(x),
+})).filter((r) => r.origen || r.destino || r.itinerario);
 
 // Factura relacionada (48ze): «paga» (la de siempre) o «anula», a propósito. Sin tipo (facturas viejas) se imprime «FACT Nº …» como antes.
 export function fraseRelacion(refs, rel) {
@@ -104,7 +132,11 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
   }
   const c = base.datos.cliente;
   const pasajeros = (base.datos.pasajeros || []).map((p) => lineaPasajero({ ...p, ticket: ticketsDe(base.datos.vuelos, p) }));
-  const vuelos = (base.datos.vuelos || []).map(lineaVuelo);
+  // 48zu: la factura del proveedor es de una aerolínea y lleva solo sus vuelos; la del fee, como siempre, todos.
+  const aerolinea = (base.datos.vuelos || []).map((x) => x.aerolinea).find(Boolean) || "";
+  const suyos = tipo === "factura_servicio" ? (base.datos.vuelos || []).filter((x) => !x.aerolinea || norm(x.aerolinea) === norm(aerolinea)) : base.datos.vuelos || [];
+  const vuelos = suyos.map(lineaVuelo);
+  const rutas = tipo === "factura_servicio" ? rutasDeVuelos(suyos) : [];
   const sal = {
     cliente: { ...c, direccion: c.direccion || (cliente && cliente.direccion) || "", telefono: c.telefono || (cliente && cliente.telefono) || "" },
     viaje: { destino: v.destino || "" },
@@ -113,8 +145,8 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
       forma_pago: pagos.length ? pagos[pagos.length - 1].metodo : base.datos.forma_pago || "",
       renglones: renglones.length ? renglones : molde,
       pasajeros: pasajeros.join("\n") || `${c.nombre}${c.documento ? "  " + c.documento : ""}`,
-      ruta: rutaDe(base.datos.vuelos || []) || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "",
-      proveedor: (base.datos.vuelos || []).map((x) => x.aerolinea).find(Boolean) || "", proveedor_rif: "",
+      ruta: rutaDe(suyos) || v.destino || "", itinerario: vuelos.join("\n") || v.vuelos || "", ...(rutas.length ? { rutas } : {}),
+      proveedor: aerolinea, proveedor_rif: "", ...(tipo === "factura_servicio" && aerolinea ? { aerolinea } : {}),
       fact_ref: tipo === "factura_fee" ? docs.filter((d) => d.tipo === "factura_servicio").map((d) => d.numero).join(", ") : "",
       fact_rel: "paga",
     },
@@ -126,6 +158,9 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
   if (otra) {
     const o = otra.datos, of = o.factura, oc = o.cliente || {};
     sal.cliente = { ...sal.cliente, ...Object.fromEntries(["nombre", "documento", "direccion", "telefono"].filter((k) => String(oc[k] || "").trim()).map((k) => [k, oc[k]])) };
+    // Si la otra trae sus rutas, se heredan. Si solo trae el texto y es distinto al del viaje, manda el texto que ya se escribió.
+    if (tipo === "factura_servicio" && of.rutas && of.rutas.length) sal.factura.rutas = of.rutas;
+    else if (["ruta", "itinerario"].some((k) => String(of[k] || "").trim() && of[k] !== sal.factura[k])) delete sal.factura.rutas;
     for (const k of ["condicion", "forma_pago", "pasajeros", "ruta", "itinerario"]) if (String(of[k] || "").trim()) sal.factura[k] = of[k];
     if (!sal.factura.tasa && of.tasa) sal.factura.tasa = of.tasa;
   }

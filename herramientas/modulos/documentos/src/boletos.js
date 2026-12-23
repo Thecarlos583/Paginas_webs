@@ -1,6 +1,6 @@
 // Boletos (48za): qué dice "Incluye" según los vuelos y cómo se reparten las facturas por aerolínea.
 // El texto de incluyeDeVuelos se calcula igual en cliente/app.js para mostrarlo mientras se llena.
-import { lineaPasajero, lineaVuelo, rutaDe, ticketsDe } from "./factura.js";
+import { lineaPasajero, lineaVuelo, rutaDe, rutasDeVuelos, ticketsDe } from "./factura.js";
 import { cent, norm } from "./util.js";
 
 export const INCLUYE_BOLETO = ["Boleto aéreo ida y vuelta", "Boleto aéreo solo ida", "Solo boleto aéreo (lo especificado arriba)"];
@@ -95,8 +95,9 @@ export function facturasDeBloques({ base, pedido }, conf) {
         ...(Number(p.precio_usd) > 0 ? [{ codigo: molde.codigo, descripcion: `${molde.descripcion}${p.ticket || ""}  ${p.nombre}`, alicuota: iva, cantidad: 1, precio_usd: Number(p.precio_usd) }] : []),
         ...(Number(p.tasas_usd) > 0 ? [{ codigo: tasas.codigo, descripcion: tasas.descripcion, alicuota: 0, cantidad: 1, precio_usd: cent(Number(p.tasas_usd)) }] : []),
       ]),
-      pasajeros: pax.map(lineaPasajero).join("\n"), ruta: rutaDe(vuelos), itinerario: vuelos.map(lineaVuelo).join("\n"),
-      proveedor: aerolinea, proveedor_rif: b.proveedor_rif || "",
+      pasajeros: pax.map(lineaPasajero).join("\n"), ruta: rutaDe(vuelos), itinerario: vuelos.map(lineaVuelo).join("\n"), rutas: rutasDeVuelos(vuelos),
+      // Se imprime la razón social si la tiene; `aerolinea` guarda cuál es, para no facturarla dos veces (48zu).
+      proveedor: String(b.razon_social || "").trim() || aerolinea, proveedor_rif: b.proveedor_rif || "", aerolinea,
     }) });
   }
   const fee = (pedido.fee || []).filter((r) => Number(r.precio_usd) > 0);

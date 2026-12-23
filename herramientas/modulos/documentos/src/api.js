@@ -11,7 +11,7 @@ import { ESTADOS, estadoAuto, pendientes } from "./viaje.js";
 import {
   AvisoSitio, borrarNoticia, borrarSuscriptor, crearNoticia, editarNoticia, exportarSuscriptores, listarNoticias, listarSuscriptores,
 } from "./sitio.js";
-import { AvisoCatalogo, agregarEntrada, borrarEntrada, editarEntrada, leerCatalogos } from "./catalogos.js";
+import { AvisoCatalogo, agregarEntrada, aprenderDatosAerolinea, borrarEntrada, buscarAerolinea, editarEntrada, leerCatalogos } from "./catalogos.js";
 import { AvisoCargo, borrarCargo, guardarCargo, leerCargos } from "./cargos.js";
 
 const INTENTOS = 5;
@@ -112,14 +112,15 @@ export async function api(req, env, ruta, conf) {
         if (metodo === "GET") return json(await leerCatalogos(db));
         if (metodo === "POST") {
           const d = await cuerpo(req);
-          const r = await agregarEntrada(db, String(d.tipo || ""), d.nombre, d.codigo);
+          // La razón social y el RIF al crearla solo los pone el Administrador (los demás, desde una factura).
+          const r = await agregarEntrada(db, String(d.tipo || ""), d.nombre, d.codigo, yo.rol === "admin" ? d : undefined);
           if (r.nueva) await anotar(db, yo, "catalogo_agregado", `${d.tipo}: ${r.nombre} (${r.codigo})`);
           return json({ ok: true, entrada: { nombre: r.nombre, codigo: r.codigo }, nueva: r.nueva });
         }
         if (yo.rol !== "admin") throw new Aviso("Solo el Administrador edita o borra estas listas.", 403);
         if (metodo === "PUT") {
           const d = await cuerpo(req);
-          const r = await editarEntrada(db, String(d.tipo || ""), d.codigo_anterior, d.nombre, d.codigo);
+          const r = await editarEntrada(db, String(d.tipo || ""), d.codigo_anterior, d.nombre, d.codigo, d);
           await anotar(db, yo, "catalogo_editado", `${d.tipo}: ${r.nombre} (${r.codigo})`);
           return json({ ok: true, entrada: r });
         }
@@ -473,7 +474,14 @@ async function prepararFactura(req, db, yo, id, conf) {
   const { results } = await db.prepare(`SELECT d.tipo, d.numero, d.datos FROM documentos d WHERE d.cadena_id = ?3 AND d.estado = 'activo' AND ${PUEDE} ORDER BY d.creado`)
     .bind(yo.rol, yo.id, doc.cadena_id || doc.id).all();
   const docs = results.map((r) => ({ ...r, datos: JSON.parse(r.datos) }));
-  return json({ contenido: facturaDesdeViaje(tipo, doc, docs, cliente, conf) });
+  const contenido = facturaDesdeViaje(tipo, doc, docs, cliente, conf);
+  // 48zu: la razón social y el RIF guardados de la aerolínea llegan ya puestos.
+  const aero = await buscarAerolinea(db, contenido.factura.aerolinea);
+  if (aero) {
+    contenido.factura.proveedor = aero.razon_social || contenido.factura.proveedor;
+    contenido.factura.proveedor_rif = aero.rif || contenido.factura.proveedor_rif;
+  }
+  return json({ contenido });
 }
 
 async function nuevaFactura(db, yo, d, conf) {
@@ -508,16 +516,28 @@ async function viajeFacturable(db, yo, id) {
   const ficha = await db.prepare("SELECT telefono, direccion FROM clientes WHERE id = ?").bind(origen.cliente_id).first();
   const c = base.datos.cliente;
   const datos = { ...base.datos, cliente: { ...c, direccion: c.direccion || (ficha && ficha.direccion) || "", telefono: c.telefono || (ficha && ficha.telefono) || "" } };
-  const hechas = docs.filter((d) => FACTURAS.includes(d.tipo)).map((d) => ({ id: d.id, tipo: d.tipo, numero: d.numero, proveedor: d.datos.factura.proveedor }));
+  const hechas = docs.filter((d) => FACTURAS.includes(d.tipo)).map((d) => ({ id: d.id, tipo: d.tipo, numero: d.numero, proveedor: d.datos.factura.proveedor, aerolinea: d.datos.factura.aerolinea || "" }));
   return { origen, cadena, datos, hechas };
 }
 
-const facturaDe = (hechas, tipo, proveedor) => hechas.find((h) => h.tipo === tipo && (tipo === "factura_fee" || norm(h.proveedor).trim() === norm(proveedor).trim()));
+// Se compara por la aerolínea del catálogo (el proveedor puede ser su razón social); las de antes solo tienen el proveedor.
+const facturaDe = (hechas, tipo, aerolinea) => hechas.find((h) => h.tipo === tipo && (tipo === "factura_fee" || norm(h.aerolinea || h.proveedor).trim() === norm(aerolinea).trim()));
+/** Lo que se escribió la primera vez queda en la aerolínea para la próxima factura. */
+async function aprenderAerolinea(db, yo, tipo, datos) {
+  if (tipo !== "factura_servicio") return;
+  const f = datos.factura;
+  const r = await aprenderDatosAerolinea(db, f.aerolinea, f.proveedor, f.proveedor_rif);
+  if (r) await anotar(db, yo, "catalogo_editado", `aerolineas: ${r.nombre} (${r.nuevos.join(" y ")} desde una factura)`);
+}
 
 async function prepararBloques(db, yo, id, conf) {
   const { datos, hechas } = await viajeFacturable(db, yo, id);
   const cfg = conf.documentos;
-  const bloques = bloquesPorAerolinea(datos, datos.cliente).map((b) => ({ ...b, iva: cfg.factura_servicio.iva, hecha: facturaDe(hechas, "factura_servicio", b.aerolinea) || null }));
+  const bloques = [];
+  for (const b of bloquesPorAerolinea(datos, datos.cliente)) {
+    const aero = await buscarAerolinea(db, b.aerolinea);
+    bloques.push({ ...b, razon_social: (aero && aero.razon_social) || "", proveedor_rif: (aero && aero.rif) || b.proveedor_rif, iva: cfg.factura_servicio.iva, hecha: facturaDe(hechas, "factura_servicio", b.aerolinea) || null });
+  }
   return json({
     cliente: datos.cliente.nombre,
     tasa: datos.bs && datos.bs.tasa ? datos.bs.tasa : "", tasa_fecha: hoyVE(),
@@ -533,7 +553,7 @@ async function generarFacturas(req, db, yo, id, conf) {
   const pedido = await cuerpo(req);
   let nuevas;
   try {
-    nuevas = facturasDeBloques({ base: datos, pedido }, conf).filter((f) => !facturaDe(hechas, f.tipo, f.contenido.factura.proveedor));
+    nuevas = facturasDeBloques({ base: datos, pedido }, conf).filter((f) => !facturaDe(hechas, f.tipo, f.contenido.factura.aerolinea || f.contenido.factura.proveedor));
     // Se revisan todas antes de crear la primera: o salen todas o ninguna.
     nuevas.forEach((f) => limpiarContenido(f.tipo, f.contenido));
   } catch (e) { throw comoAviso(e); }
@@ -690,6 +710,7 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   ]);
   const fila = res[previas.length + 1].results[0];
   await anotar(db, yo, "documento_creado", `${fila.numero} total ${total} abonado ${abonado}`);
+  await aprenderAerolinea(db, yo, tipo, datos);
   return { id: fila.id, numero: fila.numero };
 }
 
@@ -941,6 +962,7 @@ async function editarDoc(req, db, yo, id) {
     }
   }
   await db.batch(sentencias);
+  await aprenderAerolinea(db, yo, doc.tipo, datos);
   const cambio = total !== doc.total || abonado !== doc.abonado ? ` monto ${doc.total}->${total}, abonado ${doc.abonado}->${abonado}` : "";
   await anotar(db, yo, cambio ? "documento_monto_cambiado" : "documento_editado", `${doc.numero}${cambio}`);
   return json({ ok: true, id, numero: doc.numero });

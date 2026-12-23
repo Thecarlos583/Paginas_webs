@@ -9,6 +9,16 @@ export const TIPOS_CATALOGO = {
   ciudades: { clave: "catalogo_ciudades", codigo: /^[A-Z]{3}$/, largoCodigo: "3 letras", uno: "ciudad" },
 };
 const MAX_ENTRADAS = 400;
+// Datos opcionales de cada aerolínea para la factura (48zu): empiezan vacíos.
+const EXTRAS = [["razon_social", 120], ["rif", 30]];
+function conExtras(tipo, entrada, dados, antes = {}) {
+  if (tipo !== "aerolineas") return entrada;
+  for (const [k, largo] of EXTRAS) {
+    const v = dados && dados[k] !== undefined ? limpiar(dados[k], largo) : antes[k];
+    if (v) entrada[k] = v;
+  }
+  return entrada;
+}
 
 // Solo códigos IATA que se saben con certeza. Son editables desde Ajustes (Administrador).
 const AEROLINEAS = [
@@ -77,8 +87,8 @@ const guardar = (db, tipo, lista) =>
   db.prepare("INSERT INTO ajustes (clave, valor) VALUES (?1, ?2) ON CONFLICT (clave) DO UPDATE SET valor = ?2").bind(definicion(tipo).clave, JSON.stringify(ordenar(lista))).run();
 
 /** Agrega una entrada. Cualquier usuario puede agregar; la misma pareja otra vez no hace nada. Nunca pisa una existente. */
-export async function agregarEntrada(db, tipo, nombre, codigo) {
-  const e = entradaLimpia(tipo, nombre, codigo);
+export async function agregarEntrada(db, tipo, nombre, codigo, extras) {
+  const e = conExtras(tipo, entradaLimpia(tipo, nombre, codigo), extras);
   const lista = await leerCatalogo(db, tipo);
   const mismoNombre = lista.find((x) => norm(x.nombre) === norm(e.nombre));
   const mismoCodigo = lista.find((x) => x.codigo === e.codigo);
@@ -92,7 +102,7 @@ export async function agregarEntrada(db, tipo, nombre, codigo) {
 }
 
 /** Cambia el nombre o la sigla de una entrada (Administrador). `codigoAnterior` identifica cuál. */
-export async function editarEntrada(db, tipo, codigoAnterior, nombre, codigo) {
+export async function editarEntrada(db, tipo, codigoAnterior, nombre, codigo, extras) {
   const e = entradaLimpia(tipo, nombre, codigo);
   const lista = await leerCatalogo(db, tipo);
   const i = lista.findIndex((x) => x.codigo === String(codigoAnterior || "").toUpperCase());
@@ -101,9 +111,29 @@ export async function editarEntrada(db, tipo, codigoAnterior, nombre, codigo) {
   const otraCodigo = lista.find((x, j) => j !== i && x.codigo === e.codigo);
   if (otraNombre) throw new AvisoCatalogo(`${otraNombre.nombre} ya está en la lista (sigla ${otraNombre.codigo}).`, 409);
   if (otraCodigo) throw new AvisoCatalogo(`La sigla ${e.codigo} ya es de ${otraCodigo.nombre}.`, 409);
-  lista[i] = e;
+  lista[i] = conExtras(tipo, e, extras, lista[i]);
   await guardar(db, tipo, lista);
   return e;
+}
+
+/** La razón social y el RIF escritos en una factura quedan en su aerolínea si todavía no los tenía. Nunca pisa los guardados. */
+export async function aprenderDatosAerolinea(db, aerolinea, razon, rif) {
+  if (!norm(aerolinea)) return null;
+  const lista = await leerCatalogo(db, "aerolineas");
+  const x = lista.find((e) => norm(e.nombre) === norm(aerolinea));
+  if (!x) return null;
+  const nuevos = [];
+  // Si el proveedor es el mismo nombre de la aerolínea, no se escribió una razón social.
+  if (!x.razon_social && razon && norm(razon) !== norm(x.nombre)) { x.razon_social = razon; nuevos.push("razón social"); }
+  if (!x.rif && rif) { x.rif = rif; nuevos.push("RIF"); }
+  if (!nuevos.length) return null;
+  await guardar(db, "aerolineas", lista);
+  return { nombre: x.nombre, nuevos };
+}
+/** La aerolínea del catálogo con ese nombre, o null. */
+export async function buscarAerolinea(db, nombre) {
+  if (!norm(nombre)) return null;
+  return (await leerCatalogo(db, "aerolineas")).find((e) => norm(e.nombre) === norm(nombre)) || null;
 }
 
 export async function borrarEntrada(db, tipo, codigo) {
