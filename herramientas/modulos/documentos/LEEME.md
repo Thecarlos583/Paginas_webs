@@ -269,6 +269,16 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; se imprime en el primer cargo. En preimpreso, si no cabe, sale la forma corta «FACT Nº». Las facturas viejas siguen con «FACT Nº» hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
 - **Pasajeros:** una fila por persona (se guarda como antes, una línea de texto). En boletería, los montos por pasajero arman un NAC y un TAX por cada uno. «Generar facturas» también hace un TAX por pasajero. Pruebas: `pruebas/facturas-48ze.test.mjs`.
 
+## Varias rutas, razón social de la aerolínea y opciones para marcar (48zu, 23-12-2026)
+
+- **Asesor:** se marca (las personas de `panel.personas` o «Otra persona»). Viene marcado quien usa el panel; cambiarlo en una factura no cambia quién lo usa. Se guarda «Apellido, Nombre».
+- **Receptor:** al escribir nombre o RIF salen los clientes guardados y llenan los datos. Un cliente nuevo queda registrado al guardar.
+- **Condición y forma de pago:** la condición es una; la forma de pago, una o varias (salen separadas por comas). Las listas son `config.json > listas.factura_condicion` y `listas.factura_forma_pago`; «Otra» ya viene. Un texto viejo que no esté en la lista aparece en «Otra».
+- **Rutas (solo Factura 1):** cada una con origen, llegada (catálogo de ciudades) e itinerario. Se guardan en `factura.rutas`, y `ruta` e `itinerario` se siguen llenando con el texto junto. Una factura vieja no se parte: se abre con su texto en una sola ruta. Desde un viaje entra una ruta por vuelo de esa aerolínea. Tope del servidor: 10.
+- **Aerolínea:** se elige del catálogo; la razón social y el RIF son datos opcionales de cada aerolínea (Ajustes o la primera factura que los lleve). Con datos guardados, lo que se cambie en una factura vale solo para esa. Solo el Administrador cambia el catálogo. `factura.aerolinea` es la que se compara para no repetir facturas por aerolínea.
+- **Cuántas rutas caben en preimpreso** (itinerario corto, boleto y tasas por pasajero): 1 pasajero, 5; 2 pasajeros, 3; 3 pasajeros, 1. Con el itinerario largo que trae un viaje (aerolínea, número, ciudades, fecha y hora): 1 pasajero, 3; 2 pasajeros, 2. Si no cabe, el aviso «Antes de imprimir» dice cuántas quitar. No se achica la letra ni se tocan los márgenes.
+- Pruebas: `pruebas/facturas-48zu.test.mjs`.
+
 ## Edades según el hotel (48zj, 22-12-2026)
 
 Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 a 17 o en blanco). En 0 o en blanco no sale el paréntesis (niños e infantes: los dos extremos). Sin ese dato se imprimen 11+, 4 a 10 y 0 a 3. Solo cambia lo que se imprime; las cantidades las pone quien lo hace.
