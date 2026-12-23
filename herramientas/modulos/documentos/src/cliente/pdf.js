@@ -727,9 +727,9 @@
       var th = function (t, al) { return { text: t, style: "th", alignment: al || "left" }; };
       var filas = [[th(F.codigo), th(F.concepto), th(F.alicuota, "center"), th(F.cantidad, "right"), th(F.precio, "right"), th(F.monto, "right")]];
       f.renglones.forEach(function (r, i) {
-        // Nota de la factura relacionada en el primer cargo (48ze): la frase completa, o la forma corta si no cabe la hoja.
+        // Facturas guardadas antes del 48zw: la nota de la relacionada sigue en el primer cargo, completa o corta si no cabe la hoja.
         var nota = "";
-        if (i === 0) {
+        if (i === 0 && f.fact_v !== 2) {
           var corta = f.fact_ref ? (f.fact_rel === "anula" ? "ANULA " : "") + F.fact_ref + " " + f.fact_ref : "";
           nota = doc._corta ? corta : f.fact_texto || corta;
         }
@@ -750,6 +750,8 @@
         libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
       }
       libre(F.tasa, fecha(f.tasa_fecha) + "     Bs. " + num(f.tasa));
+      // 48zw: la factura relacionada, en renglón propio a todo el ancho de la tabla.
+      if (f.fact_v === 2 && f.fact_texto) filas.push([{ text: f.fact_texto, style: "val", colSpan: 6 }, {}, {}, {}, {}, {}]);
       contenido.push({ margin: [0, PRE ? 5 : 10, 0, 0], table: { headerRows: 1, dontBreakRows: true, widths: PRE ? [34, "*", 32, 36, 48, 54] : [40, "*", 40, 40, 62, 68], body: filas }, layout: filetes() });
 
       // Tres columnas como el Excel de la agencia: etiqueta, «Montos» (base gravada y exento) y «Total» (la que suma).

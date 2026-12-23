@@ -16,11 +16,11 @@ test("FS-0004: cuatro cargos al 16 %, total idéntico", () => {
 });
 
 test("factura relacionada: frase de pago, anulación, frase a mano, observación y forma vieja", () => {
-  assert.equal(fraseRelacion("FS-0003", "paga"), "Esta factura paga la factura N.º FS-0003");
-  assert.equal(fraseRelacion("867-868", "paga"), "Esta factura paga las facturas N.º 867-868");
+  assert.equal(fraseRelacion("FS-0003", "paga"), "Factura asociada a Nro: FS-0003");
+  assert.equal(fraseRelacion("867-868", "paga"), "Factura asociada a Nros: 867-868");
   assert.equal(fraseRelacion("FS-0001, FS-0002", "anula"), "Anula las facturas N.º FS-0001 y FS-0002");
   const renglones = [r(16, 10)];
-  assert.equal(limpia({ renglones, fact_ref: "FS-0003", fact_rel: "paga", fact_obs: "Nota" }).fact_texto, "Esta factura paga la factura N.º FS-0003. Nota");
+  assert.equal(limpia({ renglones, fact_ref: "FS-0003", fact_rel: "paga", fact_obs: "Nota" }).fact_texto, "Factura asociada a Nro: FS-0003. Nota");
   assert.equal(limpia({ renglones, fact_ref: "FS-0003", fact_rel: "paga", fact_frase: "Paga la 3" }).fact_texto, "Paga la 3");
   assert.equal(limpia({ renglones, fact_ref: "FS-0003" }).fact_texto, "");
   assert.equal(limpia({ renglones, fact_rel: "paga" }).fact_texto, "");

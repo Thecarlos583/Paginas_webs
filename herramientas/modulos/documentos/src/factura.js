@@ -72,22 +72,26 @@ export const rutasDeVuelos = (vuelos) => (vuelos || []).map((x) => ({
 })).filter((r) => r.origen || r.destino || r.itinerario);
 
 // Factura relacionada (48ze): «paga» (la de siempre) o «anula», a propósito. Sin tipo (facturas viejas) se imprime «FACT Nº …» como antes.
+// 48zw: «paga» se lee «Factura asociada a Nro: …», con los números completos y en orden.
 export function fraseRelacion(refs, rel) {
   const r = String(refs || "").trim();
   if (!r || (rel !== "paga" && rel !== "anula")) return "";
   const lista = r.split(/\s*(?:,|;| y )\s*/).filter(Boolean);
+  if (!lista.length) return "";
   const varias = lista.length > 1 || /^\d+\s*-\s*\d+$/.test(r);
+  if (rel === "paga") return `Factura asociada a ${varias ? "Nros" : "Nro"}: ${[...lista].sort((a, b) => a.localeCompare(b, "es", { numeric: true })).join(", ")}`;
   const numeros = lista.length > 1 ? lista.slice(0, -1).join(", ") + " y " + lista[lista.length - 1] : lista[0];
-  return `${rel === "anula" ? "Anula" : "Esta factura paga"} ${varias ? "las facturas" : "la factura"} N.º ${numeros}`;
+  return `Anula ${varias ? "las facturas" : "la factura"} N.º ${numeros}`;
 }
 function relacionDe(f) {
   const fact_ref = limpiar(f.fact_ref, 160);
   const fact_rel = f.fact_rel === "paga" || f.fact_rel === "anula" ? f.fact_rel : "";
   const fact_frase = limpiar(f.fact_frase, 200), fact_obs = limpiar(f.fact_obs, 200);
   const frase = fact_ref ? fact_frase || fraseRelacion(fact_ref, fact_rel) : "";
-  // fact_texto: lo que se imprime en el renglón del primer cargo. Vacío y con fact_ref: forma vieja.
+  // fact_texto: la nota que se imprime. Vacío y con fact_ref: forma vieja.
   const fact_texto = [frase, fact_obs].filter(Boolean).join(". ");
-  return { fact_ref, fact_rel, fact_frase, fact_obs, fact_texto };
+  // 48zw: fact_v 2 = la nota va en su propio renglón, debajo de la tasa. Las guardadas antes no lo tienen y salen como salían.
+  return { fact_ref, fact_rel, fact_frase, fact_obs, fact_texto, ...(fact_texto ? { fact_v: 2 } : {}) };
 }
 
 /** Ticket electrónico de un pasajero: el que se escribió en sus vuelos (o el viejo de la ficha del pasajero). */

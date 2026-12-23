@@ -2049,7 +2049,7 @@
 
     /* ---- factura relacionada (48ze) ---- */
     var campoRef = campo("fact_ref", "N.º de la factura relacionada (una o varias, separadas por coma)", f.fact_ref, 0, { placeholder: "Vacío: no se muestra nada" });
-    var sRel = selector("f-fact_rel", [["paga", "Esta factura paga la factura N.º…"], ["anula", "Anula la factura N.º…"]], f.fact_rel || "paga");
+    var sRel = selector("f-fact_rel", [["paga", "Factura asociada a Nro…"], ["anula", "Anula la factura N.º…"]], f.fact_rel || "paga");
     campos.fact_rel = sRel;
     var campoFrase = campo("fact_frase", "Frase que se imprime (puede cambiarla)", f.fact_frase);
     var campoObs = campo("fact_obs", "Observación (opcional)", f.fact_obs);
@@ -2060,7 +2060,9 @@
     var frasePorDefecto = function () {
       var l = refs(); if (!l.length) return "";
       var varias = l.length > 1 || /^\d+\s*-\s*\d+$/.test(l[0]);
-      return (sRel.value === "anula" ? "Anula" : "Esta factura paga") + (varias ? " las facturas" : " la factura") + " N.º " + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]);
+      // La misma frase que arma fraseRelacion en el servidor (src/factura.js).
+      if (sRel.value !== "anula") return "Factura asociada a " + (varias ? "Nros" : "Nro") + ": " + l.slice().sort(function (a, b) { return a.localeCompare(b, "es", { numeric: true }); }).join(", ");
+      return "Anula" + (varias ? " las facturas" : " la factura") + " N.º " + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]);
     };
     pintarSuma = function () {
       var l = refs();
@@ -2528,7 +2530,8 @@
       }
       return intento(0).then(function (normal) {
         // Papel preimpreso: si con la frase completa no cabe en una hoja, se prueba la forma corta de la factura relacionada (48ze).
-        if (normal.hojas > 1 && doc._pre && !doc._corta && doc.datos.factura && doc.datos.factura.fact_texto) {
+        // Solo las guardadas antes del 48zw: las nuevas llevan la nota en su renglón y no tienen forma corta.
+        if (normal.hojas > 1 && doc._pre && !doc._corta && doc.datos.factura && doc.datos.factura.fact_texto && doc.datos.factura.fact_v !== 2) {
           return hacerPDF(Object.assign({}, doc, { _corta: true }));
         }
         if (normal.hojas === 1 || !(doc.tipo === "voucher" || (doc.datos.formato === 2 && ["cotizacion", "proforma", "comprobante"].indexOf(doc.tipo) >= 0))) return normal.bytes;
