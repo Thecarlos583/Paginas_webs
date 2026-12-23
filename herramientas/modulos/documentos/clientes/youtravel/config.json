@@ -440,6 +440,7 @@
       "entrada": "centro",
       "arriba_cm": 4.2,
       "arriba_por_confirmar": false,
+      "desplazamiento_vertical_mm": 7,
       "pie_arriba_cm": 19,
       "pie_abajo_cm": 19.85,
       "numeros": {

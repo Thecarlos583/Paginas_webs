@@ -16,7 +16,7 @@
     var c = (conf.factura_pagina && conf.factura_pagina.preimpresa) || {}, a = aj || {};
     var n = function (x, def) { x = Number(x); return isFinite(x) && x > 0 ? x : def; };
     var mm = function (x) { x = Number(x); return isFinite(x) ? Math.max(-15, Math.min(15, x)) : 0; };
-    var m = { ancho: n(c.ancho_cm, 13.97), alto: n(c.alto_cm, 21.59), arriba: n(a.arriba, n(c.arriba_cm, 4.2)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy) };
+    var m = { ancho: n(c.ancho_cm, 13.97), alto: n(c.alto_cm, 21.59), arriba: n(a.arriba, n(c.arriba_cm, 4.2)), area: n(a.alto, n(c.area_alto_cm, 14)), lados: n(a.lados, n(c.lados_cm, 0.5)), dx: mm(a.dx), dy: mm(a.dy != null ? a.dy : c.desplazamiento_vertical_mm) };
     // 48zs: la impresora trabaja con papel carta aunque se le ponga la hoja de media carta. Por eso el PDF que se imprime es de tamaño
     // carta (papel_impresora) y la media carta va adentro, en el sitio por donde entra: al centro, pegada a la izquierda o a la derecha.
     // El ancho del contenido es siempre el mismo (ancho - 2 * lados): lo que se ve en pantalla es lo que se imprime. Nada lo angosta.
@@ -741,7 +741,11 @@
       // El modelo de la factura del fee no lleva ruta, itinerario ni domicilio: solo cargos, pasajeros y tasa.
       if (!tipo.sin_viaje) {
         // 48zu: cada ruta con su itinerario debajo, en orden. Las facturas de antes no traen lista y salen igual.
-        if (f.rutas && f.rutas.length) f.rutas.forEach(function (r) { libre(F.ruta, r.linea); libre(F.itinerario, r.itinerario); });
+        // 48zv: con una sola ruta la etiqueta es «Rutas»; con varias, «Ruta 1», «Ruta 2». El renglón va sin siglas.
+        if (f.rutas && f.rutas.length) f.rutas.forEach(function (r, i) {
+          var ciudades = [r.origen, r.destino].filter(Boolean).join(" - ").toLocaleUpperCase("es");
+          libre(f.rutas.length > 1 ? "Ruta " + (i + 1) : F.ruta, r.texto || ciudades || r.linea); libre(F.itinerario, r.itinerario);
+        });
         else { libre(F.ruta, f.ruta); libre(F.itinerario, f.itinerario); }
         libre(F.domicilio, [c.direccion, c.telefono].filter(Boolean).join("     "));
       }

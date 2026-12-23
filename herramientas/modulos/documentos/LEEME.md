@@ -279,6 +279,12 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 - **Cuántas rutas caben en preimpreso** (itinerario corto, boleto y tasas por pasajero): 1 pasajero, 5; 2 pasajeros, 3; 3 pasajeros, 1. Con el itinerario largo que trae un viaje (aerolínea, número, ciudades, fecha y hora): 1 pasajero, 3; 2 pasajeros, 2. Si no cabe, el aviso «Antes de imprimir» dice cuántas quitar. No se achica la letra ni se tocan los márgenes.
 - Pruebas: `pruebas/facturas-48zu.test.mjs`.
 
+## Etiquetas de las rutas y 7 mm vertical (48zv, 23-12-2026)
+
+- En la factura el renglón de la ruta va sin siglas («CARACAS - PUERTO ORDAZ»). Con una ruta la etiqueta es «Rutas»; con varias, «Ruta 1», «Ruta 2». El itinerario es el texto escrito.
+- `factura_pagina.preimpresa.desplazamiento_vertical_mm` (YouTravel: 7) es el desplazamiento de los equipos que no tienen uno propio; sin el dato es 0. No se suma con el del equipo. Un 0 guardado antes del 48zv pasa a 7; un 0 puesto después se respeta. «Volver a los valores de la hoja» deja el de la agencia.
+- Pruebas: `pruebas/rutas-48zv.test.mjs`.
+
 ## Edades según el hotel (48zj, 22-12-2026)
 
 Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 a 17 o en blanco). En 0 o en blanco no sale el paréntesis (niños e infantes: los dos extremos). Sin ese dato se imprimen 11+, 4 a 10 y 0 a 3. Solo cambia lo que se imprime; las cantidades las pone quien lo hace.

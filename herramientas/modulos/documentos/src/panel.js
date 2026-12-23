@@ -92,7 +92,7 @@ export function panel(conf, cabeceras) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.nombre || "Panel de documentos")}</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="build" content="48zu-20261223-1355">
+<meta name="build" content="48zv-20261223-1400">
 <meta name="panel-version" content="${VERSION}">
 <meta name="theme-color" content="${esc(col.tema || "#000")}">
 <meta name="color-scheme" content="only light">

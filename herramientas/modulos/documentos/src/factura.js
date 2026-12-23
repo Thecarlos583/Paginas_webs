@@ -62,8 +62,8 @@ export function rutasLimpias(v) {
     if (texto) return { texto, itinerario, linea: texto };
     const origen = limpiar(r.origen, 60), destino = limpiar(r.destino, 60);
     const o = { origen, origen_cod: origen ? sigla(r.origen_cod) : "", destino, destino_cod: destino ? sigla(r.destino_cod) : "", itinerario };
-    // El renglón «Rutas» de la factura: «CARACAS (CCS) - PUERTO ORDAZ (PZO)».
-    return { ...o, linea: tramoDe(o).toLocaleUpperCase("es") };
+    // El renglón de la ruta en la factura va sin siglas (48zv): «CARACAS - PUERTO ORDAZ». La sigla queda en las casillas y el itinerario.
+    return { ...o, linea: [origen, destino].filter(Boolean).join(" - ").toLocaleUpperCase("es") };
   }).filter((r) => r.linea || r.itinerario);
 }
 /** Cada vuelo llega a la factura como una ruta, con su línea de itinerario de siempre. */

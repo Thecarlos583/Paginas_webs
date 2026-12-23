@@ -27,20 +27,20 @@ const factura = (extra = {}) => ({
 const filasDe = (datos, pre) => {
   const d = P.armar({ tipo: "factura_servicio", numero: "FS-0000", emision: "2026-12-23", datos, ...(pre ? { _pre: {} } : {}) }, CONF, 0);
   const tabla = d.content.find((c) => c.table && c.table.headerRows).table.body;
-  return [...tabla.filter((f) => ["Rutas", "Itinerario"].includes(f[0].text)).map((f) => f[0].text + ": " + f[1].text)]; // otro «realm» (vm): se copia
+  return [...tabla.filter((f) => /^(Rutas|Ruta \d+|Itinerario)$/.test(f[0].text)).map((f) => f[0].text + ": " + f[1].text)]; // otro «realm» (vm): se copia
 };
 
 test("una ruta: sale en mayúsculas con sus siglas y se sigue llenando ruta e itinerario como texto", () => {
   const { datos } = limpiarContenido("factura_servicio", factura({ rutas: [IDA] }));
-  assert.equal(datos.factura.ruta, "CARACAS (CCS) - PUERTO ORDAZ (PZO)");
+  assert.equal(datos.factura.ruta, "CARACAS - PUERTO ORDAZ");
   assert.equal(datos.factura.itinerario, IDA.itinerario);
   assert.equal(datos.factura.rutas.length, 1);
-  assert.deepEqual(filasDe(datos), ["Rutas: CARACAS (CCS) - PUERTO ORDAZ (PZO)", "Itinerario: " + IDA.itinerario]);
+  assert.deepEqual(filasDe(datos), ["Rutas: CARACAS - PUERTO ORDAZ", "Itinerario: " + IDA.itinerario]);
 });
 
 test("dos rutas: cada una con su itinerario debajo, en orden, en PDF completo y en papel preimpreso", () => {
   const { datos, total } = limpiarContenido("factura_servicio", factura({ rutas: [IDA, VUELTA] }));
-  const esperado = ["Rutas: CARACAS (CCS) - PUERTO ORDAZ (PZO)", "Itinerario: " + IDA.itinerario, "Rutas: PUERTO ORDAZ (PZO) - CARACAS (CCS)", "Itinerario: " + VUELTA.itinerario];
+  const esperado = ["Ruta 1: CARACAS - PUERTO ORDAZ", "Itinerario: " + IDA.itinerario, "Ruta 2: PUERTO ORDAZ - CARACAS", "Itinerario: " + VUELTA.itinerario];
   assert.deepEqual(filasDe(datos), esperado);
   assert.deepEqual(filasDe(datos, true), esperado);
   assert.equal(datos.factura.itinerario, IDA.itinerario + "\n" + VUELTA.itinerario);

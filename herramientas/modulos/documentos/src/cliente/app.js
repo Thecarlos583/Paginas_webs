@@ -2160,8 +2160,10 @@
           };
           cabeza = el("div", { class: "ruta-dos" }, ciudad("origen", "Origen"), ciudad("destino", "Llegada"));
         }
-        rutaCaja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { text: "Ruta " + (i + 1) }), cabeza, campoDe(F.itinerario, area),
-          el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar ruta", "aria-label": "Quitar ruta " + (i + 1), onclick: function () { rutas.splice(i, 1); pintarRutas(); bRuta.focus(); } })));
+        // Con una sola ruta basta el título «Rutas» del bloque (la leyenda queda para el lector de pantalla); con varias, «Ruta 1», «Ruta 2».
+        var varias = rutas.length > 1;
+        rutaCaja.append(el("fieldset", { class: "fact-bloque" }, el("legend", { class: varias ? "" : "solo-voz", text: varias ? "Ruta " + (i + 1) : F.ruta }), cabeza, campoDe(F.itinerario, area),
+          el("button", { type: "button", class: "btn-texto btn-rojo", text: "Quitar ruta", "aria-label": varias ? "Quitar ruta " + (i + 1) : "Quitar ruta", onclick: function () { rutas.splice(i, 1); pintarRutas(); bRuta.focus(); } })));
       });
       bRuta.textContent = rutas.length ? "Agregar otra ruta" : "Agregar ruta";
     }
@@ -2897,9 +2899,11 @@
 
   var CLAVE_PRE = "yt_preimpresa";
   // Los desplazamientos guardados antes del 48zs corregían un PDF de otro tamaño: ya no sirven y se ponen en 0 una sola vez.
-  function leerPre() { try { var a = JSON.parse(localStorage.getItem(CLAVE_PRE) || "{}") || {}; if (a.v !== 2) { delete a.dx; delete a.dy; } return a; } catch (e) { return {}; } }
+  // 48zv: la agencia puede fijar un desplazamiento vertical para todos los equipos. Un 0 guardado antes de eso cede el paso al de la agencia;
+  // un 0 puesto a propósito después (v 3) se respeta, igual que cualquier otro valor.
+  function leerPre() { try { var a = JSON.parse(localStorage.getItem(CLAVE_PRE) || "{}") || {}; if (a.v !== 3) { if (a.v !== 2) { delete a.dx; delete a.dy; } else if (Number(a.dy) === 0) delete a.dy; } return a; } catch (e) { return {}; } }
   function guardarPre(cambios) {
-    try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } a.v = 2; localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
+    try { var a = leerPre(); for (var k in cambios) { if (cambios[k] == null) delete a[k]; else a[k] = cambios[k]; } a.v = 3; localStorage.setItem(CLAVE_PRE, JSON.stringify(a)); } catch (e) { /* sin almacenamiento */ }
   }
   function ajustesPre() { var a = leerPre(); return { arriba: a.arriba, alto: a.alto, lados: a.lados, dx: a.dx, dy: a.dy, entrada: a.entrada }; }
   // Números de factura y de control de cada documento (solo en este equipo).

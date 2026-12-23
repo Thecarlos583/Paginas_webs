@@ -589,3 +589,4 @@ body.en-requisitos > main, body.en-requisitos .nav { display: none; }
 .hola .btn-texto { justify-self: start; padding-left: 0; min-height: 44px; }
 .ver-ejemplos { justify-self: start; }
 .aviso-ejemplo { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF4D6; color: #5C4300; }
+.solo-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
