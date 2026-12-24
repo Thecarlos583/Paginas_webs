@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 23-12-2026: YouTravel panel, 48zw (factura asociada y varias aerolíneas en un expediente)
+- Publicado y verificado en el dominio a las 22:02 (panel 48zw-20261223-2201). La nota de la factura relacionada va en renglón propio bajo la tasa: «Factura asociada a Nro(s): …». En una Factura 1 activa, «Agregar factura de otra aerolínea»; bloque «Expediente»; la del fee sale con todas asociadas y avisa si falta una o se anuló. Sin cambios en la base. Detalle en `herramientas/modulos/documentos/LEEME.md`.
+- 101 pruebas en verde; recorrido local a 390 y 1440 px con datos inventados; PDF preimpreso mirado (sin relacionada, con 1 y con 3, una sola hoja). No probado en impresora real, en iPhone ni con las facturas reales guardadas. Regreso: etiqueta `antes-48zw`.
+- Visto y no tocado (ya pasaba): en la vista de facturas sueltas, «Estado del viaje» dice «Automático (Anulado)» porque el estado no cuenta las facturas.
+- Siguen pendientes las fases 2 a 5 del 48zs y las opciones de «Generar facturas».
 ## 23-12-2026: YouTravel panel, 48zv (etiquetas de las rutas y 7 mm vertical)
 - Publicado y verificado en el dominio a las 14:01 (panel 48zv-20261223-1400): renglón de ruta sin siglas, «Rutas» o «Ruta 1», «Ruta 2», y desplazamiento vertical de 7 mm para todos los equipos (YouTravel). 86 pruebas en verde; PDF preimpreso comparado en local contra el anterior. No probado en impresora real. Regreso: etiqueta `antes-48zv`.
 - **PENDIENTE, NO HACER HASTA QUE CARLOS LO PIDA:** dar a la pantalla «Generar facturas» (una por aerolínea) las opciones para marcar de asesor, condición y forma de pago. Por decisión suya queda como está.
