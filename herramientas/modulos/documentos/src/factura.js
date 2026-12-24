@@ -168,5 +168,25 @@ export function facturaDesdeViaje(tipo, origen, docs, cliente, conf) {
     for (const k of ["condicion", "forma_pago", "pasajeros", "ruta", "itinerario"]) if (String(of[k] || "").trim()) sal.factura[k] = of[k];
     if (!sal.factura.tasa && of.tasa) sal.factura.tasa = of.tasa;
   }
+  // 48zw: con varias Factura 1 en el expediente, la del fee lleva los pasajeros de todas, sin repetir.
+  const delProveedor = docs.filter((d) => d.tipo === "factura_servicio" && d.datos.factura);
+  if (tipo === "factura_fee" && delProveedor.length > 1) sal.factura.pasajeros = unirPasajeros(delProveedor.map((d) => d.datos.factura.pasajeros)) || sal.factura.pasajeros;
   return sal;
+}
+
+/** 48zw: la misma persona se reconoce por su documento o, si a una de las dos líneas le falta, por el nombre. Sus boletos se juntan. */
+export function unirPasajeros(textos) {
+  const lista = [];
+  const clave = (d) => String(d).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  for (const linea of textos.flatMap((t) => String(t || "").split("\n"))) {
+    const partes = linea.trim().split(/\s{2,}/), nombre = partes.shift();
+    if (!nombre) continue;
+    const boletos = partes.filter((x) => /^Boleto /i.test(x)).flatMap((x) => x.slice(7).split(",")).map((x) => x.trim()).filter(Boolean);
+    const documento = partes.filter((x) => !/^Boleto /i.test(x)).join(" ");
+    let p = lista.find((o) => (documento && o.documento ? clave(o.documento) === clave(documento) : norm(o.nombre).trim() === norm(nombre).trim()));
+    if (!p) lista.push((p = { nombre, documento: "", boletos: [] }));
+    p.documento = p.documento || documento;
+    for (const b of boletos) if (!p.boletos.includes(b)) p.boletos.push(b);
+  }
+  return lista.map((p) => lineaPasajero({ nombre: p.nombre, documento: p.documento, ticket: p.boletos.join(", ") })).join("\n");
 }

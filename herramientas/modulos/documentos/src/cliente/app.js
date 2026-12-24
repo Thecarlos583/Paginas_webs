@@ -580,6 +580,7 @@
     var m;
     if ((m = h.match(/^#\/facturas\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturasDe(Number(m[1])); }
     if ((m = h.match(/^#\/factura\/(servicio|fee)\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaDe("factura_" + m[1], Number(m[2])); }
+    if ((m = h.match(/^#\/factura\/otra\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vFacturaOtra(Number(m[1])); }
     if (h === "#/nueva-factura" && FACTURAS.length) { pintarNav("#/documentos"); return vNuevaFactura(); }
     if ((m = h.match(/^#\/nueva-factura\/(servicio|fee)$/)) && FACTURAS.length) { pintarNav("#/documentos"); return vFacturaSola("factura_" + m[1]); }
     if ((m = h.match(/^#\/nuevo\/recibo\/de\/(\d+)$/))) { pintarNav("#/documentos"); return vReciboDe(Number(m[1])); }
@@ -931,13 +932,20 @@
 
   function claveBorrador(tipo, id) { return "doc-borrador:" + yo.id + ":" + (id ? "id:" + id : tipo); }
 
+  // 48zw: «Editar y agregarla» deja aquí los números que deben quedar asociados; los usa el editor al abrir.
+  var refsPendientes = null;
   function vEditorDe(id) {
     var v = pantalla(null, ["#/doc/" + id, "Volver al documento"]);
     var c = cargando(v);
     api("documentos/" + id).then(function (d) {
       c.remove();
       if (d.documento.estado === "anulado") { v.append(error("Este documento está anulado. No se puede editar.")); return; }
-      if (esFactura(d.documento.tipo)) return vFactura(d.documento.tipo, d.documento.datos, d.documento);
+      if (esFactura(d.documento.tipo)) {
+        var datos = d.documento.datos, pend = refsPendientes;
+        refsPendientes = null;
+        if (pend && pend.id === id) datos = Object.assign({}, datos, { factura: Object.assign({}, datos.factura, { fact_ref: pend.refs, fact_rel: datos.factura.fact_rel || "paga" }) });
+        return vFactura(d.documento.tipo, datos, d.documento);
+      }
       vEditor(d.documento.tipo, d.documento);
     }).catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
@@ -1867,6 +1875,26 @@
       .catch(function (e) { c.remove(); v.append(error(e.message)); });
   }
 
+  // 48zw: la Factura 1 de otra aerolínea en el mismo expediente. Llega con receptor, asesor, condición, forma de pago,
+  // tasa y pasajeros; la aerolínea, las rutas, los boletos y los montos se escriben.
+  function vFacturaOtra(id) {
+    var v = pantalla(null, ["#/doc/" + id, "Volver al documento"]);
+    var c = cargando(v);
+    api("documentos/" + id).then(function (r) {
+      var origen = r.documento, d = origen.datos, of = d.factura || {}, cfg = DOCS.factura_servicio;
+      if (origen.tipo !== "factura_servicio" || origen.estado !== "activo") { c.remove(); v.append(error("Ábrala desde una Factura 1 activa.")); return; }
+      var pasajeros = String(of.pasajeros || "").split("\n").map(function (t) {
+        return t.trim().split(/\s{2,}/).filter(function (x) { return !/^Boleto /i.test(x); }).join("  ");
+      }).filter(Boolean).join("\n");
+      vFactura("factura_servicio", {
+        asesor: d.asesor || null, cliente: d.cliente, viaje: { destino: (d.viaje && d.viaje.destino) || "" },
+        factura: { tasa: of.tasa, tasa_fecha: of.tasa_fecha, condicion: of.condicion, forma_pago: of.forma_pago, pasajeros: pasajeros,
+          ruta: "", itinerario: "", proveedor: "", proveedor_rif: "", fact_ref: "",
+          renglones: (cfg.renglones || []).map(function (x) { return { codigo: x.codigo, descripcion: x.descripcion, alicuota: x.alicuota != null ? x.alicuota : cfg.iva, cantidad: 1, precio_usd: 0 }; }) },
+      }, null, id, origen.numero);
+    }).catch(function (e) { c.remove(); v.append(error(e.message)); });
+  }
+
   // Nueva factura desde el inicio: Factura 1 (servicio del proveedor) o Factura 2 (cargos por fee), cada una con su formato.
   function vNuevaFactura() {
     var v = pantalla("Nueva factura", ["#/", "Inicio"]);
@@ -1886,7 +1914,8 @@
     }, null, null);
   }
 
-  function vFactura(tipo, datos, doc, origenId) {
+  // `otraDe`: número de la factura desde la que se agrega otra aerolínea (48zw).
+  function vFactura(tipo, datos, doc, origenId, otraDe) {
     var cfg = DOCS[tipo], F = CONF.etiquetas_factura, f = datos.factura;
     var atras = doc || origenId ? ["#/doc/" + (doc ? doc.id : origenId), "Volver al documento"] : ["#/nueva-factura", "Nueva factura"];
     var v = pantalla(cfg.nombre + (doc ? " " + doc.numero : ""), atras);
@@ -2239,6 +2268,8 @@
     })();
 
     var err = el("div");
+    // Identifica este formulario: dos toques seguidos no crean dos facturas (48zw).
+    var envioId = otraDe ? Date.now().toString(36) + Math.random().toString(36).slice(2, 10) : "";
     var btn = el("button", { type: "button", class: "btn btn-marca", text: "Guardar y ver PDF", onclick: function () {
       vaciar(err);
       if (!(aNum(campos.tasa.value) > 0)) { err.append(error("Escriba la tasa BCV.")); campos.tasa.focus(); return; }
@@ -2257,10 +2288,20 @@
       Object.assign(contenido.factura, conRutas ? rutasParaGuardar() : { ruta: "", itinerario: "" }, datosProveedor());
       // Con personas en el panel, elegir otro asesor en una factura no cambia el de los demás documentos.
       if (!personas.length) recordarAsesor(contenido.asesor);
-      var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } })
-        : api("documentos", { method: "POST", body: { tipo: tipo, origen_id: origenId, emision: val("emision"), contenido: contenido } });
-      envio.then(function (r) { CATALOGO = catalogoPromesa = null; aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); })
-        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
+      var listo = function (r) { CATALOGO = catalogoPromesa = null; aviso(r.numero + (r.existia ? " ya existía." : " quedó lista.")); ir("#/doc/" + r.id); };
+      var fallo = function (e) { btn.disabled = false; err.append(error(e.message)); };
+      var crear = function (confirmada) {
+        var body = { tipo: tipo, origen_id: origenId, emision: val("emision"), contenido: contenido };
+        if (otraDe) { body.otra = true; body.envio = envioId; body.confirmada = confirmada; }
+        return api("documentos", { method: "POST", body: body }).then(function (r) {
+          if (!r.repetida) return listo(r);
+          // Ya hay una de esa aerolínea en el expediente: se pregunta, no se bloquea.
+          return confirmar("¿Otra factura de " + r.repetida.aerolinea + "?", "En este expediente ya está la " + r.repetida.numero + " de esa aerolínea. Guarde otra solo si es a propósito.", "Sí, guardar otra")
+            .then(function (si) { if (si) return crear(true); btn.disabled = false; });
+        });
+      };
+      var envio = doc ? api("documentos/" + doc.id, { method: "PUT", body: { emision: val("emision"), contenido: contenido } }).then(listo) : crear(false);
+      envio.catch(fallo);
     } });
 
     var bloque = function (titulo, hijos) { return el("section", { class: "bloque bloque-fact" }, el("h2", { class: "sub", text: titulo }), hijos); };
@@ -2283,7 +2324,7 @@
     campos.nombre.setAttribute("role", "combobox"); campos.nombre.setAttribute("aria-autocomplete", "list"); campos.nombre.setAttribute("aria-expanded", "false");
     campos.nombre.autocapitalize = "words"; campos.documento.autocapitalize = "characters";
     campos.nombre.addEventListener("input", function () { cli.id = null; });
-    v.append(el("p", { class: "linea", text: "Revise lo que trajimos del viaje y complete los montos." }),
+    v.append(el("p", { class: "linea", text: otraDe ? "Va en el mismo expediente que la " + otraDe + ". Elija la aerolínea y complete los boletos, las rutas y los montos." : "Revise lo que trajimos del viaje y complete los montos." }),
       receptor,
       bloque("Montos", [tasa, tasaF, el("p", { class: "ayuda", text: "IVA 0 sale como exento ( E ). Los renglones sin precio no salen." }), lineas,
         el("button", { type: "button", class: "btn btn-borde", text: "Agregar renglón", onclick: function () { ponerLinea({ alicuota: cfg.iva, cantidad: 1 }); } }), resumen]),
@@ -2599,6 +2640,39 @@
     return caja;
   }
 
+  // 48zw: todas las facturas del expediente, con su aerolínea o «Fee» y el total; tocar una la abre.
+  function expediente(doc, facturas) {
+    var lista = FACTURAS.reduce(function (s, t) { return s.concat(facturas.filter(function (x) { return x.tipo === t; })); }, []);
+    return el("section", { class: "expediente", "aria-label": "Expediente" }, el("h2", { class: "sec-tit", text: "Expediente" }),
+      el("ul", null, lista.map(function (x) {
+        var anulada = x.estado === "anulado";
+        var dentro = [el("span", { class: "ex-num", text: x.numero }),
+          el("span", { class: "ex-que" }, x.tipo === "factura_fee" ? "Fee" : x.aerolinea || x.proveedor || "Sin aerolínea", anulada ? el("span", { class: "fd-anulado", text: "Anulada" }) : null),
+          el("span", { class: "ex-total", text: bs(x.total) })];
+        return el("li", { class: anulada ? "anulada" : null }, x.id === doc.id ? el("div", { class: "ex-fila esta", "aria-current": "page" }, dentro)
+          : el("a", { class: "ex-fila", href: "#/doc/" + x.id }, dentro));
+      })));
+  }
+
+  // 48zw: la del fee no cambia sola. Si falta asociarle una Factura 1, o una asociada se anuló, se avisa.
+  function avisoAsociadas(doc, cadena, puede) {
+    var f = doc.datos.factura;
+    if (doc.tipo !== "factura_fee" || doc.estado !== "activo" || !f || f.fact_rel === "anula") return null;
+    var refs = String(f.fact_ref || "").split(/\s*(?:,|;| y )\s*/).filter(Boolean);
+    var tiene = function (l, n) { return l.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); };
+    var delProveedor = cadena.filter(function (x) { return x.tipo === "factura_servicio"; });
+    var faltan = delProveedor.filter(function (x) { return x.estado === "activo" && !tiene(refs, x.numero); }).map(function (x) { return x.numero; });
+    var anuladas = delProveedor.filter(function (x) { return x.estado === "anulado" && tiene(refs, x.numero); }).map(function (x) { return x.numero; });
+    if (!faltan.length && !anuladas.length) return null;
+    var lista = function (l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]; };
+    var deben = refs.filter(function (n) { return !tiene(anuladas, n); }).concat(faltan);
+    return el("div", { class: "avisos-imp aviso-asociadas" },
+      faltan.length ? el("p", { class: "aviso-imp", role: "alert", text: "Falta asociar " + (faltan.length > 1 ? "las " : "la ") + lista(faltan) + "." }) : null,
+      anuladas.length ? el("p", { class: "aviso-imp", role: "alert", text: (anuladas.length > 1 ? "Las " + lista(anuladas) + " están anuladas y siguen asociadas." : "La " + anuladas[0] + " está anulada y sigue asociada.") }) : null,
+      puede ? el("button", { type: "button", class: "btn btn-borde", text: faltan.length && anuladas.length ? "Editar y corregir" : faltan.length ? (faltan.length > 1 ? "Editar y agregarlas" : "Editar y agregarla") : (anuladas.length > 1 ? "Editar y quitarlas" : "Editar y quitarla"),
+        onclick: function () { refsPendientes = { id: doc.id, refs: deben.join(", ") }; ir("#/doc/" + doc.id + "/editar"); } }) : null);
+  }
+
   function dibujarDoc(v, doc, cadena, viaje, versiones) {
     var cfg = DOCS[doc.tipo];
     var d = doc.datos;
@@ -2612,11 +2686,17 @@
       el("p", { class: "doc-linea" }, el("a", { href: "#/cliente/" + doc.cliente_id, text: d.cliente.nombre }), d.viaje.destino ? ", " + d.viaje.destino : ""),
       doc.tipo === "voucher" && activo && puede ? el("button", { type: "button", class: "btn-texto", text: "Cambiar el número", onclick: function () { dlgNumero(doc); } }) : null);
     var suelto = doc.tipo === "recibo" || esFactura(doc.tipo);
-    var otros = cadena.filter(function (x) { return x.id !== doc.id && (suelto || x.tipo === "recibo" || esFactura(x.tipo)); });
+    // 48zw: con dos o más facturas, el bloque «Expediente» las muestra y la línea solo lleva lo demás del viaje.
+    var facturas = esFactura(doc.tipo) ? cadena.filter(function (x) { return esFactura(x.tipo); }) : [];
+    var conExpediente = facturas.length > 1;
+    var otros = cadena.filter(function (x) { return x.id !== doc.id && (suelto || x.tipo === "recibo" || esFactura(x.tipo)) && !(conExpediente && esFactura(x.tipo)); });
     v.append(cab);
     if (!suelto) v.append(ruta(doc, cadena));
+    if (conExpediente) v.append(expediente(doc, facturas));
+    var asociadas = avisoAsociadas(doc, cadena, puede);
+    if (asociadas) v.append(asociadas);
     if (otros.length) {
-      v.append(el("p", { class: "ligados" }, suelto ? "Del mismo viaje: " : "También en este viaje: ",
+      v.append(el("p", { class: "ligados" }, suelto && !conExpediente ? "Del mismo viaje: " : "También en este viaje: ",
         otros.map(function (x) { return el("a", { class: "p-num" + (x.estado === "anulado" ? " anulado" : ""), href: "#/doc/" + x.id, text: x.numero }); })));
     }
 
@@ -2671,7 +2751,8 @@
       var yaO = cadena.filter(function (x) { return x.tipo === otroT && x.estado === "activo"; })[0];
       sig.append(el("div", { class: "fact-botones" }, el("span", { class: "etq", text: "Facturas internas" }),
         el("a", { class: "btn btn-borde", href: yaO ? "#/doc/" + yaO.id : "#/factura/" + otroT.slice(8) + "/de/" + doc.id,
-          text: yaO ? "Ver " + yaO.numero : "Hacer: " + DOCS[otroT].nombre + ", con estos datos" })));
+          text: yaO ? "Ver " + yaO.numero : "Hacer: " + DOCS[otroT].nombre + ", con estos datos" }),
+        doc.tipo === "factura_servicio" ? el("a", { class: "btn btn-borde", href: "#/factura/otra/de/" + doc.id, text: "Agregar factura de otra aerolínea" }) : null));
     }
 
     var estadoPdf = { bytes: null, url: null, archivo: null };
@@ -2754,7 +2835,9 @@
     function avisosPax() {
       if (!esFact || !activo) return Promise.resolve("");
       var otras = cadena.filter(function (x) { return esFactura(x.tipo) && x.tipo !== doc.tipo && x.estado === "activo"; });
-      if (otras.length !== 1 || otras[0].id > doc.id) return Promise.resolve("");
+      // 48zw: con varias de un mismo tipo en el expediente, las listas de pasajeros no tienen por qué ser iguales.
+      var delTipo = cadena.filter(function (x) { return x.tipo === doc.tipo && x.estado === "activo"; });
+      if (otras.length !== 1 || delTipo.length > 1 || otras[0].id > doc.id) return Promise.resolve("");
       var o = otras[0];
       return api("documentos/" + o.id).then(function (r) {
         var mia = paxDe(doc), suya = paxDe(r.documento);

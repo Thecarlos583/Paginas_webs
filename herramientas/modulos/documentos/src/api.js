@@ -382,7 +382,8 @@ async function docVisible(db, yo, id) {
 
 async function cadenaDe(db, yo, doc) {
   const { results } = await db.prepare(
-    `SELECT d.id, d.tipo, d.numero, d.estado, d.origen_id, d.emision FROM documentos d WHERE d.cadena_id = ?3 AND ${PUEDE} ORDER BY d.creado`,
+    `SELECT d.id, d.tipo, d.numero, d.estado, d.origen_id, d.emision, d.total, json_extract(d.datos, '$.factura.aerolinea') AS aerolinea,
+      json_extract(d.datos, '$.factura.proveedor') AS proveedor FROM documentos d WHERE d.cadena_id = ?3 AND ${PUEDE} ORDER BY d.creado`,
   ).bind(yo.rol, yo.id, doc.cadena_id || doc.id).all();
   return results;
 }
@@ -493,10 +494,32 @@ async function nuevaFactura(db, yo, d, conf) {
   if (!puedeEditar(yo, origen)) throw new Aviso("No puede facturar este viaje.", 403);
   if (origen.estado === "anulado") throw new Aviso("Ese documento está anulado.");
   const cadena = origen.cadena_id || origen.id;
+  // 48zw: «Agregar factura de otra aerolínea» es la única vía para una segunda Factura 1 en el expediente.
+  if (d.otra === true && d.tipo === "factura_servicio" && origen.tipo === "factura_servicio") return await otraFactura(db, yo, d, conf, origen, cadena);
   // Un viaje tiene una factura activa de cada tipo: para rehacerla, se anula la anterior.
   const ya = await db.prepare("SELECT id, numero FROM documentos WHERE cadena_id = ? AND tipo = ? AND estado = 'activo' LIMIT 1").bind(cadena, d.tipo).first();
   if (ya) return json({ ok: true, ...ya, existia: true });
   const hecho = await crearDoc(db, { tipo: d.tipo, contenido: d.contenido, emision: fechaValida(d.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena }, conf);
+  return json({ ok: true, ...hecho });
+}
+
+/**
+ * 48zw: la Factura 1 de otra aerolínea, en el mismo expediente. Si ya hay una activa de esa aerolínea, se pregunta
+ * antes de guardar (`repetida`); con `confirmada` se guarda igual. `envio` identifica el formulario: dos toques, una factura.
+ */
+async function otraFactura(db, yo, d, conf, origen, cadena) {
+  const envio = limpiar(d.envio, 40);
+  const { datos } = limpiarContenido(d.tipo, d.contenido);
+  const { results } = await db.prepare(
+    `SELECT id, tipo, numero, json_extract(datos, '$.factura.aerolinea') AS aerolinea, json_extract(datos, '$.factura.proveedor') AS proveedor,
+      json_extract(datos, '$.envio') AS envio FROM documentos WHERE cadena_id = ? AND tipo = 'factura_servicio' AND estado = 'activo' ORDER BY creado`,
+  ).bind(cadena).all();
+  const esta = envio && results.find((h) => h.envio === envio);
+  if (esta) return json({ ok: true, id: esta.id, numero: esta.numero, existia: true });
+  const aerolinea = datos.factura.aerolinea || datos.factura.proveedor;
+  const igual = d.confirmada !== true && aerolinea && facturaDe(results, "factura_servicio", aerolinea);
+  if (igual) return json({ ok: true, repetida: { numero: igual.numero, aerolinea } });
+  const hecho = await crearDoc(db, { tipo: d.tipo, contenido: d.contenido, emision: fechaValida(d.emision), yo, usuarioId: origen.usuario_id, origenId: origen.id, cadenaId: cadena, envio }, conf);
   return json({ ok: true, ...hecho });
 }
 
@@ -681,7 +704,7 @@ function textoBusqueda(datos) {
  * Crea un documento con su número. El número sale del contador en la misma transacción que el INSERT
  * (D1 hace las escrituras una tras otra), y "numero" es UNIQUE: dos personas guardando a la vez nunca reciben el mismo.
  */
-async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId = null, cadenaId = null }, conf, previas = []) {
+async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId = null, cadenaId = null, envio = "" }, conf, previas = []) {
   const { datos, total, abonado, saldo } = limpiarContenido(tipo, contenido);
   datos.cliente.id = await guardarCliente(db, datos.cliente, yo);
   datos.cliente.documento = limpiarDocumento(datos.cliente.documento);
@@ -695,20 +718,28 @@ async function crearDoc(db, { tipo, contenido, emision, yo, usuarioId, origenId 
   if (datos.formato === 2) datos.condiciones = (await condicionesDe(db, conf, tipo)).texto;
   const inicial = await inicioDe(db, tipo, conf);
   const ahora = Date.now();
+  // 48zw: con `envio`, la segunda petición del mismo formulario no consume número ni inserta (todo en la misma transacción).
+  if (envio) datos.envio = envio;
   const res = await db.batch([
     ...previas,
-    db.prepare("UPDATE contadores SET n = MAX(n + 1, ?2) WHERE tipo = ?1").bind(tipo, inicial),
+    db.prepare(`UPDATE contadores SET n = MAX(n + 1, ?2) WHERE tipo = ?1
+      AND (?4 = '' OR NOT EXISTS (SELECT 1 FROM documentos WHERE cadena_id = ?3 AND json_extract(datos, '$.envio') = ?4))`).bind(tipo, inicial, cadenaId, envio),
     db.prepare(
       `INSERT INTO documentos (tipo, numero, cliente_id, usuario_id, creado_por, origen_id, cadena_id, emision,
          cliente_nombre, destino, total, abonado, saldo, datos, busqueda, creado, actualizado)
        SELECT ?1, ?2 || CASE WHEN ?2 = '' THEN '' ELSE '-' END || printf('%0${cifras}d', n), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
          ?15 || ' ' || CASE WHEN ?2 = '' THEN ?1 ELSE lower(?2) END || ' ' || printf('%04d', n), ?16, ?16
-       FROM contadores WHERE tipo = ?1 RETURNING id, numero`,
+       FROM contadores WHERE tipo = ?1
+         AND (?17 = '' OR NOT EXISTS (SELECT 1 FROM documentos WHERE cadena_id = ?7 AND json_extract(datos, '$.envio') = ?17)) RETURNING id, numero`,
     ).bind(tipo, prefijo, datos.cliente.id, usuarioId, yo.id, origenId, cadenaId, emision || hoyVE(),
-      datos.cliente.nombre, datos.viaje.destino, total, abonado, saldo, JSON.stringify(datos), textoBusqueda(datos), ahora),
+      datos.cliente.nombre, datos.viaje.destino, total, abonado, saldo, JSON.stringify(datos), textoBusqueda(datos), ahora, envio),
     db.prepare("UPDATE documentos SET cadena_id = id WHERE cadena_id IS NULL"),
   ]);
   const fila = res[previas.length + 1].results[0];
+  if (!fila) {
+    const ya = await db.prepare("SELECT id, numero FROM documentos WHERE cadena_id = ? AND json_extract(datos, '$.envio') = ? LIMIT 1").bind(cadenaId, envio).first();
+    return { id: ya.id, numero: ya.numero, existia: true };
+  }
   await anotar(db, yo, "documento_creado", `${fila.numero} total ${total} abonado ${abonado}`);
   await aprenderAerolinea(db, yo, tipo, datos);
   return { id: fila.id, numero: fila.numero };
