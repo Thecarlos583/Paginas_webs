@@ -61,7 +61,7 @@ Se activan por documento en `config.json` con `"formato": "agencia"`. Los docume
 
 ## Facturas internas, pendientes y viajes (48z)
 
-- **Dos facturas** (`factura_servicio`, prefijo `FS`, y `factura_fee`, `FF`): se crean desde cualquier documento del viaje con los datos ya puestos; montos en dólares por la tasa BCV, salen en bolívares. Campos, orden y textos del Excel de la agencia (`etiquetas_factura`); página A4 vertical como su configuración de impresión (`factura_pagina`). IVA 8 % (boletos) y 16 % (fee), editable por renglón; 0 sale como exento. Una activa por viaje y tipo: para rehacerla, se anula. Número inicial en Ajustes (Administrador).
+- **Dos facturas** (`factura_servicio`, prefijo `FS`, y `factura_fee`, `FF`): se crean desde cualquier documento del viaje con los datos ya puestos; montos en dólares por la tasa BCV, salen en bolívares. Campos, orden y textos del Excel de la agencia (`etiquetas_factura`); página A4 vertical como su configuración de impresión (`factura_pagina`). IVA 8 % (boletos) y 16 % (fee), editable por renglón; 0 sale como exento. Una activa por viaje y tipo: para rehacerla, se anula (la excepción es la Factura 1 de otra aerolínea, 48zw). Número inicial en Ajustes (Administrador).
 - **Inicio:** saldos por cobrar, cotizaciones que vencen en 3 días y salidas confirmadas en 15 días.
 - **Estado del viaje** (`src/viaje.js`): cotizado, confirmado, pagado, viajó o anulado. Sale solo de los documentos; se puede fijar a mano (tabla `viajes`).
 - **Asesor:** ve solo sus documentos y los clientes que registró o a los que les hizo documentos.
@@ -266,8 +266,18 @@ D1: 5 millones de filas leídas y 100 000 escritas por día, 5 GB. Workers: 100 
 
 ## Facturas completas (48ze, 22-12-2026)
 - **Catálogo de cargos** (`src/cargos.js`, tabla `ajustes`, clave `catalogo_cargos`, sin migración): tipo de servicio, código, descripción, alícuota y precio opcional en dólares. Viene con los seis de boletería; hotel y los demás vacíos. Lo cambia el Administrador en Ajustes, «Cargos de las facturas». En cada renglón de la factura: tipo de servicio y código, o «Renglón libre».
-- **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; se imprime en el primer cargo. En preimpreso, si no cabe, sale la forma corta «FACT Nº». Las facturas viejas siguen con «FACT Nº» hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
+- **Factura relacionada:** número o números (o marcados de la lista), «paga» (por defecto) o «anula», frase editable y observación; desde el 48zw va en renglón propio bajo la tasa (ver abajo). Las guardadas antes siguen como se imprimían (en el primer cargo, con «FACT Nº» las más viejas) hasta que se editen y guarden. Al marcar una de la lista trae receptor, pasajeros, ruta e itinerario. «Suma de las facturas» y «Monto cobrado» solo en pantalla.
 - **Pasajeros:** una fila por persona (se guarda como antes, una línea de texto). En boletería, los montos por pasajero arman un NAC y un TAX por cada uno. «Generar facturas» también hace un TAX por pasajero. Pruebas: `pruebas/facturas-48ze.test.mjs`.
+
+## Factura asociada y varias aerolíneas en un expediente (48zw, 23-12-2026)
+
+- **Renglón propio:** la nota de la factura relacionada va debajo de «Tasa Cambiaria BCV del», a todo el ancho, igual en PDF completo y preimpreso. «paga» se lee «Factura asociada a Nro: FS-0009» o «Factura asociada a Nros: FS-0009, FS-0010» (en orden); «anula» conserva su texto; la frase a mano y la observación van en ese mismo renglón. La frase por defecto se arma en `fraseRelacion` (`src/factura.js`) y `frasePorDefecto` (`src/cliente/app.js`).
+- **Viejas y nuevas:** las guardadas desde el 48zw llevan `factura.fact_v = 2`. Sin ese dato se imprimen como antes. Al editarlas y guardarlas pasan al formato nuevo (una frase escrita a mano se respeta).
+- **Otra aerolínea:** en una Factura 1 activa, «Agregar factura de otra aerolínea» (`#/factura/otra/de/<id>`). Llega con receptor, asesor, condición, forma de pago, tasa y pasajeros; el resto en blanco. Solo esa vía (`otra: true`) permite una segunda Factura 1 en la misma `cadena_id`; la del fee sigue siendo una. `envio` evita que dos toques creen dos; si ya hay una activa de esa aerolínea, pregunta antes (`repetida` y `confirmada`).
+- **Expediente:** con dos o más facturas, la vista de cualquiera muestra el bloque con número, aerolínea o «Fee» y total; reemplaza a la línea «Del mismo viaje» para las facturas (los demás documentos del viaje siguen en su línea).
+- **La del fee:** desde cualquier Factura 1 sale con todas las activas asociadas y todos sus pasajeros sin repetir (por documento o, si falta, por nombre), con sus boletos juntos. Si después se agrega o se anula una, su vista avisa y ofrece «Editar» con los números ya corregidos; no cambia sola.
+- Sin cambios en la base D1. Pruebas: `pruebas/facturas-48zw.test.mjs` y `pruebas/expediente-48zw.test.mjs`.
+- **Para probar en local:** un cliente con «(ejemplo)» en el nombre es de solo lectura en el panel; marque «(ejemplo)» en la dirección o en los pasajeros.
 
 ## Varias rutas, razón social de la aerolínea y opciones para marcar (48zu, 23-12-2026)
 
