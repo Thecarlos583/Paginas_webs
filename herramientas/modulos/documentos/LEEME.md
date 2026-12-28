@@ -307,3 +307,12 @@ Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 
 - El service worker del panel **no guarda nada**: siempre va a la red y, sin conexión, muestra una página con el botón de reintentar. No agregarle caché.
 - **Orden de instalación:** si en el mismo Chrome se instala primero la web pública, Chrome deja de ofrecer el botón del panel (la web cubre todo el dominio). Instalar primero el panel; así quedan las dos.
 - Casillas: `inputmode="numeric"` es entero e `inputmode="decimal"` es monto; ninguna acepta negativos ni letras. `data-min` y `data-max` ponen el rango, `data-tasa` evita que el punto de la tasa se tome como miles, `data-libre` deja la casilla sin tocar. Todo está en `app.js`, bloque «valores aceptados (99)». El servidor valida igual que antes.
+
+## La entrada del panel (49e, 28-12-2026)
+
+- **Cuenta recordada en el aparato** (`panel-cuenta` en `localStorage`): solo nombre y usuario. «No soy yo» la borra, junto con el nombre elegido (`panel-persona`) y el último asesor. Los borradores no se borran: van por id de usuario.
+- **Mantener mi sesión:** encendida dura `SESION_DIAS` (30). Apagada, la cookie no lleva `Max-Age` y la base la vence a las `SESION_CORTA_HORAS` (12).
+- **Sesión vencida:** no se cambia de pantalla. Un diálogo tapa todo y pide la contraseña; si es la misma persona sigue con lo que tenía escrito. Salir y cambiar de cuenta recargan la página para que no quede nada en memoria.
+- **Contraseña nueva:** la regla está en `src/util.js` (`problemaClave`) y repetida en `cliente/app.js` (bloque `reglas-clave`); la prueba `entrada.test.mjs` las compara. Las contraseñas anteriores no se revisan al entrar.
+- **Olvido:** la restablece otro Administrador en Ajustes, Usuarios. El único Administrador no puede restablecerse solo desde el panel.
+- Sin cambios de esquema ni migraciones.

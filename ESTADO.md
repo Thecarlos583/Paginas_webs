@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 28-12-2026: YouTravel panel, entrada mejorada (49e). SIN PUBLICAR, en la rama `youtravel-entrada`
+- Cuenta recordada con «No soy yo», «Mantener mi sesión», sesión vencida sin perder lo escrito, mensajes por casilla, requisitos de contraseña y «¿Olvidó su contraseña?». Detalle en `herramientas/modulos/documentos/LEEME.md`.
+- 112 pruebas en verde y recorrido local (D1 local) en Chromium y WebKit, 390 y 1440.
+- Falta: decidir si se une con main y se publica; probar en iPhone y Android reales. Regreso: etiqueta `antes-entrada-panel`.
+
 ## 28-12-2026: YouTravel, página Asesores archivada (pedido de la Sra. Patricia)
 - Web 99h: fuera la página Asesores, sus enlaces (menú, pie, cierre del Inicio) y su entrada del sitemap. `/asesores` y `/asesores.html` llevan a Contacto con 302 (`youtravel/_redirects`, lo escribe el generador).
 - Para reactivarla: en `youtravel/datos/config.json` cambiar `"asesores_activo": false` a `true`, correr `agencia.py youtravel`, commit, push y `publicar.ps1 youtravel`. Antes de correr el generador, copiar `%USERPROFILE%\secretos\youtravel-asesores.json` a `youtravel/datos/asesores.json`: el 28-12 se sacó del repo (es público) y quedó solo en la PC de Carlos. Sigue en el historial de git. El panel /admin no se tocó.

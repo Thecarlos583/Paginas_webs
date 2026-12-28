@@ -73,7 +73,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-
 .ent-cuenta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--campo); }
 .ent-inicial { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff; font: 800 18px/1 var(--f-tit); }
 .ent-quien { display: grid; min-width: 0; }
-.ent-quien strong, .ent-quien span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ent-quien strong, .ent-quien span { overflow-wrap: anywhere; line-height: 1.3; }
 .ent-quien span { font-size: 14px; color: var(--suave); }
 /* el usuario sigue en el formulario (para el gestor de contraseñas), sin verse */
 .ent-oculto, .solo-voz { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); border: 0 !important; white-space: nowrap; }
@@ -102,6 +102,8 @@ dialog.candado { width: 100%; height: 100%; max-width: 100%; max-height: 100%; m
 dialog.candado[open] { animation: none; display: grid; justify-items: center; align-content: start; }
 dialog.candado::backdrop { background: var(--fondo); }
 .candado > .entrar-caja { max-width: 440px; }
+.v-entrar > .ent-inst { max-width: 440px; }
+.v-entrar > .ent-inst .sub { text-align: center; }
 @media (min-width: 900px) {
   .v-entrar { min-height: calc(100svh - 200px); align-content: center; }
   .v-entrar > *, .candado > .entrar-caja { max-width: 860px; }
