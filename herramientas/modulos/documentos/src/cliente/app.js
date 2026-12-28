@@ -212,7 +212,11 @@
     return fetch("/api/admin/" + ruta, init).then(function (r) {
       versionNueva(r);
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (r.status === 401 && d.sesion === false) { yo = null; ir("#/entrar"); throw new Error(d.error || "Su sesión venció."); }
+        if (r.status === 401 && d.sesion === false) {
+          if (!yo) throw new Error(d.error || "Su sesión venció.");
+          bloquear(init.method === "GET");
+          throw new Error("Su sesión venció. Entre de nuevo y vuelva a tocar el botón.");
+        }
         if (!r.ok) { var e = new Error(d.error || "Algo falló. Intente de nuevo."); e.datos = d; e.estado = r.status; throw e; }
         return d;
       });
@@ -453,7 +457,16 @@
     document.body.prepend(b);
   }
   // Al volver a la pestaña o abrir la app del fondo, se pregunta por la versión.
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && yo) api("yo").catch(function () { /* nada */ }); });
+  function revisarSesion() {
+    if (!yo) return;
+    api("yo").then(function (d) {
+      if (!d.usuario) bloquear(false);
+      else if (d.usuario.id !== yo.id) reiniciar();           // en otra pestaña entró otra cuenta
+      else if (candado) desbloquear(d.usuario);               // la misma persona ya entró en otra pestaña
+    }).catch(function () { /* nada */ });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") revisarSesion(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) revisarSesion(); });
 
   var scripts = {};
   // Huellas SRI: si el archivo del CDN cambia o lo alteran, el navegador no lo ejecuta.
@@ -572,6 +585,7 @@
   function alSalir(f) { limpiezas.push(f); }
 
   function pintar() {
+    if (candado) return;   // con la sesión vencida no se toca la pantalla que quedó detrás
     limpiezas.splice(0).forEach(function (f) { try { f(); } catch (e) { /* nada */ } });
     var h = location.hash || "#/";
     if (!yo && h !== "#/entrar") { location.replace("#/entrar"); return; }
@@ -602,6 +616,41 @@
     location.replace("#/");
   }
 
+  /* ---------- la cuenta que se recuerda en este aparato ----------
+     Solo el nombre y el usuario. Nunca la contraseña ni el rol. «No soy yo» la borra. */
+  var CLAVE_CUENTA = "panel-cuenta", CLAVE_SALIDA = "panel-salida";
+  function cuenta() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CLAVE_CUENTA) || "null");
+      return c && typeof c.usuario === "string" && c.usuario && typeof c.nombre === "string" ? c : null;
+    } catch (e) { return null; }
+  }
+  function guardarCuenta(u, nombre) {
+    try { localStorage.setItem(CLAVE_CUENTA, JSON.stringify({ usuario: u.usuario, nombre: nombre || sinNota(u.nombre) })); } catch (e) { /* sin almacenamiento */ }
+  }
+  // Lo que dejó la persona anterior y saldría puesto a la siguiente. Los borradores no: van por usuario y no se borran.
+  function olvidarRastro() { olvidarPersona(); try { localStorage.removeItem(CLAVE_ASESOR); } catch (e) { /* nada */ } }
+  function recordarCuenta(u) {
+    var antes = cuenta();
+    if (antes && antes.usuario !== u.usuario) olvidarRastro();
+    guardarCuenta(u, persona());
+  }
+  function olvidarCuenta() { olvidarRastro(); try { localStorage.removeItem(CLAVE_CUENTA); } catch (e) { /* nada */ } }
+
+  // Cargar la página de nuevo es la forma segura de que no quede nada de la cuenta anterior ni a la vista ni en memoria.
+  function reiniciar() { history.replaceState(null, "", location.pathname + "#/entrar"); location.reload(); }
+  window.addEventListener("storage", function (e) { if (e.key === CLAVE_SALIDA && e.newValue && yo) reiniciar(); });
+
+  function salirDelPanel(b) {
+    b.disabled = true;
+    api("salir", { method: "POST", body: {} }).then(function () {
+      guardarCuenta(yo, persona());
+      olvidarPersona();
+      try { localStorage.setItem(CLAVE_SALIDA, String(Date.now())); } catch (e) { /* nada */ }
+      reiniciar();
+    }).catch(function (e) { b.disabled = false; aviso(e.message + " Su sesión sigue abierta."); });
+  }
+
   /* ---------- entrar ---------- */
 
   // Selector iPhone / Android / Computadora del módulo «Instalar aplicación».
@@ -611,38 +660,189 @@
     return n;
   }
 
-  function vEntrar() {
-    var v = pantalla();
-    var usuario = el("input", { class: "entrada", id: "usuario", name: "usuario", autocomplete: "username", autocapitalize: "off", autocorrect: "off", spellcheck: "false", required: true, enterkeyhint: "next" });
-    var clave = el("input", { class: "entrada", id: "clave", name: "clave", type: "password", autocomplete: "current-password", autocapitalize: "off", spellcheck: "false", required: true, enterkeyhint: "go" });
-    var ver = el("button", { class: "clave-ver", type: "button", "aria-controls": "clave", "aria-pressed": "false", text: "Mostrar", onclick: function () {
-      var m = clave.type === "password"; clave.type = m ? "text" : "password"; ver.textContent = m ? "Ocultar" : "Mostrar"; ver.setAttribute("aria-pressed", String(m));
+  var recordarElegido = true;   // «Mantener mi sesión» viene encendido
+
+  // Avisa debajo de la casilla si las mayúsculas están activadas.
+  function avisoMayusculas(campo) {
+    var p = el("p", { class: "mayus", role: "status" });
+    var mirar = function (e) { if (e.getModifierState) p.textContent = e.getModifierState("CapsLock") ? "Tiene las mayúsculas activadas." : ""; };
+    ["keydown", "keyup", "mousedown"].forEach(function (n) { campo.addEventListener(n, mirar); });
+    campo.addEventListener("blur", function () { p.textContent = ""; });
+    return p;
+  }
+  function botonVer(campos, controla) {
+    var b = el("button", { class: "clave-ver", type: "button", "aria-controls": controla, "aria-pressed": "false", text: "Mostrar", onclick: function () {
+      var m = campos[0].type === "password";
+      campos.forEach(function (c) { c.type = m ? "text" : "password"; });
+      b.textContent = m ? "Ocultar" : "Mostrar"; b.setAttribute("aria-pressed", String(m));
     } });
-    var err = el("div");
+    return b;
+  }
+  // El mensaje de error de una casilla va debajo de ella.
+  function falloEn(campo, lugar, msg) {
+    vaciar(lugar);
+    if (!msg) { campo.removeAttribute("aria-invalid"); return; }
+    campo.setAttribute("aria-invalid", "true");
+    lugar.append(el("p", { class: "campo-error", role: "alert", text: msg }));
+  }
+
+  /** El formulario de entrada. `op.fija` = cuenta conocida (solo se escribe la contraseña). */
+  function formEntrada(op) {
+    var fija = op.fija;
+    var usuario = el("input", { class: "entrada", id: "usuario", name: "username", type: "text", autocomplete: "username", autocapitalize: "off", autocorrect: "off", spellcheck: "false", enterkeyhint: "next", "aria-describedby": "e-usuario", value: fija ? fija.usuario : "", readonly: !!fija, tabindex: fija ? "-1" : null });
+    var clave = el("input", { class: "entrada", id: "clave", name: "password", type: "password", autocomplete: "current-password", autocapitalize: "off", autocorrect: "off", spellcheck: "false", enterkeyhint: "go", "aria-describedby": "e-clave" });
+    var recordar = el("input", { type: "checkbox", id: "recordar", checked: recordarElegido });
+    var eUsuario = el("div", { id: "e-usuario" }), eClave = el("div", { id: "e-clave" }), err = el("div");
     var btn = el("button", { class: "btn btn-marca", type: "submit", text: "Entrar" });
-    var f = el("form", { class: "pila", novalidate: true, onsubmit: function (e) {
+    var enviando = false, reloj = 0, bloqueadoPara = "";
+
+    usuario.addEventListener("input", function () {
+      falloEn(usuario, eUsuario, "");
+      if (reloj && usuario.value.trim().toLowerCase() !== bloqueadoPara) { clearInterval(reloj); reloj = 0; vaciar(err); }
+    });
+    clave.addEventListener("input", function () { falloEn(clave, eClave, ""); });
+
+    // Bloqueo por muchos intentos: se dice cuánto falta y se va actualizando.
+    function contar(segundos) {
+      var hasta = Date.now() + segundos * 1000, p = error("");
+      vaciar(err).append(p);
+      bloqueadoPara = usuario.value.trim().toLowerCase();
+      var paso = function () {
+        var s = Math.ceil((hasta - Date.now()) / 1000);
+        if (s <= 0) { clearInterval(reloj); reloj = 0; vaciar(err); return; }
+        var min = Math.ceil(s / 60);
+        var t = "Por seguridad, la entrada está en pausa. " + (s > 60 ? "Faltan " + min + " minutos." : "Falta menos de 1 minuto.");
+        if (p.textContent !== t) p.textContent = t;
+      };
+      clearInterval(reloj); reloj = setInterval(paso, 1000); paso();
+    }
+
+    var quien = fija ? el("div", { class: "ent-cuenta" },
+      el("span", { class: "ent-inicial", "aria-hidden": "true", text: (primerNombre(fija.nombre) || fija.usuario).charAt(0).toUpperCase() }),
+      el("span", { class: "ent-quien" }, el("strong", { text: fija.nombre || fija.usuario }), el("span", { text: "Usuario: " + fija.usuario })),
+      el("button", { type: "button", class: "btn-texto", text: "No soy yo", onclick: op.noSoyYo })) : null;
+
+    var olvido = el("p", { class: "ayuda ent-olvido", id: "olvido", hidden: true, text: "El Administrador se la restablece en Ajustes, Usuarios, con «Nueva contraseña», y le pasa una nueva. Si el Administrador es usted, escriba a quien le instaló el panel." });
+    var bOlvido = el("button", { type: "button", class: "btn-texto ent-olvide", "aria-expanded": "false", "aria-controls": "olvido", text: "¿Olvidó su contraseña?", onclick: function () {
+      olvido.hidden = !olvido.hidden; bOlvido.setAttribute("aria-expanded", String(!olvido.hidden));
+    } });
+
+    var f = el("form", { class: "pila ent-form", novalidate: true, method: "post", action: "/admin", onsubmit: function (e) {
       e.preventDefault();
+      if (enviando) return;
       vaciar(err);
-      if (!usuario.value.trim() || !clave.value) { err.append(error("Escriba su usuario y su contraseña.")); return; }
-      btn.disabled = true; btn.textContent = "Entrando…";
-      api("entrar", { method: "POST", body: { usuario: usuario.value.trim(), clave: clave.value } }).then(function () {
-        return iniciar();
+      var u = usuario.value.trim(), c = clave.value;
+      falloEn(usuario, eUsuario, u ? "" : "Escriba su usuario.");
+      falloEn(clave, eClave, c ? "" : "Escriba su contraseña.");
+      if (!u) { usuario.focus(); return; }
+      if (!c) { clave.focus(); return; }
+      enviando = true; recordarElegido = recordar.checked;
+      btn.disabled = true; btn.textContent = "Entrando…"; btn.classList.add("cargando-btn"); f.setAttribute("aria-busy", "true");
+      var libre = function () { enviando = false; btn.disabled = false; btn.textContent = "Entrar"; btn.classList.remove("cargando-btn"); f.removeAttribute("aria-busy"); };
+      api("entrar", { method: "POST", body: { usuario: u, clave: c, recordar: recordar.checked } }).then(function (d) {
+        return op.listo(d.usuario);
       }).catch(function (e2) {
-        err.append(error(e2.message)); btn.disabled = false; btn.textContent = "Entrar"; clave.select();
+        libre();
+        if (e2.datos && e2.datos.espera) { contar(e2.datos.espera); return; }
+        err.append(error(e2.message));
+        if (e2.estado === 401) { clave.setAttribute("aria-invalid", "true"); if (!fija) usuario.setAttribute("aria-invalid", "true"); clave.focus(); clave.select(); }
       });
     } },
-      el("div", { class: "campo" }, el("label", { for: "usuario", text: "Usuario" }), usuario),
-      el("div", { class: "campo" }, el("label", { for: "clave", text: "Contraseña" }), el("div", { class: "clave-caja" }, clave, ver)),
-      err, btn);
+      quien,
+      el("div", { class: "campo" + (fija ? " ent-oculto" : "") }, el("label", { for: "usuario", text: "Usuario" }), usuario, eUsuario),
+      el("div", { class: "campo" }, el("label", { for: "clave", text: "Contraseña" }), el("div", { class: "clave-caja" }, clave, botonVer([clave], "clave")), avisoMayusculas(clave), eClave),
+      el("label", { class: "ent-recordar", for: "recordar" }, recordar, el("span", null, el("strong", { text: "Mantener mi sesión en este dispositivo" }), el("span", { text: "Dura 30 días. Desmárquelo si el equipo es prestado." }))),
+      err, btn, bOlvido, olvido);
+
+    // Con el teclado del teléfono abierto, el botón «Entrar» queda a la vista.
+    var vv = window.visualViewport;
+    var aLaVista = function () {
+      if (!vv || !f.isConnected) return;
+      if (!f.contains(document.activeElement)) return;
+      var sobra = btn.getBoundingClientRect().bottom + 12 - (vv.offsetTop + vv.height);
+      if (sobra > 0) (f.closest("dialog") || window).scrollBy(0, sobra);
+    };
+    if (vv) vv.addEventListener("resize", aLaVista);
+    return {
+      nodo: f,
+      enfocar: function () { (fija || usuario.value ? clave : usuario).focus({ preventScroll: true }); },
+      limpiar: function () { if (vv) vv.removeEventListener("resize", aLaVista); clearInterval(reloj); },
+    };
+  }
+
+  function marcaEntrada(etiqueta) {
+    return el("div", { class: "ent-marca" },
+      el("div", { class: "mini-ruta", "aria-hidden": "true" }, CADENA.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }); })),
+      el(etiqueta, { class: "tit", text: CONF.panel.nombre }),
+      el("p", { class: "ent-desc", text: "Cotizaciones, proformas, comprobantes de pago y vouchers de " + AG.nombre_corto + ", con su formato y listos para enviar." }));
+  }
+
+  var destino = null;   // a dónde iba cuando la sesión ya estaba vencida al abrir: { hash, usuario }
+
+  function vEntrar() {
+    var v = pantalla();
+    var c = cuenta(), nombre = c ? primerNombre(persona() || c.nombre) : "";
+    var form = formEntrada({
+      fija: c ? { usuario: c.usuario, nombre: persona() || c.nombre } : null,
+      noSoyYo: function () { olvidarCuenta(); destino = null; pintar(); },
+      listo: function (u) {
+        recordarCuenta(u);
+        return iniciar(destino && destino.usuario === u.usuario ? destino.hash : "#/");
+      },
+    });
+    alSalir(form.limpiar);
     v.classList.add("v-entrar");
     v.append(el("div", { class: "entrar-caja" },
-      el("div", { class: "mini-ruta", "aria-hidden": "true" }, CADENA.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }); })),
-      el("h1", { class: "tit", text: CONF.panel.nombre }),
-      el("p", { class: "linea", text: "Cotizaciones, proformas, comprobantes de pago y vouchers de " + AG.nombre_corto + ", con su formato y listos para enviar." }),
-      f,
-      el("p", { class: "ayuda", text: "La sesión queda abierta 30 días en este equipo." }),
-      el("section", { class: "ent-inst" }, el("h2", { class: "sub", text: "Instalar el panel" }), selectorApp())));
-    setTimeout(function () { usuario.focus(); }, 50);
+      marcaEntrada("h1"),
+      el("div", { class: "ent-cuerpo" },
+        el("h2", { class: "ent-saludo", text: nombre ? "Hola, " + nombre : "Entre a su cuenta" }),
+        form.nodo)),
+      el("section", { class: "ent-inst" }, el("h2", { class: "sub", text: "Instalar el panel" }), selectorApp()));
+    setTimeout(form.enfocar, 50);
+  }
+
+  /* ---------- la sesión venció con algo a medias ----------
+     No se cambia de pantalla: se tapa lo que había (queda intacto detrás, sin verse) y se pide solo la contraseña.
+     Si entra la misma persona, sigue donde estaba. Si es otra, la página carga de cero. */
+  var candado = null;
+  function bloquear(leyendo) {
+    if (candado || !yo) return;
+    var nombre = persona() || sinNota(yo.nombre);
+    var form = formEntrada({
+      fija: { usuario: yo.usuario, nombre: nombre },
+      noSoyYo: function () { olvidarCuenta(); reiniciar(); },
+      listo: function (u) {
+        if (u.id !== yo.id) { recordarCuenta(u); reiniciar(); return; }
+        recordarCuenta(u); desbloquear(u);
+      },
+    });
+    var d = el("dialog", { class: "candado", "aria-labelledby": "candado-t" },
+      el("div", { class: "entrar-caja" },
+        marcaEntrada("p"),
+        el("div", { class: "ent-cuerpo" },
+          el("h2", { class: "ent-saludo", id: "candado-t", text: "Su sesión venció" }),
+          el("p", { class: "linea", text: "Escriba su contraseña para seguir donde estaba." }),
+          form.nodo)));
+    candado = { nodo: d, form: form, hash: location.hash, leyendo: leyendo };
+    d.addEventListener("cancel", function (e) { e.preventDefault(); });
+    d.addEventListener("close", function () { if (candado && candado.nodo === d && d.isConnected) d.showModal(); });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    document.body.classList.add("bloqueado");
+    document.body.append(d);
+    d.showModal();
+    setTimeout(form.enfocar, 50);
+  }
+  function desbloquear(u) {
+    var c = candado;
+    if (!c) return;
+    candado = null;
+    yo = u;
+    c.form.limpiar(); c.nodo.close(); c.nodo.remove();
+    document.body.classList.remove("bloqueado");
+    // Se vuelve a pintar solo si lo que falló fue cargar la pantalla; lo escrito en un formulario no se toca.
+    var h = location.hash || "#/", deEscribir = /^#\/(nuevo|nueva-factura|factura|facturas|doc\/\d+\/editar|ajustes)/.test(h);
+    if (location.hash !== c.hash || (c.leyendo && (!deEscribir || !app.querySelector("input,textarea,select")))) pintar();
+    aviso("Listo. Siga donde estaba.");
   }
 
   /* ---------- listas de documentos ---------- */
@@ -3646,9 +3846,7 @@
       el("button", { type: "button", class: "btn btn-suave", "data-app-compartir": true, text: "Compartir esta aplicación" })));
     v.append(inst);
 
-    v.append(el("button", { type: "button", class: "btn btn-suave", text: "Salir del panel", onclick: function () {
-      api("salir", { method: "POST", body: {} }).catch(function () { /* igual sale */ }).then(function () { yo = null; olvidarPersona(); ir("#/entrar"); });
-    } }));
+    v.append(el("button", { type: "button", class: "btn btn-suave", text: "Salir del panel", onclick: function (e) { salirDelPanel(e.currentTarget); } }));
   }
 
   /* ---------- catálogos de aerolíneas y ciudades en Ajustes (48zl) ---------- */
@@ -3791,8 +3989,15 @@
     var nombre = el("input", { class: "llenar", id: "u-nombre", autocomplete: "off", autocapitalize: "words" });
     var usuario = el("input", { class: "llenar", id: "u-usuario", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
     var tocado = false;
-    usuario.addEventListener("input", function () { tocado = true; });
-    nombre.addEventListener("input", function () { if (!tocado) usuario.value = norm(nombre.value).replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 30); });
+    var reglas = listaReglas("u-reglas");
+    function revisarUsuario() {
+      var t = usuario.value.trim().toLowerCase();
+      reglas.pintar([["De 3 a 30 caracteres", t.length >= 3 && t.length <= 30], ["Sin espacios ni tildes (letras, números, punto o guion)", /^[a-z0-9._-]+$/.test(t)]]);
+    }
+    usuario.addEventListener("input", function () { tocado = true; revisarUsuario(); });
+    nombre.addEventListener("input", function () { if (!tocado) usuario.value = norm(nombre.value).replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 30); revisarUsuario(); });
+    usuario.setAttribute("aria-describedby", "u-reglas");
+    revisarUsuario();
     var rol = "asesor";
     var seg = el("div", { class: "segmento", role: "radiogroup", "aria-label": "Rol" });
     [["asesor", "Asesor"], ["admin", "Administrador"]].forEach(function (o) {
@@ -3809,27 +4014,74 @@
     } });
     var d = dialogo("Crear usuario", el("div", { class: "pila" },
       el("div", { class: "campo" }, el("label", { for: "u-nombre", text: "Nombre" }), nombre),
-      el("div", { class: "campo" }, el("label", { for: "u-usuario", text: "Usuario para entrar" }), usuario),
+      el("div", { class: "campo" }, el("label", { for: "u-usuario", text: "Usuario para entrar" }), usuario, reglas.nodo),
       el("div", { class: "campo" }, el("span", { class: "etq", text: "Rol" }), seg),
       el("p", { class: "ayuda", text: "La contraseña la generamos al crear el usuario." }), err), [btn]);
     setTimeout(function () { nombre.focus(); }, 60);
   }
 
+  /* reglas-clave:inicio — las mismas de util.js (problemaClave): se cambian juntas. */
+  var CLAVES_OBVIAS = ["password", "contrasena", "clave", "qwerty", "qwertyuiop", "asdfghjkl", "youtravel", "admin", "administrador", "agencia", "venezuela", "abc", "abcdefgh"];
+  function soloLetras(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function reglasClave(nueva, repetir, usuario) {
+    var c = String(nueva || ""), t = c.toLowerCase(), u = String(usuario || "").toLowerCase(), largo = Array.from(c).length;
+    var serie = /^\d+$/.test(t) && ("01234567890123456789".indexOf(t) >= 0 || "98765432109876543210".indexOf(t) >= 0 || /^(\d{1,4})\1+$/.test(t));
+    var obvia = /^(.)\1+$/.test(t) || serie || CLAVES_OBVIAS.indexOf(soloLetras(t)) >= 0;
+    var conUsuario = !!u && (t === u || (u.length >= 5 && t.indexOf(u) >= 0) || (!!soloLetras(u) && soloLetras(t) === soloLetras(u)));
+    return [
+      ["Al menos 8 caracteres", largo >= 8 && c.length <= 100],
+      ["No es de las fáciles (12345678, password)", largo > 0 && !obvia],
+      ["No lleva su usuario", largo > 0 && !conUsuario],
+      ["Las dos contraseñas nuevas coinciden", largo > 0 && c === repetir],
+    ];
+  }
+  /* reglas-clave:fin */
+
+  // Lista de requisitos que se va marcando mientras se escribe (con marca y texto, no solo color).
+  function listaReglas(id) {
+    var ul = el("ul", { class: "reglas", id: id });
+    return { nodo: ul, pintar: function (reglas) {
+      if (ul.children.length !== reglas.length) { vaciar(ul); reglas.forEach(function () { ul.append(el("li", null, el("span", { class: "regla-marca", "aria-hidden": "true" }), el("span"), el("span", { class: "solo-voz" }))); }); }
+      reglas.forEach(function (r, i) {
+        var li = ul.children[i];
+        li.classList.toggle("ok", r[1]); li.children[1].textContent = r[0]; li.children[2].textContent = r[1] ? " (cumplido)" : " (falta)";
+      });
+    } };
+  }
+
   function dlgClave() {
-    var actual = el("input", { class: "llenar", id: "k-actual", type: "password", autocomplete: "current-password" });
-    var nueva = el("input", { class: "llenar", id: "k-nueva", type: "password", autocomplete: "new-password", minlength: "8" });
-    var err = el("div");
-    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Cambiar contraseña", onclick: function () {
+    var caja = function (id, auto) { return el("input", { class: "llenar", id: id, name: id, type: "password", autocomplete: auto, autocapitalize: "off", autocorrect: "off", spellcheck: "false" }); };
+    var actual = caja("k-actual", "current-password"), nueva = caja("k-nueva", "new-password"), repetir = caja("k-repetir", "new-password");
+    var eActual = el("div"), eNueva = el("div"), eRepetir = el("div"), err = el("div");
+    var reglas = listaReglas("k-reglas");
+    var revisar = function () { reglas.pintar(reglasClave(nueva.value, repetir.value, yo.usuario)); };
+    nueva.setAttribute("aria-describedby", "k-reglas");
+    actual.addEventListener("input", function () { falloEn(actual, eActual, ""); });
+    nueva.addEventListener("input", function () { falloEn(nueva, eNueva, ""); revisar(); });
+    repetir.addEventListener("input", function () { falloEn(repetir, eRepetir, ""); revisar(); });
+    revisar();
+    var btn = el("button", { type: "button", class: "btn btn-marca", text: "Cambiar contraseña", onclick: enviar });
+    function enviar() {
+      if (btn.disabled) return;
       vaciar(err);
-      if (!actual.value) { err.append(error("Escriba su contraseña actual.")); actual.focus(); return; }
-      if (nueva.value.length < 8) { err.append(error("La contraseña nueva lleva al menos 8 caracteres.")); nueva.focus(); return; }
-      btn.disabled = true;
-      api("clave", { method: "POST", body: { actual: actual.value, nueva: nueva.value } }).then(function () { d.close(); aviso("Contraseña cambiada. Se cerró la sesión en sus otros equipos."); })
-        .catch(function (e) { btn.disabled = false; err.append(error(e.message)); });
-    } });
-    var d = dialogo("Cambiar mi contraseña", el("div", { class: "pila" },
-      el("div", { class: "campo" }, el("label", { for: "k-actual", text: "Contraseña actual" }), actual),
-      el("div", { class: "campo" }, el("label", { for: "k-nueva", text: "Contraseña nueva (al menos 8 caracteres)" }), nueva), err), [btn]);
+      var r = reglasClave(nueva.value, repetir.value, yo.usuario);
+      var fallaNueva = !r[0][1] ? "La contraseña nueva lleva al menos 8 caracteres." : !r[1][1] ? "Esa contraseña es muy fácil de adivinar. Elija otra." : !r[2][1] ? "La contraseña no puede llevar su usuario." : "";
+      falloEn(actual, eActual, actual.value ? "" : "Escriba su contraseña actual.");
+      falloEn(nueva, eNueva, fallaNueva);
+      falloEn(repetir, eRepetir, !fallaNueva && !r[3][1] ? "Las dos contraseñas nuevas no coinciden." : "");
+      var mala = !actual.value ? actual : fallaNueva ? nueva : !r[3][1] ? repetir : null;
+      if (mala) { mala.focus(); return; }
+      btn.disabled = true; btn.textContent = "Cambiando…";
+      api("clave", { method: "POST", body: { actual: actual.value, nueva: nueva.value, repetir: repetir.value } }).then(function () { d.close(); aviso("Contraseña cambiada. Se cerró la sesión en sus otros equipos."); })
+        .catch(function (e) { btn.disabled = false; btn.textContent = "Cambiar contraseña"; err.append(error(e.message)); });
+    }
+    var f = el("form", { class: "pila", novalidate: true, onsubmit: function (e) { e.preventDefault(); enviar(); } },
+      el("input", { class: "solo-voz", type: "text", name: "username", autocomplete: "username", value: yo.usuario, readonly: true, tabindex: "-1", "aria-hidden": "true" }),
+      el("div", { class: "campo" }, el("label", { for: "k-actual", text: "Contraseña actual" }), el("div", { class: "clave-caja" }, actual, botonVer([actual, nueva, repetir], "k-actual k-nueva k-repetir")), eActual),
+      el("div", { class: "campo" }, el("label", { for: "k-nueva", text: "Contraseña nueva" }), nueva, avisoMayusculas(nueva), reglas.nodo, eNueva),
+      el("div", { class: "campo" }, el("label", { for: "k-repetir", text: "Repita la contraseña nueva" }), repetir, eRepetir),
+      el("button", { type: "submit", hidden: true, tabindex: "-1" }), err);
+    var d = dialogo("Cambiar mi contraseña", f, [btn]);
   }
 
   function respaldo(b) {
@@ -3865,17 +4117,19 @@
 
   /* ---------- arranque ---------- */
 
-  function iniciar() {
+  function iniciar(hash) {
     return api("yo").then(function (d) {
-      yo = d.usuario; demo = !!d.demo;
+      if (!d.usuario) throw new Error("No se pudo abrir la sesión. Revise que el navegador permita cookies.");
+      yo = d.usuario; demo = !!d.demo; destino = null;
       document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo;
-      if (location.hash === "#/") pintar(); else location.replace("#/");
+      if (location.hash === hash) pintar(); else location.replace(hash || "#/");
     });
   }
 
   window.addEventListener("hashchange", pintar);
   fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { versionNueva(r); return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo; }
+    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo; if (!cuenta() || cuenta().usuario !== yo.usuario) recordarCuenta(yo); }
+    else if (cuenta() && location.hash.length > 2 && location.hash !== "#/entrar") destino = { hash: location.hash, usuario: cuenta().usuario };
     pintar();
   }, function () {
     vaciar(app).append(error("Sin conexión. Vuelva a intentarlo."), el("button", { type: "button", class: "btn btn-marca reintentar", text: "Reintentar", onclick: function () { location.reload(); } }));

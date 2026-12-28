@@ -59,8 +59,59 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-
 .icono-btn svg { width: 20px; height: 20px; }
 
 /* entrar */
-.v-entrar { min-height: calc(100svh - 200px); align-content: center; }
-.entrar-caja { width: 100%; max-width: 460px; margin: 0 auto; display: grid; gap: 18px; padding: 26px 22px; border-radius: 22px; background: var(--papel); border: 1px solid var(--linea); box-shadow: 0 20px 50px -34px rgba(11,28,35,.55); }
+.v-entrar { align-content: start; justify-items: center; }
+.v-entrar > * { width: 100%; max-width: 440px; }
+.entrar-caja { width: 100%; display: grid; overflow: hidden; border-radius: 22px; background: var(--papel); border: 1px solid var(--linea); box-shadow: 0 20px 50px -34px rgba(11,28,35,.55); }
+.ent-marca { display: grid; gap: 10px; align-content: center; justify-items: start; padding: 16px 20px; background: var(--tema); color: #fff; }
+.ent-marca .tit { margin: 0; font: 800 22px/1.15 var(--f-tit); }
+.ent-marca .mini-ruta::before { border-top-color: rgba(255,255,255,.4); }
+.ent-marca .mr-p { box-shadow: 0 0 0 4px var(--tema); }
+.ent-desc { display: none; margin: 0; color: rgba(255,255,255,.82); font-size: 16px; }
+.ent-cuerpo { display: grid; gap: 12px; align-content: center; padding: 18px 20px 14px; }
+.ent-saludo { margin: 0; font: 800 24px/1.15 var(--f-tit); overflow-wrap: anywhere; }
+.ent-form { gap: 12px; }
+.ent-cuenta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--campo); }
+.ent-inicial { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff; font: 800 18px/1 var(--f-tit); }
+.ent-quien { display: grid; min-width: 0; }
+.ent-quien strong, .ent-quien span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ent-quien span { font-size: 14px; color: var(--suave); }
+/* el usuario sigue en el formulario (para el gestor de contraseñas), sin verse */
+.ent-oculto, .solo-voz { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); border: 0 !important; white-space: nowrap; }
+.ent-recordar { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 2px 0; cursor: pointer; }
+.ent-recordar input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--acento); }
+.ent-recordar > span { display: grid; gap: 2px; }
+.ent-recordar strong { font: 600 15px/1.25 var(--f-tit); }
+.ent-recordar span span { font-size: 14px; line-height: 1.3; color: var(--suave); }
+.ent-olvide { justify-self: center; }
+.ent-olvido { margin: -6px 0 6px; text-align: center; }
+.entrada[aria-invalid="true"], .dlg .llenar[aria-invalid="true"] { border-color: var(--error); }
+.campo-error { margin: 0; color: var(--error); font-size: 15px; line-height: 1.35; }
+.mayus { margin: 0; color: var(--aviso); font: 600 14px/1.3 var(--f-tit); }
+.mayus:empty { display: none; }
+.cargando-btn::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 14px; line-height: 1.3; color: var(--suave); }
+.reglas li { display: flex; align-items: flex-start; gap: 8px; }
+.regla-marca { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--linea-f); transition: background-color .14s, box-shadow .14s; }
+.reglas li.ok { color: var(--tinta); }
+.reglas li.ok .regla-marca { background: #157F45; box-shadow: none; }
+.reglas li.ok .regla-marca::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; }
+/* sesión vencida: tapa todo sin borrar lo que había detrás */
+body.bloqueado > :not(.candado):not(.aviso) { visibility: hidden !important; }
+dialog.candado { width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; border-radius: 0; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); overflow-y: auto; background: var(--fondo); }
+dialog.candado[open] { animation: none; display: grid; justify-items: center; align-content: start; }
+dialog.candado::backdrop { background: var(--fondo); }
+.candado > .entrar-caja { max-width: 440px; }
+@media (min-width: 900px) {
+  .v-entrar { min-height: calc(100svh - 200px); align-content: center; }
+  .v-entrar > *, .candado > .entrar-caja { max-width: 860px; }
+  .entrar-caja { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .ent-marca { padding: 40px; gap: 18px; }
+  .ent-marca .tit { font-size: 30px; }
+  .ent-desc { display: block; }
+  .ent-cuerpo { padding: 34px 40px 24px; }
+  dialog.candado[open] { align-content: center; }
+}
 /* la misma ruta de la vista del documento, en pequeño: cuatro paradas hasta el avión */
 .mini-ruta { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: center; width: 168px; position: relative; }
 .mini-ruta::before { content: ""; position: absolute; left: 6px; right: 14px; top: 50%; border-top: 2px dashed var(--linea-f); }
