@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 28-12-2026: YouTravel, página Asesores archivada (pedido de la Sra. Patricia)
+- Web 99h: fuera la página Asesores, sus enlaces (menú, pie, cierre del Inicio) y su entrada del sitemap. `/asesores` y `/asesores.html` llevan a Contacto con 302 (`youtravel/_redirects`, lo escribe el generador).
+- Para reactivarla: en `youtravel/datos/config.json` cambiar `"asesores_activo": false` a `true`, correr `agencia.py youtravel`, commit, push y `publicar.ps1 youtravel`. `datos/asesores.json` se conserva. El panel /admin no se tocó.
+- Regreso: etiqueta `antes-archivar-asesores`. Generador: copia previa en `herramientas/agencias/respaldos/antes-archivar-asesores/`.
+
 ## 23-12-2026: YouTravel panel, 48zw (factura asociada y varias aerolíneas en un expediente)
 - Publicado y verificado en el dominio a las 22:02 (panel 48zw-20261223-2201). La nota de la factura relacionada va en renglón propio bajo la tasa: «Factura asociada a Nro(s): …». En una Factura 1 activa, «Agregar factura de otra aerolínea»; bloque «Expediente»; la del fee sale con todas asociadas y avisa si falta una o se anuló. Sin cambios en la base. Detalle en `herramientas/modulos/documentos/LEEME.md`.
 - 101 pruebas en verde; recorrido local a 390 y 1440 px con datos inventados; PDF preimpreso mirado (sin relacionada, con 1 y con 3, una sola hoja). No probado en impresora real, en iPhone ni con las facturas reales guardadas. Regreso: etiqueta `antes-48zw`.
