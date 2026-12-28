@@ -109,9 +109,27 @@ export function leerCookie(req, nombre) {
 
 export const COOKIE = "doc_sesion";
 export const SESION_DIAS = 30;
+export const SESION_CORTA_HORAS = 12;   // sin «Mantener mi sesión en este dispositivo»
 
+/** Con `maxEdad` null la cookie no lleva Max-Age: el navegador la borra al cerrarse. */
 export function cookieSesion(valor, maxEdad) {
-  return `${COOKIE}=${valor}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxEdad}`;
+  return `${COOKIE}=${valor}; Path=/; HttpOnly; Secure; SameSite=Strict${maxEdad === null ? "" : `; Max-Age=${maxEdad}`}`;
+}
+
+// Claves que se adivinan de una vez: estas palabras, solas o con números y signos alrededor.
+const CLAVES_OBVIAS = ["password", "contrasena", "clave", "qwerty", "qwertyuiop", "asdfghjkl", "youtravel", "admin", "administrador", "agencia", "venezuela", "abc", "abcdefgh"];
+const soloLetras = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+
+/** Qué le falta a una contraseña NUEVA (las que ya existen no se revisan). "" si sirve.
+    La misma regla está en cliente/app.js (reglas-clave): se cambian juntas. */
+export function problemaClave(clave, usuario) {
+  const c = String(clave || ""), t = c.toLowerCase(), u = String(usuario || "").toLowerCase();
+  if ([...c].length < 8) return "La contraseña nueva debe tener al menos 8 caracteres.";
+  if (c.length > 100) return "La contraseña nueva es demasiado larga.";
+  const serie = /^\d+$/.test(t) && ("01234567890123456789".includes(t) || "98765432109876543210".includes(t) || /^(\d{1,4})\1+$/.test(t));
+  if (/^(.)\1+$/.test(t) || serie || CLAVES_OBVIAS.includes(soloLetras(t))) return "Esa contraseña es muy fácil de adivinar. Elija otra.";
+  if (u && (t === u || (u.length >= 5 && t.includes(u)) || (soloLetras(u) && soloLetras(t) === soloLetras(u)))) return "La contraseña no puede llevar su usuario.";
+  return "";
 }
 
 /** Hoy en Venezuela (UTC-4, sin horario de verano): "2026-11-26". */

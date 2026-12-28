@@ -1,7 +1,7 @@
 // API del panel de documentos (/api/admin/...). Cada consulta revisa la sesión y el rol:
 // el Administrador ve todo; el Asesor solo los documentos de los que es responsable.
 import {
-  COOKIE, SESION_DIAS, aleatorio, claveCorrecta, claveNueva, cookieSesion, fechaValida, hashClave,
+  COOKIE, SESION_CORTA_HORAS, SESION_DIAS, aleatorio, claveCorrecta, claveNueva, cookieSesion, fechaValida, hashClave, problemaClave,
   hoyVE, json, leerCookie, limpiar, norm, numero, sha256,
 } from "./util.js";
 import { SIGUIENTE, TIPOS, idCorto, limpiarContenido, parrafos } from "./contenido.js";
@@ -300,24 +300,27 @@ async function entrar(req, db) {
   const bloq = await db.prepare("SELECT MAX(hasta) AS hasta FROM intentos WHERE clave IN (?1, ?2)").bind(clave, claveIp).first();
   if (bloq && bloq.hasta > ahora) {
     const min = Math.max(1, Math.ceil((bloq.hasta - ahora) / 60000));
-    throw new Aviso(`Por seguridad, espere ${min} ${min === 1 ? "minuto" : "minutos"} antes de intentar de nuevo.`, 429, { bloqueado: true });
+    throw new Aviso(`Por seguridad, espere ${min} ${min === 1 ? "minuto" : "minutos"} antes de intentar de nuevo.`, 429, { bloqueado: true, espera: Math.ceil((bloq.hasta - ahora) / 1000) });
   }
 
   const u = usuario ? await db.prepare("SELECT id, usuario, nombre, rol, clave, activo FROM usuarios WHERE usuario = ?").bind(usuario).first() : null;
   const ok = await claveCorrecta(d.clave, u && u.activo ? u.clave : "");
   if (ok) {
     const token = aleatorio(32);
+    // «Mantener mi sesión en este dispositivo»: viene encendido; solo un `false` explícito la acorta.
+    const recordar = d.recordar !== false;
+    const dura = recordar ? SESION_DIAS * 864e5 : SESION_CORTA_HORAS * 3600e3;
     await db.batch([
       db.prepare("DELETE FROM intentos WHERE clave = ?").bind(clave),
       db.prepare("DELETE FROM intentos WHERE vence < ? AND hasta < ?").bind(ahora, ahora),
       db.prepare("DELETE FROM sesiones WHERE vence < ?").bind(ahora),
-      db.prepare("INSERT INTO sesiones (token, usuario_id, vence) VALUES (?, ?, ?)").bind(await sha256(token), u.id, ahora + SESION_DIAS * 864e5),
+      db.prepare("INSERT INTO sesiones (token, usuario_id, vence) VALUES (?, ?, ?)").bind(await sha256(token), u.id, ahora + dura),
     ]);
     // Retención: lo de más de 90 días se borra (si la tabla aún no existe, la entrada sigue funcionando).
     try { await db.prepare("DELETE FROM registro WHERE creado < ?").bind(ahora - RETENCION_REGISTRO_MS).run(); } catch (e) { console.error("registro:", e && e.message); }
     await anotar(db, u, "entrada", "", ip);
     return json({ ok: true, usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol } }, 200,
-      { "set-cookie": cookieSesion(token, SESION_DIAS * 86400) });
+      { "set-cookie": cookieSesion(token, recordar ? SESION_DIAS * 86400 : null) });
   }
 
   const porUsuario = await contarFallo(db, clave, INTENTOS, ahora);
@@ -326,7 +329,7 @@ async function entrar(req, db) {
   if (porUsuario.bloqueado || porIp.bloqueado) {
     // Aviso: muchos intentos fallidos seguidos desde la misma IP.
     await anotar(db, null, "bloqueo", porIp.bloqueado ? "muchos intentos desde una IP" : `usuario: ${usuario.slice(0, 40)}`, ip);
-    throw new Aviso("Por seguridad, espere 15 minutos antes de intentar de nuevo.", 429, { bloqueado: true });
+    throw new Aviso("Por seguridad, espere 15 minutos antes de intentar de nuevo.", 429, { bloqueado: true, espera: ESPERA_MS / 1000 });
   }
   const quedan = INTENTOS - porUsuario.n;
   throw new Aviso(`Usuario o contraseña incorrectos. ${quedan === 1 ? "Le queda 1 intento." : `Le quedan ${quedan} intentos.`}`, 401);
@@ -1227,8 +1230,9 @@ async function cambiarClave(req, db, yo) {
   if (yo.usuario === "demo" && (await esDemo(db))) throw new Aviso("La contraseña de esta cuenta está fija. Pida el cambio a quien administra el panel.");
   const d = await cuerpo(req);
   const nueva = String(d.nueva || "");
-  if ([...nueva].length < 8) throw new Aviso("La contraseña nueva debe tener al menos 8 caracteres.");
-  if (nueva.length > 100) throw new Aviso("La contraseña nueva es demasiado larga.");
+  const falta = problemaClave(nueva, yo.usuario);
+  if (falta) throw new Aviso(falta);
+  if (d.repetir !== undefined && d.repetir !== nueva) throw new Aviso("Las dos contraseñas nuevas no coinciden.");
   const u = await db.prepare("SELECT clave FROM usuarios WHERE id = ?").bind(yo.id).first();
   if (!(await claveCorrecta(d.actual, u && u.clave))) throw new Aviso("La contraseña actual no es correcta.");
   await db.batch([
