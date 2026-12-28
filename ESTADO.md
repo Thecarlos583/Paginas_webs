@@ -2,7 +2,7 @@
 
 ## 28-12-2026: YouTravel, página Asesores archivada (pedido de la Sra. Patricia)
 - Web 99h: fuera la página Asesores, sus enlaces (menú, pie, cierre del Inicio) y su entrada del sitemap. `/asesores` y `/asesores.html` llevan a Contacto con 302 (`youtravel/_redirects`, lo escribe el generador).
-- Para reactivarla: en `youtravel/datos/config.json` cambiar `"asesores_activo": false` a `true`, correr `agencia.py youtravel`, commit, push y `publicar.ps1 youtravel`. `datos/asesores.json` se conserva. El panel /admin no se tocó.
+- Para reactivarla: en `youtravel/datos/config.json` cambiar `"asesores_activo": false` a `true`, correr `agencia.py youtravel`, commit, push y `publicar.ps1 youtravel`. Antes de correr el generador, copiar `%USERPROFILE%\secretos\youtravel-asesores.json` a `youtravel/datos/asesores.json`: el 28-12 se sacó del repo (es público) y quedó solo en la PC de Carlos. Sigue en el historial de git. El panel /admin no se tocó.
 - Regreso: etiqueta `antes-archivar-asesores`. Generador: copia previa en `herramientas/agencias/respaldos/antes-archivar-asesores/`.
 
 ## 23-12-2026: YouTravel panel, 48zw (factura asociada y varias aerolíneas en un expediente)
@@ -423,7 +423,7 @@ Informe en `docs/seguridad.md`. Cambios: noindex en lotropueblo-pampatar, modelo
 - Pendiente: confirmar con la señora Yaneth precios reales (calamar, pescado, camarón, langosta), tasa/formas de pago y política de entrega; la balanza y la carta siguen con precios de ejemplo propios en el generador (no leen precios.json).
 
 ## 16-12-2026: YouTravel, asesores con teléfono visible (sin correos)
-- Hecho: página Asesores sin correos; cada asesor lleva número escrito y visible (enlace tel:) más el botón de WhatsApp al mismo número. Son 4: Arturo Altuve 0414-8962822, Patricia Almeida 0424-9572232, Julio Viloria 0416-0963792 y Marielvis Altuve 0412-9779575 (nueva, sin foto: sale con iniciales). Cuatro columnas en PC, una en teléfono. Generador: nuevo `ase_tel` y opción `sin_etiqueta` por persona en `contexto-claude-code/herramientas/agencias/agencia.py`; el correo de la agencia en el pie y Contacto no se tocó. Etiqueta `antes-asesores-tel`.
+- Hecho: página Asesores sin correos; cada asesor lleva número escrito y visible (enlace tel:) más el botón de WhatsApp al mismo número. Son 4: Arturo Altuve, Patricia Almeida, Julio Viloria y Marielvis Altuve (nueva, sin foto: sale con iniciales). Cuatro columnas en PC, una en teléfono. Generador: nuevo `ase_tel` y opción `sin_etiqueta` por persona en `contexto-claude-code/herramientas/agencias/agencia.py`; el correo de la agencia en el pie y Contacto no se tocó. Etiqueta `antes-asesores-tel`.
 - Pendiente: cargos (hoy nadie tiene cargo en los datos; las tres tarjetas viejas muestran la etiqueta de grupo «Asesor de viajes», Marielvis sin ella para no inventarle); fotos de los asesores.
 
 ## 16-12-2026: YouTravel, cargo de los 4 asesores
