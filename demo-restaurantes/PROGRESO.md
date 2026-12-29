@@ -31,7 +31,10 @@ Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del 
   - [x] Carga: silueta a los 300 ms y botones que dicen que trabajan
   - [x] Pedido listo: las pizzas del pedido, una sola vez
 - [ ] Fase 5. Comprobar, quitar lo que sobra, pruebas y publicar
-- [ ] Fase 6. `docs/movimiento-base.md`
+  - [x] «Después» grabado, dos GIF, prueba de quitar (tres animaciones fuera)
+  - [x] recorrido.py Chromium 91 de 91; movimiento.py 74 de 74 en Chromium y WebKit, con y sin movimiento reducido, y 72 de 72 con procesador 4 veces más lento
+  - [x] qa-carlos automático en 12 pantallas y 5 anchos: sin defectos en teléfono
+- [x] Fase 6. `docs/movimiento-base.md`
 
 ## Los 10 momentos más secos (de más a menos notorio)
 1. Carrito: «Deshacer» no responde al toque. El aviso queda fuera de la hoja, que lo bloquea, y además tapa el total.
