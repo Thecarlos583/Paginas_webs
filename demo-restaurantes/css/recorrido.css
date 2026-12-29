@@ -1,0 +1,29 @@
+/* Recorrido: tres pasos en orden */
+.rec{--s:#fff;--t:#000;background:#fff;color:#000;padding:clamp(44px,6vw,90px) 0}
+.rec ol{display:grid;gap:clamp(56px,7vw,96px)}
+.rec li{display:grid;gap:20px}
+.rec-pz{width:min(46vw,190px)}
+.rec-txt{display:grid;gap:14px;justify-items:start}
+.rec-txt h2{display:flex;gap:14px;align-items:baseline}
+.rec-txt h2 span{color:var(--marca)}
+.rec-txt>p{max-width:58ch;font-size:17.5px}
+.rec-une{display:flex;gap:8px;align-items:center;color:var(--gris);font-size:16px!important}
+@media(min-width:900px){.rec li{grid-template-columns:300px 1fr;gap:72px;align-items:center}.rec-pz{width:100%}.rec li:nth-child(2){margin-left:110px}.rec li:nth-child(3){margin-left:220px}.rec-txt{padding-right:0}}
+.rec-limites{--s:var(--marca);--t:var(--sobre-marca);--mezcla:100%;background:var(--marca);color:var(--sobre-marca);padding:clamp(48px,6vw,88px) 0}
+.rec-limites .ancho{display:grid;gap:36px}.rec-limites h2{font-size:clamp(25px,2.5vw,34px);margin-bottom:12px}.rec-limites p{max-width:56ch}
+@media(min-width:900px){.rec-limites .ancho{grid-template-columns:1fr 1fr;gap:80px}}
+/* Crear enlace */
+.crear{--s:#fff;--t:#000;--elige:var(--marca);background:#fff;color:#000;padding:clamp(36px,5vw,70px) 0 90px}
+.crear .ancho{display:grid;gap:44px}
+.crear form{display:grid;gap:22px}
+.colores{display:flex;flex-wrap:wrap;gap:10px}
+.colores label{position:relative}.colores input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.colores label>span{display:grid;gap:0;width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #bbb}
+.colores i{display:block}.colores i+i{border-top:0}
+.colores input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 6px #000}
+.crear .propios{display:flex;gap:18px}.crear .propios input{width:88px;height:50px;padding:4px}
+.muestra{border-radius:20px;overflow:hidden;color:var(--mt);background:var(--mf);padding:26px;display:grid;gap:14px;justify-items:start;position:relative;min-height:300px;align-content:end}
+.muestra b{font-size:clamp(28px,3vw,40px);font-stretch:116%;font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.muestra .btn{background:var(--ma);color:var(--ms)}
+.enlace-listo{display:grid;gap:12px;margin-top:18px}.enlace-listo code{display:block;padding:14px;border-radius:10px;background:#efefef;overflow-wrap:anywhere;font:500 14px/1.45 'Mona',sans-serif}
+@media(min-width:900px){.crear .ancho{grid-template-columns:1fr 1fr;gap:80px;align-items:start}.muestra{position:sticky;top:130px}}
