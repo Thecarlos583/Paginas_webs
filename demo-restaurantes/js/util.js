@@ -98,6 +98,15 @@ function segundoToque(p) {
   const f = (e) => { if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 24) { e.preventDefault(); e.stopImmediatePropagation(); } };
   document.addEventListener('click', f, true); setTimeout(() => document.removeEventListener('click', f, true), 350);
 }
+let toque = null;
+document.addEventListener('click', (e) => { if (e.clientX || e.clientY) toque = { p: [e.clientX, e.clientY], t: performance.now() }; }, true);
+// Lo mismo al cambiar de pantalla: el doble toque en «Revisar» no puede caer en «Enviar», que queda en el mismo sitio
+export const soltarToque = () => { if (toque && performance.now() - toque.t < 600) segundoToque(toque.p); };
+// Las pantallas se pintan de a una y en orden. Si llegan varias a la vez, las del medio se saltan
+export function enTurno(pinta) {
+  let fila = Promise.resolve(), turno = 0;
+  return () => { const yo = ++turno, r = fila.then(() => (yo === turno ? pinta() : null)); fila = r.catch(() => {}); return r; };
+}
 export function hoja(titulo, cuerpo, { pie = null, clase = '', alCerrar = null, etiqueta = '' } = {}) {
   const d = document.createElement('dialog');
   d.className = 'hoja ' + clase; d.setAttribute('aria-label', etiqueta || titulo);

@@ -109,13 +109,12 @@ export function aSuLista(viejo, marca, vecinos) {
   const corre = caja.scrollWidth > caja.clientWidth && falta > 0 ? falta : 0; if (corre) caja.scrollBy({ left: corre, behavior: 'smooth' });
   const r = marca.getBoundingClientRect(), b = { left: r.left - corre + r.width / 2 - 45, top: Math.max(-60, r.top + r.height / 2 - 20), width: 90, height: 40 };
   const ida = () => { const { v, an, seguro } = viajar(viejo.nodo, viejo.r, b, { arco: true, apaga: true }); return { v, seguro, an: an.filter(Boolean) }; };
-  const responde = () => anima(marca, [{ transform: 'none' }, { transform: 'scale(1.06)', offset: 0.4 }, { transform: 'none' }]);
-  let x = ida(); const t = setTimeout(responde, dur('panel') * 0.8);
+  let x = ida();
   const tapada = () => {
     if (!document.hidden) return;
-    clearTimeout(t); clearTimeout(x.seguro); x.v.quitar(); fin(); x = ida(); clearTimeout(x.seguro);
+    clearTimeout(x.seguro); x.v.quitar(); fin(); x = ida(); clearTimeout(x.seguro);
     const todo = [...x.an, ...vecinos]; todo.forEach((k) => { k.currentTime = 0; k.pause(); });
-    document.addEventListener('visibilitychange', () => { todo.forEach((k) => k.play()); setTimeout(() => x.v.quitar(), dur('panel') + 40); setTimeout(responde, dur('panel') * 0.8); }, { once: true });
+    document.addEventListener('visibilitychange', () => { todo.forEach((k) => k.play()); setTimeout(() => x.v.quitar(), dur('panel') + 40); }, { once: true });
   };
   const fin = () => document.removeEventListener('visibilitychange', tapada);
   document.addEventListener('visibilitychange', tapada); setTimeout(fin, 1200);
@@ -124,4 +123,4 @@ export function aSuLista(viejo, marca, vecinos) {
 /* ---------- Marca única que se desliza ---------- */
 export function marcador(i, activo) { if (i && activo) i.style.transform = `translateX(${activo.offsetLeft}px) scaleX(${activo.offsetWidth / 100})`; }
 /* Entrar o salir de un detalle: lo nuevo viene de su lado */
-export const entra = (el, lado) => anima(el, [{ transform: `translateX(${lado * 28}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }]);
+export const entra = (el, lado) => anima(el, [{ transform: `translateX(${lado * 28}px)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }]);

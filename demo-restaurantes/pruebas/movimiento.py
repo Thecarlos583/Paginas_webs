@@ -22,6 +22,9 @@ def seco(p, sel, n=1, pausa=0):
 
 CARRO = "import('./js/datos.js').then(d => d.cuenta()).then(c => ({ n: c.unidades, total: c.subtotal, l: c.lineas.map(x => [x.producto, x.mitad, x.tamano, x.cantidad, x.extras.map(e => e.nombre || e).join('+'), x.nota, x.total].join('|')) }))"
 PONER = "l => import('./js/datos.js').then(d => d.reponerCarrito(l))"
+# Tiene ocupada la base de datos del aparato un rato, para ver qué dice la pantalla mientras tanto
+TRANCAR = """ms => { (async () => { for (const x of await indexedDB.databases()) { const d = await new Promise(r => { const q = indexedDB.open(x.name); q.onsuccess = () => r(q.result); }), l = [...d.objectStoreNames]; if (!l.length) continue;
+  const s = d.transaction(l, 'readwrite').objectStore(l[0]), fin = performance.now() + ms, sigue = () => { if (performance.now() < fin) s.get('x').onsuccess = sigue; else d.close(); }; sigue(); } })(); }"""
 LIMPIO = "({ copias: document.querySelectorAll('.viajero').length, velos: document.querySelectorAll('.velo,.hoja').length, ocultas: [...document.querySelectorAll('.redonda,[data-pizza]')].filter(e => e.style.opacity === '0').length })"
 
 def limpio(p, nombre):
@@ -73,7 +76,7 @@ def todo(pw, ancho, alto):
     print("Ir y volver")
     if TEL: p.evaluate("location.hash = '#pedido'"); p.wait_for_timeout(100); p.go_back(); p.wait_for_timeout(600 * k); ver("volver atrás con la hoja subiendo la cierra", p.locator("dialog[open]").count() == 0)
     p.evaluate("location.hash = '#datos'"); p.wait_for_selector("[data-form]"); p.locator('[name=sede][value=merida]').check(force=True); p.fill("[name=nombre]", "María"); p.fill("[name=telefono]", "0414 000 0101"); p.wait_for_timeout(400)
-    p.evaluate("document.querySelector('[data-form] [type=submit]').scrollIntoView({block:'nearest'})"); seco(p, "[data-form] [type=submit]", 2, 30); p.wait_for_selector("[data-enviar]"); p.go_back(); p.wait_for_timeout(30); p.go_forward(); p.wait_for_timeout(20); p.go_back(); p.wait_for_timeout(900 * k)
+    p.evaluate("document.querySelector('[data-form] [type=submit]').scrollIntoView({block:'nearest'})"); seco(p, "[data-form] [type=submit]", 2, 30); p.wait_for_selector("[data-enviar]"); p.wait_for_timeout(450 * k); ver("doble toque en Revisar no envía el pedido", p.evaluate("location.hash") == "#resumen"); p.go_back(); p.wait_for_timeout(30); p.go_forward(); p.wait_for_timeout(20); p.go_back(); p.wait_for_timeout(900 * k)
     ver("ir y volver rápido deja la pantalla que dice la dirección", p.evaluate("location.hash") == "#datos" and p.locator("[data-form]").count() == 1 and p.locator("[data-enviar]").count() == 0, p.evaluate("location.hash"))
     ver("los datos escritos siguen", p.input_value("[name=nombre]") == "María")
     p.evaluate("document.querySelector('[data-form] [type=submit]').click()"); p.wait_for_selector("[data-enviar]"); p.wait_for_timeout(400 * k)
@@ -98,6 +101,18 @@ def todo(pw, ancho, alto):
     for t in ("hoy", "pedidos", "clientes", "mas", "menu"): seco(p, f'[data-tab="{t}"]'); p.wait_for_timeout(25)
     p.wait_for_timeout(700 * k); i = p.evaluate("(() => { const a = document.querySelector('[data-tab][aria-current]').getBoundingClientRect(), b = document.querySelector('.p-ind').getBoundingClientRect(); return [document.querySelector('.p-cab h1').textContent, Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 3 && Math.abs(a.top - b.top) < 3]; })()")
     ver("cinco pestañas a la carrera: pantalla e indicador en la última", i == ["Menú", True], str(i))
+    print("Carga")
+    estado = lambda: p.evaluate("[+getComputedStyle(document.querySelector('main'), '::before').opacity, document.querySelector('main').childElementCount]")
+    quedan = []; ctx.route("**/negocios/pys.json", lambda r: quedan.append(r)); p.goto(f"{BASE}menu.html?negocio=pys", wait_until="commit"); p.wait_for_selector("main", state="attached"); p.wait_for_timeout(700 * k)
+    ver("si tarda, sale la silueta", estado() == [1, 0], str(estado())); ctx.unroute("**/negocios/pys.json"); [r.continue_() for r in quedan]; p.wait_for_selector(".fila")
+    if not LENTO:
+        p.goto(f"{BASE}menu.html?negocio=pys", wait_until="commit"); vio = []
+        while not p.locator(".fila").count(): vio.append(p.evaluate("(() => { const m = document.querySelector('main'); return !!m && document.styleSheets.length > 0 && !m.childElementCount && document.readyState !== 'loading' && getComputedStyle(m, '::before').opacity === '1'; })()"))
+        ver("si carga normal, no sale", not any(vio), f"{len(vio)} miradas")
+    p.evaluate(PONER, [{"id": "a", "producto": "peperoni", "mitad": None, "tamano": "fam", "extras": [], "nota": "", "cantidad": 1}]); p.evaluate("location.hash = '#datos'"); p.wait_for_selector("[data-form]"); p.wait_for_timeout(600 * k); B = "[data-form] [type=submit]"
+    p.evaluate("s => document.querySelector(s).scrollIntoView({block:'center', behavior:'instant'})", B); p.evaluate(TRANCAR, 1500 * k); p.wait_for_timeout(80); seco(p, B, 2, 40); a = p.inner_text(B); p.wait_for_timeout(500 * k)
+    ver("el botón responde en el acto y, si tarda, dice qué hace", a.strip() == "Revisar mi pedido" and p.inner_text(B).strip() == "Preparando su pedido", f"{a.strip()} / {p.inner_text(B).strip()}")
+    p.wait_for_selector("[data-enviar]"); ver("y llega a la revisión, una sola vez", p.evaluate("location.hash") == "#resumen")
     ver("sin errores de programa", not err, "; ".join(err)); nav.close()
 
 TEL = True

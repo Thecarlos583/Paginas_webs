@@ -1,7 +1,7 @@
 // Menú con pedido: lista, carrito, datos, resumen y salida por WhatsApp. Pensado para una sola mano.
 import * as D from './datos.js';
 import { bs, decimal, leerCentavos, usd } from './dinero.js';
-import { $, $$, EN_TIRA, abiertoAhora, aviso, cerrarHojas, contador, dur, enlaceWa, fechaTexto, hoja, html, icono, marcaOrigen, ocupar, pintar, plural, quitarAviso, redonda, reducido } from './util.js';
+import { $, $$, EN_TIRA, abiertoAhora, aviso, cerrarHojas, contador, dur, enTurno, enlaceWa, fechaTexto, hoja, html, icono, marcaOrigen, ocupar, pintar, plural, quitarAviso, redonda, reducido, soltarToque } from './util.js';
 import { enlace, montar } from './marco.js';
 import { acomodar, anima, entra, marcador, renovar, tomar } from './mover.js';
 import { escalaDe, pizza } from './pizza.js';
@@ -247,17 +247,22 @@ function servir(mesa, pid) {
 const VISTAS = { menu: verMenu, datos: verDatos, resumen: verResumen, listo: verListo };
 const FILA = Object.keys(VISTAS);
 let vista = '', altoMenu = 0;
-async function ver() {
-  const v = paso(), de = vista; document.body.dataset.paso = v;
+function ver() {
   if (location.hash !== '#pedido') cerrarHojas();
+  if (vista === 'menu' && paso() !== 'menu') altoMenu = scrollY;
+  return cambiar();
+}
+const cambiar = enTurno(async () => {
+  const v = paso(), de = vista; document.body.dataset.paso = v;
   if (v === 'menu' && de === 'menu') { if (location.hash === '#pedido') abrirCarro(); return; }
   if (de && $('.aviso button')) quitarAviso(); // un «Deshacer» de la pantalla anterior ya no va
-  if (de === 'menu') altoMenu = scrollY;
-  vista = v; await VISTAS[v](); if (vista !== v || paso() !== v) return;
+  if (de) soltarToque();
+  vista = v; await VISTAS[v](); if (paso() !== v) return;
   scrollTo(0, v === 'menu' && de !== 'listo' ? altoMenu : 0);
-  if (de) entra(main, FILA.indexOf(v) > FILA.indexOf(de) ? 1 : -1);
+  if (de && v !== 'listo') entra(main, FILA.indexOf(v) > FILA.indexOf(de) ? 1 : -1);
   if (location.hash === '#pedido') abrirCarro();
-}
+  if (de) soltarToque();
+});
 (async () => {
   try { n = await montar({ titulo: 'Menú' }); [m, sedes] = await Promise.all([D.menu(), D.sedes()]); await ver(); } catch (e) { console.error(e); pintar(main, html`<div class="vacio"><p>No se pudo abrir la demostración en este navegador. Cierre las otras pestañas y vuelva a entrar.</p></div>`); return; }
   addEventListener('hashchange', ver);

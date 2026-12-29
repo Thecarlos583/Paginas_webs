@@ -113,3 +113,5 @@ body.panel{--s:#fff;--t:#000;--elige:var(--marca);--mas:var(--marca);--p2:#f1f1f
   .pestanas{flex-wrap:wrap;margin-inline:0;padding-inline:0}
   .p-detalle{display:block;position:sticky;top:58px;background:var(--p2);border-radius:18px;padding:24px;max-height:calc(100dvh - 82px);overflow-y:auto}.p-detalle:empty{display:none}
 }
+/* La silueta del panel: tarjetas, no filas con foto */
+main:empty::before{background:linear-gradient(var(--g) 124px,transparent 0) 0 0/100% 134px repeat-y;border-radius:14px}

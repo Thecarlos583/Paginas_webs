@@ -58,7 +58,7 @@ export function pizza(el, { px = 480, porcion = false, perezosa = true, previa =
       return { s, x: Math.cos(m), y: Math.sin(m), i };
     });
     cae.replaceChildren(...trozos.map((t) => t.s));
-    const fin = trozos.map(({ s, x, y, i }) => anima(s, [{ transform: `translate(${x * 14}%,${y * 14}%)`, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }], { ms: 'panel', espera: i * 42 })?.finished);
+    const fin = trozos.map(({ s, x, y, i }) => anima(s, [{ transform: `translate(${x * 14}%,${y * 14}%)`, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }], { espera: i * 25 })?.finished);
     await Promise.all(fin).catch(() => {});
     if (yo === vez) asentar({ a, b });
   }

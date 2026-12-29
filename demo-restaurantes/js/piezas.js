@@ -103,7 +103,7 @@ export function armarMitades(el, m, n, { alAgregar = null, conExtras = false } =
     const e = escalaDe(sel[0], tam); pz.tam(e.escala, e.cortada);
     pz.poner({ a: sel[0].foto, b: sel[1].foto }, { animar: !primera });
     $$('[data-lado]', el).forEach((b) => b.setAttribute('aria-pressed', sel[b.dataset.lado].id === b.dataset.p));
-    [0, 1].forEach((i) => cifra($(`[data-nombre="${i}"]`, el), sel[i].nombre));
+    [0, 1].forEach((i) => { $(`[data-nombre="${i}"]`, el).textContent = sel[i].nombre; });
     costo();
   }
   function costo() {

@@ -1,7 +1,7 @@
 // Panel del dueño: para usarlo de pie, con apuro y una sola mano. Cada pantalla tiene una acción principal.
 import * as D from './datos.js';
 import { bs, decimal, leerCentavos, leerTasa, tasaTexto, usd } from './dinero.js';
-import { $, $$, DIAS, EN_TIRA, aviso, cerrarHojas, confirmar, enlaceWa, fechaTexto, hace, hoja, hora12, horaDe, horarioResumido, html, icono, marcaOrigen, ocupar, pintar, plural, redonda, sinTildes } from './util.js';
+import { $, $$, DIAS, EN_TIRA, aviso, cerrarHojas, confirmar, enTurno, enlaceWa, fechaTexto, hace, hoja, hora12, horaDe, horarioResumido, html, icono, marcaOrigen, ocupar, pintar, plural, redonda, sinTildes, soltarToque } from './util.js';
 import { enlace, franja, instalable, servicio } from './marco.js';
 import { aSuLista, acomodar, entra, renovar, tomar } from './mover.js';
 
@@ -206,7 +206,8 @@ async function verClientes() {
 }
 async function listaClientes() {
   const t = sinTildes(buscaC.trim()), num = t.replace(/\D/g, ''), l = (await D.clientes()).filter((c) => !t || sinTildes(c.nombre).includes(t) || (num && c.telefono.replace(/\D/g, '').includes(num)));
-  renovar($('[data-lista]'), l.length ? html`<ul class="clis">${l.map((c) => html`<li><button type="button" data-cli="${c.id}"><span><strong>${c.nombre}</strong><small>${c.telefono} ${c.ejemplo ? marcaOrigen('ejemplo') : ''}</small></span><span class="cli-n"><b>${usd(c.total)}</b><small>${plural(c.pedidos.length, 'pedido', 'pedidos')}</small></span></button></li>`)}</ul>` : html`<div class="vacio"><p>${t ? `Nadie con «${buscaC}».` : 'Los clientes aparecen solos con su primer pedido.'}</p></div>`);
+  const el = $('[data-lista]'); if (!el) return;
+  renovar(el, l.length ? html`<ul class="clis">${l.map((c) => html`<li><button type="button" data-cli="${c.id}"><span><strong>${c.nombre}</strong><small>${c.telefono} ${c.ejemplo ? marcaOrigen('ejemplo') : ''}</small></span><span class="cli-n"><b>${usd(c.total)}</b><small>${plural(c.pedidos.length, 'pedido', 'pedidos')}</small></span></button></li>`)}</ul>` : html`<div class="vacio"><p>${t ? `Nadie con «${buscaC}».` : 'Los clientes aparecen solos con su primer pedido.'}</p></div>`);
 }
 async function hojaCliente(cid) {
   const c = (await D.clientes()).find((x) => x.id === cid); if (!c) return;
@@ -290,12 +291,13 @@ async function verVentas() {
 
 /* ================= Arranque ================= */
 const VISTAS = { hoy: verHoy, pedidos: verPedidos, menu: verMenu, clientes: verClientes, mas: verMas };
-let ultima = '', ultimoB = '', turno = 0;
-async function ver() {
-  const r = ruta(), clave = r.a + (r.a === 'pedidos' ? (r.b ? '1' : '') : r.b), yo = ++turno;
+let ultima = '', ultimoB = '';
+const ver = enTurno(async () => {
+  const r = ruta(), clave = r.a + (r.a === 'pedidos' ? (r.b ? '1' : '') : r.b);
   misma = clave === ultima && ['hoy', 'pedidos'].includes(r.a);
   const antes = misma ? tomar(main, '.ped') : null, v = viaje, foto = antes?.get(v?.pid);
-  await VISTAS[r.a](r); if (yo !== turno) return;
+  if (ultima && clave !== ultima) soltarToque();
+  await VISTAS[r.a](r);
   $$('[data-tab]').forEach((a, i) => { if (a.dataset.tab === r.a) { a.setAttribute('aria-current', 'page'); $('.p-ind').style.setProperty('--i', i); } else a.removeAttribute('aria-current'); });
   if (misma) {
     const vecinos = acomodar(antes, main, '.ped');
@@ -306,7 +308,7 @@ async function ver() {
     ultima = clave; ultimoB = [r.a, r.b];
   }
   contarNuevos();
-}
+});
 async function contarNuevos() { const k = (await D.pedidos()).filter((p) => p.estado === 'confirmar').length; $$('[data-nuevos]').forEach((x) => { x.textContent = k || ''; x.hidden = !k; }); }
 (async () => {
   main = $('#main');
