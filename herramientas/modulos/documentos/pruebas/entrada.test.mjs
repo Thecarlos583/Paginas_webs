@@ -160,3 +160,31 @@ test("restablecer: el Administrador genera otra, se cierran las sesiones viejas 
   const sinPermiso = await m.entrar("corta", {}, "1234");
   assert.equal((await m.llamar("POST", `/api/admin/usuarios/${m.ids.admin1}`, { nueva_clave: true }, { cookie: sinPermiso.galleta })).estado, 403);
 });
+
+test("equipo prestado: sin «Mantener» no queda nombre ni usuario, y se borra lo que había de esa persona", () => {
+  const app = leer("../src/cliente/app.js");
+  const trozo = (m) => app.slice(app.indexOf("/* " + m + ":inicio"), app.indexOf("/* " + m + ":fin */"));
+  const almacen = () => { const d = new Map(); return { d, getItem: (k) => (d.has(k) ? d.get(k) : null), setItem: (k, v) => d.set(k, String(v)), removeItem: (k) => d.delete(k) }; };
+  const local = almacen(), pestana = almacen();
+  const p = new Function("localStorage", "sessionStorage", "sinNota",
+    'var CLAVE_ASESOR = "documentos-ultimo-asesor";\n' + trozo("rastro") + trozo("cuenta") +
+    "\nreturn { recordarCuenta, cuenta, persona, olvidarPersona };")(local, pestana, (t) => t);
+  const luis = { usuario: "luis", nombre: "Luis Prueba" }, ana = { usuario: "ana", nombre: "Ana Prueba" };
+  const guardado = () => JSON.stringify([...local.d]);
+
+  p.recordarCuenta(luis, false);
+  assert.doesNotMatch(guardado(), /luis/i, "primera vez en un equipo ajeno");
+
+  p.recordarCuenta(luis, true);
+  local.setItem("panel-persona", "Luis Prueba"); local.setItem("documentos-ultimo-asesor", "Prueba, Luis");
+  p.recordarCuenta(luis, false);
+  assert.doesNotMatch(guardado(), /luis/i, "lo que ya estaba guardado de él se borra");
+  assert.equal(p.cuenta(), null);
+
+  p.recordarCuenta(ana, true);
+  p.recordarCuenta(luis, false);
+  assert.equal(p.cuenta().usuario, "ana", "la cuenta de la dueña del equipo se queda");
+  assert.doesNotMatch(guardado(), /luis/i);
+  p.recordarCuenta(ana, true);
+  assert.equal(local.getItem("panel-prestado"), null);
+});

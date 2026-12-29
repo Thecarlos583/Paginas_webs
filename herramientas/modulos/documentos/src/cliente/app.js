@@ -97,13 +97,18 @@
 
   /* ---------- quién está usando el panel ----------
      Varias personas entran con la misma cuenta: el nombre se pregunta y se recuerda en este equipo. */
-  var CLAVE_PERSONA = "panel-persona";
-  function persona() { try { return localStorage.getItem(CLAVE_PERSONA) || ""; } catch (e) { return ""; } }
-  function olvidarPersona() { try { localStorage.removeItem(CLAVE_PERSONA); } catch (e) { /* nada */ } }
+  /* rastro:inicio — sin «Mantener mi sesión» (equipo prestado) ningún nombre queda guardado: solo dura lo que la pestaña. */
+  var CLAVE_PERSONA = "panel-persona", CLAVE_PRESTADO = "panel-prestado";
+  function prestado() { try { return localStorage.getItem(CLAVE_PRESTADO) === "1"; } catch (e) { return false; } }
+  function almacen() { return prestado() ? sessionStorage : localStorage; }
+  function quitar(clave) { [localStorage, sessionStorage].forEach(function (a) { try { a.removeItem(clave); } catch (e) { /* nada */ } }); }
+  function persona() { try { return almacen().getItem(CLAVE_PERSONA) || ""; } catch (e) { return ""; } }
+  function olvidarPersona() { quitar(CLAVE_PERSONA); }
+  /* rastro:fin */
   function elegirPersona(nombre) {
     nombre = String(nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
     if (!nombre) return false;
-    try { localStorage.setItem(CLAVE_PERSONA, nombre); } catch (e) { return false; }
+    try { almacen().setItem(CLAVE_PERSONA, nombre); } catch (e) { return false; }
     recordarAsesor(asesorDe(nombre));
     return true;
   }
@@ -618,6 +623,7 @@
 
   /* ---------- la cuenta que se recuerda en este aparato ----------
      Solo el nombre y el usuario. Nunca la contraseña ni el rol. «No soy yo» la borra. */
+  /* cuenta:inicio */
   var CLAVE_CUENTA = "panel-cuenta", CLAVE_SALIDA = "panel-salida";
   function cuenta() {
     try {
@@ -629,13 +635,24 @@
     try { localStorage.setItem(CLAVE_CUENTA, JSON.stringify({ usuario: u.usuario, nombre: nombre || sinNota(u.nombre) })); } catch (e) { /* sin almacenamiento */ }
   }
   // Lo que dejó la persona anterior y saldría puesto a la siguiente. Los borradores no: van por usuario y no se borran.
-  function olvidarRastro() { olvidarPersona(); try { localStorage.removeItem(CLAVE_ASESOR); } catch (e) { /* nada */ } }
-  function recordarCuenta(u) {
+  function olvidarRastro() { olvidarPersona(); quitar(CLAVE_ASESOR); }
+  function recordarCuenta(u, mantener) {
     var antes = cuenta();
     if (antes && antes.usuario !== u.usuario) olvidarRastro();
-    guardarCuenta(u, persona());
+    if (mantener) {
+      quitar(CLAVE_PRESTADO);
+      guardarCuenta(u, persona());
+      return;
+    }
+    // Equipo prestado: nada de esta persona queda, ni lo que ya estaba guardado. La cuenta de otra persona no se toca.
+    try {
+      localStorage.setItem(CLAVE_PRESTADO, "1");
+      localStorage.removeItem(CLAVE_PERSONA); localStorage.removeItem(CLAVE_ASESOR);
+      if (antes && antes.usuario === u.usuario) localStorage.removeItem(CLAVE_CUENTA);
+    } catch (e) { /* sin almacenamiento */ }
   }
   function olvidarCuenta() { olvidarRastro(); try { localStorage.removeItem(CLAVE_CUENTA); } catch (e) { /* nada */ } }
+  /* cuenta:fin */
 
   // Cargar la página de nuevo es la forma segura de que no quede nada de la cuenta anterior ni a la vista ni en memoria.
   function reiniciar() { history.replaceState(null, "", location.pathname + "#/entrar"); location.reload(); }
@@ -644,7 +661,7 @@
   function salirDelPanel(b) {
     b.disabled = true;
     api("salir", { method: "POST", body: {} }).then(function () {
-      guardarCuenta(yo, persona());
+      if (!prestado()) guardarCuenta(yo, persona());
       olvidarPersona();
       try { localStorage.setItem(CLAVE_SALIDA, String(Date.now())); } catch (e) { /* nada */ }
       reiniciar();
@@ -751,7 +768,7 @@
       quien,
       el("div", { class: "campo" + (fija ? " ent-oculto" : "") }, el("label", { for: "usuario", text: "Usuario" }), usuario, eUsuario),
       el("div", { class: "campo" }, el("label", { for: "clave", text: "Contraseña" }), el("div", { class: "clave-caja" }, clave, botonVer([clave], "clave")), avisoMayusculas(clave), eClave),
-      el("label", { class: "ent-recordar", for: "recordar" }, recordar, el("span", null, el("strong", { text: "Mantener mi sesión en este dispositivo" }), el("span", { text: "Dura 30 días. Desmárquelo si el equipo es prestado." }))),
+      el("label", { class: "ent-recordar", for: "recordar" }, recordar, el("span", null, el("strong", { text: "Mantener mi sesión en este dispositivo" }), el("span", { text: "Dura 30 días. Desmárquelo si el equipo es prestado: no se guarda su nombre." }))),
       err, btn, bOlvido, olvido);
 
     // Con el teclado del teléfono abierto, el botón «Entrar» queda a la vista.
@@ -786,7 +803,7 @@
       fija: c ? { usuario: c.usuario, nombre: persona() || c.nombre } : null,
       noSoyYo: function () { olvidarCuenta(); destino = null; pintar(); },
       listo: function (u) {
-        recordarCuenta(u);
+        recordarCuenta(u, recordarElegido);
         return iniciar(destino && destino.usuario === u.usuario ? destino.hash : "#/");
       },
     });
@@ -808,12 +825,13 @@
   function bloquear(leyendo) {
     if (candado || !yo) return;
     var nombre = persona() || sinNota(yo.nombre);
+    recordarElegido = !prestado();   // si entró sin mantener, sigue desmarcado
     var form = formEntrada({
       fija: { usuario: yo.usuario, nombre: nombre },
       noSoyYo: function () { olvidarCuenta(); reiniciar(); },
       listo: function (u) {
-        if (u.id !== yo.id) { recordarCuenta(u); reiniciar(); return; }
-        recordarCuenta(u); desbloquear(u);
+        if (u.id !== yo.id) { recordarCuenta(u, recordarElegido); reiniciar(); return; }
+        recordarCuenta(u, recordarElegido); desbloquear(u);
       },
     });
     var d = el("dialog", { class: "candado", "aria-labelledby": "candado-t" },
@@ -1005,8 +1023,8 @@
 
   // Asesor: lo escribe quien hace el documento ("Apellido, Nombre"); se recuerda el último en este navegador.
   var CLAVE_ASESOR = "documentos-ultimo-asesor";
-  function ultimoAsesor() { try { return localStorage.getItem(CLAVE_ASESOR) || ""; } catch (e) { return ""; } }
-  function recordarAsesor(t) { try { t = String(t || "").trim(); if (t) localStorage.setItem(CLAVE_ASESOR, t); } catch (e) { /* sin almacenamiento */ } }
+  function ultimoAsesor() { try { return almacen().getItem(CLAVE_ASESOR) || ""; } catch (e) { return ""; } }
+  function recordarAsesor(t) { try { t = String(t || "").trim(); if (t) almacen().setItem(CLAVE_ASESOR, t); } catch (e) { /* sin almacenamiento */ } }
   function sinNota(t) { return String(t || "").replace(/\s*\([^)]*\)/g, "").trim(); }
   function campoAsesor(obj, k, id) {
     var i = el("input", { class: "llenar", id: id, value: obj[k] || "", autocomplete: "off", autocapitalize: "words", placeholder: "Apellido, Nombre" });
@@ -4128,8 +4146,8 @@
 
   window.addEventListener("hashchange", pintar);
   fetch("/api/admin/yo", { credentials: "same-origin", headers: { "x-panel": "1" } }).then(function (r) { versionNueva(r); return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo; if (!cuenta() || cuenta().usuario !== yo.usuario) recordarCuenta(yo); }
-    else if (cuenta() && location.hash.length > 2 && location.hash !== "#/entrar") destino = { hash: location.hash, usuario: cuenta().usuario };
+    if (d && d.usuario) { yo = d.usuario; demo = !!d.demo; document.getElementById("demo").hidden = !demo || !!CONF.panel.sin_aviso_demo; if (!prestado() && (!cuenta() || cuenta().usuario !== yo.usuario)) recordarCuenta(yo, true); }
+    else if (!prestado() && cuenta() && location.hash.length > 2 && location.hash !== "#/entrar") destino = { hash: location.hash, usuario: cuenta().usuario };
     pintar();
   }, function () {
     vaciar(app).append(error("Sin conexión. Vuelva a intentarlo."), el("button", { type: "button", class: "btn btn-marca reintentar", text: "Reintentar", onclick: function () { location.reload(); } }));

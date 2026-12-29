@@ -310,7 +310,7 @@ Cada voucher guarda `voucher.edades` (adulto, nino_de, nino_a, inf_de, inf_a; 0 
 
 ## La entrada del panel (49e, 28-12-2026)
 
-- **Cuenta recordada en el aparato** (`panel-cuenta` en `localStorage`): solo nombre y usuario. «No soy yo» la borra, junto con el nombre elegido (`panel-persona`) y el último asesor. Los borradores no se borran: van por id de usuario.
+- **Cuenta recordada en el aparato** (`panel-cuenta` en `localStorage`): solo nombre y usuario. «No soy yo» la borra, junto con el nombre elegido (`panel-persona`) y el último asesor. Los borradores no se borran: van por id de usuario. Con «Mantener mi sesión» apagada no se guarda ni nombre ni usuario (y se borra lo que hubiera de esa persona); queda solo la marca `panel-prestado`, y el nombre elegido y el asesor duran lo que la pestaña.
 - **Mantener mi sesión:** encendida dura `SESION_DIAS` (30). Apagada, la cookie no lleva `Max-Age` y la base la vence a las `SESION_CORTA_HORAS` (12).
 - **Sesión vencida:** no se cambia de pantalla. Un diálogo tapa todo y pide la contraseña; si es la misma persona sigue con lo que tenía escrito. Salir y cambiar de cuenta recargan la página para que no quede nada en memoria.
 - **Contraseña nueva:** la regla está en `src/util.js` (`problemaClave`) y repetida en `cliente/app.js` (bloque `reglas-clave`); la prueba `entrada.test.mjs` las compara. Las contraseñas anteriores no se revisan al entrar.

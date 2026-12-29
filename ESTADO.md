@@ -2,7 +2,7 @@
 
 ## 28-12-2026: YouTravel panel, entrada mejorada (49e). SIN PUBLICAR, en la rama `youtravel-entrada`
 - Cuenta recordada con «No soy yo», «Mantener mi sesión», sesión vencida sin perder lo escrito, mensajes por casilla, requisitos de contraseña y «¿Olvidó su contraseña?». Detalle en `herramientas/modulos/documentos/LEEME.md`.
-- 112 pruebas en verde y recorrido local (D1 local) en Chromium y WebKit, 390 y 1440.
+- 113 pruebas en verde y recorrido local (D1 local) en Chromium y WebKit, 390 y 1440.
 - Falta: decidir si se une con main y se publica; probar en iPhone y Android reales. Regreso: etiqueta `antes-entrada-panel`.
 
 ## 28-12-2026: YouTravel, página Asesores archivada (pedido de la Sra. Patricia)
