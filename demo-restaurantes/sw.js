@@ -1,5 +1,5 @@
 // Deja la demostración abierta sin internet. La versión la pone marcar.py en cada publicación.
-const VERSION = '115-00000000-0000';
+const VERSION = '115-20261229-0858';
 const APP = 'dr-app-' + VERSION, FOTOS = 'dr-fotos-1';
 const ARCHIVOS = ['index.html', 'menu.html', 'promociones.html', 'nosotros.html', 'ubicacion.html', 'panel.html', 'recorrido.html', 'crear-enlace.html', 'manifest.json',
   'css/base.css', 'css/sitio.css', 'css/pedido.css', 'css/panel.css', 'css/recorrido.css', 'fuentes/mona-sans.woff2',
