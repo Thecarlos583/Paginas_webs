@@ -15,3 +15,15 @@ Regreso: etiqueta `antes-de-114`.
 - [x] Fase 7. Pruebas en `pruebas/`: Chromium 91 de 91 (390 y 1440 px y sin internet) y WebKit sin fallos
 - [x] Fase 8a. Arreglos de la revisión en 360, 375, 390 y 1900 px (toques de 44 px, desborde del segundo negocio, hoja de promociones a 360 px, panel ancho). Chromium 91 de 91 después
 - [x] Fase 8b. Publicada con la marca 115-20261229-0858. Sobre la dirección pública: Chromium 91 de 91, WebKit 83 de 83 y las 8 páginas sin errores de consola
+
+# Prompt 116: darle vida (movimiento, toque y aspecto)
+Estado: en curso
+Alcance: solo cómo se ve y cómo se siente. No cambian datos, cálculos, textos del negocio ni orden de pantallas.
+Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del repo). Se graba con `python pruebas/grabar.py antes|despues`.
+
+- [ ] Fase 1. Grabar el «antes» y lista de 10 momentos secos
+- [ ] Fase 2. Referencias en `docs/referencias-116.md`
+- [ ] Fase 3. Base de movimiento, aspecto y estados
+- [ ] Fase 4. Los momentos (pedido, panel, carga, pedido listo)
+- [ ] Fase 5. Comprobar, quitar lo que sobra, pruebas y publicar
+- [ ] Fase 6. `docs/movimiento-base.md`
