@@ -1,5 +1,5 @@
 # Progreso: demostración para restaurantes (prompts 114 y 115)
-Estado: en curso
+Estado: terminado
 Alcance vigente: tres módulos (sitio web, menú con pedidos, panel). El asistente quedó fuera y no se construyó nada de él.
 Regreso: etiqueta `antes-de-114`.
 
@@ -11,7 +11,7 @@ Regreso: etiqueta `antes-de-114`.
 - [x] Fase 5. Panel: `panel.html` con `js/panel.js`
 - [x] Fase 6. `recorrido.html`, `crear-enlace.html`, instalable y sin internet (`sw.js`, `manifest.json`)
 
-## Falta
+## Cierre
 - [x] Fase 7. Pruebas en `pruebas/`: Chromium 91 de 91 (390 y 1440 px y sin internet) y WebKit sin fallos
 - [x] Fase 8a. Arreglos de la revisión en 360, 375, 390 y 1900 px (toques de 44 px, desborde del segundo negocio, hoja de promociones a 360 px, panel ancho). Chromium 91 de 91 después
-- [ ] Fase 8b. Grabación, marca real, publicación y comprobación en la dirección pública  <- PRÓXIMO
+- [x] Fase 8b. Publicada con la marca 115-20261229-0858. Sobre la dirección pública: Chromium 91 de 91, WebKit 83 de 83 y las 8 páginas sin errores de consola

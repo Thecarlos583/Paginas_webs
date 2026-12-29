@@ -1,5 +1,10 @@
 # ESTADO de Paginas_webs
 
+## 29-12-2026: demostración para restaurantes (prompts 114 y 115)
+- Publicada (115-20261229-0858) en `demo-restaurantes/recorrido.html?negocio=pys`: sitio, menú con pedidos y panel. Otro restaurante sale con un archivo en `negocios/` o desde `crear-enlace.html`. Detalle en `demo-restaurantes/ESTADO.md`.
+- Pruebas automáticas en Chromium y WebKit (390 y 1440 px, y sin internet); revisión en 360, 375, 390 y 1900 px. No probada en iPhone ni Android reales.
+- Falta: los datos del dueño (precios de hoy, Ejido, delivery, fotos y logo). Regreso: etiqueta `antes-de-114`.
+
 ## 28-12-2026: YouTravel panel, entrada mejorada (49e). SIN PUBLICAR, en la rama `youtravel-entrada`
 - Cuenta recordada con «No soy yo», «Mantener mi sesión», sesión vencida sin perder lo escrito, mensajes por casilla, requisitos de contraseña y «¿Olvidó su contraseña?». Detalle en `herramientas/modulos/documentos/LEEME.md`.
 - 113 pruebas en verde y recorrido local (D1 local) en Chromium y WebKit, 390 y 1440.
