@@ -21,9 +21,21 @@ Estado: en curso
 Alcance: solo cómo se ve y cómo se siente. No cambian datos, cálculos, textos del negocio ni orden de pantallas.
 Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del repo). Se graba con `python pruebas/grabar.py antes|despues`.
 
-- [ ] Fase 1. Grabar el «antes» y lista de 10 momentos secos
+- [x] Fase 1. «Antes» grabado (pedido 32,5 s, panel 23,4 s, sitio 27,9 s) y lista de 10 momentos secos
 - [ ] Fase 2. Referencias en `docs/referencias-116.md`
 - [ ] Fase 3. Base de movimiento, aspecto y estados
 - [ ] Fase 4. Los momentos (pedido, panel, carga, pedido listo)
 - [ ] Fase 5. Comprobar, quitar lo que sobra, pruebas y publicar
 - [ ] Fase 6. `docs/movimiento-base.md`
+
+## Los 10 momentos más secos (de más a menos notorio)
+1. Carrito: «Deshacer» no responde al toque. El aviso queda fuera de la hoja, que lo bloquea, y además tapa el total.
+2. Panel: el pedido que cambia de estado desaparece y la lista salta. No se ve a dónde fue.
+3. Al agregar, la hoja se cierra y nada une la pizza con el carrito. El número y el total cambian de golpe.
+4. Al eliminar en el carrito, el producto se borra de un cuadro a otro y la hoja encoge de golpe.
+5. La ficha sube tapando todo y la foto de la lista no tiene relación con la de la ficha.
+6. Mitad y mitad: la mitad sin foto se ve marrón oscura mientras carga, y cambiar un lado redibuja la pizza entera.
+7. Panel: un precio guardado cambia callado. La confirmación sale lejos, abajo.
+8. Menú, datos, resumen y listo saltan de uno a otro, y el final no se distingue de cualquier pantalla.
+9. El precio del botón y el total cambian de golpe al tocar tamaño, extra o cantidad.
+10. Barra del panel, categorías, pestañas y filtros: la marca aparece en el lugar nuevo sin moverse.

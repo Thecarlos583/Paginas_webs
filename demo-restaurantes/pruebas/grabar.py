@@ -19,7 +19,9 @@ def abrir(nav, pagina):
     p.goto(f"{BASE}{pagina}"); return ctx, p
 
 def toca(p, sel, espera=900):
-    l = p.locator(sel).first; l.wait_for(); c = l.bounding_box()
+    l = p.locator(sel).first; l.wait_for()
+    if l.evaluate("e => { const r = e.getBoundingClientRect(); const f = r.left < 0 || r.right > innerWidth || r.top < 150 || r.bottom > innerHeight - 70; if (f && !e.closest('nav,.hoja-pie,.aviso')) { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); return true; } return false; }"): p.wait_for_timeout(650)
+    c = l.bounding_box()
     p.touchscreen.tap(c["x"] + c["width"] / 2, c["y"] + min(c["height"] / 2, 60)); p.wait_for_timeout(espera)
 
 def baja(p, hasta, paso=7):
