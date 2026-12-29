@@ -50,6 +50,8 @@ async function lateral() {
 let hojaCarro = null;
 async function abrirCarro() {
   if (hojaCarro) return;
+  // En computadora el pedido ya está a la vista, al lado del menú
+  if (matchMedia('(min-width:900px)').matches) { history.replaceState(null, '', location.pathname + location.search); $('[data-lateral]')?.scrollIntoView({ block: 'nearest' }); return; }
   const c = await D.cuenta();
   if (!c.lineas.length) { aviso('Su pedido está vacío. Toque un precio para empezar'); return; }
   hojaCarro = hoja('Mi pedido', html`<div data-carro></div>`, { clase: 'alta', pie: html`<div data-carro-pie></div>`, alCerrar: () => { hojaCarro = null; if (location.hash === '#pedido') history.replaceState(null, '', location.pathname + location.search); } });

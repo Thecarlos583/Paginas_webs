@@ -67,7 +67,7 @@ function seccionTamanos(ps) {
   const x = ps.find((p) => p.id === n.seleccion[2]) || ps[0], pa = precioProducto(x, x.tamanos[0].id).final, pb = precioProducto(x, x.tamanos.at(-1).id).final;
   const veces = Math.round((b.cm * b.cm * 10) / (a.cm * a.cm)) / 10, cuesta = Math.round((pb * 10) / pa) / 10, v = (y) => String(y).replace('.', ',');
   return html`<section class="escala" aria-labelledby="t-escala"><div class="ancho"><h2 id="t-escala">${a.cm} o ${b.cm} cm, vea la diferencia</h2><p class="bajada">La ${b.nombre.toLowerCase()} trae ${v(veces)} veces la pizza de la ${a.nombre.toLowerCase()} y cuesta ${cuesta === 2 ? 'el doble' : v(cuesta) + ' veces'}.</p>
-    <div class="escala-mesa">${[x.tamanos[0], x.tamanos.at(-1)].map((t) => html`<figure style="--d:${t.cm}"><div>${redonda(x.foto, 420)}${t === x.tamanos.at(-1) ? html`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M14.6 14.6 85.4 85.4M85.4 14.6 14.6 85.4"/></svg>` : ''}</div><figcaption><i></i><strong>${t.nombre}, ${t.cm} cm</strong><span>${x.nombre}: ${usd(precioProducto(x, t.id, m.promos).final)}</span></figcaption></figure>`)}</div></div></section>`;
+    <div class="escala-mesa" style="--suma:${x.tamanos[0].cm + x.tamanos.at(-1).cm}">${[x.tamanos[0], x.tamanos.at(-1)].map((t) => html`<figure style="--d:${t.cm}"><div>${redonda(x.foto, 420)}${t === x.tamanos.at(-1) ? html`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M14.6 14.6 85.4 85.4M85.4 14.6 14.6 85.4"/></svg>` : ''}</div><figcaption><i></i><strong>${t.nombre}, ${t.cm} cm</strong><span>${x.nombre}: ${usd(precioProducto(x, t.id, m.promos).final)}</span></figcaption></figure>`)}</div></div></section>`;
 }
 const elegidos = new Set();
 function antojo() {

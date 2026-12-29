@@ -56,7 +56,7 @@ body[data-pagina=menu]{--s:#fff;--t:#000;--mas:var(--marca);--elige:var(--marca)
 .cant{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#000;color:#fff;font-weight:800;font-size:14px}
 .comanda dl{display:grid;gap:5px;border-top:2px solid #000;padding-top:14px}.comanda dl div{display:flex;justify-content:space-between;gap:16px}
 .comanda dl .gran{font-weight:850;font-size:24px}
-.comanda .enlace{padding:4px;font-size:14.5px}
+.comanda .enlace{padding:4px 6px;min-height:44px;font-size:14.5px}
 .listo{justify-items:start;gap:18px}.listo .btn{width:100%}.listo-num{font-weight:800;color:var(--marca);font-size:19px}
 @media(min-width:600px){.listo .btn{width:auto}}
 @media(max-width:899px){html:has([data-paso=datos]){scroll-padding-bottom:170px}}

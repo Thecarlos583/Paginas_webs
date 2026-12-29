@@ -13,4 +13,5 @@ Regreso: etiqueta `antes-de-114`.
 
 ## Falta
 - [x] Fase 7. Pruebas en `pruebas/`: Chromium 91 de 91 (390 y 1440 px y sin internet) y WebKit sin fallos
-- [ ] Fase 8. Revisión en 360, 375, 390 y 1900 px, publicación y comprobación en la dirección pública  <- PRÓXIMO
+- [x] Fase 8a. Arreglos de la revisión en 360, 375, 390 y 1900 px (toques de 44 px, desborde del segundo negocio, hoja de promociones a 360 px, panel ancho). Chromium 91 de 91 después
+- [ ] Fase 8b. Grabación, marca real, publicación y comprobación en la dirección pública  <- PRÓXIMO

@@ -2,7 +2,7 @@
 body.panel{--s:#fff;--t:#000;--elige:var(--marca);--mas:var(--marca);--p2:#f1f1f1;background:#fff;color:#000;color-scheme:light}
 .panel :focus-visible{outline-color:var(--marca)}
 .panel h1{font-size:clamp(32px,3.6vw,44px)}.panel h2{font-size:22px;letter-spacing:-.015em;font-stretch:108%}
-.panel main{padding:16px var(--lado) calc(var(--barra) + 90px);max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+.panel main{padding:16px var(--lado) calc(var(--barra) + 90px);max-width:1400px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
 .p-dos>*,.p-lista>*{min-width:0}
 .p-nav{position:fixed;inset:auto 0 0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);height:var(--barra);padding-bottom:env(safe-area-inset-bottom);background:var(--fondo);color:var(--tinta);--t:var(--tinta);--s:var(--fondo)}
 .p-nav a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--gris)}
@@ -66,7 +66,7 @@ body.panel{--s:#fff;--t:#000;--elige:var(--marca);--mas:var(--marca);--p2:#f1f1f
 .esta-agotado .redonda{filter:grayscale(1)}.oculto .prod-abre,.oculto .prod-precios{opacity:.72}
 .interruptor{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:650}.interruptor input{position:absolute;opacity:0;width:100%;height:100%;margin:0}.interruptor :checked+i{background:var(--ok)}.interruptor :focus-visible+i{outline:3px solid var(--marca);outline-offset:3px}
 .precio-grande input{font-size:34px;font-weight:800;min-height:72px}
-.form-prod{display:grid;gap:18px}.form-prod>.enlace{justify-self:start}
+.form-prod{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.form-prod>*,.tres-c>*,.tams li>*{min-width:0}.form-prod>.enlace{justify-self:start}
 .foto-prod{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.foto-prod>div{width:96px}
 .foto-prod .btn:focus-within{outline:3px solid var(--marca);outline-offset:3px}
 .tams{display:grid;gap:12px;margin-top:10px}.tams li{display:grid;grid-template-columns:1fr 62px 92px 44px;gap:8px;align-items:end}.tams .campo input{padding-inline:10px}.tams .redondo{margin-bottom:3px}
