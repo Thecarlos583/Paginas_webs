@@ -1,5 +1,5 @@
 {
- "semilla": 1,
+ "semilla": 2,
  "id": "pys",
  "nombre": "Pizzería P&S",
  "corto": "P&S",
@@ -418,7 +418,7 @@
     "circulo": [
      0.494,
      0.45,
-     0.385
+     0.377
     ],
     "origen": "referencia"
    },
@@ -748,7 +748,7 @@
     "circulo": [
      0.49,
      0.325,
-     0.288
+     0.282
     ],
     "origen": "referencia"
    },
@@ -804,7 +804,7 @@
     "circulo": [
      0.485,
      0.4,
-     0.25
+     0.237
     ],
     "origen": "referencia"
    },
@@ -859,7 +859,7 @@
     "circulo": [
      0.482,
      0.503,
-     0.425
+     0.418
     ],
     "origen": "referencia"
    },
@@ -972,7 +972,7 @@
     "circulo": [
      0.406,
      0.337,
-     0.198
+     0.193
     ],
     "origen": "referencia"
    },
@@ -1027,7 +1027,7 @@
     "circulo": [
      0.518,
      0.7,
-     0.345
+     0.334
     ],
     "origen": "referencia"
    },
@@ -1083,7 +1083,7 @@
     "circulo": [
      0.43,
      0.325,
-     0.285
+     0.278
     ],
     "origen": "referencia"
    },
@@ -1194,7 +1194,7 @@
     "circulo": [
      0.53,
      0.46,
-     0.365
+     0.35
     ],
     "origen": "referencia"
    },
@@ -1305,7 +1305,7 @@
     "circulo": [
      0.388,
      0.35,
-     0.255
+     0.25
     ],
     "origen": "referencia"
    },

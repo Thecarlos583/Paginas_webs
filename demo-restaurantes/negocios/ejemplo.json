@@ -1,5 +1,5 @@
 {
- "semilla": 1,
+ "semilla": 2,
  "id": "ejemplo",
  "nombre": "Pizzería Ejemplo",
  "corto": "Ejemplo",
@@ -264,8 +264,8 @@
     "src": "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3",
     "circulo": [
      0.52,
-     0.353,
-     0.243
+     0.349,
+     0.233
     ],
     "origen": "referencia"
    },
@@ -489,7 +489,7 @@
     "circulo": [
      0.518,
      0.7,
-     0.345
+     0.334
     ],
     "origen": "referencia"
    },

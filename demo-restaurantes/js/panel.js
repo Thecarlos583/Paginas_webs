@@ -47,7 +47,7 @@ async function verHoy() {
   const f = new Date();
   pintar(main, html`${cabeza(`${DIAS[f.getDay()]} ${f.getDate()}`, filtroSedes())}
     <div class="cifras"><a class="cifra fuerte" href="#/pedidos//confirmar"><b>${conf.length}</b><span>Por confirmar</span></a><a class="cifra" href="#/pedidos//preparacion"><b>${de('preparacion').length}</b><span>En preparación</span></a><a class="cifra" href="#/pedidos//listo"><b>${de('listo').length}</b><span>Listos</span></a><a class="cifra ancha" href="#/pedidos//hoy"><b>${usd(suma)}</b><span>Vendido hoy, en ${plural(hoy.length, 'pedido', 'pedidos')}</span></a></div>
-    <section class="bloque"><h2>${conf.length ? 'Le están esperando' : 'Nada por confirmar'}</h2>${conf.length ? html`<ul class="peds">${[...conf].reverse().map((p) => filaPedido(p))}</ul>` : html`<p class="ayuda">Cuando alguien haga un pedido en este aparato, aparece aquí.</p><a class="btn suave" href="${enlace('menu.html')}">Hacer un pedido de prueba</a>`}</section>`);
+    <section class="bloque"><h2>${conf.length ? 'Esperan su respuesta' : 'Nada por confirmar'}</h2>${conf.length ? html`<ul class="peds">${[...conf].reverse().map((p) => filaPedido(p))}</ul>` : html`<p class="ayuda">Cuando alguien haga un pedido en este aparato, aparece aquí.</p><a class="btn suave" href="${enlace('menu.html')}">Hacer un pedido de prueba</a>`}</section>`);
 }
 
 /* ================= Pedidos ================= */

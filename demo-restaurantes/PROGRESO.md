@@ -12,5 +12,5 @@ Regreso: etiqueta `antes-de-114`.
 - [x] Fase 6. `recorrido.html`, `crear-enlace.html`, instalable y sin internet (`sw.js`, `manifest.json`)
 
 ## Falta
-- [ ] Fase 7. Pruebas automáticas en `pruebas/` (dinero, recorrido completo y sin internet)  <- PRÓXIMO
+- [ ] Fase 7. Pruebas en `pruebas/`: 91 de 91 en Chromium (390 y 1440 px y sin internet); falta repetir en WebKit  <- PRÓXIMO
 - [ ] Fase 8. Revisión completa, publicación y comprobación en la dirección pública

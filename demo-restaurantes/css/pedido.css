@@ -59,3 +59,4 @@ body[data-pagina=menu]{--s:#fff;--t:#000;--mas:var(--marca);--elige:var(--marca)
 .comanda .enlace{padding:4px;font-size:14.5px}
 .listo{justify-items:start;gap:18px}.listo .btn{width:100%}.listo-num{font-weight:800;color:var(--marca);font-size:19px}
 @media(min-width:600px){.listo .btn{width:auto}}
+@media(max-width:899px){html:has([data-paso=datos]){scroll-padding-bottom:170px}}
