@@ -9,7 +9,6 @@ Regreso: etiqueta `antes-de-114`.
 - [x] Fase 3. Sitio: `index`, `promociones`, `nosotros`, `ubicacion` con `js/sitio.js`
 - [x] Fase 4. Menú con pedidos: `menu.html` con `js/pedido.js`
 - [x] Fase 5. Panel: `panel.html` con `js/panel.js`
-  - [x] recorrido.py WebKit 83 de 83; quien tenía la 115 guardada recibe la 116 y conserva su carrito
 - [x] Fase 6. `recorrido.html`, `crear-enlace.html`, instalable y sin internet (`sw.js`, `manifest.json`)
 
 ## Cierre
@@ -35,6 +34,7 @@ Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del 
   - [x] «Después» grabado, dos GIF, prueba de quitar (tres animaciones fuera)
   - [x] recorrido.py Chromium 91 de 91; movimiento.py 74 de 74 en Chromium y WebKit, con y sin movimiento reducido, y 72 de 72 con procesador 4 veces más lento
   - [x] qa-carlos automático en 12 pantallas y 5 anchos: sin defectos en teléfono
+  - [x] recorrido.py WebKit 83 de 83; quien tenía la 115 guardada recibe la 116 y conserva su carrito
 - [x] Fase 6. `docs/movimiento-base.md`
 
 ## Los 10 momentos más secos (de más a menos notorio)
