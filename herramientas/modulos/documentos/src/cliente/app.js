@@ -772,9 +772,9 @@
 
   function marcaEntrada(etiqueta) {
     return el("div", { class: "ent-marca" },
-      el("div", { class: "mini-ruta", "aria-hidden": "true" }, CADENA.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }); })),
       el(etiqueta, { class: "tit", text: CONF.panel.nombre }),
-      el("p", { class: "ent-desc", text: "Cotizaciones, proformas, comprobantes de pago y vouchers de " + AG.nombre_corto + ", con su formato y listos para enviar." }));
+      el("div", { class: "mini-ruta", "aria-hidden": "true" }, CADENA.map(function (t, i) { return el("span", { class: "mr-p" + (i === 3 ? " mr-fin" : ""), icono: i === 3 ? "avion" : null }, el("b", { class: "mr-nom", text: CORTO[t] })); })),
+      el("p", { class: "ent-desc", text: "Los documentos de " + AG.nombre_corto + ", con su formato y listos para enviar." }));
   }
 
   var destino = null;   // a dónde iba cuando la sesión ya estaba vencida al abrir: { hash, usuario }
