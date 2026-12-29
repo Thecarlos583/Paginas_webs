@@ -1,0 +1,1549 @@
+{
+ "semilla": 1,
+ "id": "pys",
+ "nombre": "Pizzería P&S",
+ "corto": "P&S",
+ "tipo": "Pizzería",
+ "ciudad": "Mérida",
+ "origen": "confirmado",
+ "logo": {
+  "src": "negocios/pys-logo.webp",
+  "origen": "confirmado"
+ },
+ "instagram": {
+  "usuario": "pizzeriapys",
+  "origen": "confirmado"
+ },
+ "colores": {
+  "fondo": "#000000",
+  "marca": "#B05020",
+  "acento": "#F1650E",
+  "dorado": "#F6B94A"
+ },
+ "avisoPrecios": "Precios de un menú de 2022, por confirmar con el negocio",
+ "mitadYMitad": {
+  "origen": "por confirmar",
+  "cobro": "mayor"
+ },
+ "textos": {
+  "titular": "{n} pizzas en el centro de Mérida",
+  "bajada": "Individual de 25 cm o familiar de 40 cm, en la Av. 4 (Bolívar).",
+  "ingredientes": "¿Qué le provoca hoy?",
+  "ingredientesBajada": "Toque lo que le gusta y vea qué pizzas lo llevan.",
+  "mitad": "Dos sabores en una sola pizza",
+  "mitadBajada": "Escoja una mitad de cada lado. El precio se calcula solo.",
+  "lugar": "A una cuadra de la Plaza Bolívar",
+  "lugarBajada": "La sede de Mérida queda en pleno centro. También hay sede en Ejido.",
+  "cierre": "¿Ya sabe cuál quiere?"
+ },
+ "nosotros": {
+  "titular": "Una pizzería del centro, con sede también en Ejido",
+  "frase": "{n} sabores, dos tamaños y una cuadra hasta la Plaza Bolívar.",
+  "datos": [
+   {
+    "titulo": "Comer allá, llevar o pedir",
+    "texto": "En su ficha pública ofrecen consumo en el lugar, para llevar y entrega a domicilio.",
+    "origen": "confirmado"
+   },
+   {
+    "titulo": "Todos los días",
+    "texto": "De lunes a domingo, de 11:00 a.m. a 9:00 p.m.",
+    "origen": "por confirmar"
+   },
+   {
+    "titulo": "También hay barquillas",
+    "texto": "En el tablero del local salen junto a las bebidas.",
+    "origen": "por confirmar"
+   }
+  ],
+  "historia": {
+   "titulo": "Aquí va la historia del negocio",
+   "texto": "Cuándo abrieron, quién prepara la masa, qué significa el nombre. Con dos o tres frases del dueño y una foto del local, esta parte queda lista.",
+   "origen": "ejemplo"
+  }
+ },
+ "fotoLugar": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Plaza_Bol%C3%ADvar_de_la_Ciudad_de_M%C3%A9rida.jpg/{w}px-Plaza_Bol%C3%ADvar_de_la_Ciudad_de_M%C3%A9rida.jpg",
+  "alt": "Plaza Bolívar de Mérida con la fuente y la catedral al fondo",
+  "credito": "Plaza Bolívar de Mérida: Joanlink, CC BY 3.0, Wikimedia Commons"
+ },
+ "fotoCine": {
+  "src": "https://images.unsplash.com/photo-1579751626657-72bc17010498",
+  "alt": "Pizza sobre una tabla de madera frente a un horno encendido",
+  "credito": "Fotos de pizzas: Unsplash"
+ },
+ "sedes": [
+  {
+   "id": "merida",
+   "nombre": "Mérida",
+   "direccion": {
+    "valor": "Av. 4 (Bolívar), entre calles 20 y 21, Centro",
+    "origen": "por confirmar"
+   },
+   "referencia": "A una cuadra de la Plaza Bolívar",
+   "telefonos": [
+    {
+     "nombre": "Teléfono",
+     "valor": "0274 252 6347"
+    },
+    {
+     "nombre": "WhatsApp",
+     "valor": "0414 746 4554"
+    }
+   ],
+   "telefonosOrigen": "por confirmar",
+   "mapa": "https://www.google.com/maps/search/?api=1&query=8.5978861%2C-71.1428517",
+   "horario": {
+    "dias": [
+     {
+      "dia": 0,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 1,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 2,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 3,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 4,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 5,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     },
+     {
+      "dia": 6,
+      "abre": "11:00",
+      "cierra": "21:00",
+      "cerrado": false
+     }
+    ],
+    "origen": "por confirmar",
+    "fuente": "Menú de 2022 e historia de Instagram de ese año"
+   },
+   "retiro": true,
+   "delivery": true,
+   "nota": ""
+  },
+  {
+   "id": "ejido",
+   "nombre": "Ejido",
+   "direccion": {
+    "valor": "",
+    "origen": "por confirmar"
+   },
+   "referencia": "",
+   "telefonos": [],
+   "telefonosOrigen": "por confirmar",
+   "mapa": "",
+   "horario": {
+    "dias": [],
+    "origen": "por confirmar"
+   },
+   "retiro": true,
+   "delivery": true,
+   "nota": "De esta sede falta confirmar la dirección, el horario y si maneja el mismo menú y los mismos precios."
+  }
+ ],
+ "zonas": [
+  {
+   "id": "casco",
+   "sede": "merida",
+   "nombre": "Casco central",
+   "costo": 150,
+   "origen": "ejemplo",
+   "activa": true
+  },
+  {
+   "id": "corto",
+   "sede": "merida",
+   "nombre": "Zona cercana al centro",
+   "costo": 200,
+   "origen": "ejemplo",
+   "activa": true
+  },
+  {
+   "id": "resto",
+   "sede": "merida",
+   "nombre": "Resto de la ciudad",
+   "costo": 250,
+   "origen": "ejemplo",
+   "activa": true
+  },
+  {
+   "id": "ejido-centro",
+   "sede": "ejido",
+   "nombre": "Centro de Ejido",
+   "costo": 150,
+   "origen": "ejemplo",
+   "activa": true
+  },
+  {
+   "id": "ejido-afueras",
+   "sede": "ejido",
+   "nombre": "Alrededores de Ejido",
+   "costo": 250,
+   "origen": "ejemplo",
+   "activa": true
+  }
+ ],
+ "pagos": [
+  {
+   "id": "movil",
+   "nombre": "Pago móvil",
+   "origen": "por confirmar"
+  },
+  {
+   "id": "efectivo",
+   "nombre": "Efectivo en $",
+   "origen": "por confirmar"
+  },
+  {
+   "id": "zelle",
+   "nombre": "Zelle",
+   "origen": "por confirmar"
+  }
+ ],
+ "categorias": [
+  {
+   "id": "pizzas",
+   "nombre": "Pizzas",
+   "mitad": true,
+   "activa": true
+  },
+  {
+   "id": "bebidas",
+   "nombre": "Bebidas",
+   "mitad": false,
+   "activa": true
+  },
+  {
+   "id": "postres",
+   "nombre": "Postres",
+   "mitad": false,
+   "activa": true
+  }
+ ],
+ "extras": [
+  {
+   "id": "jamon",
+   "nombre": "Jamón",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "tocineta",
+   "nombre": "Tocineta",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "peperoni",
+   "nombre": "Peperoni",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "chorizo",
+   "nombre": "Chorizo",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "champinon",
+   "nombre": "Champiñón",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "maiz",
+   "nombre": "Maíz",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "aceitunas-negras",
+   "nombre": "Aceitunas negras",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "cebolla",
+   "nombre": "Cebolla",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "pimenton",
+   "nombre": "Pimentón",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "pina",
+   "nombre": "Piña",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "tomate-en-rueda",
+   "nombre": "Tomate en rueda",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "anchoas",
+   "nombre": "Anchoas",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "albahaca",
+   "nombre": "Albahaca",
+   "precios": {
+    "ind": 39,
+    "fam": 91
+   },
+   "origen": "por confirmar"
+  },
+  {
+   "id": "caja",
+   "nombre": "Caja para llevar",
+   "precios": {
+    "ind": 78,
+    "fam": 130
+   },
+   "origen": "por confirmar"
+  }
+ ],
+ "productos": [
+  {
+   "id": "margarita",
+   "categoria": "pizzas",
+   "nombre": "Margarita",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Orégano"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 260
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 520
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1785065316016-ff23cea187b1",
+    "circulo": [
+     0.494,
+     0.45,
+     0.385
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "napolitana",
+   "categoria": "pizzas",
+   "nombre": "Napolitana",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Anchoas"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 286
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 572
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1564936281291-294551497d81",
+    "circulo": [
+     0.495,
+     0.356,
+     0.258
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "jamon",
+   "categoria": "pizzas",
+   "nombre": "Jamón",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 312
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 624
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1732827095453-514324b406fd",
+    "circulo": [
+     0.509,
+     0.438,
+     0.25
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "tocineta",
+   "categoria": "pizzas",
+   "nombre": "Tocineta",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Tocineta"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 338
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 676
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1506354666786-959d6d497f1a",
+    "circulo": [
+     0.365,
+     0.335,
+     0.325
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "polaca",
+   "categoria": "pizzas",
+   "nombre": "Polaca",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Salchicha polaca",
+    "Cebolla"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 338
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 676
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1655673654158-9f7285b7d1ea",
+    "circulo": [
+     0.512,
+     0.567,
+     0.33
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "chorizo",
+   "categoria": "pizzas",
+   "nombre": "Chorizo",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Chorizo"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1594007654729-407eedc4be65",
+    "circulo": [
+     0.538,
+     0.862,
+     0.357
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "espanola",
+   "categoria": "pizzas",
+   "nombre": "Española",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Peperoni",
+    "Tocineta",
+    "Chorizo"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 416
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 832
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1751368647711-2e2ee6d0b7c6",
+    "circulo": [
+     0.49,
+     0.325,
+     0.288
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "mediterranea",
+   "categoria": "pizzas",
+   "nombre": "Mediterránea",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Tomate en rueda",
+    "Champiñón",
+    "Aceitunas negras"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 364
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 728
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1671106681075-5a7233268cbd",
+    "circulo": [
+     0.485,
+     0.4,
+     0.25
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "peperoni",
+   "categoria": "pizzas",
+   "nombre": "Peperoni",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Peperoni"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1628840042765-356cda07504e",
+    "circulo": [
+     0.482,
+     0.503,
+     0.425
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "mammamia",
+   "categoria": "pizzas",
+   "nombre": "Mamma Mia",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Peperoni",
+    "Champiñón",
+    "Aceitunas negras",
+    "Orégano"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 403
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 806
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1700760934249-93efbb574d23",
+    "circulo": [
+     0.503,
+     0.51,
+     0.405
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "picante",
+   "categoria": "pizzas",
+   "nombre": "Italiana Picante",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Peperoni",
+    "Salchicha picante",
+    "Pimienta"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1590534247854-e97d5e3feef6",
+    "circulo": [
+     0.406,
+     0.337,
+     0.198
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "primavera",
+   "categoria": "pizzas",
+   "nombre": "Primavera",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Tocineta",
+    "Maíz"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1620894599483-aefd71cb525f",
+    "circulo": [
+     0.518,
+     0.7,
+     0.345
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "hawaiana",
+   "categoria": "pizzas",
+   "nombre": "Hawaiana",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Tocineta",
+    "Piña"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1778449726826-8b0c92e4624e",
+    "circulo": [
+     0.43,
+     0.325,
+     0.285
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "italiana",
+   "categoria": "pizzas",
+   "nombre": "Italiana",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Anchoas",
+    "Aceitunas negras"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 364
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 728
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1604917877934-07d8d248d396",
+    "circulo": [
+     0.515,
+     0.74,
+     0.375
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "champinon",
+   "categoria": "pizzas",
+   "nombre": "Champiñón",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Champiñón"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 377
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 754
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1692737580563-7ba2d896f0f6",
+    "circulo": [
+     0.53,
+     0.46,
+     0.365
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "vegetariana",
+   "categoria": "pizzas",
+   "nombre": "Vegetariana",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Pimentón",
+    "Maíz",
+    "Albahaca"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 338
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 676
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1552539618-7eec9b4d1796",
+    "circulo": [
+     0.497,
+     0.5,
+     0.385
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "capresa",
+   "categoria": "pizzas",
+   "nombre": "Capresa",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Tomate en rueda",
+    "Orégano"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 338
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 676
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1595854341625-f33ee10dbf94",
+    "circulo": [
+     0.388,
+     0.35,
+     0.255
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "especial",
+   "categoria": "pizzas",
+   "nombre": "Especial",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Jamón",
+    "Tocineta",
+    "Maíz",
+    "Cebolla",
+    "Pimentón",
+    "Albahaca"
+   ],
+   "tamanos": [
+    {
+     "id": "ind",
+     "nombre": "Individual",
+     "cm": 25,
+     "precio": 390
+    },
+    {
+     "id": "fam",
+     "nombre": "Familiar",
+     "cm": 40,
+     "precio": 780
+    }
+   ],
+   "extras": [
+    "jamon",
+    "tocineta",
+    "peperoni",
+    "chorizo",
+    "champinon",
+    "maiz",
+    "aceitunas-negras",
+    "cebolla",
+    "pimenton",
+    "pina",
+    "tomate-en-rueda",
+    "anchoas",
+    "albahaca",
+    "caja"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1593246049226-ded77bf90326",
+    "circulo": [
+     0.515,
+     0.665,
+     0.435
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "refresco-vaso",
+   "categoria": "bebidas",
+   "nombre": "Refresco en vaso",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 78
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "refresco-litro-medio",
+   "categoria": "bebidas",
+   "nombre": "Refresco de 1 1/2 litros",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 325
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "refresco-2-litros",
+   "categoria": "bebidas",
+   "nombre": "Refresco de 2 litros",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 390
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Menú del 24-08-2022"
+  },
+  {
+   "id": "agua-300",
+   "categoria": "bebidas",
+   "nombre": "Agua mineral de 300 ml",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 70
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Tablero del local, foto de octubre de 2025"
+  },
+  {
+   "id": "agua-600",
+   "categoria": "bebidas",
+   "nombre": "Agua mineral de 600 ml",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 100
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Tablero del local, foto de octubre de 2025"
+  },
+  {
+   "id": "barquilla",
+   "categoria": "postres",
+   "nombre": "Barquilla",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 80
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "por confirmar",
+   "fuente": "Tablero del local, foto de octubre de 2025"
+  }
+ ],
+ "promociones": [
+  {
+   "id": "promo-1",
+   "titulo": "La Capresa de la semana",
+   "descripcion": "10 % menos en la Capresa, en los dos tamaños.",
+   "tipo": "porcentaje",
+   "valor": 10,
+   "productos": [
+    "capresa"
+   ],
+   "desdeDias": -3,
+   "hastaDias": 11,
+   "activa": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "promo-2",
+   "titulo": "Refresco de 2 litros",
+   "descripcion": "15 % menos para acompañar su familiar.",
+   "tipo": "porcentaje",
+   "valor": 15,
+   "productos": [
+    "refresco-2-litros"
+   ],
+   "desdeDias": -1,
+   "hastaDias": 6,
+   "activa": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "promo-3",
+   "titulo": "Hawaiana de diciembre",
+   "descripcion": "20 % menos en la Hawaiana.",
+   "tipo": "porcentaje",
+   "valor": 20,
+   "productos": [
+    "hawaiana"
+   ],
+   "desdeDias": -40,
+   "hastaDias": -9,
+   "activa": true,
+   "origen": "ejemplo"
+  }
+ ],
+ "seleccion": [
+  "peperoni",
+  "primavera",
+  "champinon",
+  "mammamia",
+  "capresa",
+  "espanola"
+ ]
+}

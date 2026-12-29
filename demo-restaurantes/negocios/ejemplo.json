@@ -1,0 +1,577 @@
+{
+ "semilla": 1,
+ "id": "ejemplo",
+ "nombre": "Pizzería Ejemplo",
+ "corto": "Ejemplo",
+ "tipo": "Pizzería",
+ "ciudad": "su ciudad",
+ "origen": "ejemplo",
+ "logo": null,
+ "instagram": null,
+ "colores": {
+  "fondo": "#10233D",
+  "marca": "#1D5C74",
+  "acento": "#FFC83D",
+  "dorado": "#FFE3A1"
+ },
+ "avisoPrecios": "Precios de ejemplo",
+ "mitadYMitad": {
+  "origen": "ejemplo",
+  "cobro": "mayor"
+ },
+ "textos": {
+  "titular": "{n} pizzas recién hechas en {ciudad}",
+  "bajada": "Mediana de 30 cm o grande de 45 cm, para comer allá o en su casa.",
+  "ingredientes": "¿Qué le provoca hoy?",
+  "ingredientesBajada": "Toque lo que le gusta y vea qué pizzas lo llevan.",
+  "mitad": "Dos sabores en una sola pizza",
+  "mitadBajada": "Escoja una mitad de cada lado. El precio se calcula solo.",
+  "lugar": "Dónde queda y a qué hora abre",
+  "lugarBajada": "Con la dirección, el mapa y el horario de su local.",
+  "cierre": "¿Ya sabe cuál quiere?"
+ },
+ "nosotros": {
+  "titular": "La historia de su local, contada corto",
+  "frase": "{n} sabores, dos tamaños y pedidos claros por WhatsApp.",
+  "datos": [
+   {
+    "titulo": "Comer allá, llevar o pedir",
+    "texto": "Aquí se dice cómo atiende el negocio.",
+    "origen": "ejemplo"
+   },
+   {
+    "titulo": "De martes a domingo",
+    "texto": "De 12:00 m. a 10:00 p.m.",
+    "origen": "ejemplo"
+   },
+   {
+    "titulo": "Hecho cada día",
+    "texto": "Aquí va lo que hace distinto al local.",
+    "origen": "ejemplo"
+   }
+  ],
+  "historia": {
+   "titulo": "Aquí va la historia del negocio",
+   "texto": "Cuándo abrieron, quién prepara la masa, qué significa el nombre. Con dos o tres frases del dueño y una foto del local, esta parte queda lista.",
+   "origen": "ejemplo"
+  }
+ },
+ "fotoLugar": {
+  "src": "https://images.unsplash.com/photo-1593504049359-74330189a345",
+  "alt": "Porción de pizza que se levanta con el queso caliente",
+  "credito": ""
+ },
+ "fotoCine": {
+  "src": "https://images.unsplash.com/photo-1579751626657-72bc17010498",
+  "alt": "Pizza sobre una tabla de madera frente a un horno encendido",
+  "credito": "Fotos de pizzas: Unsplash"
+ },
+ "sedes": [
+  {
+   "id": "principal",
+   "nombre": "Principal",
+   "direccion": {
+    "valor": "Calle principal, local 1",
+    "origen": "ejemplo"
+   },
+   "referencia": "",
+   "telefonos": [],
+   "telefonosOrigen": "ejemplo",
+   "mapa": "",
+   "horario": {
+    "dias": [
+     {
+      "dia": 0,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     },
+     {
+      "dia": 1,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": true
+     },
+     {
+      "dia": 2,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     },
+     {
+      "dia": 3,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     },
+     {
+      "dia": 4,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     },
+     {
+      "dia": 5,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     },
+     {
+      "dia": 6,
+      "abre": "12:00",
+      "cierra": "22:00",
+      "cerrado": false
+     }
+    ],
+    "origen": "ejemplo"
+   },
+   "retiro": true,
+   "delivery": true,
+   "nota": ""
+  }
+ ],
+ "zonas": [
+  {
+   "id": "cerca",
+   "sede": "principal",
+   "nombre": "Zona cercana",
+   "costo": 200,
+   "origen": "ejemplo",
+   "activa": true
+  },
+  {
+   "id": "lejos",
+   "sede": "principal",
+   "nombre": "Zona retirada",
+   "costo": 350,
+   "origen": "ejemplo",
+   "activa": true
+  }
+ ],
+ "pagos": [
+  {
+   "id": "movil",
+   "nombre": "Pago móvil",
+   "origen": "ejemplo"
+  },
+  {
+   "id": "efectivo",
+   "nombre": "Efectivo en $",
+   "origen": "ejemplo"
+  },
+  {
+   "id": "zelle",
+   "nombre": "Zelle",
+   "origen": "ejemplo"
+  }
+ ],
+ "categorias": [
+  {
+   "id": "pizzas",
+   "nombre": "Pizzas",
+   "mitad": true,
+   "activa": true
+  },
+  {
+   "id": "bebidas",
+   "nombre": "Bebidas",
+   "mitad": false,
+   "activa": true
+  }
+ ],
+ "extras": [
+  {
+   "id": "peperoni",
+   "nombre": "Peperoni",
+   "precios": {
+    "med": 100,
+    "gra": 180
+   },
+   "origen": "ejemplo"
+  },
+  {
+   "id": "champinon",
+   "nombre": "Champiñón",
+   "precios": {
+    "med": 100,
+    "gra": 180
+   },
+   "origen": "ejemplo"
+  },
+  {
+   "id": "aceitunas",
+   "nombre": "Aceitunas",
+   "precios": {
+    "med": 100,
+    "gra": 180
+   },
+   "origen": "ejemplo"
+  },
+  {
+   "id": "maiz",
+   "nombre": "Maíz",
+   "precios": {
+    "med": 100,
+    "gra": 180
+   },
+   "origen": "ejemplo"
+  },
+  {
+   "id": "queso-azul",
+   "nombre": "Queso azul",
+   "precios": {
+    "med": 100,
+    "gra": 180
+   },
+   "origen": "ejemplo"
+  }
+ ],
+ "productos": [
+  {
+   "id": "de-la-casa",
+   "categoria": "pizzas",
+   "nombre": "De la casa",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Salchicha",
+    "Aceitunas",
+    "Champiñón"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 650
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1100
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3",
+    "circulo": [
+     0.52,
+     0.353,
+     0.243
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "doble-peperoni",
+   "categoria": "pizzas",
+   "nombre": "Doble peperoni",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Peperoni",
+    "Aceitunas"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 700
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1200
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1638425793674-32119fffb3d5",
+    "circulo": [
+     0.515,
+     0.765,
+     0.305
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "mozzarella-y-albahaca",
+   "categoria": "pizzas",
+   "nombre": "Mozzarella y albahaca",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Albahaca"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 600
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1000
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1627626775846-122b778965ae",
+    "circulo": [
+     0.542,
+     0.773,
+     0.34
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "hongos-y-pollo",
+   "categoria": "pizzas",
+   "nombre": "Hongos y pollo",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Pollo",
+    "Champiñón"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 720
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1250
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1717883235373-ef10b2a745a3",
+    "circulo": [
+     0.475,
+     0.312,
+     0.258
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "dos-quesos",
+   "categoria": "pizzas",
+   "nombre": "Dos quesos",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Queso azul",
+    "Albahaca"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 680
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1150
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1682264788192-9abdec90c425",
+    "circulo": [
+     0.385,
+     0.735,
+     0.38
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "maiz-y-cebolla",
+   "categoria": "pizzas",
+   "nombre": "Maíz y cebolla",
+   "descripcion": "",
+   "ingredientes": [
+    "Salsa",
+    "Queso",
+    "Maíz",
+    "Cebolla"
+   ],
+   "tamanos": [
+    {
+     "id": "med",
+     "nombre": "Mediana",
+     "cm": 30,
+     "precio": 640
+    },
+    {
+     "id": "gra",
+     "nombre": "Grande",
+     "cm": 45,
+     "precio": 1080
+    }
+   ],
+   "extras": [
+    "peperoni",
+    "champinon",
+    "aceitunas",
+    "maiz",
+    "queso-azul"
+   ],
+   "foto": {
+    "src": "https://images.unsplash.com/photo-1620894599483-aefd71cb525f",
+    "circulo": [
+     0.518,
+     0.7,
+     0.345
+    ],
+    "origen": "referencia"
+   },
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "limonada",
+   "categoria": "bebidas",
+   "nombre": "Limonada",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 200
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo",
+   "fuente": ""
+  },
+  {
+   "id": "malta",
+   "categoria": "bebidas",
+   "nombre": "Malta",
+   "descripcion": "",
+   "ingredientes": [],
+   "tamanos": [
+    {
+     "id": "uni",
+     "nombre": "Unidad",
+     "precio": 150
+    }
+   ],
+   "extras": [],
+   "foto": null,
+   "agotado": false,
+   "activo": true,
+   "origen": "ejemplo",
+   "fuente": ""
+  }
+ ],
+ "promociones": [
+  {
+   "id": "promo-1",
+   "titulo": "Maíz y cebolla de la semana",
+   "descripcion": "10 % menos en los dos tamaños.",
+   "tipo": "porcentaje",
+   "valor": 10,
+   "productos": [
+    "maiz-y-cebolla"
+   ],
+   "desdeDias": -3,
+   "hastaDias": 11,
+   "activa": true,
+   "origen": "ejemplo"
+  },
+  {
+   "id": "promo-2",
+   "titulo": "Promoción del mes pasado",
+   "descripcion": "20 % menos en la De la casa.",
+   "tipo": "porcentaje",
+   "valor": 20,
+   "productos": [
+    "de-la-casa"
+   ],
+   "desdeDias": -40,
+   "hastaDias": -9,
+   "activa": true,
+   "origen": "ejemplo"
+  }
+ ],
+ "seleccion": [
+  "de-la-casa",
+  "doble-peperoni",
+  "maiz-y-cebolla",
+  "mozzarella-y-albahaca"
+ ]
+}
