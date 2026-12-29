@@ -1,13 +1,14 @@
 """Prueba la demostración como la usaría una persona, en teléfono (390) y en computadora (1440).
 Uso: python pruebas/recorrido.py [direccion base] [chromium|webkit]
 WhatsApp y la tasa se interceptan: no sale ningún mensaje y la tasa es siempre 298,1432."""
-import json, pathlib, re, subprocess, sys, urllib.parse
+import html, json, pathlib, re, subprocess, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8114/").rstrip("/") + "/"
 MOTOR = sys.argv[2] if len(sys.argv) > 2 else "chromium"
 AQUI = pathlib.Path(__file__).resolve().parents[1]
 bien = mal = 0
+NEG = json.loads((AQUI / "negocios/pys.json").read_text(encoding="utf-8")); NOMBRE, CORTO = NEG["nombre"], NEG["corto"]
 
 def ver(nombre, ok, dato=""):
     global bien, mal
@@ -119,7 +120,7 @@ def todo(pw, ancho, alto):
     panel.click('[data-sede=""]'); panel.wait_for_timeout(300)
     otro = abrir(ctx, "panel.html", "ejemplo", "#/pedidos//confirmar"); om = abrir(ctx, "menu.html", "ejemplo")
     ver("el otro negocio no ve esos pedidos", f'#{r["num"]}' not in otro.inner_text("main") and "Ana" not in otro.inner_text("main .p-lista").replace("Banana", ""))
-    ver("ni el nombre ni los precios", "P&S" not in otro.inner_text("body") + om.inner_text("body") + om.title() + otro.title() and "Mamma" not in om.inner_text("main"))
+    ver("ni el nombre ni los precios", CORTO not in otro.inner_text("body") + om.inner_text("body") + om.title() + otro.title() and "Mamma" not in om.inner_text("main"))
     ver("con una sola sede no la pregunta", otro.locator(".filtro").count() == 0)
     otro.close(); om.close()
 
@@ -140,7 +141,7 @@ def todo(pw, ancho, alto):
     panel.click(".det [data-cancela]"); panel.click('dialog[open] [data-si="no"]'); ver("cancelar pide el motivo", panel.inner_text("dialog[open] .error") != "")
     panel.locator('dialog[open] [name=m]').first.check(force=True); panel.click('dialog[open] [data-si="no"]'); panel.wait_for_timeout(900)
     panel.goto(f"{BASE}panel.html?negocio=pys#/pedidos//cancelado"); panel.wait_for_timeout(700); ver("queda en Cancelado", f'#{r3["num"]}' in panel.inner_text(".p-lista"))
-    panel.goto(f"{BASE}panel.html?negocio=pys#/mas"); panel.wait_for_selector("[data-restablecer]"); panel.click("[data-restablecer]"); panel.click("dialog[open] [data-si]"); panel.wait_for_timeout(1200)
+    panel.goto(f"{BASE}panel.html?negocio=pys#/mas"); panel.wait_for_selector("[data-restablecer]"); panel.click("[data-restablecer]"); panel.click("dialog[open] [data-si]"); panel.wait_for_url("**#/hoy"); panel.wait_for_timeout(900)
     panel.goto(f"{BASE}panel.html?negocio=pys#/pedidos//confirmar"); panel.wait_for_timeout(700)
     ver("restablecer deja solo los de ejemplo", f'#{r2["num"]}' not in panel.inner_text(".p-lista") or "Prueba" not in panel.inner_text(".p-lista"))
     for p in ("index.html", "menu.html", "promociones.html", "nosotros.html", "ubicacion.html", "panel.html", "recorrido.html", "crear-enlace.html"):
@@ -166,7 +167,7 @@ def sin_internet(pw):
     nav.close()
 
 print("Archivos")
-fuera = [f.relative_to(AQUI).as_posix() for f in AQUI.rglob("*") if f.suffix in (".html", ".js", ".mjs", ".css", ".json") and f.name != "pys.json" and re.search(r"P&(amp;)?S\b|P y S\b", f.read_text(encoding="utf-8"))]
+fuera = [f.relative_to(AQUI).as_posix() for f in AQUI.rglob("*") if f.suffix in (".html", ".js", ".mjs", ".css", ".json", ".py") and f.name != "pys.json" and CORTO in html.unescape(f.read_text(encoding="utf-8"))]
 ver("ningún archivo de código nombra al negocio", not fuera, ", ".join(fuera))
 print(subprocess.run(["node", str(AQUI / "pruebas/dinero.mjs")], capture_output=True, text=True, encoding="utf-8").stdout.strip())
 with sync_playwright() as pw:

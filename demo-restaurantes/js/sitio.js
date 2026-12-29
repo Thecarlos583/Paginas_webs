@@ -75,7 +75,7 @@ function antojo() {
   ps.forEach((p) => p.ingredientes.forEach((i) => { veces[i] = (veces[i] || 0) + 1; }));
   const lista = Object.entries(veces).filter(([, v]) => v < ps.length * 0.8).sort((a, b) => b[1] - a[1]).map(([i]) => i);
   [...elegidos].forEach((e) => { if (!lista.includes(e)) elegidos.delete(e); });
-  pintar($('[data-chips]'), html`${lista.map((i) => html`<button type="button" class="chip" data-ing="${i}" aria-pressed="${elegidos.has(i)}">${i}</button>`)}`);
+  pintar($('[data-chips]'), html`${lista.map((i) => html`<button type="button" class="chip" data-ing="${i}" aria-pressed="${String(elegidos.has(i))}">${i}</button>`)}`);
   const ver = () => {
     const r = ps.filter((p) => [...elegidos].every((i) => p.ingredientes.includes(i)));
     $('[data-cuantas]').textContent = !elegidos.size ? 'Algunas de la carta' : r.length ? `${plural(r.length, 'pizza lleva', 'pizzas llevan')} ${[...elegidos].join(' y ').toLowerCase()}` : 'Ninguna lleva todo eso junto. Quite uno.';
@@ -109,7 +109,7 @@ function nosotros() {
   const x = n.nosotros, h = x.historia, palabras = texto(x.frase).split(' ');
   pintar(main, html`<section class="titulo-pag"><div class="ancho"><h1>${x.titular}</h1></div></section>
   <section class="cine">${foto(n.fotoCine, 'abre')}</section>
-  <section class="frase"><div class="ancho"><p aria-label="${palabras.join(' ')}">${palabras.map((p, i) => html`<span aria-hidden="true" style="--i:${i}">${p} </span>`)}</p></div></section>
+  <section class="frase"><div class="ancho"><p><span class="oculto-vista">${palabras.join(' ')}</span>${palabras.map((p, i) => html`<span aria-hidden="true" style="--i:${i}">${p} </span>`)}</p></div></section>
   <section class="datos"><div class="ancho">${x.datos.map((d) => html`<div><h2>${d.titulo}</h2><p>${d.texto} ${marcaOrigen(d.origen)}</p></div>`)}</div></section>
   <section class="historia"><div class="ancho"><div class="historia-txt"><h2>${h.titulo} ${marcaOrigen(h.origen)}</h2><p>${h.texto}</p></div><div class="historia-pz" aria-hidden="true">${redonda(pizzas().find((p) => p.foto?.circulo)?.foto, 640)}</div></div></section>
   <section class="cierre"><div class="ancho"><h2>${n.textos.cierre}</h2><a class="btn grande" href="${enlace('menu.html')}">Armar mi pedido</a></div></section>`);

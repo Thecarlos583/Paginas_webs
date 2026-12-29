@@ -5,7 +5,7 @@
   --s:var(--fondo);--t:var(--tinta);
   --sale:cubic-bezier(.23,1,.32,1);--mueve:cubic-bezier(.77,0,.175,1);--hoja:cubic-bezier(.32,.72,0,1);
   --rapido:140ms;--normal:220ms;--panel:340ms;
-  --fijo:34px;--barra:calc(62px + env(safe-area-inset-bottom));--lado:max(18px,env(safe-area-inset-left));
+  --fijo:44px;--barra:calc(62px + env(safe-area-inset-bottom));--lado:max(18px,env(safe-area-inset-left));
   --ok:#0b6b3a;--mal:#b3261e
 }
 /* Se calculan en cada superficie: por eso van en * y no en :root */
@@ -52,7 +52,7 @@ main:focus{outline:none}h2[tabindex]:focus{outline:none}
 .arriba{display:contents}
 .franja{position:sticky;top:-26px;z-index:30;background:#fff;color:#000;--t:#000;--s:#fff}
 .franja p{height:26px;line-height:26px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
-.lados{display:grid;grid-template-columns:1fr 1fr;height:34px;border-top:1px solid #d5d5d5}
+.lados{display:grid;grid-template-columns:1fr 1fr;height:44px;border-top:1px solid #d5d5d5}
 .lados a{display:grid;place-items:center;font-size:13.5px;font-weight:650;text-decoration:none;color:#444}
 .lados a[aria-current]{background:#000;color:#fff}
 .lados a:focus-visible{outline-offset:-4px}
@@ -66,7 +66,7 @@ main:focus{outline:none}h2[tabindex]:focus{outline:none}
 .pie{background:var(--fondo);color:var(--tinta);--s:var(--fondo);--t:var(--tinta);padding:44px var(--lado) calc(var(--barra) + 32px)}
 .pie-in{width:min(1240px,100%);margin:auto;display:grid;gap:18px;font-size:14px;color:var(--gris)}
 .pie-nombre{font-size:20px;font-weight:800;font-stretch:112%;color:var(--t)}
-.pie nav{display:flex;flex-wrap:wrap;gap:2px 22px}.pie nav a{padding:10px 0;color:var(--t);font-size:15px}
+.pie nav{display:flex;flex-wrap:wrap;gap:2px 22px}.pie nav a{padding:11px 0;color:var(--t);font-size:15px}
 .pie p{max-width:76ch}.pie .btn{justify-self:start;color:var(--t)}
 .barra{position:fixed;inset:auto 0 0;z-index:25;display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;align-items:center;height:var(--barra);padding:0 6px env(safe-area-inset-bottom);background:var(--fondo);color:var(--tinta);--t:var(--tinta);--s:var(--fondo);border-top:1px solid var(--linea)}
 .barra a{display:grid;justify-items:center;gap:3px;padding:7px 0;font-size:12px;font-weight:600;text-decoration:none;color:var(--gris)}
@@ -80,7 +80,7 @@ main:focus{outline:none}h2[tabindex]:focus{outline:none}
   :root{--fijo:102px;--barra:0px;--lado:32px}
   .arriba{display:block;position:sticky;top:0;z-index:30}
   .franja{position:static;display:flex;align-items:center;justify-content:space-between;height:34px;padding-inline:var(--lado)}
-  .franja p{font-size:13px}.lados{border:0;gap:0}.lados a{padding:0 18px}
+  .franja p{font-size:13px}.lados{border:0;gap:0;height:34px}.lados a{padding:0 18px}
   .cabecera{padding-block:8px;height:68px}
   .cabecera nav{display:flex;gap:4px;margin-left:auto}.cabecera .pedir{display:inline-flex}
   .cabecera nav a{padding:12px 14px;text-decoration:none;font-weight:600;font-size:15.5px;color:var(--gris);--t:var(--tinta);--s:var(--fondo)}

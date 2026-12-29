@@ -92,7 +92,8 @@
     }
    ],
    "telefonosOrigen": "por confirmar",
-   "mapa": "https://www.google.com/maps/search/?api=1&query=8.5978861%2C-71.1428517",
+   "mapaFuente": "Búsqueda por nombre y dirección escrita. La dirección está por confirmar",
+   "mapa": "https://www.google.com/maps/search/?api=1&query=Pizzer%C3%ADa%20P%26S%2C%20Av.%204%20Bol%C3%ADvar%2C%20M%C3%A9rida%2C%20Venezuela",
    "horario": {
     "dias": [
      {

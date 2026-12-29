@@ -5,7 +5,7 @@
 .heroe-txt{display:grid;gap:12px;position:relative;z-index:2}
 .heroe h1{max-width:9.2em;text-shadow:0 1px 14px color-mix(in srgb,var(--fondo) 55%,transparent)}
 .heroe .bajada{font-size:16.5px;color:var(--tinta)}
-.heroe-pizza{width:min(62vw,30dvh,340px);margin:10px auto 0;transform:translateX(12vw)}
+.heroe-pizza{width:min(62vw,29dvh,340px);margin:10px auto 0;transform:translateX(12vw)}
 .regla-cm{position:relative;height:34px;margin-top:9px;--escala:1}
 .regla-cm::before{content:'';position:absolute;left:50%;top:0;width:100%;height:10px;border:2px solid currentColor;border-top:0;transform:translateX(-50%) scaleX(var(--escala));transition:transform .8s var(--mueve)}
 .regla-cm span{position:absolute;left:50%;top:11px;transform:translateX(-50%);font-weight:800;font-size:15px}
@@ -76,7 +76,7 @@
   @keyframes junta-a{from{transform:translate(-9%,-3%) rotate(-7deg)}to{transform:none}}@keyframes junta-b{from{transform:translate(9%,3%) rotate(7deg)}to{transform:none}}
   .abre{animation:abrir linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
   @keyframes abrir{from{clip-path:inset(9% 12% round 24px)}to{clip-path:inset(0 0 round 0)}}
-  .frase span{animation:llena linear both;animation-timeline:view();animation-range:entry 60% cover calc(34% + var(--i)*1.1%)}
+  .frase span[aria-hidden]{animation:llena linear both;animation-timeline:view();animation-range:entry 60% cover calc(34% + var(--i)*1.1%)}
   @keyframes llena{from{color:color-mix(in srgb,var(--t) 52%,var(--s))}to{color:var(--t)}}
 }}
 

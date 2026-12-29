@@ -14,7 +14,7 @@ const deSede = (l) => (sede() ? l.filter((p) => p.sede.id === sede()) : l);
 const esHoy = (p) => D.diaTexto(new Date(p.creado)) === D.diaTexto();
 const vendido = (p) => !['confirmar', 'cancelado'].includes(p.estado);
 const ORDEN = ['confirmar', 'preparacion', 'listo', 'camino', 'entregado', 'cancelado'];
-const filtroSedes = () => (sedes.length > 1 ? html`<div class="filtro" role="group" aria-label="Ver pedidos de">${[{ id: '', nombre: 'Todas las sedes' }, ...sedes].map((s) => html`<button type="button" data-sede="${s.id}" aria-pressed="${s.id === sede()}">${s.nombre}</button>`)}</div>` : '');
+const filtroSedes = () => (sedes.length > 1 ? html`<div class="filtro" role="group" aria-label="Ver pedidos de">${[{ id: '', nombre: 'Todas las sedes' }, ...sedes].map((s) => html`<button type="button" data-sede="${s.id}" aria-pressed="${String(s.id === sede())}">${s.nombre}</button>`)}</div>` : '');
 const cabeza = (t, extra = '', volver = '') => html`<header class="p-cab">${volver ? html`<a class="volver" href="${volver}">${icono('atras')} Volver</a>` : ''}<div><h1>${t}</h1>${extra}</div></header>`;
 
 /* ================= Estados del pedido ================= */
@@ -104,7 +104,7 @@ async function listaMenu() {
   pintar(el, html`${cats.map((c) => { const l = ver.filter((p) => p.categoria === c.id); return l.length || !t ? html`<section class="bloque"><h2>${c.nombre}${c.activa ? '' : html` <span class="marca-dato">Oculta</span>`}</h2>${l.length ? html`<ul class="prods">${l.map((p) => { const pr = promos.find((x) => x.productos.includes(p.id)); return html`<li class="prod ${p.agotado ? 'esta-agotado' : ''} ${p.activo ? '' : 'oculto'}" data-prod="${p.id}">
       <button type="button" class="prod-abre" data-editar="${p.id}">${p.foto ? redonda(p.foto, 52) : html`<span class="redonda sin-foto" aria-hidden="true"></span>`}<span><strong>${p.nombre}</strong><small>${p.activo ? 'Editar' : 'Oculto. Editar'}${pr ? `. Promoción, ${pr.valor} % menos` : ''}</small></span></button>
       <div class="prod-precios">${p.tamanos.map((x) => html`<button type="button" data-precio="${p.id}" data-tam="${x.id}" aria-label="Cambiar precio de ${p.nombre}${p.tamanos.length > 1 ? ', ' + x.nombre : ''}, ahora ${usd(x.precio)}">${p.tamanos.length > 1 ? html`<small>${x.nombre}</small>` : ''}<b>${usd(x.precio)}</b></button>`)}</div>
-      <button type="button" class="agota" role="switch" aria-checked="${p.agotado}" data-agota="${p.id}" aria-label="${p.nombre} agotado"><i></i><span>Agotado</span></button></li>`; })}</ul>` : html`<p class="ayuda">Esta categoría está vacía.</p>`}</section>` : ''; })}${!ver.length && t ? html`<div class="vacio"><p>No hay nada con «${buscaM}».</p></div>` : ''}`);
+      <button type="button" class="agota" role="switch" aria-checked="${String(p.agotado)}" data-agota="${p.id}" aria-label="${p.nombre} agotado"><i></i><span>Agotado</span></button></li>`; })}</ul>` : html`<p class="ayuda">Esta categoría está vacía.</p>`}</section>` : ''; })}${!ver.length && t ? html`<div class="vacio"><p>No hay nada con «${buscaM}».</p></div>` : ''}`);
 }
 async function hojaPrecio(pid, tid) {
   const p = await D.producto(pid), t = p.tamanos.find((x) => x.id === tid);
