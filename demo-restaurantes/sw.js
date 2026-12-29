@@ -3,7 +3,7 @@ const VERSION = '115-20261229-0858';
 const APP = 'dr-app-' + VERSION, FOTOS = 'dr-fotos-1';
 const ARCHIVOS = ['index.html', 'menu.html', 'promociones.html', 'nosotros.html', 'ubicacion.html', 'panel.html', 'recorrido.html', 'crear-enlace.html', 'manifest.json',
   'css/base.css', 'css/sitio.css', 'css/pedido.css', 'css/panel.css', 'css/recorrido.css', 'fuentes/mona-sans.woff2',
-  'js/tema.js', 'js/dinero.js', 'js/datos.js', 'js/util.js', 'js/pizza.js', 'js/piezas.js', 'js/marco.js', 'js/sitio.js', 'js/pedido.js', 'js/panel.js', 'js/recorrido.js', 'js/crear.js',
+  'js/tema.js', 'js/dinero.js', 'js/datos.js', 'js/util.js', 'js/mover.js', 'js/pizza.js', 'js/piezas.js', 'js/marco.js', 'js/sitio.js', 'js/pedido.js', 'js/panel.js', 'js/recorrido.js', 'js/crear.js',
   'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

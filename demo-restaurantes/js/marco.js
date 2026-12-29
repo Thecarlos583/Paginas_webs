@@ -2,6 +2,7 @@
 import * as D from './datos.js';
 import { usd } from './dinero.js';
 import { $, aviso, hoja, html, icono, pintar } from './util.js';
+import { cifra } from './mover.js';
 
 const PAGINAS = [['index.html', 'Inicio', 'inicio'], ['menu.html', 'Menú', 'menu'], ['promociones.html', 'Promociones', 'promo'], ['nosotros.html', 'Nosotros', ''], ['ubicacion.html', 'Ubicación y horario', 'lugar']];
 const archivo = () => location.pathname.split('/').pop() || 'index.html';
@@ -22,7 +23,7 @@ export async function montar({ titulo }) {
   const yo = archivo();
   sessionStorage.setItem('dr-pagina', yo);
   const cab = document.createElement('div'); cab.className = 'arriba';
-  pintar(cab, html`${franja('cliente')}<header class="cabecera">${marca(n)}<nav aria-label="Principal">${PAGINAS.map(([u, t]) => html`<a href="${enlace(u)}" ${u === yo ? html`aria-current="page"` : ''}>${t}</a>`)}</nav><a class="btn pedir" href="${enlace('menu.html')}" data-pedir>Pedir</a></header>`);
+  pintar(cab, html`${franja('cliente')}<header class="cabecera">${marca(n)}<nav aria-label="Principal">${PAGINAS.map(([u, t]) => html`<a href="${enlace(u)}" ${u === yo ? html`aria-current="page"` : ''}>${t}</a>`)}</nav><a class="btn pedir" href="${enlace('menu.html')}" data-pedir><span data-barra-txt>Pedir</span></a></header>`);
   document.body.prepend(cab);
   const pie = document.createElement('footer'); pie.className = 'pie';
   pintar(pie, html`<div class="pie-in"><p class="pie-nombre">${n.nombre}</p><nav aria-label="Pie">${PAGINAS.map(([u, t]) => html`<a href="${enlace(u)}">${t}</a>`)}<a href="${enlace('recorrido.html')}">Recorrido de la demostración</a></nav>
@@ -39,8 +40,7 @@ export async function montar({ titulo }) {
     document.body.classList.toggle('con-pedido', c.unidades > 0);
     document.querySelectorAll('[data-pedir]').forEach((a) => {
       a.href = enlace('menu.html', c.unidades ? '#pedido' : '');
-      const t = a.querySelector('[data-barra-txt]') || a;
-      t.textContent = c.unidades ? (t === a ? `Mi pedido, ${usd(c.subtotal)}` : usd(c.subtotal)) : 'Pedir';
+      cifra(a.querySelector('[data-barra-txt]'), c.unidades ? (a.matches('.pedir') ? 'Mi pedido, ' : '') + usd(c.subtotal) : 'Pedir');
       a.dataset.n = c.unidades || '';
       a.setAttribute('aria-label', c.unidades ? `Ver mi pedido, ${c.unidades} en total, ${usd(c.subtotal)}` : 'Pedir');
     });

@@ -1,5 +1,5 @@
 /* Portada: mesa oscura y banda de color a la derecha, como en el menú impreso */
-.heroe{position:relative;overflow:hidden;background:var(--fondo);color:var(--tinta)}
+.heroe{--talla:.8s;position:relative;overflow:hidden;background:var(--fondo);color:var(--tinta)}
 .heroe-banda{position:absolute;inset:0 0 0 auto;width:31%;background:var(--marca)}
 .heroe-in{position:relative;display:grid;padding:14px var(--lado) 0;gap:0}
 .heroe-txt{display:grid;gap:12px;position:relative;z-index:2}
@@ -7,7 +7,7 @@
 .heroe .bajada{font-size:16.5px;color:var(--tinta)}
 .heroe-pizza{width:min(62vw,29dvh,340px);margin:10px auto 0;transform:translateX(12vw)}
 .regla-cm{position:relative;height:34px;margin-top:9px;--escala:1}
-.regla-cm::before{content:'';position:absolute;left:50%;top:0;width:100%;height:10px;border:2px solid currentColor;border-top:0;transform:translateX(-50%) scaleX(var(--escala));transition:transform .8s var(--mueve)}
+.regla-cm::before{content:'';position:absolute;left:50%;top:0;width:100%;height:10px;border:2px solid currentColor;border-top:0;transform:translateX(-50%) scaleX(var(--escala));transition:transform var(--talla) var(--mueve)}
 .regla-cm span{position:absolute;left:50%;top:11px;transform:translateX(-50%);font-weight:800;font-size:15px}
 .heroe-pide{position:relative;display:grid;gap:11px;margin-top:0}
 .heroe-nombre{display:grid;gap:1px;max-width:66%}.heroe-nombre strong{font-size:23px;font-stretch:112%;font-weight:800;line-height:1.15}.heroe-nombre span{font-size:14.5px;color:var(--gris);line-height:1.35}
@@ -18,7 +18,7 @@
 .tira{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:10px var(--lado) 12px;overscroll-behavior-x:contain}
 .tira::-webkit-scrollbar{display:none}
 .ficha-sabor{flex:none;width:76px;display:grid;justify-items:center;align-content:start;gap:6px;background:none;border:0;padding:4px 0;font-size:12.5px;font-weight:600;line-height:1.2;text-align:center}
-.ficha-sabor .redonda{width:60px;box-shadow:0 0 0 0 var(--elige,var(--acento));transition:box-shadow var(--normal) var(--sale),transform var(--normal) var(--sale)}
+.ficha-sabor .redonda{width:60px;box-shadow:0 0 0 0 var(--elige,var(--acento));transition:transform var(--rapido) var(--sale)}.ficha-sabor:active .redonda{transform:scale(.93)}
 .ficha-sabor[aria-pressed=true] .redonda{box-shadow:0 0 0 3px var(--s),0 0 0 6px var(--elige,var(--acento))}
 .ficha-sabor[aria-pressed=true]{font-weight:800}
 .heroe-tira{position:relative;background:color-mix(in srgb,#000 38%,transparent);margin-top:18px}
@@ -49,13 +49,13 @@
 /* Buscador por ingrediente */
 .antojo{--s:var(--marca);--t:var(--sobre-marca);--mezcla:92%;--acento:var(--sobre-marca);background:var(--s);color:var(--t);padding:clamp(56px,8vw,112px) 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px}
-.chip{min-height:44px;padding:9px 16px;border-radius:22px;border:0;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t) 60%,transparent);font-weight:600;font-size:15.5px;touch-action:manipulation;transition:background-color var(--rapido) ease,transform var(--rapido) var(--sale)}
+.chip{min-height:44px;padding:9px 16px;border-radius:22px;border:0;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t) 60%,transparent);font-weight:600;font-size:15.5px;touch-action:manipulation;transition:transform var(--rapido) var(--sale)}
 .chip:active{transform:scale(.96)}.chip[aria-pressed=true]{background:#fff;color:#000;box-shadow:none}
 .cuantas{font-weight:700;margin-bottom:20px}
 .antojo .precio{background:color-mix(in srgb,#000 24%,var(--s))}
 .antojo .btn{margin-top:36px}
 @media(hover:hover){.antojo .precio:hover{background:color-mix(in srgb,#000 38%,var(--s))}}
-@media(min-width:900px){.filas.dos{grid-template-columns:1fr 1fr;gap:34px 64px}.dos .fila-abre{grid-template-columns:112px 1fr}.dos .redonda{width:112px}.dos .fila-precios,.dos .agotado-txt{padding-left:128px;max-width:430px}}
+@media(min-width:900px){.filas.dos{grid-template-columns:1fr 1fr;gap:34px 64px}.dos .fila-abre{grid-template-columns:112px 1fr}.dos .redonda{width:112px}.dos .fila-precios,.dos .agotado-txt{padding-left:127px;max-width:430px}}
 
 /* Mitad y mitad */
 .mitades-seccion{background:var(--fondo);color:var(--tinta);padding:clamp(56px,8vw,112px) 0}
@@ -65,9 +65,10 @@
 .mitad-lado{min-width:0}.mitad-lado .tira{margin-inline:calc(-1*var(--lado));padding-block:10px 4px}
 .mitad-lado strong{font-size:18px}
 .regla{font-size:15px;color:var(--gris)}
-.en-hoja{margin-top:0}.en-hoja .mitad-pizza{width:min(58vw,250px)!important}.en-hoja .tira{margin-inline:-18px;padding-inline:18px}
+.en-hoja{margin-top:0}/* En el teléfono la pizza se queda a la vista mientras se escogen los sabores */
+.en-hoja .mitad-marco{position:sticky;top:-6px;z-index:2;margin:-6px -18px -14px;padding:4px 0 12px;background:#fff}.en-hoja .mitad-pizza{width:min(46vw,24dvh,210px)!important}.en-hoja .tira{margin-inline:-18px;padding-inline:18px}
 .en-hoja [data-agregar]{position:sticky;bottom:-10px;box-shadow:0 0 0 12px #fff}
-@media(min-width:760px){.armador{grid-template-columns:minmax(260px,.9fr) 1.1fr;gap:clamp(30px,5vw,80px);align-items:center}.mitad-pizza{width:100%!important;max-width:500px}.mitad-lado .tira{margin-inline:-8px;padding-inline:8px;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}.tira::-webkit-scrollbar{display:block;height:6px}.en-hoja .mitad-pizza{width:100%!important;position:sticky;top:0;align-self:start}}
+@media(min-width:760px){.armador{grid-template-columns:minmax(260px,.9fr) 1.1fr;gap:clamp(30px,5vw,80px);align-items:center}.mitad-pizza{width:100%!important;max-width:500px}.mitad-lado .tira{margin-inline:-8px;padding-inline:8px;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}.tira::-webkit-scrollbar{display:block;height:6px}.en-hoja .mitad-marco{top:0;align-self:start;margin:0;padding:8px}.en-hoja .mitad-pizza{width:100%!important}}
 @media(min-width:900px){.heroe-tira{scrollbar-width:thin;scrollbar-color:var(--linea) transparent}}
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
   .mitades-seccion .pz.mitades .pz-a{animation:junta-a linear both;animation-timeline:--mesa;animation-range:entry 20% cover 46%}

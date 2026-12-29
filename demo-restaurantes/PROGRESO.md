@@ -23,8 +23,12 @@ Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del 
 
 - [x] Fase 1. «Antes» grabado (pedido 32,5 s, panel 23,4 s, sitio 27,9 s) y lista de 10 momentos secos
 - [x] Fase 2. Referencias en `docs/referencias-116.md`
-- [ ] Fase 3. Base de movimiento, aspecto y estados
-- [ ] Fase 4. Los momentos (pedido, panel, carga, pedido listo)
+- [x] Fase 3. Base de movimiento, aspecto y estados
+- [ ] Fase 4. Los momentos. Escritos y con prueba nueva `pruebas/movimiento.py` (Chromium 58 de 58)
+  - [x] Pedido: foto que viaja, tamaños, mitades, carrito y «Deshacer» arreglado
+  - [x] Panel: pedido a su nueva lista, agotado, precio confirmado en su sitio, indicador
+  - [x] Carga: silueta a los 300 ms y botones que dicen que trabajan
+  - [x] Pedido listo: las pizzas del pedido, una sola vez
 - [ ] Fase 5. Comprobar, quitar lo que sobra, pruebas y publicar
 - [ ] Fase 6. `docs/movimiento-base.md`
 

@@ -74,29 +74,59 @@ export function fuenteFoto(src, ancho) {
   return src.replace('{w}', ancho > 960 ? 1280 : 960);
 }
 // Foto recortada en círculo: circulo = [centro x, centro y, radio] en anchos de la foto original.
-export function redonda(foto, px, alt = '', perezosa = true) {
+// Con previa (el tamaño en que ya se vio en la lista) la foto chica queda debajo mientras llega la grande.
+export const EN_FILA = 100, EN_TIRA = 60;
+export function redonda(foto, px, alt = '', perezosa = true, previa = 0) {
   if (!foto) return html`<span class="redonda sin-foto" aria-hidden="true"></span>`;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!foto.circulo) return html`<span class="redonda"><img class="llena" src="${foto.src}" alt="${alt}"></span>`;
   const [x, y, r] = foto.circulo, w = 50 / r;
-  const ancho = [160, 320, 480, 800, 1200, 1600].find((a) => a >= (px * dpr) / (2 * r)) || 1600;
-  return html`<span class="redonda"><img src="${fuenteFoto(foto.src, ancho)}" crossorigin="anonymous" alt="${alt}" ${perezosa ? new Html('loading="lazy"') : new Html('fetchpriority="high"')} decoding="async" style="width:${w.toFixed(2)}%;left:${(50 - x * w).toFixed(2)}%;top:${(50 - y * w).toFixed(2)}%"></span>`;
+  const ancho = (p) => [160, 320, 480, 800, 1200, 1600].find((a) => a >= (p * dpr) / (2 * r)) || 1600;
+  const lugar = `width:${w.toFixed(2)}%;left:${(50 - x * w).toFixed(2)}%;top:${(50 - y * w).toFixed(2)}%`, chica = previa && ancho(previa) < ancho(px);
+  return html`<span class="redonda">${chica ? html`<img src="${fuenteFoto(foto.src, ancho(previa))}" crossorigin="anonymous" alt="" decoding="sync" style="${lugar}">` : ''}<img src="${fuenteFoto(foto.src, ancho(px))}" crossorigin="anonymous" alt="${alt}" ${perezosa ? new Html('loading="lazy"') : new Html('fetchpriority="high"')} decoding="async" style="${lugar}"></span>`;
 }
 
+/* ---------- Tiempos: los únicos están en css/base.css ---------- */
+const fichas = getComputedStyle(document.documentElement);
+export const dur = (n) => (reducido() ? 0 : parseFloat(fichas.getPropertyValue('--' + n)) || 0);
+export const cur = (n) => fichas.getPropertyValue('--' + n).trim() || 'ease';
+
 /* ---------- Hojas, avisos y confirmaciones ---------- */
+// Al irse una hoja, el segundo toque de un doble toque caería en lo que estaba debajo. Se ignora solo ese, en ese punto
+function segundoToque(p) {
+  if (!p) return;
+  const f = (e) => { if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 24) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  document.addEventListener('click', f, true); setTimeout(() => document.removeEventListener('click', f, true), 350);
+}
 export function hoja(titulo, cuerpo, { pie = null, clase = '', alCerrar = null, etiqueta = '' } = {}) {
   const d = document.createElement('dialog');
   d.className = 'hoja ' + clase; d.setAttribute('aria-label', etiqueta || titulo);
   pintar(d, html`<div class="hoja-cab"><h2 tabindex="-1">${titulo}</h2><button type="button" class="redondo" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button></div><div class="hoja-cuerpo">${cuerpo}</div>${pie ? html`<div class="hoja-pie">${pie}</div>` : ''}`);
   document.body.append(d);
-  const cerrar = () => { if (!d.open || d.classList.contains('sale')) return; d.classList.add('sale'); setTimeout(() => { d.close(); }, reducido() ? 0 : 180); };
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-cerrar]')) cerrar(); });
-  d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
-  d.addEventListener('close', () => { d.remove(); alCerrar?.(); });
+  const abierta = performance.now(); let ultimo = null, cuando = 0, donde = null;
+  // Al cerrar deja de estorbar en el acto: baja sola, sin bloquear la pantalla, desde donde vaya
+  const cerrar = () => {
+    if (!d.open) return;
+    const velo = document.createElement('div'); velo.className = 'velo';
+    segundoToque(donde); d.close(); d.classList.add('sale'); d.inert = true; d.before(velo);
+    velo.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: dur('normal'), fill: 'forwards' });
+    setTimeout(() => { d.remove(); velo.remove(); }, dur('normal') + 30);
+  };
+  // El segundo toque de un doble toque no cuenta: ni cierra la hoja recién abierta ni guarda dos veces
+  d.addEventListener('click', (e) => {
+    const b = e.target.closest('.btn'), ya = performance.now();
+    if ((b && b === ultimo && ya - cuando < 350) || (e.target === d && ya - abierta < 350)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    ultimo = b; cuando = ya; donde = e.clientX ? [e.clientX, e.clientY] : null;
+  }, true);
+  d.addEventListener('input', () => { ultimo = null; }, true);
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-cerrar]')) d.cerrar(); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); d.cerrar(); });
+  d.addEventListener('close', () => alCerrar?.());
   d.showModal(); d.querySelector('h2').focus({ preventScroll: true });
-  d.cerrar = cerrar;
+  d.cerrar = () => { const a = $('.aviso', d); cerrar(); if (a) { a.style.removeProperty('--sobre'); document.body.append(a); a.showPopover?.(); } };
   return d;
 }
+export const cerrarHojas = () => $$('dialog[open]').forEach((d) => d.cerrar?.());
 export function confirmar(titulo, texto, boton) {
   return new Promise((ok) => {
     let si = false;
@@ -105,16 +135,23 @@ export function confirmar(titulo, texto, boton) {
   });
 }
 let tAviso;
+export function quitarAviso(a = $('.aviso')) { if (!a || a.classList.contains('sale')) return; a.classList.add('sale'); setTimeout(() => a.remove(), dur('rapido') + 20); }
 export function aviso(texto, { boton = '', accion = null } = {}) {
-  $('.aviso')?.remove();
-  const a = document.createElement('div');
-  a.className = 'aviso'; a.setAttribute('role', 'status'); a.setAttribute('popover', 'manual');
+  // Con una hoja abierta el aviso va dentro de ella: afuera se ve pero no se puede tocar
+  const d = $$('dialog[open]').at(-1), casa = d || document.body, otro = $('.aviso'), a = document.createElement('div');
+  a.className = 'aviso' + (otro ? ' quieto' : ''); a.setAttribute('role', 'status'); a.setAttribute('popover', 'manual');
   pintar(a, html`<span>${texto}</span>${boton ? html`<button type="button">${boton}</button>` : ''}`);
-  document.body.append(a); a.showPopover?.();
-  if (boton) a.querySelector('button').onclick = () => { a.remove(); accion(); };
-  clearTimeout(tAviso); tAviso = setTimeout(() => a.remove(), boton ? 5200 : 2800);
+  otro?.remove(); if (d) a.style.setProperty('--sobre', ($('.hoja-pie', d)?.offsetHeight || 0) + 'px');
+  casa.append(a); a.showPopover?.();
+  if (boton) a.querySelector('button').onclick = (e) => { e.stopPropagation(); quitarAviso(a); accion(); };
+  clearTimeout(tAviso); tAviso = setTimeout(() => quitarAviso(a), boton ? 5200 : 2800);
 }
-export const contador = (n, etiqueta) => html`<span class="contador" role="group" aria-label="${etiqueta}"><button type="button" data-menos aria-label="Quitar uno">${icono('restar')}</button><output>${n}</output><button type="button" data-mas aria-label="Agregar uno">${icono('sumar')}</button></span>`;
+// Un botón que trabaja queda bloqueado en el acto y lo dice solo si de verdad tarda. Devuelve cómo soltarlo, o null si ya estaba trabajando.
+export function ocupar(b, texto) {
+  if (b.getAttribute('aria-busy') === 'true') return null;
+  const antes = [...b.childNodes]; b.setAttribute('aria-busy', 'true');
+  const t = setTimeout(() => { pintar(b, html`<i class="gira" aria-hidden="true"></i><span>${texto}</span>`); }, 300);
+  return () => { clearTimeout(t); b.removeAttribute('aria-busy'); b.replaceChildren(...antes); };
+}
+export const contador = (n, etiqueta) => html`<span class="contador" role="group" aria-label="${etiqueta}"><button type="button" data-menos aria-label="Quitar uno">${icono('restar')}</button><output data-cifra>${n}</output><button type="button" data-mas aria-label="Agregar uno">${icono('sumar')}</button></span>`;
 export const enlaceWa = (t) => 'https://wa.me/?text=' + encodeURIComponent(t);
-// Cambio de vista con movimiento si el navegador puede
-export function conTransicion(fn) { if (!document.startViewTransition || reducido()) { fn(); return Promise.resolve(); } return document.startViewTransition(fn).finished.catch(() => {}); }

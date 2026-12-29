@@ -1,8 +1,9 @@
 // Las páginas del sitio. Todo el contenido sale de datos.js: ningún dato del negocio está escrito aquí.
 import * as D from './datos.js';
 import { bs, aBolivares, precioProducto, tamano, tasaTexto, usd } from './dinero.js';
-import { $, $$, abiertoAhora, aviso, conTransicion, fechaTexto, fuenteFoto, horarioResumido, html, icono, marcaOrigen, pintar, plural, redonda } from './util.js';
+import { $, $$, abiertoAhora, EN_TIRA, fechaTexto, fuenteFoto, horarioResumido, html, icono, marcaOrigen, pintar, plural, redonda } from './util.js';
 import { enlace, montar } from './marco.js';
+import { acomodar, renovar, tomar } from './mover.js';
 import { escalaDe, pizza } from './pizza.js';
 import { agregarRapido, armarMitades, botonesTamano, escucharFilas, filaProducto, ingredientesTexto, precioHtml } from './piezas.js';
 
@@ -25,7 +26,7 @@ function inicio() {
       <div class="heroe-pizza"><div data-pz></div><p class="regla-cm" aria-hidden="true"><span></span></p></div>
       <div class="heroe-pide" data-pide></div>
     </div>
-    <div class="tira heroe-tira" role="group" aria-label="Escoja una pizza">${ps.map((p) => html`<button type="button" class="ficha-sabor" data-sabor="${p.id}">${redonda(p.foto, 60, '', false)}<span>${p.nombre}</span></button>`)}</div>
+    <div class="tira heroe-tira" role="group" aria-label="Escoja una pizza">${ps.map((p) => html`<button type="button" class="ficha-sabor" data-sabor="${p.id}">${redonda(p.foto, EN_TIRA, '', false)}<span>${p.nombre}</span></button>`)}</div>
   </section>
   ${conMedida ? seccionTamanos(ps) : ''}
   <section class="antojo" aria-labelledby="t-antojo"><div class="ancho"><h2 id="t-antojo">${n.textos.ingredientes}</h2><p class="bajada">${n.textos.ingredientesBajada}</p><div class="chips" data-chips></div><p class="cuantas" aria-live="polite" data-cuantas></p><ul class="filas dos" data-antojo></ul><a class="btn claro" href="${enlace('menu.html')}">Ver el menú completo</a></div></section>
@@ -36,7 +37,7 @@ function inicio() {
   arrancarHeroe(ps); antojo(); armarMitades($('[data-mitades]'), m, n); sedesCortas();
 }
 function arrancarHeroe(ps) {
-  const pz = pizza($('[data-pz]'), { px: 600, porcion: true, perezosa: false });
+  const pz = pizza($('[data-pz]'), { px: 600, porcion: true, perezosa: false, previa: EN_TIRA });
   const p0 = ps.find((p) => p.id === (heroe.pid || n.seleccion[0])) || ps[0];
   if (!p0) return;
   const primera = !heroe.pid;
@@ -58,7 +59,7 @@ function arrancarHeroe(ps) {
   sec.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sabor]');
     if (s && s.dataset.sabor !== heroe.pid) { heroe.pid = s.dataset.sabor; talla(); pide(); pz.poner({ a: dame().foto }); centrar(s, true); }
-    if (e.target.closest('[data-poner]')) agregarRapido(m, heroe.pid, heroe.tam);
+    if (e.target.closest('[data-poner]')) agregarRapido(m, heroe.pid, heroe.tam, $('[data-pz]', sec));
   });
   sec.addEventListener('change', (e) => { if (e.target.name.startsWith('tam-')) { heroe.tam = e.target.value; talla(); } });
 }
@@ -80,13 +81,13 @@ function antojo() {
     const r = ps.filter((p) => [...elegidos].every((i) => p.ingredientes.includes(i)));
     $('[data-cuantas]').textContent = !elegidos.size ? 'Algunas de la carta' : r.length ? `${plural(r.length, 'pizza lleva', 'pizzas llevan')} ${[...elegidos].join(' y ').toLowerCase()}` : 'Ninguna lleva todo eso junto. Quite uno.';
     const base = elegidos.size ? r : n.seleccion.map((x) => ps.find((p) => p.id === x)).filter(Boolean);
-    pintar($('[data-antojo]'), html`${base.slice(0, 6).map((p) => filaProducto(p, m, { vt: true }))}`);
+    const ul = $('[data-antojo]'), antes = tomar(ul, '.fila'); renovar(ul, html`${base.slice(0, 6).map((p) => filaProducto(p, m))}`); if (antes.size) acomodar(antes, ul, '.fila');
   };
   ver();
   $('[data-chips]').onclick = (e) => {
     const b = e.target.closest('[data-ing]'); if (!b) return;
     const i = b.dataset.ing; elegidos[elegidos.has(i) ? 'delete' : 'add'](i); b.setAttribute('aria-pressed', elegidos.has(i));
-    conTransicion(ver);
+    ver();
   };
 }
 async function sedesCortas() {
