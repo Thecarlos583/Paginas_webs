@@ -22,7 +22,7 @@ Alcance: solo cómo se ve y cómo se siente. No cambian datos, cálculos, textos
 Regreso: etiqueta `antes-de-116`. Grabaciones en `Descargas\app-116` (fuera del repo). Se graba con `python pruebas/grabar.py antes|despues`.
 
 - [x] Fase 1. «Antes» grabado (pedido 32,5 s, panel 23,4 s, sitio 27,9 s) y lista de 10 momentos secos
-- [ ] Fase 2. Referencias en `docs/referencias-116.md`
+- [x] Fase 2. Referencias en `docs/referencias-116.md`
 - [ ] Fase 3. Base de movimiento, aspecto y estados
 - [ ] Fase 4. Los momentos (pedido, panel, carga, pedido listo)
 - [ ] Fase 5. Comprobar, quitar lo que sobra, pruebas y publicar
