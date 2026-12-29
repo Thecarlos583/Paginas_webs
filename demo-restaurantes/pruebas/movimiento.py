@@ -54,6 +54,10 @@ def todo(pw, ancho, alto):
     seco(p, '[data-ficha="peperoni"]'); p.wait_for_timeout(90); p.keyboard.press("Escape"); p.wait_for_timeout(40); seco(p, '[data-rapido="peperoni"][data-tam="ind"]'); p.wait_for_timeout(700 * k)
     ver("cerrar a medio camino no bloquea el toque siguiente", p.evaluate(CARRO)["n"] == 8, p.evaluate(CARRO)["n"]); limpio(p, "después de cerrar a medio camino")
 
+    seco(p, '[data-ficha="peperoni"]'); p.wait_for_timeout(700 * k)
+    m = p.evaluate("async () => { const d = document.querySelector('dialog'); d.querySelector('[data-cerrar]').click(); let n = 0; const t = performance.now(); while (performance.now() - t < 160) { await new Promise(requestAnimationFrame); const g = getComputedStyle(d), x = new DOMMatrix(g.transform); if (d.isConnected && x.f > 0 && x.f < d.offsetHeight - 2 && g.display !== 'none') n++; } return n; }")
+    ver("la hoja no se mueve al cerrar" if QUIETO else "la hoja baja al cerrar, no desaparece", m <= 1 if QUIETO else m >= 2, f"{m} cuadros a medio camino"); limpio(p, "después de cerrar la hoja")
+
     print("Deshacer en el pedido")
     p.evaluate(PONER, [{"id": "a", "producto": "mammamia", "mitad": None, "tamano": "fam", "extras": ["maiz", "tocineta"], "nota": "bien tostada", "cantidad": 3}, {"id": "b", "producto": "peperoni", "mitad": "polaca", "tamano": "fam", "extras": [], "nota": "", "cantidad": 1}, {"id": "c", "producto": "margarita", "mitad": None, "tamano": "ind", "extras": [], "nota": "", "cantidad": 2}])
     p.wait_for_timeout(400 * k); antes = p.evaluate(CARRO)
@@ -92,6 +96,9 @@ def todo(pw, ancho, alto):
     else: seco(p, ".det [data-callado]", 2, 60)
     p.wait_for_timeout(800 * k); ver("doble toque mueve un solo pedido, un solo paso", p.locator(".ped").count() == n - 1 and num("preparacion") == prep + 1, f"{n} a {p.locator('.ped').count()}")
     seco(p, ".aviso button"); p.wait_for_timeout(600 * k); ver("Deshacer lo devuelve a su lista", p.locator(".ped").count() == n and num("preparacion") == prep); limpio(p, "después de mover")
+    if TEL:
+        seco(p, ".ped .ped-abre"); p.wait_for_selector(".det [data-callado]"); p.wait_for_timeout(700 * k); seco(p, ".det [data-callado]"); p.wait_for_selector(".aviso button")
+        ver("en el detalle cambia de estado sin copias sueltas", p.locator(".viajero").count() == 0); seco(p, ".aviso button"); p.wait_for_timeout(600 * k); limpio(p, "después del detalle")
     p.evaluate("location.hash = '#/menu'"); p.wait_for_selector("[data-agota]"); p.wait_for_timeout(500 * k)
     seco(p, '[data-agota="margarita"]'); ver("agotado responde en el instante", p.evaluate("(() => { const l = document.querySelector('[data-prod=margarita]'); return l.classList.contains('esta-agotado') && l.querySelector('.agota').getAttribute('aria-checked'); })()") == "true"); p.wait_for_timeout(200)
     seco(p, '[data-agota="margarita"]', 2, 60); p.wait_for_timeout(600 * k); ver("tres toques seguidos quedan en agotado, también guardado", p.get_attribute('[data-agota="margarita"]', "aria-checked") == "true" and p.evaluate("import('./js/datos.js').then(d => d.producto('margarita')).then(x => x.agotado)"))

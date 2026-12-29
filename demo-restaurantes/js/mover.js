@@ -44,7 +44,7 @@ export function acomodar(antes, raiz, sel) {
   if (reducido()) return [];
   const l = $$(sel, raiz); l.forEach((e) => e._mueve?.cancel());
   return l.map((e) => ({ e, r: e.getBoundingClientRect() })).map(({ e, r }) => {
-    const a = antes.get(clave(e)); if (!aLaVista(r)) return null;
+    const a = antes.get(clave(e)); if (!aLaVista(r) || (a && !a.r.width)) return null;
     if (!a) return (e._mueve = anima(e, [{ transform: 'scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }]));
     const x = a.r.left - r.left, y = a.r.top - r.top;
     return Math.abs(x) + Math.abs(y) < 1 ? null : (e._mueve = anima(e, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }]));
@@ -57,7 +57,7 @@ function copia(nodo, ancho, alto) {
   while (enVuelo.size > 2) enVuelo.values().next().value.quitar(); // tocar muchas veces no llena la pantalla de copias
   const f = document.createElement('div'), d = document.createElement('div'), c = nodo.cloneNode(true);
   [c, ...c.querySelectorAll('*')].forEach((x) => [...x.attributes].forEach((a) => { if (/^(id|href|role|aria-|data-|tabindex)/.test(a.name)) x.removeAttribute(a.name); }));
-  c.style.width = '100%'; c.style.opacity = ''; c.style.visibility = '';
+  for (const [k, v] of [['width', '100%'], ['max-width', 'none'], ['margin', '0']]) c.style.setProperty(k, v, 'important'); c.style.opacity = ''; c.style.visibility = '';
   f.className = 'viajero'; f.setAttribute('aria-hidden', 'true'); f.inert = true; f.setAttribute('popover', 'manual');
   f.style.width = ancho + 'px'; f.style.height = alto + 'px';
   d.append(c); f.append(d); document.body.append(f); f.showPopover?.();
@@ -99,12 +99,13 @@ export function alPedido(foto) {
   if (!a || !aLaVista(a)) { recibe(); return; }
   const r = t.getBoundingClientRect(), k = 26;
   viajar(foto, a, { left: r.left + r.width / 2 - k / 2, top: r.top + r.height / 2 - k / 2, width: k, height: k }, { arco: true, apaga: true });
+  if (foto.closest('dialog')) foto.style.visibility = 'hidden'; // la hoja ya se va: la foto sale de ella, no se duplica
   setTimeout(recibe, dur('panel') * 0.8);
 }
 
 /* La tarjeta del pedido va hasta su nueva lista. Si WhatsApp tapó la pantalla, el movimiento se ve al volver. */
 export function aSuLista(viejo, marca, vecinos) {
-  if (reducido() || !viejo || !marca) return;
+  if (reducido() || !viejo || !marca || !aLaVista(viejo.r) || !marca.offsetWidth) return; // en el detalle no hay lista a la vista
   const caja = marca.parentElement, falta = marca.offsetLeft + marca.offsetWidth + 16 - caja.clientWidth - caja.scrollLeft;
   const corre = caja.scrollWidth > caja.clientWidth && falta > 0 ? falta : 0; if (corre) caja.scrollBy({ left: corre, behavior: 'smooth' });
   const r = marca.getBoundingClientRect(), b = { left: r.left - corre + r.width / 2 - 45, top: Math.max(-60, r.top + r.height / 2 - 20), width: 90, height: 40 };

@@ -117,7 +117,8 @@ export function hoja(titulo, cuerpo, { pie = null, clase = '', alCerrar = null, 
   const cerrar = () => {
     if (!d.open) return;
     const velo = document.createElement('div'); velo.className = 'velo';
-    segundoToque(donde); d.close(); d.classList.add('sale'); d.inert = true; d.before(velo);
+    segundoToque(donde); d.classList.add('sale'); d.close(); // en ese orden: al revés desaparece de golpe
+    d.inert = true; d.before(velo);
     velo.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: dur('normal'), fill: 'forwards' });
     setTimeout(() => { d.remove(); velo.remove(); }, dur('normal') + 30);
   };

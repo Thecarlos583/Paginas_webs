@@ -15,8 +15,8 @@
 /* Se calculan en cada superficie: por eso van en * y no en :root */
 *{--linea:color-mix(in srgb,var(--t) 22%,transparent);--gris:color-mix(in srgb,var(--t) var(--mezcla,72%),var(--s))}
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--fijo) + 80px);background:var(--fondo)}
-body{margin:0;background:var(--s);color:var(--t);font:400 16px/1.5 'Mona',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
+html{overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--fijo) + 80px);background:var(--fondo)}
+body{overflow-x:clip;margin:0;background:var(--s);color:var(--t);font:400 16px/1.5 'Mona',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
 h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
 ul,ol{list-style:none}fieldset{border:0;min-width:0}
 h1,h2{font-stretch:116%;font-weight:800;letter-spacing:-.025em;line-height:1.04;text-wrap:balance}
@@ -202,4 +202,4 @@ input:focus-visible+span{outline:3px solid var(--elige,var(--acento));outline-of
 @media(scripting:enabled){main:empty::before{content:'';display:block;height:100dvh;margin:calc(var(--silueta,150px)) var(--lado) 0;opacity:0;animation:silueta 1ms 300ms forwards;--g:color-mix(in srgb,var(--t) 11%,var(--s));background:radial-gradient(circle 50px at 50px 54px,var(--g) 98%,transparent),linear-gradient(var(--g) 18px,transparent 0) 115px 14px/45% 148px,linear-gradient(var(--g) 12px,transparent 0) 115px 42px/62% 148px,linear-gradient(var(--g) 48px,transparent 0) 115px 72px/calc(50% - 62px) 148px,linear-gradient(var(--g) 48px,transparent 0) calc(100% - 1px) 72px/calc(50% - 62px) 148px;background-size:100% 148px,45% 148px,62% 148px,calc(50% - 62px) 148px,calc(50% - 62px) 148px;background-repeat:repeat-y}@keyframes silueta{to{opacity:1}}}
 
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(*){animation-duration:var(--normal);animation-timing-function:var(--sale)}::view-transition-old(root),::view-transition-new(root){animation-duration:var(--rapido)}.arriba{view-transition-name:arriba}.barra{view-transition-name:barra}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}main:empty::before{animation-delay:.3s!important}}

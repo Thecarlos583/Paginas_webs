@@ -1,7 +1,7 @@
 // Piezas del pedido que usan tanto el sitio como el menú: fila de producto, ficha y mitad y mitad.
 import * as D from './datos.js';
 import { precioExtra, precioMitades, precioProducto, promoDe, tamano, usd } from './dinero.js';
-import { $, $$, EN_FILA, EN_TIRA, aviso, contador, hoja, html, icono, marcaOrigen, pintar, redonda, sinTildes } from './util.js';
+import { $, $$, EN_FILA, EN_TIRA, aviso, contador, hoja, html, icono, marcaOrigen, ocupar, pintar, redonda, sinTildes } from './util.js';
 import { alPedido, cifra, llegaFoto, renovar } from './mover.js';
 import { escalaDe, pizza } from './pizza.js';
 
@@ -115,11 +115,12 @@ export function armarMitades(el, m, n, { alAgregar = null, conExtras = false } =
   el.addEventListener('click', async (e) => {
     const s = e.target.closest('[data-lado]'), b = e.target.closest('[data-agregar]');
     if (s) { const i = +s.dataset.lado; if (sel[i].id === s.dataset.p) return; sel[i] = op.find((p) => p.id === s.dataset.p); calc(false); }
-    if (b && !b.disabled) {
-      b.disabled = true; alPedido($('[data-pz]', el)); alAgregar?.();
+    const suelta = b && ocupar(b, 'Agregando');
+    if (suelta) {
+      alPedido($('[data-pz]', el)); alAgregar?.();
       const igual = sel[0] === sel[1];
       await D.agregar({ producto: sel[0].id, mitad: igual ? null : sel[1].id, tamano: tam, extras: [...extras] });
-      b.disabled = false; aviso(igual ? `${sel[0].nombre}: en su pedido` : `Mitad ${sel[0].nombre} y mitad ${sel[1].nombre}: en su pedido`);
+      suelta(); aviso(igual ? `${sel[0].nombre}: en su pedido` : `Mitad ${sel[0].nombre} y mitad ${sel[1].nombre}: en su pedido`);
     }
   });
   el.addEventListener('change', (e) => {
