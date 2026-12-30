@@ -3,7 +3,7 @@ Uso: python preparar_hosting.py   (repetible; no toca la web del repo)"""
 import re, shutil, sys, zipfile, pathlib
 BASE = "https://mansionlafaraona.com"
 SRC = pathlib.Path(__file__).resolve().parents[2] / "mansion-la-faraona"
-OUT = pathlib.Path.home() / "Downloads" / "faraona-hosting"
+OUT = pathlib.Path(__file__).resolve().parents[4] / "Entregas" / "faraona" / "faraona-hosting"
 SITIO = OUT / "sitio"
 EXCLUIR = {"DESIGN.md", "ESTADO-hosting.md", "AVANCE.md", "afiliados.html", "datos/afiliados.json", "assets/js/afiliados.js",
            "assets/js/afiliados-calculo.js", "assets/css/afiliados.css"}
